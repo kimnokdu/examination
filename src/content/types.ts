@@ -1,0 +1,41 @@
+export type SubjectId = 'em' | 'pw' | 'mc' | 'cc' | 'kec';
+
+export interface Subject { id: SubjectId; name: string; short: string; colorVar: string }
+
+export type VisualType =
+  | 'phasor' | 'circuit' | 'waveform' | 'electricField' | 'magneticField'
+  | 'stepResponse' | 'bode' | 'torqueSlip' | 'transmissionLine' | 'grounding' | 'clearance';
+
+export interface VisualSpec { type: VisualType; props?: Record<string, unknown> }
+
+export interface ConceptTable { title: string; headers: string[]; rows: string[][] }
+
+export interface Concept {
+  id: string;
+  subject: SubjectId;
+  unit: string;
+  title: string;
+  frequency: 1 | 2 | 3;
+  summary: string[];
+  formulas: { label: string; tex: string }[];
+  visual?: VisualSpec;
+  tables?: ConceptTable[];
+  points: string[];
+  traps: string[];
+  ref?: string; // 근거 조항 (예: 'KEC 142.3.1')
+}
+
+export interface SolutionStep { text: string; highlight?: Record<string, unknown> }
+
+export interface Question {
+  id: string;
+  subject: SubjectId;
+  conceptIds: string[];
+  stem: string;
+  choices: [string, string, string, string];
+  answer: 0 | 1 | 2 | 3;
+  steps: SolutionStep[];
+  tip?: string;
+  visual?: VisualSpec;
+  frequency: 1 | 2 | 3;
+}

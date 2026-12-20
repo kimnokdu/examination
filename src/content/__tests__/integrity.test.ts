@@ -1,0 +1,64 @@
+import { describe, it, expect } from 'vitest';
+import { allConcepts, allQuestions, getConcept, questionsByConcept, subjects } from '../index';
+import { extractMath } from '../../components/richText';
+import { renderTex } from '../../components/Tex';
+import type { Concept, Question } from '../types';
+
+function texOfConcept(c: Concept) {
+  const inline = [...c.summary, ...c.points, ...c.traps, ...(c.tables ?? []).flatMap((t) => [...t.headers, ...t.rows.flat()])]
+    .flatMap(extractMath);
+  return [...inline, ...c.formulas.map((f) => ({ tex: f.tex, display: true }))];
+}
+function texOfQuestion(q: Question) {
+  return [q.stem, ...q.choices, ...q.steps.map((s) => s.text), q.tip ?? ''].flatMap(extractMath);
+}
+
+describe('콘텐츠 무결성', () => {
+  it('ID가 고유하다', () => {
+    const ids = [...allConcepts.map((c) => c.id), ...allQuestions.map((q) => q.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('과목 ID가 유효하다', () => {
+    const valid = new Set(subjects.map((s) => s.id));
+    for (const x of [...allConcepts, ...allQuestions]) expect(valid.has(x.subject), x.id).toBe(true);
+  });
+
+  it('문항: 보기 4개 서로 다름, 정답 범위, 단계 1개 이상, 연결 개념 존재·같은 과목', () => {
+    for (const q of allQuestions) {
+      expect(new Set(q.choices).size, q.id).toBe(4);
+      expect([0, 1, 2, 3], q.id).toContain(q.answer);
+      expect(q.steps.length, q.id).toBeGreaterThan(0);
+      expect(q.conceptIds.length, q.id).toBeGreaterThan(0);
+      for (const cid of q.conceptIds) {
+        const c = getConcept(cid);
+        expect(c, `${q.id} → ${cid}`).toBeDefined();
+        expect(c!.subject, q.id).toBe(q.subject);
+      }
+    }
+  });
+
+  it('개념마다 문제가 1개 이상', () => {
+    for (const c of allConcepts) expect(questionsByConcept(c.id).length, c.id).toBeGreaterThan(0);
+  });
+
+  it('개념: 요약 2~6줄, 표의 각 행은 헤더 수와 같은 칸', () => {
+    for (const c of allConcepts) {
+      expect(c.summary.length, c.id).toBeGreaterThanOrEqual(2);
+      expect(c.summary.length, c.id).toBeLessThanOrEqual(6);
+      for (const t of c.tables ?? []) for (const r of t.rows) expect(r.length, `${c.id}/${t.title}`).toBe(t.headers.length);
+    }
+  });
+
+  it('모든 수식이 KaTeX로 렌더된다', () => {
+    const failures: string[] = [];
+    const check = (owner: string, list: { tex: string; display: boolean }[]) => {
+      for (const { tex, display } of list) {
+        try { renderTex(tex, display, true); } catch (e) { failures.push(`${owner}: ${tex} → ${(e as Error).message}`); }
+      }
+    };
+    allConcepts.forEach((c) => check(c.id, texOfConcept(c)));
+    allQuestions.forEach((q) => check(q.id, texOfQuestion(q)));
+    expect(failures).toEqual([]);
+  });
+});
