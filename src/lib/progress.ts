@@ -36,11 +36,17 @@ export function parseProgress(raw: unknown): Progress | null {
   if (p.version !== 1) return null;
   if (!p.records || typeof p.records !== 'object' || Array.isArray(p.records)) return null;
   if (!Array.isArray(p.mockHistory)) return null;
-  for (const r of Object.values(p.records)) {
-    if (!r || typeof r !== 'object') return null;
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const records: Record<string, QuestionRecord> = {};
+  for (const [id, r] of Object.entries(p.records)) {
+    if (!isObj(r)) continue;
     if (typeof r.attempts !== 'number' || typeof r.lastAt !== 'number') return null;
+    records[id] = r as unknown as QuestionRecord;
   }
-  return { ...(p as Progress), updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : 0 };
+  const mockHistory = (p.mockHistory as unknown[]).filter(
+    (m): m is MockResult => isObj(m) && typeof m.id === 'string' && typeof m.at === 'number' && Number.isFinite(m.at),
+  );
+  return { ...(p as Progress), records, mockHistory, updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : 0 };
 }
 
 export function isProgressEmpty(p: Progress): boolean {

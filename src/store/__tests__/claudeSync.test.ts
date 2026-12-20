@@ -1,0 +1,123 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createProgressStore } from '../progressStore';
+import { startClaudeSync, type SnapLike, type DocRefLike } from '../claudeSync';
+import { emptyProgress } from '../../lib/progress';
+
+function fakeDb() {
+  const listeners: ((s: SnapLike) => void)[] = [];
+  const writes: any[] = [];
+  const ref: DocRefLike = {
+    async set(d) { writes.push(d); },
+    onSnapshot(next) { listeners.push(next); return () => {}; },
+  };
+  const doc = vi.fn(() => ref);
+  return {
+    db: { doc }, doc, writes,
+    emit(data: unknown | undefined, fromCache = false) {
+      listeners.forEach((l) => l({ exists: data !== undefined, data: () => data, metadata: { fromCache } }));
+    },
+    emitSnap(snap: SnapLike) { listeners.forEach((l) => l(snap)); },
+  };
+}
+const claudeWith = (db: unknown, user: unknown = { id: async () => 'u1' }) => ({
+  use: async (name: string) => (name === 'db' ? db : name === 'user' ? user : null),
+});
+const flush = () => vi.advanceTimersByTimeAsync(0);
+
+describe('startClaudeSync', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('claude가 없으면 아무것도 하지 않는다', () => {
+    const s = createProgressStore({ storage: localStorage });
+    startClaudeSync(s, { claude: undefined });
+    expect(s.getState().syncStatus).toBe('local');
+  });
+
+  it('db를 쓸 수 없으면 local', async () => {
+    const s = createProgressStore({ storage: localStorage });
+    startClaudeSync(s, { claude: { use: async () => null } });
+    await flush();
+    expect(s.getState().syncStatus).toBe('local');
+  });
+
+  it('본인 문서를 구독하고 원격의 최신 기록을 병합', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 10 });
+    startClaudeSync(s, { claude: claudeWith(f.db) });
+    await flush();
+    expect(f.doc).toHaveBeenCalledWith('data/users/u1/progress');
+    f.emit({ ...emptyProgress(50), records: { q: { attempts: 2, correct: 1, lastResult: 'correct', lastAt: 50 } } });
+    expect(s.getState().progress.records.q.attempts).toBe(2);
+    expect(s.getState().syncStatus).toBe('synced');
+  });
+
+  it('원격 문서가 없고 로컬 기록이 있으면 한 번 올린다', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 10 });
+    s.getState().answer('q', false);
+    startClaudeSync(s, { claude: claudeWith(f.db) });
+    await flush();
+    f.emit(undefined);
+    await flush();
+    expect(f.writes).toHaveLength(1);
+    expect(f.writes[0].records.q.attempts).toBe(1);
+  });
+
+  it('양쪽 다 비어 있으면 쓰지 않는다', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage });
+    startClaudeSync(s, { claude: claudeWith(f.db) });
+    await flush();
+    f.emit(undefined);
+    await flush();
+    expect(f.writes).toHaveLength(0);
+  });
+
+  it('동기화 후 로컬 변경은 디바운스 뒤 병합본을 쓴다', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 100 });
+    startClaudeSync(s, { claude: claudeWith(f.db), debounceMs: 2000 });
+    await flush();
+    f.emit({ ...emptyProgress(1), records: { r: { attempts: 1, correct: 1, lastResult: 'correct', lastAt: 1 } } });
+    await flush();
+    s.getState().answer('q', true);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(f.writes).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(f.writes).toHaveLength(1);
+    expect(Object.keys(f.writes[0].records).sort()).toEqual(['q', 'r']);
+  });
+
+  it('캐시 스냅샷은 무시한다', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage });
+    startClaudeSync(s, { claude: claudeWith(f.db) });
+    await flush();
+    f.emit({ ...emptyProgress(), records: { q: { attempts: 9, correct: 9, lastResult: 'correct', lastAt: 9 } } }, true);
+    expect(s.getState().progress.records.q).toBeUndefined();
+    expect(s.getState().syncStatus).toBe('syncing');
+  });
+
+  it('응답이 없으면 시간 초과 후 local', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage });
+    startClaudeSync(s, { claude: claudeWith(f.db), timeoutMs: 10000 });
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(s.getState().syncStatus).toBe('local');
+  });
+
+  it('스냅샷 처리 중 예외가 나면 local로 두고 로컬 기록은 그대로', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 10 });
+    s.getState().answer('q', true);
+    const before = s.getState().progress;
+    startClaudeSync(s, { claude: claudeWith(f.db) });
+    await flush();
+    expect(() =>
+      f.emitSnap({ exists: true, data: () => { throw new Error('boom'); }, metadata: { fromCache: false } }),
+    ).not.toThrow();
+    expect(s.getState().syncStatus).toBe('local');
+    expect(s.getState().progress).toBe(before);
+  });
+});
