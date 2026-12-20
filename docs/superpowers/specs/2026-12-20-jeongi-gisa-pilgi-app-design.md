@@ -1,7 +1,7 @@
-# 전기기사 필기 학습 앱 — 설계 문서
+﻿# 전기기사 필기 학습 앱 — 설계 문서
 
 - 작성일: 2026-12-20
-- 상태: 사용자 검토 대기
+- 상태: 확정 (2026-12-20)
 
 ## 1. 목적과 성공 기준
 
@@ -152,7 +152,7 @@ interface QuestionRecord {
   correct: number;
   lastResult: 'correct' | 'wrong';
   lastAt: number;               // epoch ms
-  review?: { stage: 0 | 1 | 2; dueAt: number }; // 오답노트에 있을 때만
+  review?: { stage: 0 | 1; dueAt: number }; // 오답노트에 있을 때만
   bookmarked?: boolean;
   bookmarkAt?: number;          // 북마크 변경 시각(동기화 병합용)
 }
@@ -160,9 +160,9 @@ interface QuestionRecord {
 
 ### 5.2 오답 간격 반복 (`spacedRepetition.ts`)
 - 오답 발생(어떤 모드든): `review = { stage: 0, dueAt: now + 1일 }`.
-- 복습에서 정답: stage 0 → stage 1 (`+3일`), stage 1 → stage 2 (`+7일`), stage 2 → **졸업**(`review` 제거).
+- 복습에서 정답: stage 0 → stage 1 (`+3일`), stage 1 → **졸업**(`review` 제거).
 - 복습에서 오답: stage 0, `+1일`로 리셋.
-- 즉 1일·3일·7일 복습을 연속으로 모두 맞히면 졸업.
+- 즉 1일·3일 복습을 연속 2회 맞히면 졸업.
 - 복습 대상: `review.dueAt <= now`. 기한 전 문항도 오답노트 전체 목록에서 직접 풀 수 있고, 이때 결과도 같은 규칙을 적용한다.
 - 날짜 기준은 "로컬 자정"이 아니라 경과 시간(ms)으로 단순화한다.
 
