@@ -113,8 +113,8 @@ function ThreePhase({ focus, showOperator }: Props) {
   const [showLine, setShowLine] = useSyncedState(isFocus(focus, 'line'));
   const [ox, oy] = [120, 140];
   const L = 75;
-  const ph = emph(focus, 'phase');
-  const ln = emph(focus, 'line');
+  const ph = emph(focus, 'phase', 'var(--cc)');
+  const ln = emph(focus, 'line', 'var(--accent)');
   const op = emph(focus, 'operator');
   const [ax, ay] = polar(ox, oy, L, 0);
   const [bx, by] = polar(ox, oy, L, -120);
@@ -132,12 +132,12 @@ function ThreePhase({ focus, showOperator }: Props) {
       }
     >
       <Axis ox={ox} oy={oy} />
-      <Arrow x1={ox} y1={oy} x2={ax} y2={ay} color={ph.color === 'currentColor' ? 'var(--cc)' : ph.color} width={ph.width} label="Va" />
-      <Arrow x1={ox} y1={oy} x2={bx} y2={by} color={ph.color === 'currentColor' ? 'var(--cc)' : ph.color} width={ph.width} label="Vb" />
-      <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color={ph.color === 'currentColor' ? 'var(--cc)' : ph.color} width={ph.width} label="Vc" />
+      <Arrow x1={ox} y1={oy} x2={ax} y2={ay} color={ph.color} width={ph.width} label="Va" />
+      <Arrow x1={ox} y1={oy} x2={bx} y2={by} color={ph.color} width={ph.width} label="Vb" />
+      <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color={ph.color} width={ph.width} label="Vc" />
       {showLine && (
         <>
-          <Arrow x1={bx} y1={by} x2={ax} y2={ay} color={ln.color === 'currentColor' ? 'var(--accent)' : ln.color} width={ln.width} />
+          <Arrow x1={bx} y1={by} x2={ax} y2={ay} color={ln.color} width={ln.width} />
           <text x={(ax + bx) / 2 + 10} y={(ay + by) / 2 + 4} fontSize="12" fill="var(--accent)">√3·Vp ∠30°</text>
         </>
       )}

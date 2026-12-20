@@ -11,5 +11,5 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 export function Visual({ spec, override }: { spec: VisualSpec; override?: Record<string, unknown> }) {
   const C = visualRegistry[spec.type];
   if (!C) return null;
-  return <Boundary><C {...spec.props} {...override} /></Boundary>;
+  return <Boundary key={JSON.stringify([spec, override])}><C {...spec.props} {...override} /></Boundary>;
 }

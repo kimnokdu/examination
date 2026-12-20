@@ -16,9 +16,11 @@ export function arcPath(ox: number, oy: number, r: number, a1: number, a2: numbe
   return `M${x1} ${y1} A${r} ${r} 0 ${Math.abs(d) > 180 ? 1 : 0} ${d < 0 ? 1 : 0} ${x2} ${y2}`;
 }
 
-/** focus 대상이면 강조색·굵은 선, 아니면 기본색 */
-export function emph(focus: string[] | undefined, key: string, base = 'currentColor') {
-  return isFocus(focus, key) ? { color: 'var(--accent)', width: 3.5 } : { color: base, width: 2 };
+/** focus 대상이면 강조색·더 굵은 선, 아니면 주어진 기본 색·굵기 */
+export function emph(focus: string[] | undefined, key: string, base = 'currentColor', baseWidth = 2) {
+  return isFocus(focus, key)
+    ? { color: 'var(--accent)', width: Math.max(3.5, baseWidth + 1.5) }
+    : { color: base, width: baseWidth };
 }
 
 export const f1 = (v: number) => v.toFixed(1);

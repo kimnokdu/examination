@@ -23,3 +23,11 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
     case 'threeFull': return Math.max(...p) - Math.min(...p);
   }
 }
+
+/** 그려진 출력 파형(상전압 최대값 1 기준)의 평균값. 각 방식의 averageDc 관례에 맞는 E를 넣는다. */
+export function plottedAverage(kind: RectifierKind, alphaDeg = 0): number {
+  const single = kind === 'half' || kind === 'full';
+  // 3상 전파는 선간전압 실효값(√3·Vp/√2), 나머지는 상전압 실효값(Vp/√2)
+  const E = kind === 'threeFull' ? Math.sqrt(1.5) : Math.SQRT1_2;
+  return averageDc(kind, E, single ? alphaDeg : 0);
+}

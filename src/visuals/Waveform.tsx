@@ -3,8 +3,8 @@ import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2, rad } from './common/geom';
-import { averageDc, rectifiedSample, type RectifierKind } from './math/rectifier';
-import type { VisualBaseProps } from './types';
+import { averageDc, plottedAverage, rectifiedSample, type RectifierKind } from './math/rectifier';
+import { isFocus, type VisualBaseProps } from './types';
 
 type Props = VisualBaseProps & {
   mode?: 'phase' | 'rectifier' | 'resonance' | string;
@@ -37,7 +37,7 @@ function TimeAxis({ y }: { y: number }) {
       {[0, 1, 2, 3, 4].map((k) => (
         <g key={k}>
           <line x1={xOf(k * Math.PI)} y1={y - 3} x2={xOf(k * Math.PI)} y2={y + 3} stroke="var(--line)" />
-          <text x={xOf(k * Math.PI)} y={y + 15} fontSize="10" textAnchor="middle" fill="var(--muted)">{k === 0 ? '0' : k === 1 ? 'π' : `${k}π`}</text>
+          <text x={xOf(k * Math.PI)} y={y + 15} fontSize="11" textAnchor="middle" fill="var(--muted)">{k === 0 ? '0' : k === 1 ? 'π' : `${k}π`}</text>
         </g>
       ))}
     </g>
@@ -49,8 +49,8 @@ function Phase({ phaseDeg = 30, labels = ['v', 'i'], focus }: Props) {
   const y0 = 100;
   const A = 60;
   const yOf = (v: number) => y0 - A * v;
-  const rms = emph(focus, 'rms');
-  const ph = emph(focus, 'phase');
+  const rms = emph(focus, 'rms', 'var(--muted)', 1.2);
+  const ph = emph(focus, 'phase', 'var(--text)', 1.5);
   const [l1, l2] = labels;
   const pr = rad(phi);
   return (
@@ -62,17 +62,17 @@ function Phase({ phaseDeg = 30, labels = ['v', 'i'], focus }: Props) {
     >
       <TimeAxis y={y0} />
       <line x1={X0} y1={yOf(1)} x2={X0 + W} y2={yOf(1)} stroke="var(--line)" strokeDasharray="5 4" />
-      <text x={X0 + W + 2} y={yOf(1) + 4} fontSize="10" fill="var(--muted)">Vm</text>
-      <line x1={X0} y1={yOf(Math.SQRT1_2)} x2={X0 + W} y2={yOf(Math.SQRT1_2)} stroke={rms.color === 'currentColor' ? 'var(--muted)' : rms.color} strokeWidth={rms.width === 2 ? 1.2 : rms.width} strokeDasharray="5 4" />
-      <text x={X0 + W + 2} y={yOf(Math.SQRT1_2) + 4} fontSize="10" fill={rms.color === 'currentColor' ? 'var(--muted)' : rms.color}>Vm/√2</text>
+      <text x={X0 + W + 2} y={yOf(1) + 4} fontSize="11" fill="var(--muted)">Vm</text>
+      <line x1={X0} y1={yOf(Math.SQRT1_2)} x2={X0 + W} y2={yOf(Math.SQRT1_2)} stroke={rms.color} strokeWidth={rms.width} strokeDasharray="5 4" />
+      <text x={X0 + W + 2} y={yOf(Math.SQRT1_2) + 4} fontSize="11" fill={rms.color}>Vm/√2</text>
       <path d={curve((t) => Math.sin(t), yOf)} fill="none" stroke="var(--cc)" strokeWidth={2.2} />
       <path d={curve((t) => Math.sin(t - pr), yOf)} fill="none" stroke="var(--pw)" strokeWidth={2.2} />
       {phi !== 0 && (
         <g>
-          <line x1={xOf(0)} y1={y0} x2={xOf(0)} y2={y0 + 32} stroke={ph.color === 'currentColor' ? 'var(--muted)' : ph.color} strokeDasharray="3 3" />
-          <line x1={xOf(pr)} y1={y0} x2={xOf(pr)} y2={y0 + 32} stroke={ph.color === 'currentColor' ? 'var(--muted)' : ph.color} strokeDasharray="3 3" />
-          <Arrow x1={xOf(0)} y1={y0 + 28} x2={xOf(pr)} y2={y0 + 28} color={ph.color === 'currentColor' ? 'var(--text)' : ph.color} width={ph.width === 2 ? 1.5 : ph.width} head={6} />
-          <text x={(xOf(0) + xOf(pr)) / 2} y={y0 + 44} fontSize="11" textAnchor="middle" fill={ph.color === 'currentColor' ? 'var(--text)' : ph.color}>{Math.abs(phi)}°</text>
+          <line x1={xOf(0)} y1={y0} x2={xOf(0)} y2={y0 + 32} stroke={ph.color} strokeDasharray="3 3" />
+          <line x1={xOf(pr)} y1={y0} x2={xOf(pr)} y2={y0 + 32} stroke={ph.color} strokeDasharray="3 3" />
+          <Arrow x1={xOf(0)} y1={y0 + 28} x2={xOf(pr)} y2={y0 + 28} color={ph.color} width={ph.width} head={6} />
+          <text x={(xOf(0) + xOf(pr)) / 2} y={y0 + 44} fontSize="11" textAnchor="middle" fill={ph.color}>{Math.abs(phi)}°</text>
         </g>
       )}
       <text x={X0 + 4} y={22} fontSize="12" fill="var(--cc)">{l1}</text>
@@ -103,10 +103,10 @@ function Rectifier({ rectifier = 'full', alphaDeg = 0, focus }: Props) {
   const y0 = 100;
   const A = 50;
   const yOf = (v: number) => y0 - A * v;
-  const out = emph(focus, 'output', 'var(--accent)');
-  const avg = emph(focus, 'average', 'var(--bad)');
+  const out = emph(focus, 'output', 'var(--accent)', 2.8);
+  const avg = emph(focus, 'average', 'var(--bad)', 1.6);
   const outFn = (t: number) => rectifiedSample(kind, t, a);
-  const avgVal = averageDc(kind, Math.SQRT1_2, a); // Vm=1 기준 (E = Vm/√2)
+  const avgVal = plottedAverage(kind, a); // Vm=1 기준, 그려진 파형의 평균
   const inputs = single ? [(t: number) => Math.sin(t)] : [0, -2 * Math.PI / 3, 2 * Math.PI / 3].map((s) => (t: number) => Math.sin(t + s));
   const area = `${curve(outFn, yOf)}L${xOf(END)} ${y0} L${xOf(0)} ${y0} Z`;
   return (
@@ -130,8 +130,8 @@ function Rectifier({ rectifier = 'full', alphaDeg = 0, focus }: Props) {
         <path key={i} d={curve(fn, yOf)} fill="none" stroke="var(--muted)" strokeWidth={1.2} opacity={0.6} />
       ))}
       <path d={area} fill={out.color} fillOpacity={0.18} stroke="none" />
-      <path d={curve(outFn, yOf)} fill="none" stroke={out.color} strokeWidth={out.width === 2 ? 2.8 : out.width} />
-      <line x1={X0} y1={yOf(avgVal)} x2={X0 + W} y2={yOf(avgVal)} stroke={avg.color} strokeWidth={avg.width === 2 ? 1.6 : avg.width} strokeDasharray="6 4" />
+      <path d={curve(outFn, yOf)} fill="none" stroke={out.color} strokeWidth={out.width} />
+      <line x1={X0} y1={yOf(avgVal)} x2={X0 + W} y2={yOf(avgVal)} stroke={avg.color} strokeWidth={avg.width} strokeDasharray="6 4" />
       <text x={X0 + W + 2} y={yOf(avgVal) + 4} fontSize="11" fill={avg.color}>Ed</text>
       <text x={X0 + 4} y={20} fontSize="12" fill={out.color}>출력 {KINDS.find((k) => k.id === kind)?.label}</text>
     </Figure>
@@ -150,8 +150,8 @@ function Resonance({ q = 5, focus }: Props) {
     const x = 0.02 + (i / n) * 1.98;
     d += `${i === 0 ? 'M' : 'L'}${xOf2(x).toFixed(1)} ${yOf(amp(x)).toFixed(1)} `;
   }
-  const f0 = emph(focus, 'f0', 'var(--muted)');
-  const bw = emph(focus, 'bandwidth', 'var(--bad)');
+  const f0 = emph(focus, 'f0', 'var(--muted)', 1.2);
+  const bw = emph(focus, 'bandwidth', 'var(--bad)', 3);
   const s = Math.sqrt(1 / (Q * Q) + 4);
   const xl = (-1 / Q + s) / 2;
   const xh = (1 / Q + s) / 2;
@@ -166,16 +166,16 @@ function Resonance({ q = 5, focus }: Props) {
       <line x1={px0} y1={yb} x2={px1} y2={yb} stroke="var(--line)" strokeWidth={1.2} />
       <line x1={px0} y1={yb} x2={px0} y2={yOf(1.05)} stroke="var(--line)" strokeWidth={1.2} />
       {[0, 0.5, 1, 1.5, 2].map((x) => (
-        <text key={x} x={xOf2(x)} y={yb + 14} fontSize="10" textAnchor="middle" fill="var(--muted)">{x}</text>
+        <text key={x} x={xOf2(x)} y={yb + 14} fontSize="11" textAnchor="middle" fill="var(--muted)">{x}</text>
       ))}
-      <text x={px1} y={yb + 28} fontSize="10" textAnchor="end" fill="var(--muted)">f/f₀</text>
-      <text x={px0 + 4} y={yOf(1.05) + 8} fontSize="10" fill="var(--muted)">I/Imax</text>
-      <line x1={xOf2(1)} y1={yb} x2={xOf2(1)} y2={yOf(1)} stroke={f0.color} strokeWidth={f0.width === 2 ? 1.2 : f0.width} strokeDasharray="4 3" />
-      <text x={xOf2(1)} y={yb + 28} fontSize="11" textAnchor="middle" fill={f0.color === 'var(--muted)' ? 'currentColor' : f0.color}>f₀</text>
+      <text x={px1} y={yb + 28} fontSize="11" textAnchor="end" fill="var(--muted)">f/f₀</text>
+      <text x={px0 + 4} y={yOf(1.05) + 8} fontSize="11" fill="var(--muted)">I/Imax</text>
+      <line x1={xOf2(1)} y1={yb} x2={xOf2(1)} y2={yOf(1)} stroke={f0.color} strokeWidth={f0.width} strokeDasharray="4 3" />
+      <text x={xOf2(1)} y={yb + 28} fontSize="11" textAnchor="middle" fill={isFocus(focus, 'f0') ? f0.color : 'currentColor'}>f₀</text>
       <line x1={px0} y1={yh} x2={px1} y2={yh} stroke="var(--line)" strokeDasharray="4 3" />
-      <text x={px0 + 4} y={yh - 4} fontSize="10" fill="var(--muted)">0.707</text>
+      <text x={px0 + 4} y={yh - 4} fontSize="11" fill="var(--muted)">0.707</text>
       <path d={d} fill="none" stroke="var(--cc)" strokeWidth={2.4} />
-      <line x1={xOf2(xl)} y1={yh} x2={xOf2(xh)} y2={yh} stroke={bw.color} strokeWidth={bw.width === 2 ? 3 : bw.width + 1} />
+      <line x1={xOf2(xl)} y1={yh} x2={xOf2(xh)} y2={yh} stroke={bw.color} strokeWidth={bw.width} />
       <text x={xOf2(xh) + 12} y={yh - 8} fontSize="12" fill={bw.color}>Δf = f₀/Q</text>
     </Figure>
   );

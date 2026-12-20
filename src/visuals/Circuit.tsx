@@ -19,10 +19,10 @@ function Part({ id, focus, x, y, rot = 0, children, label, lx, ly, anchor = 'mid
   id: string; focus?: string[]; x: number; y: number; rot?: number; children: ReactNode;
   label?: string; lx?: number; ly?: number; anchor?: 'start' | 'middle' | 'end';
 }) {
-  const e = emph(focus, id);
+  const e = emph(focus, id, 'currentColor', 1.8);
   return (
     <g>
-      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke={e.color} strokeWidth={e.width === 2 ? 1.8 : e.width}>
+      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke={e.color} strokeWidth={e.width}>
         {children}
       </g>
       {label && <text x={lx} y={ly} textAnchor={anchor} fill={e.color} stroke="none" fontSize="12">{label}</text>}
@@ -59,9 +59,9 @@ function Capacitor({ len = 50, ...p }: SymProps) {
 }
 
 function Source({ id, focus, x, y, kind = 'ac' }: { id: string; focus?: string[]; x: number; y: number; kind?: 'ac' | 'dc' }) {
-  const e = emph(focus, id);
+  const e = emph(focus, id, 'currentColor', 1.8);
   return (
-    <g stroke={e.color} strokeWidth={e.width === 2 ? 1.8 : e.width} fill="none">
+    <g stroke={e.color} strokeWidth={e.width} fill="none">
       <circle cx={x} cy={y} r={14} />
       <text x={x} y={y + 5} textAnchor="middle" fontSize="15" fill={e.color} stroke="none">{kind === 'ac' ? '~' : '+'}</text>
     </g>
@@ -178,7 +178,7 @@ function WyeDelta({ focus }: Props) {
 }
 
 function DcShunt({ focus }: Props) {
-  const arm = emph(focus, 'armature');
+  const arm = emph(focus, 'armature', 'currentColor', 1.8);
   return (
     <Figure viewBox={VIEW} title="직류 분권전동기" caption="I = Ia + If, 역기전력 Ea = V − Ia·Ra">
       <Wire pts={[[30, 40], [260, 40]]} />
@@ -192,7 +192,7 @@ function DcShunt({ focus }: Props) {
       <Arrow x1={30} y1={160} x2={30} y2={44} color="var(--cc)" width={1.8} />
       <Txt x={22} y={104} anchor="end">V</Txt>
       <Resistor id="Ra" focus={focus} x={150} y={55} rot={90} len={40} label="Ra" lx={136} ly={80} anchor="end" />
-      <g stroke={arm.color} strokeWidth={arm.width === 2 ? 1.8 : arm.width} fill="none">
+      <g stroke={arm.color} strokeWidth={arm.width} fill="none">
         <circle cx={150} cy={118} r={18} />
         <text x={150} y={123} textAnchor="middle" fontSize="14" fill={arm.color} stroke="none">A</text>
       </g>
@@ -208,7 +208,7 @@ function DcShunt({ focus }: Props) {
 }
 
 function RlStep({ focus }: Props) {
-  const sw = emph(focus, 'switch');
+  const sw = emph(focus, 'switch', 'currentColor', 1.8);
   return (
     <Figure viewBox={VIEW} title="RL 직렬회로" caption="i(t) = (E/R)(1 − e^(−t/τ)), 시정수 τ = L/R">
       <Wire pts={[[40, 86], [40, 40], [80, 40]]} />
@@ -217,7 +217,7 @@ function RlStep({ focus }: Props) {
       <Wire pts={[[320, 130], [320, 160], [40, 160], [40, 114]]} />
       <Source id="source" focus={focus} x={40} y={100} kind="dc" />
       <Txt x={22} y={104} anchor="end">E</Txt>
-      <g fill="none" stroke={sw.color} strokeWidth={sw.width === 2 ? 1.8 : sw.width}>
+      <g fill="none" stroke={sw.color} strokeWidth={sw.width}>
         <path d="M80 40 L118 22" />
         <circle cx={80} cy={40} r={2.5} />
         <circle cx={120} cy={40} r={2.5} />
