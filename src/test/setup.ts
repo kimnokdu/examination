@@ -6,6 +6,6 @@ import { emptyProgress } from '../lib/progress';
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
   progressStore.setState({ progress: emptyProgress(), syncStatus: 'local' });
+  localStorage.clear();
 });

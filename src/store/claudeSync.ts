@@ -33,11 +33,11 @@ export function startClaudeSync(
   async function flush(ref: DocRefLike): Promise<void> {
     if (stopped || remote === null) return;
     if (writing) { pending = true; return; }
-    const merged = mergeProgress(store.getState().progress, remote);
-    if (sameProgress(merged, remote) || isProgressEmpty(merged)) return;
     writing = true;
-    setStatus('syncing');
     try {
+      const merged = mergeProgress(store.getState().progress, remote);
+      if (sameProgress(merged, remote) || isProgressEmpty(merged)) return;
+      setStatus('syncing');
       await ref.set(plain(merged));
       remote = merged;
       setStatus('synced');
@@ -60,7 +60,14 @@ export function startClaudeSync(
         (snap) => {
           try {
             if (snap.metadata?.fromCache) return;
-            const incoming = (snap.exists ? parseProgress(snap.data()) : null) ?? emptyProgress();
+            let incoming: Progress;
+            if (snap.exists) {
+              const parsed = parseProgress(snap.data());
+              if (!parsed) { clearTimeout(giveUp); setStatus('local'); return; }
+              incoming = parsed;
+            } else {
+              incoming = emptyProgress();
+            }
             const local = store.getState().progress;
             const merged = mergeProgress(local, incoming);
             remote = incoming;

@@ -120,4 +120,20 @@ describe('startClaudeSync', () => {
     expect(s.getState().syncStatus).toBe('local');
     expect(s.getState().progress).toBe(before);
   });
+
+  it('원격 문서가 손상되어 읽을 수 없으면 덮어쓰지 않고 local', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 10 });
+    s.getState().answer('q', true);
+    startClaudeSync(s, { claude: claudeWith(f.db), debounceMs: 2000 });
+    await flush();
+    f.emit({ ...emptyProgress(1), records: { bad: { attempts: 'x', lastAt: 1 } } });
+    expect(s.getState().syncStatus).toBe('local');
+    const before = s.getState().progress;
+    s.getState().answer('z', true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(f.writes).toHaveLength(0);
+    expect(Object.keys(s.getState().progress.records).sort()).toEqual(['q', 'z']);
+    expect(before.records.q).toBeDefined();
+  });
 });
