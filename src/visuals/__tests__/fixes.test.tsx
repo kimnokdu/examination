@@ -30,7 +30,8 @@ describe('Bode 1차 눈금', () => {
 });
 
 describe('Visual 오류 경계', () => {
-  afterEach(() => { delete visualRegistry.electricField; });
+  const original = visualRegistry.electricField;
+  afterEach(() => { visualRegistry.electricField = original; });
   it('예외가 나면 한국어 대체 문구, props가 바뀌면 복구', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     visualRegistry.electricField = ({ boom }: { boom?: boolean }) => {

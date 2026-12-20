@@ -13,11 +13,19 @@ export const SMOKE_CASES: VisualSpec[] = [
   { type: 'bode', props: { model: 'type1third', K: 1 } },
   { type: 'bode', props: { model: 'type1third', K: 5 } },
   { type: 'bode', props: { model: 'firstOrder', K: 1, T: 0.1 } },
+  ...['pointCharges', 'parallelPlate', 'image', 'unknown'].map((mode) => ({ type: 'electricField' as const, props: { mode } })),
+  ...['wire', 'solenoid', 'parallelWires', 'movingConductor', 'unknown'].map((mode) => ({ type: 'magneticField' as const, props: { mode } })),
+  { type: 'torqueSlip', props: { r2: 0.6 } },
+  ...['pi', 'ferranti', 'fault', 'unknown'].map((mode) => ({ type: 'transmissionLine' as const, props: { mode } })),
+  { type: 'transmissionLine', props: { mode: 'fault', items: [] } },
+  { type: 'transmissionLine', props: { mode: 'fault', items: [{ label: '선로', pz: 0 }] } },
+  ...['TN-S', 'TN-C', 'TN-C-S', 'TT', 'IT', 'unknown'].map((system) => ({ type: 'grounding' as const, props: { system, showDepth: true } })),
+  ...['overhead', 'special', 'underground', 'unknown'].map((mode) => ({ type: 'clearance' as const, props: { mode } })),
 ];
 
 describe('도해 스모크', () => {
   it.each(SMOKE_CASES.map((s) => [JSON.stringify(s), s] as const))('%s', (_, spec) => {
-    const { container } = render(<Visual spec={spec} override={{ focus: ['V', 'R', 'output', 'overshoot', 'gm'] }} />);
+    const { container } = render(<Visual spec={spec} override={{ focus: ['V', 'R', 'output', 'overshoot', 'gm', 'lines', 'equip', 'force', 'plates', 'image', 'field', 'r', 'emf', 'tmax', 'start', 'operating', 'shift', 'Z', 'Y', 'Vs', 'Vr', 'charging', 'pz', 'fault', 'N', 'PE', 'PEN', 'sourceEarth', 'localEarth', 'exposed', 'depth', 'road', 'rail', 'bridge', 'other', 'height', 'direct', 'duct'] }} />);
     expect(container.querySelector('svg')).not.toBeNull();
     expect(container.textContent).not.toMatch(/NaN|Infinity|undefined/);
   });

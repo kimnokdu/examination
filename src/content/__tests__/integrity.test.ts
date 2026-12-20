@@ -3,6 +3,7 @@ import { allConcepts, allQuestions, getConcept, questionsByConcept, subjects } f
 import { extractMath } from '../../components/richText';
 import { renderTex } from '../../components/Tex';
 import type { Concept, Question } from '../types';
+import { visualRegistry } from '../../visuals/registry';
 
 function texOfConcept(c: Concept) {
   const inline = [...c.summary, ...c.points, ...c.traps, ...(c.tables ?? []).flatMap((t) => [...t.headers, ...t.rows.flat()])]
@@ -17,6 +18,11 @@ describe('콘텐츠 무결성', () => {
   it('ID가 고유하다', () => {
     const ids = [...allConcepts.map((c) => c.id), ...allQuestions.map((q) => q.id)];
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('도해 타입이 등록되어 있다', () => {
+    const specs = [...allConcepts.map((c) => [c.id, c.visual] as const), ...allQuestions.map((q) => [q.id, q.visual] as const)];
+    for (const [id, v] of specs) if (v) expect(visualRegistry[v.type], `${id}: ${v.type}`).toBeDefined();
   });
 
   it('과목 ID가 유효하다', () => {
