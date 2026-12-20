@@ -33,6 +33,12 @@ describe('홈', () => {
     expect(screen.getByRole('link', { name: /이어서 학습/ })).toHaveAttribute('href', '/concepts/em-gauss');
   });
 
+  it('잘못된 시험일이 저장돼 있어도 NaN 없이 미설정 안내', () => {
+    const { container } = renderApp('/', { examDate: 'abc' });
+    expect(screen.getByText('시험일을 설정하면 D-day를 보여드려요')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/NaN|Infinity|undefined/);
+  });
+
   it('data-theme=dark 속성이 있어도 렌더링에 문제 없음', () => {
     document.documentElement.dataset.theme = 'dark';
     try {

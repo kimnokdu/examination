@@ -4,7 +4,7 @@
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #1d2330; --muted: #5b6577;
   --line: #d9dee7; --accent: #1d2bd8; --ok: #2f9e44; --bad: #e03131; --warn: #f08c00;
   --em: #7048e8; --pw: #e8590c; --mc: #2f9e44; --cc: #0b7285; --kec: #c2255c;
-  --wire-brown: #a9744f; --wire-gray: #868e96;
+  --on-accent: #fff; --wire-brown: #a9744f; --wire-gray: #868e96;
   --radius: 14px; --tabbar-h: 60px;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   color: var(--text); background: var(--bg);
@@ -13,15 +13,13 @@
 :root[data-theme=dark] { color-scheme: dark; }
 :root[data-theme=dark] {
   --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
-  --accent: #8f9bff; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+  --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
 }
-:root[data-theme=dark] .btn.primary { color: #0d0e18; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
     --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
-    --accent: #8f9bff; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+    --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
   }
-  :root:not([data-theme=light]) .btn.primary { color: #0d0e18; }
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip; font-size: 16px; line-height: 1.55; }
@@ -39,7 +37,7 @@ input, select, textarea, button { font-size: 16px; }
 .page h1 { font-size: 1.35rem; margin: 4px 0 12px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-decoration: none; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn:disabled { opacity: .45; cursor: default; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; color: var(--muted); text-decoration: none; }
@@ -57,7 +55,7 @@ input, select, textarea, button { font-size: 16px; }
 .viz-caption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
 .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .seg button { min-height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
-.seg button[aria-pressed='true'] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seg button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* Task 7: 홈·과목·개념 */
 .stars { color: var(--warn); letter-spacing: 1px; }

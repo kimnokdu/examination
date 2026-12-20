@@ -10,7 +10,7 @@ import { progressStore, useProgress } from '../../store/progressStore';
 export default function HomePage() {
   const progress = useProgress((s) => s.progress);
   const { records, examDate, lastConceptId } = progress;
-  const now = Date.now();
+  const dday = examDate ? daysUntil(examDate, Date.now()) : null;
 
   const due = useMemo(() => dueQuestionIds(records, Date.now()).filter((id) => getQuestion(id)), [records]);
   const perSubject = useMemo(
@@ -25,9 +25,9 @@ export default function HomePage() {
       <h1>홈</h1>
 
       <div className="card dday-card">
-        {examDate ? (
+        {examDate && dday !== null ? (
           <>
-            <div className="dday">{formatDday(daysUntil(examDate, now))}</div>
+            <div className="dday">{formatDday(dday)}</div>
             <div className="muted">시험일 {examDate}</div>
           </>
         ) : (

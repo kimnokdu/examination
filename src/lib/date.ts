@@ -2,9 +2,13 @@ import { DAY } from './progress';
 
 const midnight = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 
-export function daysUntil(dateStr: string, now: number): number {
+/** 형식이 잘못된 날짜는 null(미설정)로 취급한다. */
+export function daysUntil(dateStr: string, now: number): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
   const [y, m, d] = dateStr.split('-').map(Number);
-  return Math.round((new Date(y, m - 1, d).getTime() - midnight(now)) / DAY);
+  const t = new Date(y, m - 1, d);
+  if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return null;
+  return Math.round((t.getTime() - midnight(now)) / DAY);
 }
 export function formatDday(n: number): string {
   return n > 0 ? `D-${n}` : n === 0 ? 'D-DAY' : `D+${-n}`;

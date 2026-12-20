@@ -67,7 +67,11 @@ export default function ConceptPage() {
       {concept.ref && <p className="muted small">근거: {concept.ref}</p>}
 
       <div className="sticky-cta">
-        <Link className="btn primary" to={'/quiz/run?src=concept&id=' + concept.id}>이 개념 문제 풀기 ({n}문항)</Link>
+        {n > 0 ? (
+          <Link className="btn primary" to={'/quiz/run?src=concept&id=' + concept.id}>이 개념 문제 풀기 ({n}문항)</Link>
+        ) : (
+          <p className="muted">이 개념의 문제는 준비 중이에요</p>
+        )}
       </div>
     </section>
   );

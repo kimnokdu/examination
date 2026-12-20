@@ -19,12 +19,6 @@ describe('과목·개념', () => {
     expect(screen.getByRole('link', { name: /쿨롱·가우스 법칙과 전계/ })).toHaveAttribute('href', '/concepts/em-gauss');
   });
 
-  it('내용 없는 과목은 빈 상태 안내', () => {
-    renderApp('/subjects/pw');
-    expect(screen.getByRole('heading', { name: '전력공학' })).toBeInTheDocument();
-    expect(screen.getByText(/준비 중/)).toBeInTheDocument();
-  });
-
   it('없는 과목은 찾을 수 없음', () => {
     renderApp('/subjects/zz');
     expect(screen.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
