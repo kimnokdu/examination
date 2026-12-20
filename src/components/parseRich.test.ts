@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRich, extractMath } from './richText';
+import { parseRich, extractMath } from './parseRich';
 
 describe('parseRich', () => {
   it('텍스트·인라인·블록 수식·굵게를 나눈다', () => {

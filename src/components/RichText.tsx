@@ -1,5 +1,5 @@
 import { Fragment, useMemo, type ElementType } from 'react';
-import { parseRich } from './richText';
+import { parseRich } from './parseRich';
 import { Tex } from './Tex';
 
 export function RichText({ text, as: Tag = 'span' }: { text: string; as?: ElementType }) {

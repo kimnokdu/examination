@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { screen, fireEvent } from '@testing-library/react';
+import { renderApp } from '../../test/renderApp';
+import { progressStore } from '../../store/progressStore';
+import { allQuestions } from '../../content';
+
+describe('홈', () => {
+  it('첫 실행: 빈 상태 안내, NaN 없음, 시험일 설정 유도', () => {
+    const { container } = renderApp('/');
+    expect(screen.getByText(/아직 푼 문제가 없어요/)).toBeInTheDocument();
+    expect(screen.getByLabelText('시험일')).toBeInTheDocument();
+    expect(screen.getByText('오늘 복습할 문제가 없어요')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/NaN|Infinity|undefined/);
+  });
+
+  it('시험일을 입력하면 D-day가 보인다', () => {
+    renderApp('/');
+    fireEvent.change(screen.getByLabelText('시험일'), { target: { value: '2099-01-01' } });
+    expect(progressStore.getState().progress.examDate).toBe('2099-01-01');
+    expect(screen.getByText(/^D-\d+$/)).toBeInTheDocument();
+  });
+
+  it('복습할 문제 수와 과목별 정답률', () => {
+    const q = allQuestions[0];
+    renderApp('/', { records: { [q.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: 0 } } } });
+    expect(screen.getByText('오늘 복습할 문제 1개')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '복습 시작' })).toHaveAttribute('href', '/quiz/run?src=review');
+    expect(screen.getAllByText('0%').length).toBeGreaterThan(0);
+  });
+
+  it('이어서 학습 링크', () => {
+    renderApp('/', { lastConceptId: 'em-gauss', lastConceptAt: 1 });
+    expect(screen.getByRole('link', { name: /이어서 학습/ })).toHaveAttribute('href', '/concepts/em-gauss');
+  });
+
+  it('data-theme=dark 속성이 있어도 렌더링에 문제 없음', () => {
+    document.documentElement.dataset.theme = 'dark';
+    try {
+      expect(() => renderApp('/')).not.toThrow();
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { allConcepts, allQuestions, getConcept, questionsByConcept, subjects } from '../index';
-import { extractMath } from '../../components/richText';
+import { extractMath } from '../../components/parseRich';
 import { renderTex } from '../../components/Tex';
 import type { Concept, Question } from '../types';
 import { visualRegistry } from '../../visuals/registry';

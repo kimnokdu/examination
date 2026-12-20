@@ -1,1 +1,74 @@
-export default function ConceptPage() { return <section className="page"><h1>개념</h1></section>; }
+import { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { RichText } from '../../components/RichText';
+import Stars from '../../components/Stars';
+import SubjectBadge from '../../components/SubjectBadge';
+import { Tex } from '../../components/Tex';
+import { getConcept, questionsByConcept } from '../../content';
+import { progressStore } from '../../store/progressStore';
+import { Visual } from '../../visuals/Visual';
+import NotFound from '../NotFound';
+
+export default function ConceptPage() {
+  const { conceptId = '' } = useParams();
+  const concept = getConcept(conceptId);
+  const found = !!concept;
+
+  useEffect(() => {
+    if (found) progressStore.getState().setLastConcept(conceptId);
+  }, [conceptId, found]);
+
+  if (!concept) return <NotFound />;
+  const n = questionsByConcept(concept.id).length;
+
+  return (
+    <section className="page concept">
+      <div className="concept-meta">
+        <SubjectBadge subject={concept.subject} />
+        <span className="muted">{concept.unit}</span>
+        <Stars n={concept.frequency} />
+      </div>
+      <h1>{concept.title}</h1>
+
+      <ul className="summary">
+        {concept.summary.map((line, i) => <li key={i}><RichText text={line} /></li>)}
+      </ul>
+
+      {concept.formulas.length > 0 && (
+        <div className="formulas">
+          {concept.formulas.map((f, i) => (
+            <div className="formula" key={i}>
+              <span className="formula-label">{f.label}</span>
+              <Tex tex={f.tex} display />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {concept.visual && <Visual spec={concept.visual} />}
+
+      {concept.tables?.map((t, i) => (
+        <div className="table-wrap" key={i}>
+          <table>
+            <caption>{t.title}</caption>
+            <thead><tr>{t.headers.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
+            <tbody>
+              {t.rows.map((r, j) => <tr key={j}>{r.map((cell, k) => <td key={k}><RichText text={cell} /></td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      ))}
+
+      <h2>🎯 시험 포인트</h2>
+      <ul>{concept.points.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
+      <h2>⚠️ 함정</h2>
+      <ul>{concept.traps.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
+
+      {concept.ref && <p className="muted small">근거: {concept.ref}</p>}
+
+      <div className="sticky-cta">
+        <Link className="btn primary" to={'/quiz/run?src=concept&id=' + concept.id}>이 개념 문제 풀기 ({n}문항)</Link>
+      </div>
+    </section>
+  );
+}
