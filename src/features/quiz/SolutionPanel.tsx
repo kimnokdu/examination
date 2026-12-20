@@ -37,7 +37,7 @@ export default function SolutionPanel({ question }: { question: Question; chosen
       <div className="row">
         {question.conceptIds.map((id) => {
           const c = getConcept(id);
-          return c ? <Link key={id} to={'/concepts/' + id}>관련 개념: {c.title}</Link> : null;
+          return c ? <Link key={id} className="btn" to={'/concepts/' + id}>관련 개념: {c.title}</Link> : null;
         })}
         <button
           type="button"

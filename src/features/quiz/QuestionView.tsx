@@ -30,6 +30,8 @@ export default function QuestionView({ question, selected, checked, onSelect, nu
             <button key={i} type="button" className={cls} aria-pressed={selected === i} disabled={checked} onClick={() => onSelect(i)}>
               <span>{MARKS[i]}</span>
               <RichText text={c} />
+              {checked && i === question.answer && <small className="choice-mark">✓ 정답</small>}
+              {checked && i === selected && i !== question.answer && <small className="choice-mark">✗ 오답</small>}
             </button>
           );
         })}

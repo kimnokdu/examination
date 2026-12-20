@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
 import { progressStore } from '../../store/progressStore';
 import { buildQuestionList } from './buildQuestionList';
@@ -8,7 +8,13 @@ import SolutionPanel from './SolutionPanel';
 
 const MARKS = ['①', '②', '③', '④'];
 
+/** 쿼리가 바뀌면(예: 다시 풀기) 세션을 새로 시작하도록 key 로 분리한다. */
 export default function QuizRunPage() {
+  const { search } = useLocation();
+  return <QuizRun key={search} />;
+}
+
+function QuizRun() {
   const [params] = useSearchParams();
   // 세션 시작 시 한 번만 구성한다(복습 중 졸업해도 목록·순서 유지).
   const [list] = useState(() =>
@@ -45,7 +51,7 @@ export default function QuizRunPage() {
               {missed.map((q) => (
                 <li key={q.id} className="row">
                   <RichText text={q.stem.split('\n')[0]} />
-                  <Link to={'/quiz/run?src=question&id=' + q.id}>다시 풀기</Link>
+                  <Link className="btn" to={'/quiz/run?src=question&id=' + q.id}>다시 풀기</Link>
                 </li>
               ))}
             </ul>
@@ -95,11 +101,11 @@ export default function QuizRunPage() {
       )}
       <div className="sticky-cta">
         {!checked ? (
-          <button type="button" className="btn primary" disabled={selected === null} onClick={check}>확인</button>
+          <button key="check" type="button" className="btn primary" disabled={selected === null} onClick={check}>확인</button>
         ) : isLast ? (
-          <button type="button" className="btn primary" onClick={() => setFinished(true)}>결과 보기</button>
+          <button key="finish" type="button" className="btn primary" onClick={() => setFinished(true)}>결과 보기</button>
         ) : (
-          <button type="button" className="btn primary" onClick={next}>다음 문제</button>
+          <button key="next" type="button" className="btn primary" onClick={next}>다음 문제</button>
         )}
       </div>
     </section>

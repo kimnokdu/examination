@@ -61,11 +61,14 @@ describe('문제 풀이', () => {
       },
     });
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    const firstStem = document.querySelector('.question > p')?.textContent;
     await userEvent.click(choiceButtons()[a.answer]);
     await userEvent.click(screen.getByRole('button', { name: '확인' }));
     expect(progressStore.getState().progress.records[a.id].review).toBeUndefined();
     await userEvent.click(screen.getByRole('button', { name: '다음 문제' }));
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    // 두 번째 문제는 첫 문제와 다른 본문이어야 한다(복습 대상 b)
+    expect(document.querySelector('.question > p')?.textContent).not.toBe(firstStem);
   });
 
   it('풀 문제가 없으면 안내', () => {
