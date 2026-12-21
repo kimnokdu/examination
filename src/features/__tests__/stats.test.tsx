@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderApp } from '../../test/renderApp';
-import { allQuestions } from '../../content';
+import { allQuestions, unitOfQuestion } from '../../content';
 
 describe('통계', () => {
   it('빈 상태: 안내, NaN 없음', () => {
@@ -13,7 +13,9 @@ describe('통계', () => {
   });
 
   it('정답률·취약 단원·모의고사 기록', () => {
-    const [q1, q2] = allQuestions;
+    const byUnit = new Map<string, typeof allQuestions>();
+    for (const q of allQuestions) byUnit.set(q.subject + '/' + unitOfQuestion(q), [...(byUnit.get(q.subject + '/' + unitOfQuestion(q)) ?? []), q]);
+    const [q1, q2] = [...byUnit.values()].find((g) => g.length >= 2)!;
     renderApp('/stats', {
       records: {
         [q1.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0 },
@@ -24,7 +26,31 @@ describe('통계', () => {
     });
     expect(screen.getByText(`푼 문제 2 / ${allQuestions.length}`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '취약 단원 Top 3' })).toBeInTheDocument();
+    expect(screen.getByText(`${unitOfQuestion(q1)} · 0% (0/2)`)).toBeInTheDocument();
+    expect(screen.queryByText('2문제 이상 푼 단원이 생기면 취약 단원을 보여드려요')).toBeNull();
     expect(screen.getByText(/72\.5점/)).toBeInTheDocument();
     expect(screen.getByText('합격')).toBeInTheDocument();
+  });
+
+  it('모의고사 기록: 과목별 점수·과락 표시, 최신순, 1분 미만', () => {
+    const { container } = renderApp('/stats', {
+      mockHistory: [
+        { id: 'old', at: new Date(2026, 10, 1).getTime(), perSubject: [], average: 50, passed: false, durationSec: 600 },
+        {
+          id: 'new', at: new Date(2026, 11, 1).getTime(), average: 55.5, passed: false, durationSec: 30,
+          perSubject: [
+            { subject: 'em', correct: 1, total: 5, score: 20 },
+            { subject: 'pw', correct: 4, total: 5, score: 80 },
+          ],
+        },
+      ],
+    });
+    expect(screen.getByText('20.0점')).toBeInTheDocument();
+    expect(screen.getByText('80.0점')).toBeInTheDocument();
+    expect(screen.getAllByText('과락')).toHaveLength(1);
+    expect(screen.getByText(/1분 미만/)).toBeInTheDocument();
+    const t = container.textContent!;
+    expect(t.indexOf('2026.12.01')).toBeGreaterThan(-1);
+    expect(t.indexOf('2026.12.01')).toBeLessThan(t.indexOf('2026.11.01'));
   });
 });

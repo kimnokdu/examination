@@ -43,4 +43,16 @@ describe('오답노트', () => {
     expect(screen.getByText('북마크한 문제가 없어요')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '모두 풀기' })).toBeNull();
   });
+
+  it('복습 탭: 기한 라벨과 단계 칩', () => {
+    renderApp('/review', {
+      records: {
+        [a.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: now - 1 } },
+        [b.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 1, dueAt: now - 1 } },
+      },
+    });
+    expect(screen.getAllByText('오늘 복습')).toHaveLength(2); // 항목 기한 라벨 (탭 버튼 이름은 개수 포함)
+    expect(screen.getByText('1일 복습')).toBeInTheDocument();
+    expect(screen.getByText('3일 복습')).toBeInTheDocument();
+  });
 });

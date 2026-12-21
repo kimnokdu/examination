@@ -57,7 +57,7 @@ export default function HomePage() {
 
       {lastConcept && (
         <div className="card">
-          <Link to={'/concepts/' + lastConcept.id}>이어서 학습: {lastConcept.title}</Link>
+          <Link className="continue-link" to={'/concepts/' + lastConcept.id}>이어서 학습: {lastConcept.title}</Link>
         </div>
       )}
 

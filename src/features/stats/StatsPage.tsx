@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import AccuracyBar from '../../components/AccuracyBar';
 import SubjectBadge from '../../components/SubjectBadge';
-import { allConcepts, allQuestions, subjects } from '../../content';
+import { allConcepts, allQuestions, getSubject, subjects } from '../../content';
+import { failedSubjects } from '../../lib/mockExam';
 import { accuracyFor, progressRatio, subjectAccuracy, unitAccuracies, weakUnits } from '../../lib/stats';
 import { useProgress } from '../../store/progressStore';
 
@@ -53,7 +54,7 @@ export default function StatsPage() {
             {weak.map((u) => (
               <li className="row" key={u.subject + u.unit}>
                 <SubjectBadge subject={u.subject} />
-                <span>{u.unit} · {Math.round(u.acc.rate! * 100)}% ({u.acc.correct}/{u.acc.attempted})</span>
+                <span>{u.unit} · {u.acc.rate === null ? '—' : Math.round(u.acc.rate * 100) + '%'} ({u.acc.correct}/{u.acc.attempted})</span>
                 <Link className="btn" to={`/quiz/run?src=unit&subject=${u.subject}&unit=${encodeURIComponent(u.unit)}`}>연습</Link>
               </li>
             ))}
@@ -86,14 +87,29 @@ export default function StatsPage() {
           <p className="muted">아직 모의고사 기록이 없어요</p>
         ) : (
           <ul className="plain-list">
-            {history.map((m) => (
-              <li className="row" key={m.id}>
-                <span>{formatDate(m.at)}</span>
-                <span>· 평균 {m.average}점</span>
-                <strong className={m.passed ? 'pass-text' : 'fail-text'}>{m.passed ? '합격' : '불합격'}</strong>
-                <span className="muted">· {Math.round(m.durationSec / 60)}분</span>
-              </li>
-            ))}
+            {history.map((m) => {
+              const failed = failedSubjects(m);
+              return (
+                <li className="mock-row" key={m.id}>
+                  <div className="row">
+                    <span>{formatDate(m.at)}</span>
+                    <span>· 평균 {m.average}점</span>
+                    <strong className={m.passed ? 'pass-text' : 'fail-text'}>{m.passed ? '합격' : '불합격'}</strong>
+                    <span className="muted">· {m.durationSec < 60 ? '1분 미만' : `${Math.round(m.durationSec / 60)}분`}</span>
+                  </div>
+                  {m.perSubject.length > 0 && (
+                    <div className="row small mock-subjects">
+                      {m.perSubject.map((p) => (
+                        <span key={p.subject} className="mock-subject">
+                          {getSubject(p.subject)?.short ?? p.subject} <span>{p.score.toFixed(1)}점</span>
+                          {failed.includes(p.subject) && <span className="badge-bad">과락</span>}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

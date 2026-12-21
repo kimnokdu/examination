@@ -5,7 +5,7 @@
   --line: #d9dee7; --accent: #1d2bd8; --ok: #2f9e44; --bad: #e03131; --warn: #f08c00;
   --em: #7048e8; --pw: #e8590c; --mc: #2f9e44; --cc: #0b7285; --kec: #c2255c;
   --on-accent: #fff; --wire-brown: #a9744f; --wire-gray: #868e96;
-  --radius: 14px; --tabbar-h: 60px;
+  --radius: 14px; --tabbar-h: 60px; --header-h: 46px;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   color: var(--text); background: var(--bg);
 }
@@ -100,7 +100,7 @@ caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
 /* Task 8: 문제 풀이 */
 .choices{display:grid;gap:8px;margin:12px 0}.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}.choice[aria-pressed='true']{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}.choice.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}.result-banner{font-weight:700;padding:10px 12px;border-radius:10px}.result-banner.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.result-banner.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.steps{padding-left:0;list-style:none;display:grid;gap:8px}.steps li{padding:8px 10px;border-left:3px solid var(--line)}.steps li.current{border-color:var(--accent)}.step-no{display:block;font-size:.75rem;color:var(--muted)}.tip{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-radius:10px;padding:8px 12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.stack{display:grid;gap:8px}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;position:sticky;top:46px;z-index:4;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;position:sticky;top:var(--header-h);z-index:4;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line)}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0}
 .qgrid button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
 .qgrid .answered{background:var(--surface-2)}
@@ -115,9 +115,14 @@ caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
 
 /* Task 10: 오답노트·통계 */
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 8px}
-details summary{cursor:pointer;padding:6px 0;font-weight:600;min-height:44px;display:flex;align-items:center}
+details summary{cursor:pointer;padding:6px 0;font-weight:600;min-height:44px;display:list-item}
 .plain-list{list-style:none;margin:0;padding:0}
 .pass-text{color:var(--ok)}
 .fail-text{color:var(--bad)}
 .review-item .btn{margin-top:4px}
-.dday-card ~ .card > a:only-child, .card > a:only-child { display: flex; align-items: center; min-height: 44px; }
+a.continue-link { display: flex; align-items: center; min-height: 44px; }
+.chip { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.mock-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mock-row .row { margin: 2px 0; }
+.mock-subject { display: inline-flex; align-items: center; gap: 4px; }
+.katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }

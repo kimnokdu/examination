@@ -62,7 +62,8 @@ export default function ReviewPage() {
                   <div className="concept-meta small">
                     <SubjectBadge subject={q.subject} />
                     <span>{unitOfQuestion(q)}</span>
-                    {tab === 'wrong' && review && <span className="muted">{formatDue(review.dueAt, now)}</span>}
+                    {review && <span className="muted">{formatDue(review.dueAt, now)}</span>}
+                    {review && <span className="chip">{review.stage === 0 ? '1일 복습' : '3일 복습'}</span>}
                   </div>
                   <div className="clamp2"><RichText text={q.stem} /></div>
                   <Link className="btn" to={'/quiz/run?src=question&id=' + id}>풀기</Link>
