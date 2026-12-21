@@ -38,6 +38,7 @@ describe('회로이론·제어공학 검산', () => {
     const theta = deg(30) - deg(-30);
     expect(100 * 10 * Math.cos(theta)).toBeCloseTo(500, 9);
     expect(100 * 10 * Math.sin(theta)).toBeCloseTo(866.03, 2);
+    expect(100 * 10 * Math.SQRT1_2).toBeCloseTo(707.1, 1); // 707: cosθ 자리에 1/√2
     expectExact('cc-q01', '500 W');
   });
   it('cc-q02 P = I²R', () => {
@@ -45,6 +46,7 @@ describe('회로이론·제어공학 검산', () => {
     expect(I * I * 6).toBeCloseTo(600, 9);
     expect(I * I * 8).toBeCloseTo(800, 9);
     expect(100 * I).toBeCloseTo(1000, 9);
+    expect(600 * (8 / 10)).toBeCloseTo(480, 9); // 480: P 에 sinθ 를 곱한 값
     expectExact('cc-q02', '600 W');
   });
   it('cc-q03 최대전력 전달 = 켤레복소', () => {
@@ -58,6 +60,8 @@ describe('회로이론·제어공학 검산', () => {
   it('cc-q04 f0', () => {
     expect(1 / (2 * Math.PI * Math.sqrt(10e-3 * 1e-6))).toBeCloseTo(1591.5, 1);
     expect(1 / Math.sqrt(10e-3 * 1e-6)).toBeCloseTo(1e4, 6);
+    expect(1 / (2 * Math.PI * Math.sqrt(10e-3 * 100e-6))).toBeCloseTo(159.2, 1); // C 를 100 μF 로 본 값
+    expect(1 / (2 * Math.PI * Math.sqrt(10e-3 * 0.01e-6))).toBeCloseTo(15915, 0); // C 를 0.01 μF 로 본 값
     expectExact('cc-q04', '1.59 kHz');
   });
   it('cc-q05 Q = (1/R)√(L/C)', () => {
@@ -82,16 +86,26 @@ describe('회로이론·제어공학 검산', () => {
     expect(500 + 300).toBe(800);
     expectExact('cc-q07', '346 var');
   });
-  it('cc-q08 Z_Y = Z_Δ/3', () => {
-    expect(30 / 3).toBe(10);
+  it('cc-q08 Z_Y = Z_Δ/3 (상전압·상전류 관계에서 유도)', () => {
+    // 같은 선간전압 VL, 선전류 IL 을 내는 두 결선
+    const VL = 200, IL = 12;
+    const ZDelta = VL / (IL / Math.sqrt(3)); // Δ: 상전압 VL, 상전류 IL/√3
+    const ZY = VL / Math.sqrt(3) / IL; // Y: 상전압 VL/√3, 상전류 IL
+    expect(ZDelta / ZY).toBeCloseTo(3, 12);
+    // 문제의 값
+    const zy = 30 / (ZDelta / ZY);
+    expect(zy).toBeCloseTo(10, 12);
     expect(30 / Math.sqrt(3)).toBeCloseTo(17.3, 1);
     expectExact('cc-q08', '10 Ω');
   });
-  it('cc-q09 1선 지락 Ig = 3E/(Z0+Z1+Z2)', () => {
-    // a상 지락: Ia=Ig, Ib=Ic=0 → I0=I1=I2=Ig/3, E = (Z0+Z1+Z2)·Ig/3
+  it('cc-q09 1선 지락 Ig = 3E/(Z0+Z1+Z2) (순서분 조건에서 유도)', () => {
+    // 조건: Ib=Ic=0 → I0=I1=I2=Ia/3 (a 변환의 역).  Va=0 → V0+V1+V2=0, V0=-Z0 I0, V1=E-Z1 I1, V2=-Z2 I2
     const E = 1, Z0 = 0.9, Z1 = 0.4, Z2 = 0.5;
-    const Ig = (3 * E) / (Z0 + Z1 + Z2);
-    expect(((Z0 + Z1 + Z2) * Ig) / 3).toBeCloseTo(E, 12);
+    const I0 = E / (Z0 + Z1 + Z2); // 0 = E - (Z0+Z1+Z2) I0
+    expect(E - Z0 * I0 - Z1 * I0 - Z2 * I0).toBeCloseTo(0, 12);
+    const Ia = 3 * I0; // Ia = I0 + I1 + I2
+    expect(Ia).toBeCloseTo((3 * E) / (Z0 + Z1 + Z2), 12);
+    expect(I0).toBeCloseTo(E / (Z0 + Z1 + Z2), 12); // 보기 ①: 영상전류일 뿐
     expectExact('cc-q09', '$\\dfrac{3E}{Z_0+Z_1+Z_2}$');
   });
   it('cc-q10 a² = 1∠240°', () => {
@@ -162,6 +176,10 @@ describe('회로이론·제어공학 검산', () => {
     const mag = 2 / (wpc * Math.hypot(1, wpc) * Math.hypot(2, wpc));
     expect(mag).toBeCloseTo(1 / 3, 12);
     expect(20 * Math.log10(1 / mag)).toBeCloseTo(9.54, 2);
+    // 3.52 dB: (s+2) = 2(1+0.5s) 로 묶고 분자 2 를 남긴 경우 |GH| = 2/3
+    expect(20 * Math.log10(1 / (2 * mag))).toBeCloseTo(3.52, 2);
+    expect(20 * Math.log10(1.5)).toBeCloseTo(3.52, 2);
+    expect(20 * Math.log10(2)).toBeCloseTo(6.02, 2);
     expect(gainMarginDb(1, 1, 0.5)).toBeCloseTo(9.54, 2);
     expectExact('cc-q19', '9.54 dB');
   });
@@ -177,7 +195,8 @@ describe('회로이론·제어공학 검산', () => {
     expect(getQuestion('cc-q16')!.visual).toEqual({ type: 'stepResponse', props: { order: 2, zeta: 0.5, wn: 4 } });
     expect(getQuestion('cc-q19')!.visual).toEqual({ type: 'bode', props: { model: 'type1third', K: 1, T1: 1, T2: 0.5 } });
     // 그림과 무관한 문항은 개념 도해로 대체되지 않는다
-    for (const id of ['cc-q03', 'cc-q07', 'cc-q08', 'cc-q09', 'cc-q13', 'cc-q14', 'cc-q17', 'cc-q18']) expect(getQuestion(id)!.visual, id).toBeNull();
+    expect(getQuestion('cc-q08')!.visual).toEqual({ type: 'circuit', props: { template: 'wyeDelta' } });
+    for (const id of ['cc-q03', 'cc-q07', 'cc-q09', 'cc-q13', 'cc-q14', 'cc-q17', 'cc-q18']) expect(getQuestion(id)!.visual, id).toBeNull();
   });
   it('개수와 정답 위치', () => {
     expect(concepts).toHaveLength(8);
@@ -186,6 +205,16 @@ describe('회로이론·제어공학 검산', () => {
     questions.forEach((q) => cnt[q.answer]++);
     expect(Math.max(...cnt)).toBeLessThanOrEqual(6);
     const seq = questions.map((q) => q.answer);
-    expect(seq.join('')).not.toBe('0123012301230123012'.slice(0, seq.length));
+    // 어떤 연속 6문항 창도 주기 2·3·4 로 반복되지 않는다
+    for (let i = 0; i + 6 <= seq.length; i++) {
+      for (const p of [2, 3, 4]) {
+        const w = seq.slice(i, i + 6);
+        expect(w.every((v, j) => j < p || v === w[j - p]), `q${i + 1}부터 주기 ${p}`).toBe(false);
+      }
+    }
+    // 개념별 첫 문항 정답 위치가 모두 같은 패턴이 되지 않는다
+    const starts = ['cc-phasor', 'cc-resonance', 'cc-threephase', 'cc-symmetric', 'cc-transient', 'cc-transfer', 'cc-second', 'cc-stability']
+      .map((c) => questions.find((q) => q.conceptIds[0] === c)!.answer);
+    expect(Math.max(...[0, 1, 2, 3].map((k) => starts.filter((v) => v === k).length))).toBeLessThanOrEqual(3);
   });
 });

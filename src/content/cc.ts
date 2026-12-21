@@ -41,7 +41,7 @@ export const concepts: Concept[] = [
     frequency: 3,
     summary: [
       '공진은 리액턴스의 합이 0 이 되는 상태이다. 직렬 RLC 에서는 $X_L=X_C$ 일 때 $Z=R$ 이 최소가 되고 전류가 최대이며 전압·전류가 동상이 된다.',
-      '공진주파수는 직렬·병렬 모두 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$ 이다.',
+      '공진주파수는 직렬 RLC 와 이상적 병렬(R, L, C 병렬) 회로에서 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$ 이다. (실제 코일 R–L 직렬에 C 를 병렬한 회로는 $\\omega_0=\\sqrt{\\dfrac{1}{LC}-\\dfrac{R^2}{L^2}}$ 로 R 의 영향을 받는다.)',
       '직렬공진에서는 $V_L=V_C=Q\\,V$ 로 소자 전압이 전원전압의 $Q$ 배까지 커질 수 있다. 병렬공진(이상적 L, C 와 R 병렬)에서는 반대로 어드미턴스가 최소(임피던스 최대), 전원 전류가 최소가 된다.',
       '선택도 $Q$ 가 클수록 공진곡선이 뾰족하고, 전류가 최대값의 $1/\\sqrt2$ 가 되는 두 주파수 사이의 대역폭은 $\\Delta f=f_0/Q$ 로 좁아진다.',
     ],
@@ -59,7 +59,7 @@ export const concepts: Concept[] = [
     ],
     traps: [
       '직렬 $Q=\\dfrac1R\\sqrt{L/C}$ 와 병렬 $Q=R\\sqrt{C/L}$ 은 서로 역수 모양이다. R 이 클수록 직렬은 Q 가 작고 병렬은 Q 가 크다.',
-      '공진주파수는 R 과 무관하다. R 은 Q(곡선의 뾰족함)만 바꾼다.',
+      '직렬 RLC 와 이상적 병렬 RLC 에서 공진주파수는 R 과 무관하고, R 은 Q(곡선의 뾰족함)만 바꾼다.',
     ],
   },
   {
@@ -86,7 +86,7 @@ export const concepts: Concept[] = [
     points: [
       '평형 3상은 한 상만 계산해서 3배 한다: $P=3I_p^2R$. 선간전압이 주어진 Y 부하는 먼저 $V_p=V_L/\\sqrt3$ 로 환산한다.',
       '2전력계법의 역률은 $\\cos\\theta=\\dfrac{W_1+W_2}{2\\sqrt{W_1^2+W_2^2-W_1W_2}}$ 이다.',
-      'Δ 결선의 한 상이 끊어진 V 결선 등 불평형 문제는 선전류가 아니라 상별로 따로 계산한다.',
+      'Δ 부하의 한 상이 단선되면 남은 두 상만 따로 계산한다(평형일 때 전력의 $2/3$). 선전류는 상전류의 단순 $\\sqrt3$ 배가 아니다.',
     ],
     traps: [
       '$P=\\sqrt3V_LI_L\\cos\\theta$ 에서 $\\cos\\theta$ 는 부하의 역률이다. 선간전압과 선전류의 위상차가 아니다.',
@@ -143,7 +143,7 @@ export const concepts: Concept[] = [
     ],
     visual: { type: 'stepResponse', props: { order: 1 } },
     points: [
-      '스위치 투입 직후: 인덕터는 전류가 연속이라 개방(전류 0)처럼, 콘덴서는 전압이 연속이라 단락(전압 0)처럼 동작한다. 충분한 시간 뒤에는 L 은 단락, C 는 개방이다.',
+      '스위치 투입 직후(초기 전류·전하가 0 일 때): 인덕터는 전류가 연속이라 개방(전류 0)처럼, 콘덴서는 전압이 연속이라 단락(전압 0)처럼 동작한다. 충분한 시간 뒤에는 L 은 단락, C 는 개방이다.',
       '$\\tau$ 가 클수록 응답이 느리다. RL 에서는 R 이 커질수록 $\\tau=L/R$ 이 작아져 빨라지고, RC 에서는 R 이 커질수록 느려진다.',
     ],
     traps: [
@@ -244,11 +244,11 @@ export const concepts: Concept[] = [
     points: [
       '$s^3+a_2s^2+a_1s+a_0=0$ 의 루스표 1열은 $1,\\ a_2,\\ \\dfrac{a_2a_1-a_0}{a_2},\\ a_0$ 이다. 이득 $K$ 가 들어 있으면 각 항을 $>0$ 으로 놓아 $K$ 범위를 구한다.',
       '이득 $K$ 를 키우면 $\\omega_{gc}$ 는 오른쪽으로 이동하고 GM·PM 이 줄어든다. 임계 $K$ 에서 GM $=0$ dB 이다.',
-      '$s^n$ 형 적분요소가 $n$ 개이면 저주파 기울기는 $-20n$ dB/dec, 위상은 $-90^\\circ n$ 이다.',
+      '$1/s^n$ 형 적분요소이면 저주파 기울기는 $-20n$ dB/dec, 위상은 $-90^\\circ n$ 이다.',
     ],
     traps: [
       'GM 은 위상 $-180^\\circ$ 지점의 이득을 보는 값이고, PM 은 이득 0 dB 지점의 위상을 보는 값이다. 기준이 서로 바뀌기 쉽다.',
-      '첫째 열의 항이 0 이 되면 임계안정(허수축 근)이다. "안정"이 아니므로 부등호에서 등호를 포함하지 않는다.',
+      '한 행 전체가 0 이 되는 경계값(예: q17 의 $K=6$)에서는 허수축 근이 생겨 임계안정이다. "안정"이 아니므로 부등호에 등호를 넣지 않는다. 첫째 열의 항 하나만 0 이고 나머지 행은 0 이 아니면 임계안정으로 단정하지 말고 $\\varepsilon$ 법으로 부호변화를 센다(우반평면 근이 있을 수 있다).',
     ],
   },
 ];
@@ -262,7 +262,7 @@ export const questions: Question[] = [
       { text: '위상차는 (전압 위상) − (전류 위상) $=30^\\circ-(-30^\\circ)=60^\\circ$. 전류가 $60^\\circ$ 늦은 지상 회로이다.', highlight: { focus: ['theta'] } },
       { text: '최대값 $100\\sqrt2$, $10\\sqrt2$ 에서 실효값 $V=100$ V, $I=10$ A.', highlight: { focus: ['V', 'I'] } },
       { text: '$P=VI\\cos\\theta=100\\times10\\times\\cos60^\\circ=500$ W.', highlight: { focus: ['P'] } },
-      { text: '함정: 866 은 $VI\\sin\\theta$ (무효전력 [var] 값), 1,000 은 $VI$ (피상전력 [VA]), 707 은 실효값 변환을 한 번 더 해 $VI/\\sqrt2$ 로 계산한 값이다.', highlight: { focus: ['Q'] } },
+      { text: '함정: 866 은 $VI\\sin\\theta$ (무효전력 [var] 값), 1,000 은 $VI$ (피상전력 [VA]), 707 은 $\\cos\\theta$ 자리에 $1/\\sqrt2\\ (=0.707)$ 을 넣은 값($\\theta=45^\\circ$ 로 착각)이다.', highlight: { focus: ['Q'] } },
     ],
     visual: { type: 'phasor', props: { mode: 'vi', angleDeg: 60 } },
     tip: '위상차 = 전압 − 전류. $P=VI\\cos\\theta$ 는 실효값으로 계산한다.',
@@ -274,7 +274,7 @@ export const questions: Question[] = [
     steps: [
       { text: '$|Z|=\\sqrt{6^2+8^2}=10$ Ω, $I=100/10=10$ A, 피상전력 $S=VI=1{,}000$ VA.', highlight: { focus: ['S'] } },
       { text: '유효전력은 저항에서만 소비되므로 $P=I^2R=10^2\\times6=600$ W ($\\cos\\theta=R/|Z|=0.6$ 이므로 $VI\\cos\\theta$ 와 같다).', highlight: { focus: ['P'] } },
-      { text: '함정: 800 은 $I^2X$ (무효전력 [var]), 1,000 은 $VI$ (피상전력), 480 은 $P=600$ 에 역률 $0.8$ 을 한 번 더 곱한 값이다.', highlight: { focus: ['Q'] } },
+      { text: '함정: 800 은 $I^2X$ (무효전력 [var]), 1,000 은 $VI$ (피상전력), 480 은 $P=600$ 에 $\\sin\\theta\\ (=0.8,\\ \\text{무효율})$ 을 잘못 곱한 값이다.', highlight: { focus: ['Q'] } },
     ],
     visual: { type: 'phasor', props: { mode: 'power', angleDeg: 53 } },
     tip: '$6$–$8$–$10$ 직각삼각형: $P:Q:S=6:8:10$, $P=I^2R$.',
@@ -294,11 +294,11 @@ export const questions: Question[] = [
   {
     id: 'cc-q04', subject: 'cc', conceptIds: ['cc-resonance'], frequency: 3,
     stem: '$L=10$ mH, $C=1$ μF 인 직렬 RLC 회로의 공진주파수는?',
-    choices: ['159 Hz', '1.59 kHz', '15.9 kHz', '10 kHz'], answer: 1,
+    choices: ['159 Hz', '15.9 kHz', '10 kHz', '1.59 kHz'], answer: 3,
     steps: [
-      { text: '공진은 $X_L=X_C$ 일 때이며 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$.', highlight: { focus: ['L', 'C'] } },
-      { text: '$LC=10\\times10^{-3}\\times1\\times10^{-6}=10^{-8}$, $\\sqrt{LC}=10^{-4}$ 이므로 $\\omega_0=10^4$ rad/s, $f_0=\\dfrac{10^4}{2\\pi}\\approx1{,}591$ Hz $=1.59$ kHz.' },
-      { text: '함정: 10 kHz 는 $\\omega_0=10^4$ rad/s 를 Hz 로 읽은 값($2\\pi$ 를 나누지 않음), 159 Hz 와 15.9 kHz 는 mH·μF 환산에서 10 배를 놓친 값이다.' },
+      { text: '공진은 $X_L=X_C$ 일 때이며 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$.' },
+      { text: '$LC=10\\times10^{-3}\\times1\\times10^{-6}=10^{-8}$, $\\sqrt{LC}=10^{-4}$ 이므로 $\\omega_0=10^4$ rad/s, $f_0=\\dfrac{10^4}{2\\pi}\\approx1{,}591$ Hz $=1.59$ kHz.', highlight: { focus: ['L', 'C'] } },
+      { text: '함정: 10 kHz 는 $\\omega_0=10^4$ rad/s 를 Hz 로 읽은 값($2\\pi$ 를 나누지 않음), 159 Hz 는 $C$ 를 100 μF 로 본 값, 15.9 kHz 는 $C$ 를 0.01 μF 로 본 값(둘 다 $LC$ 가 100 배 어긋나 $f_0$ 가 10 배 어긋남)이다.' },
     ],
     visual: { type: 'circuit', props: { template: 'rlcSeries' } },
     tip: '$\\omega_0=1/\\sqrt{LC}$ [rad/s] 를 먼저 구하고 $2\\pi$ 로 나눠 Hz.',
@@ -306,7 +306,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q05', subject: 'cc', conceptIds: ['cc-resonance'], frequency: 3,
     stem: '$R=10$ Ω, $L=10$ mH, $C=1$ μF 인 직렬 RLC 회로의 선택도 $Q$ 는?',
-    choices: ['1', '100', '0.1', '10'], answer: 3,
+    choices: ['10', '1', '100', '0.1'], answer: 0,
     steps: [
       { text: '직렬 선택도는 $Q=\\dfrac1R\\sqrt{\\dfrac LC}$. 공진에서 전류가 최대가 되는 곡선은 $Q$ 가 클수록 뾰족하다.', highlight: { focus: ['f0'] } },
       { text: '$\\sqrt{L/C}=\\sqrt{10^{-2}/10^{-6}}=100$ Ω, $Q=\\dfrac{100}{10}=10$. ($\\omega_0L/R=10^4\\times0.01/10=10$ 으로 같다.)' },
@@ -318,7 +318,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q06', subject: 'cc', conceptIds: ['cc-threephase'], frequency: 3,
     stem: '선간전압 200 V 의 평형 3상 전원에 Y 결선 부하를 연결했다. 한 상의 임피던스가 $6+j8$ [Ω] 일 때 3상 소비전력은?',
-    choices: ['2,400 W', '4,000 W', '7,200 W', '1,386 W'], answer: 0,
+    choices: ['4,000 W', '2,400 W', '7,200 W', '1,386 W'], answer: 1,
     steps: [
       { text: 'Y 결선이므로 상전압 $V_p=V_L/\\sqrt3=200/\\sqrt3\\approx115.5$ V.', highlight: { focus: ['line'] } },
       { text: '상전류 $I_p=\\dfrac{V_p}{|Z|}=\\dfrac{115.5}{10}=11.55$ A. 한 상의 전력 $I_p^2R=800$ W, 3상 합계 $P=3\\times800=2{,}400$ W.', highlight: { focus: ['phase'] } },
@@ -342,19 +342,19 @@ export const questions: Question[] = [
   {
     id: 'cc-q08', subject: 'cc', conceptIds: ['cc-threephase'], frequency: 3,
     stem: '한 상의 임피던스가 30 Ω 인 평형 Δ 부하를 등가 Y 부하로 바꿨을 때 한 상의 임피던스는?',
-    choices: ['90 Ω', '10 Ω', '30 Ω', '17.3 Ω'], answer: 1,
+    choices: ['90 Ω', '30 Ω', '17.3 Ω', '10 Ω'], answer: 3,
     steps: [
-      { text: '같은 선간전압에서 선전류가 같도록 하면 $Z_Y=\\dfrac{Z_\\Delta}{3}$.' },
-      { text: '$Z_Y=30/3=10$ Ω. (Δ 의 상전류가 $\\sqrt3$ 배 되고 Y 의 상전압이 $1/\\sqrt3$ 이므로 비는 $3$ 이다.)' },
+      { text: '같은 선간전압에서 선전류가 같도록 하면 $Z_Y=\\dfrac{Z_\\Delta}{3}$.', highlight: { focus: ['D'] } },
+      { text: '$Z_Y=30/3=10$ Ω. (Δ: 상전압 $V_L$, 상전류 $I_L/\\sqrt3$ → $Z_\\Delta=\\sqrt3V_L/I_L$. Y: 상전압 $V_L/\\sqrt3$, 상전류 $I_L$ → $Z_Y=V_L/(\\sqrt3I_L)$. 비는 $3$.)', highlight: { focus: ['Y'] } },
       { text: '함정: 90 Ω 은 Y→Δ 방향의 변환($\\times3$), 30 Ω 은 변환하지 않은 값, 17.3 Ω 은 $\\sqrt3$ 로 나눈 값($30/\\sqrt3$)이다.' },
     ],
-    visual: null,
-    tip: 'Δ→Y: $1/3$, Y→Δ: $3$배. 같은 Z 의 Δ 는 Y 보다 전력이 3배.',
+    visual: { type: 'circuit', props: { template: 'wyeDelta' } },
+    tip: 'Δ→Y: $1/3$, Y→Δ: $3$배. 같은 선간전압에서 같은 Z 의 Δ 부하는 Y 부하보다 전력이 3배.',
   },
   {
     id: 'cc-q09', subject: 'cc', conceptIds: ['cc-symmetric'], frequency: 2,
     stem: '3상 발전기의 a상에서 1선 지락 사고가 발생했다. 고장 임피던스를 0 으로 볼 때 지락전류 $I_g$ 는? (E: 정격 상전압, $Z_0,Z_1,Z_2$: 영상·정상·역상 임피던스)',
-    choices: ['$\\dfrac{3E}{Z_0+Z_1+Z_2}$', '$\\dfrac{E}{Z_0+Z_1+Z_2}$', '$\\dfrac{3E}{Z_1+Z_2}$', '$\\dfrac{E}{3Z_1}$'], answer: 0,
+    choices: ['$\\dfrac{E}{Z_0+Z_1+Z_2}$', '$\\dfrac{3E}{Z_1+Z_2}$', '$\\dfrac{3E}{Z_0+Z_1+Z_2}$', '$\\dfrac{E}{3Z_1}$'], answer: 2,
     steps: [
       { text: '1선 지락 조건 $I_b=I_c=0$ 에서 $I_0=I_1=I_2$ 가 되어 세 대칭분 회로가 직렬로 이어진다.' },
       { text: '$I_0=\\dfrac{E}{Z_0+Z_1+Z_2}$, 지락전류는 $I_g=I_a=I_0+I_1+I_2=3I_0=\\dfrac{3E}{Z_0+Z_1+Z_2}$.' },
@@ -366,7 +366,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q10', subject: 'cc', conceptIds: ['cc-symmetric'], frequency: 2,
     stem: '대칭좌표법에서 벡터 연산자 $a=1\\angle120^\\circ$ 일 때 $a^2$ 의 값은?',
-    choices: ['$-\\dfrac12+j\\dfrac{\\sqrt3}{2}$', '$\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$-\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$1$'], answer: 2,
+    choices: ['$-\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$-\\dfrac12+j\\dfrac{\\sqrt3}{2}$', '$\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$1$'], answer: 0,
     steps: [
       { text: '연산자 $a$ 는 크기 1, 위상 $120^\\circ$ 이므로 $a=-\\dfrac12+j\\dfrac{\\sqrt3}{2}$.', highlight: { focus: ['operator'] } },
       { text: '$a^2=1\\angle240^\\circ=1\\angle-120^\\circ=\\cos240^\\circ+j\\sin240^\\circ=-\\dfrac12-j\\dfrac{\\sqrt3}{2}$. 그림에서 $a^2$ 는 $V_b$ 방향이다.', highlight: { focus: ['phase'] } },
@@ -378,7 +378,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q11', subject: 'cc', conceptIds: ['cc-transient'], frequency: 3,
     stem: '$R=10$ Ω, $L=0.5$ H 인 직렬 회로에 직류 전압을 인가했을 때 회로의 시정수는?',
-    choices: ['5 s', '20 s', '0.5 s', '0.05 s'], answer: 3,
+    choices: ['5 s', '0.05 s', '20 s', '0.5 s'], answer: 1,
     steps: [
       { text: 'RL 직렬회로의 시정수는 $\\tau=\\dfrac LR$.', highlight: { focus: ['R', 'L'] } },
       { text: '$\\tau=\\dfrac{0.5}{10}=0.05$ s. 스위치를 닫은 뒤 전류는 $\\tau$ 후 최종값의 $63.2\\,\\%$ 에 이른다.', highlight: { focus: ['switch'] } },
@@ -390,10 +390,10 @@ export const questions: Question[] = [
   {
     id: 'cc-q12', subject: 'cc', conceptIds: ['cc-transient'], frequency: 3,
     stem: '$R=1$ kΩ, $C=10$ μF 인 직렬 회로를 직류 전원으로 충전한다. 시정수와, $t=\\tau$ 일 때 콘덴서 전압이 최종값에 대해 도달한 비율은?',
-    choices: ['10 ms, 36.8 %', '10 ms, 63.2 %', '0.1 s, 63.2 %', '1 ms, 63.2 %'], answer: 1,
+    choices: ['10 ms, 63.2 %', '10 ms, 36.8 %', '0.1 s, 63.2 %', '1 ms, 63.2 %'], answer: 0,
     steps: [
-      { text: 'RC 직렬의 시정수 $\\tau=RC$.' },
-      { text: '$\\tau=10^3\\times10\\times10^{-6}=10^{-2}$ s $=10$ ms. 그림의 시간축은 $\\tau$ 단위이며 $t=\\tau$ 에서 점이 찍힌다.', highlight: { focus: ['tau'] } },
+      { text: 'RC 직렬의 시정수 $\\tau=RC$. (그림은 $\\tau=1$ 로 정규화한 것으로 시간축은 $\\tau$ 단위이다.)' },
+      { text: '$\\tau=10^3\\times10\\times10^{-6}=10^{-2}$ s $=10$ ms. 그림의 점이 $t=\\tau$ 이다.', highlight: { focus: ['tau'] } },
       { text: '충전 전압 $v_C=E(1-e^{-t/\\tau})$ 에 $t=\\tau$ 를 넣으면 $E(1-e^{-1})=0.632E$, 즉 $63.2\\,\\%$.', highlight: { focus: ['final'] } },
       { text: '함정: 36.8 % ($e^{-1}$) 는 아직 남은 양 또는 방전 때의 값이다. 0.1 s 는 $10\\ \\mu$F 를 $100\\ \\mu$F 로 본 값, 1 ms 는 $10\\ \\mu$F 를 $1\\ \\mu$F 로 본 값이다.' },
     ],
@@ -403,19 +403,19 @@ export const questions: Question[] = [
   {
     id: 'cc-q13', subject: 'cc', conceptIds: ['cc-transfer'], frequency: 3,
     stem: '전향 전달함수 $G(s)=\\dfrac{10}{s+1}$, 피드백 요소 $H(s)=1$ 인 부궤환 폐루프 전달함수는?',
-    choices: ['$\\dfrac{10}{s+11}$', '$\\dfrac{10}{s+1}$', '$\\dfrac{10}{s+9}$', '$\\dfrac{s+1}{s+11}$'], answer: 0,
+    choices: ['$\\dfrac{10}{s+1}$', '$\\dfrac{10}{s+9}$', '$\\dfrac{10}{s+11}$', '$\\dfrac{s+1}{s+11}$'], answer: 2,
     steps: [
       { text: '부궤환 폐루프는 $\\dfrac{C}{R}=\\dfrac{G}{1+GH}$.' },
       { text: '$\\dfrac{\\frac{10}{s+1}}{1+\\frac{10}{s+1}}=\\dfrac{10}{(s+1)+10}=\\dfrac{10}{s+11}$.' },
       { text: '함정: $\\dfrac{10}{s+1}$ 은 피드백을 무시한 개루프 $G$, $\\dfrac{s+1}{s+11}$ 은 $\\dfrac{1}{1+G}$ 로 분자의 $G$ 를 빠뜨린 식이다. $\\dfrac{10}{s+9}$ 는 정궤환 식 $\\dfrac{G}{1-GH}=\\dfrac{10}{s-9}$ 의 분모 부호를 잘못 옮긴 값이다.' },
     ],
     visual: null,
-    tip: '부궤환 분모는 $1+GH$ (더하기). $G=\\dfrac nd$ 면 $\\dfrac{n}{d+n}$.',
+    tip: '부궤환 분모는 $1+GH$ (더하기). 단위 피드백($H=1$)이고 $G=\\dfrac nd$ 면 $\\dfrac{n}{d+n}$.',
   },
   {
     id: 'cc-q14', subject: 'cc', conceptIds: ['cc-transfer'], frequency: 3,
     stem: '$F(s)=\\dfrac{5}{s(s+2)}$ 인 시간함수 $f(t)$ 의 $t\\to\\infty$ 최종값은?',
-    choices: ['5', '0', '2.5', '∞'], answer: 2,
+    choices: ['5', '2.5', '0', '∞'], answer: 1,
     steps: [
       { text: '최종값 정리 $\\lim_{t\\to\\infty}f(t)=\\lim_{s\\to0}sF(s)$. 극이 $s=0$ (단일), $s=-2$ 로 $sF(s)$ 의 극은 $-2$ 뿐이므로 적용 가능하다.' },
       { text: '$sF(s)=\\dfrac{5}{s+2}$ 이므로 $s\\to0$ 에서 $\\dfrac52=2.5$.' },
@@ -427,11 +427,11 @@ export const questions: Question[] = [
   {
     id: 'cc-q15', subject: 'cc', conceptIds: ['cc-second'], frequency: 3,
     stem: '전달함수 $G(s)=\\dfrac{16}{s^2+4s+16}$ 인 2차계의 고유각주파수 $\\omega_n$ 과 감쇠비 $\\zeta$ 는?',
-    choices: ['$\\omega_n=16$, $\\zeta=0.125$', '$\\omega_n=4$, $\\zeta=0.5$', '$\\omega_n=4$, $\\zeta=1$', '$\\omega_n=2$, $\\zeta=1$'], answer: 1,
+    choices: ['$\\omega_n=4$, $\\zeta=0.5$', '$\\omega_n=16$, $\\zeta=0.125$', '$\\omega_n=4$, $\\zeta=1$', '$\\omega_n=2$, $\\zeta=1$'], answer: 0,
     steps: [
       { text: '표준형 $\\dfrac{\\omega_n^2}{s^2+2\\zeta\\omega_ns+\\omega_n^2}$ 과 계수 비교.' },
       { text: '$\\omega_n^2=16\\Rightarrow\\omega_n=4$. $2\\zeta\\omega_n=4\\Rightarrow\\zeta=\\dfrac{4}{2\\times4}=0.5$ (부족제동).' },
-      { text: '함정: $\\omega_n=16$ 은 상수항을 $\\omega_n^2$ 이 아닌 $\\omega_n$ 으로 본 것(이 경우 $\\zeta=0.125$). $\\zeta=1$ 은 $2\\zeta\\omega_n$ 의 2 를 빠뜨려 $4/4$ 로 계산한 값, $\\omega_n=2$ 는 $s$ 의 계수 4 를 $\\omega_n^2$ 로 본 값이다.' },
+      { text: '함정: $\\omega_n=16$ 은 상수항을 $\\omega_n^2$ 이 아닌 $\\omega_n$ 으로 본 것(이 경우 $\\zeta=0.125$). $\\zeta=1$ 은 $2\\zeta\\omega_n$ 의 2 를 빠뜨려 $4/4$ 로 계산한 값, $\\omega_n=2$ 는 $s$ 의 계수 4 를 $\\omega_n^2$ 로 본 값이다(그림: $\\zeta=1$ 이면 오버슈트가 없는 임계제동).', highlight: { zeta: 1 } },
     ],
     visual: { type: 'stepResponse', props: { order: 2, zeta: 0.5, wn: 4 } },
     tip: '상수항 $=\\omega_n^2$, $s$ 계수 $=2\\zeta\\omega_n$ — 2 잊지 말 것.',
@@ -451,7 +451,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q17', subject: 'cc', conceptIds: ['cc-stability'], frequency: 3,
     stem: '특성방정식 $s^3+2s^2+3s+K=0$ 인 계가 안정하기 위한 $K$ 의 범위는?',
-    choices: ['$0<K<6$', '$K>6$', '$0<K<3$', '$K<0$'], answer: 0,
+    choices: ['$K>6$', '$0<K<6$', '$0<K<3$', '$K<0$'], answer: 1,
     steps: [
       { text: '루스표 1열은 $s^3:1,\\ s^2:2,\\ s^1:\\dfrac{2\\times3-K}{2}=\\dfrac{6-K}{2},\\ s^0:K$.' },
       { text: '1열이 모두 양수여야 하므로 $\\dfrac{6-K}{2}>0\\Rightarrow K<6$, $K>0$. 따라서 $0<K<6$ ($K=6$ 이면 허수축 근 $\\pm j\\sqrt3$, 임계안정).' },
@@ -463,7 +463,7 @@ export const questions: Question[] = [
   {
     id: 'cc-q18', subject: 'cc', conceptIds: ['cc-stability'], frequency: 3,
     stem: '$G(j\\omega)=\\dfrac{10}{j\\omega}$ 의 보드선도 이득곡선의 기울기와, $\\omega=10$ rad/s 에서의 이득은?',
-    choices: ['−20 dB/dec, 20 dB', '−40 dB/dec, 0 dB', '−20 dB/dec, 0 dB', '+20 dB/dec, 0 dB'], answer: 2,
+    choices: ['−20 dB/dec, 0 dB', '−20 dB/dec, 20 dB', '−40 dB/dec, 0 dB', '+20 dB/dec, 0 dB'], answer: 0,
     steps: [
       { text: '$|G|=\\dfrac{10}{\\omega}$ 이고 $\\omega$ 가 10 배가 되면 크기가 $1/10$ → 이득이 20 dB 줄어든다. 기울기는 $-20$ dB/dec (적분요소 1개, 위상 $-90^\\circ$).' },
       { text: '$\\omega=10$ 에서 $|G|=1$, 이득 $=20\\log1=0$ dB. 즉 $\\omega_{gc}=10$ rad/s.' },
@@ -475,12 +475,12 @@ export const questions: Question[] = [
   {
     id: 'cc-q19', subject: 'cc', conceptIds: ['cc-stability'], frequency: 3,
     stem: '개루프 전달함수 $GH(s)=\\dfrac{2}{s(s+1)(s+2)}$ 인 계의 이득여유는?',
-    choices: ['6.02 dB', '9.54 dB', '3.52 dB', '20 dB'], answer: 1,
+    choices: ['6.02 dB', '3.52 dB', '9.54 dB', '20 dB'], answer: 2,
     steps: [
       { text: '$GH=\\dfrac{1}{s(1+s)(1+0.5s)}$ ($K=1$). 위상이 $-180^\\circ$ 인 $\\omega_{pc}$ 에서 이득여유를 본다: $-90^\\circ-\\tan^{-1}\\omega-\\tan^{-1}0.5\\omega=-180^\\circ\\Rightarrow\\omega_{pc}=\\sqrt2$.', highlight: { focus: ['phase'] } },
       { text: '$|GH(j\\sqrt2)|=\\dfrac{2}{\\sqrt2\\cdot\\sqrt{1+2}\\cdot\\sqrt{4+2}}=\\dfrac{2}{\\sqrt2\\cdot\\sqrt3\\cdot\\sqrt6}=\\dfrac13$.', highlight: { focus: ['gain'] } },
       { text: '$GM=20\\log\\dfrac{1}{|GH|}=20\\log3\\approx9.54$ dB. GM $>0$ 이므로 안정하다.', highlight: { focus: ['gm'] } },
-      { text: '함정: 6.02 dB 는 $20\\log2$ 로 분자의 2 를 그대로 이득으로 본 값, 3.52 dB 는 $\\omega_{pc}$ 가 아닌 다른 주파수에서 크기를 읽은 값, 20 dB 는 10 배 이득을 임의로 고른 값이다.' },
+      { text: '함정: 6.02 dB 는 $20\\log2$ 로 분자의 2 를 그대로 이득으로 본 값, 3.52 dB 는 $s+2=2(1+0.5s)$ 로 묶고도 분자의 2 를 남겨 $|GH(j\\sqrt2)|=2/3$ 으로 본 값($20\\log1.5$), 20 dB 는 계산식에서 나오는 값이 아니라 $20\\log10$ 을 그냥 고른 것이다.' },
     ],
     visual: { type: 'bode', props: { model: 'type1third', K: 1, T1: 1, T2: 0.5 } },
     tip: '$\\omega_{pc}$ 에서 $|GH|$ 의 역수를 dB 로. 3 배 → 9.54 dB.',
