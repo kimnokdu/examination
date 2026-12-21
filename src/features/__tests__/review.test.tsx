@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderApp } from '../../test/renderApp';
+import { allQuestions } from '../../content';
+import { DAY } from '../../lib/progress';
+
+const [a, b, c] = allQuestions;
+const now = Date.now();
+
+describe('오답노트', () => {
+  it('빈 상태', () => {
+    const { container } = renderApp('/review');
+    expect(screen.getByText('오늘 복습할 문제가 없어요')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/NaN|undefined/);
+  });
+
+  it('탭별 개수와 목록, 없는 문항 ID는 무시', async () => {
+    renderApp('/review', {
+      records: {
+        [a.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: now - 1 } },
+        [b.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 1, dueAt: now + 3 * DAY } },
+        [c.id]: { attempts: 1, correct: 1, lastResult: 'correct', lastAt: 0, bookmarked: true, bookmarkAt: 1 },
+        'zz-q99': { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: 0 } },
+      },
+    });
+    expect(screen.getByRole('button', { name: '오늘 복습 (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '오답 전체 (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '북마크 (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '모두 풀기' })).toHaveAttribute('href', '/quiz/run?src=review');
+    await userEvent.click(screen.getByRole('button', { name: '오답 전체 (2)' }));
+    expect(screen.getByText('3일 후')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '모두 풀기' })).toHaveAttribute('href', '/quiz/run?src=wrong');
+    await userEvent.click(screen.getByRole('button', { name: '북마크 (1)' }));
+    expect(screen.getAllByRole('link', { name: '풀기' })[0]).toHaveAttribute('href', `/quiz/run?src=question&id=${c.id}`);
+  });
+
+  it('빈 탭 안내: 오답·북마크가 없을 때', async () => {
+    renderApp('/review');
+    await userEvent.click(screen.getByRole('button', { name: '오답 전체 (0)' }));
+    expect(screen.getByText('틀린 문제가 없어요')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '북마크 (0)' }));
+    expect(screen.getByText('북마크한 문제가 없어요')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '모두 풀기' })).toBeNull();
+  });
+});
