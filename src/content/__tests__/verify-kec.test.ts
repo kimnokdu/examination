@@ -1,0 +1,125 @@
+import { describe, it, expect } from 'vitest';
+import { expectExact } from './verifyHelpers';
+import { getQuestion } from '../index';
+import { questions, concepts } from '../kec';
+import { specialHvHeight, specialHvSteps } from '../../visuals/math/clearance';
+
+const fmt = (v: number) => `${Math.round(v).toLocaleString('en-US')} V`;
+/** KEC 142.3.2 보호도체 최소 단면적(선도체와 같은 재질) */
+const protective = (s: number) => (s <= 16 ? s : s <= 35 ? 16 : s / 2);
+/** KEC 331.7 전주 매설 깊이(전장 L m) */
+const poleDepth = (len: number) => (len <= 15 ? len / 6 : 2.5);
+
+describe('전기설비기술기준 검산', () => {
+  it('kec-q01 저압 범위 (구 기준 600 V / 750 V 와 구분)', () => {
+    expectExact('kec-q01', '교류 1 kV 이하, 직류 1.5 kV 이하');
+  });
+  it('kec-q02 특고압 7 kV 초과', () => {
+    expectExact('kec-q02', '7 kV 초과');
+  });
+  it('kec-q03 L2 흑색', () => {
+    expectExact('kec-q03', '흑색');
+  });
+  it('kec-q04 TN-C = PEN 겸용', () => {
+    expectExact('kec-q04', '계통 전체에서 중성선과 보호도체를 겸용(PEN)한다');
+  });
+  it('kec-q05 TT = 독립 접지극', () => {
+    expectExact('kec-q05', '노출도전부를 전원 접지와 전기적으로 독립된 접지극에 접속한다');
+  });
+  it('kec-q06 큰 고장전류 안 흐르는 구리 접지도체 6 mm²', () => {
+    expectExact('kec-q06', '6 mm²');
+  });
+  it('kec-q07 피뢰시스템 접속 구리 접지도체 16 mm²', () => {
+    expectExact('kec-q07', '16 mm²');
+  });
+  it('kec-q08 접지극 매설 지하 0.75 m', () => {
+    expectExact('kec-q08', '지하 0.75 m 이상');
+  });
+  it('kec-q09 보호도체 S>35 → S/2', () => {
+    expect(protective(50)).toBe(25);
+    // 오답 보기가 나오는 경로
+    expect(protective(35)).toBe(16); // 16: 16<S≤35 구간 값을 S=50 에 적용
+    expect(protective(16)).toBe(16);
+    expect(protective(70)).toBe(35); // 35: 경계값 35 를 그대로 쓴 값과 구분
+    expectExact('kec-q09', '25 mm²');
+  });
+  it('kec-q10 380 V 저압 → DC 500 V, 1.0 MΩ', () => {
+    const rule = (v: number, extraLow: boolean) => (extraLow ? { dc: 250, mohm: 0.5 } : v <= 500 ? { dc: 500, mohm: 1.0 } : { dc: 1000, mohm: 1.0 });
+    expect(rule(380, false)).toEqual({ dc: 500, mohm: 1.0 });
+    expect(rule(380, true)).toEqual({ dc: 250, mohm: 0.5 });
+    expect(rule(600, false)).toEqual({ dc: 1000, mohm: 1.0 });
+    expectExact('kec-q10', 'DC 500 V 측정, 1.0 MΩ 이상');
+  });
+  it('kec-q11 7 kV 이하 1.5배', () => {
+    expect(fmt(6900 * 1.5)).toBe('10,350 V');
+    expect(fmt(6900 * 1.25)).toBe('8,625 V');
+    expect(fmt(6900 * 1.1)).toBe('7,590 V');
+    expect(fmt(6900 * 0.92)).toBe('6,348 V');
+    expectExact('kec-q11', '10,350 V');
+  });
+  it('kec-q12 다중접지 0.92배', () => {
+    expect(fmt(22900 * 0.92)).toBe('21,068 V');
+    expect(fmt(22900 * 1.25)).toBe('28,625 V');
+    expect(fmt(22900 * 1.1)).toBe('25,190 V');
+    expect(fmt(22900 * 1.5)).toBe('34,350 V');
+    expectExact('kec-q12', '21,068 V');
+  });
+  it('kec-q13 저압 도로 횡단 6 m', () => {
+    expectExact('kec-q13', '지표상 6 m 이상');
+  });
+  it('kec-q14 160 kV 초과 가산', () => {
+    expect(specialHvSteps(345)).toBe(19); // (345-160)/10 = 18.5 → 올림 19단
+    expect(6 + 19 * 0.12).toBeCloseTo(8.28, 9);
+    expect(specialHvHeight(345)).toBeCloseTo(8.28, 9);
+    expect(6 + 18 * 0.12).toBeCloseTo(8.16, 9); // 18단(내림)
+    expect(specialHvHeight(345, true)).toBeCloseTo(7.28, 9); // 산지 기준 5 m
+    expect(6 + 20 * 0.12).toBeCloseTo(8.4, 9); // 20단(한 단 더)
+    expectExact('kec-q14', '8.28 m');
+  });
+  it('kec-q15 직접매설 중량물 1.0 m', () => {
+    expectExact('kec-q15', '1.0 m 이상');
+  });
+  it('kec-q16 지선 안전율 2.5, 4.31 kN', () => {
+    expectExact('kec-q16', '2.5 이상, 4.31 kN');
+  });
+  it('kec-q17 전장 15 m 이하 1/6', () => {
+    expect(poleDepth(12)).toBe(2);
+    expect(poleDepth(15)).toBe(2.5);
+    expect(poleDepth(16)).toBe(2.5);
+    expect(12 / 8).toBe(1.5);
+    expectExact('kec-q17', '2.0 m 이상');
+  });
+
+  it('도해: 문제가 정한 값은 visual.props 에 있다', () => {
+    expect(getQuestion('kec-q04')!.visual).toEqual({ type: 'grounding', props: { system: 'TN-C' } });
+    expect(getQuestion('kec-q05')!.visual).toEqual({ type: 'grounding', props: { system: 'TT' } });
+    expect(getQuestion('kec-q08')!.visual).toEqual({ type: 'grounding', props: { system: 'TT', showDepth: true } });
+    expect(getQuestion('kec-q13')!.visual).toEqual({ type: 'clearance', props: { mode: 'overhead' } });
+    expect(getQuestion('kec-q14')!.visual).toEqual({ type: 'clearance', props: { mode: 'special', kv: 345, mountain: false } });
+    expect(getQuestion('kec-q15')!.visual).toEqual({ type: 'clearance', props: { mode: 'underground' } });
+    for (const id of ['kec-q01', 'kec-q02', 'kec-q03', 'kec-q06', 'kec-q07', 'kec-q09', 'kec-q10', 'kec-q11', 'kec-q12', 'kec-q16', 'kec-q17']) {
+      expect(getQuestion(id)!.visual, id).toBeNull();
+    }
+  });
+  it('모든 개념에 조항(ref)이 있다', () => {
+    expect(concepts).toHaveLength(7);
+    for (const c of concepts) expect(c.ref, c.id).toBeTruthy();
+  });
+  it('개수와 정답 위치', () => {
+    expect(questions).toHaveLength(17);
+    const cnt = [0, 0, 0, 0];
+    questions.forEach((q) => cnt[q.answer]++);
+    expect(Math.max(...cnt)).toBeLessThanOrEqual(8);
+    const seq = questions.map((q) => q.answer);
+    // 어떤 연속 6문항 창도 주기 2·3·4 로 반복되지 않는다
+    for (let i = 0; i + 6 <= seq.length; i++) {
+      for (const p of [2, 3, 4]) {
+        const w = seq.slice(i, i + 6);
+        expect(w.every((v, j) => j < p || v === w[j - p]), `q${i + 1}부터 주기 ${p}`).toBe(false);
+      }
+    }
+    // 개념별 첫 문항 정답 위치가 한 값에 몰리지 않는다
+    const starts = concepts.map((c) => questions.find((q) => q.conceptIds[0] === c.id)!.answer);
+    expect(Math.max(...[0, 1, 2, 3].map((k) => starts.filter((v) => v === k).length))).toBeLessThanOrEqual(2);
+  });
+});
