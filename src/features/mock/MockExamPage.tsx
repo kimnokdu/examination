@@ -11,8 +11,9 @@ import SolutionPanel from '../quiz/SolutionPanel';
 type Phase = 'ready' | 'running' | 'result';
 
 const clampN = (raw: string | null) => {
-  const n = Math.floor(Number(raw));
-  return Number.isFinite(n) && n >= 1 ? Math.min(n, 10) : 5;
+  const n = Number(raw);
+  if (raw === null || raw.trim() === '' || !Number.isFinite(n)) return 5;
+  return Math.min(10, Math.max(1, Math.trunc(n)));
 };
 const mmss = (sec: number) => {
   const s = Math.max(0, sec);
@@ -29,7 +30,7 @@ function MockExam() {
   const [params] = useSearchParams();
   const n = clampN(params.get('n'));
   const seedRaw = params.get('seed');
-  const seed = seedRaw !== null && seedRaw !== '' && Number.isFinite(Number(seedRaw)) ? Number(seedRaw) : null;
+  const seed = seedRaw !== null && seedRaw !== '' && Number.isInteger(Number(seedRaw)) ? Number(seedRaw) : null;
 
   const [exam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
   const limit = timeLimitSec(exam.length);
@@ -124,7 +125,7 @@ function MockExam() {
                   <th scope="row">{getSubject(s.subject)?.name ?? s.subject}</th>
                   <td>{s.correct}/{s.total}</td>
                   <td>{s.score}점</td>
-                  <td>{s.score < 40 && <span className="badge-bad">과락</span>}</td>
+                  <td>{failed.includes(s.subject) && <span className="badge-bad">과락</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -196,6 +197,7 @@ function MockExam() {
         onSelect={(c) => setAnswers((a) => ({ ...a, [q.id]: c }))}
         numberLabel={`${index + 1} / ${exam.length}`}
       />
+      {/* 같은 자리에서 바뀌는 버튼은 key 를 달리해 연타가 다음 버튼에 전달되지 않게 한다 */}
       <div className="row">
         {index > 0 && <button key="prev" type="button" className="btn" onClick={() => go(index - 1)}>이전</button>}
         {index < exam.length - 1 && <button key="next" type="button" className="btn" onClick={() => go(index + 1)}>다음</button>}

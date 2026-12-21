@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { Link, MemoryRouter } from 'react-router-dom';
+import App from '../../App';
+import { emptyProgress } from '../../lib/progress';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
 import { progressStore } from '../../store/progressStore';
@@ -36,12 +39,19 @@ describe('모의고사', () => {
     expect(p.records[exam[0].id].attempts).toBe(1);
   });
 
-  it('제출하기를 연타해도 한 번만 기록', async () => {
+  it('타이머 만료와 수동 제출이 같은 순간에 겹쳐도 한 번만 기록', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     renderApp('/mock?n=1&seed=7');
     await userEvent.click(screen.getByRole('button', { name: '시작' }));
     await userEvent.click(choice(exam[0].answer));
     await userEvent.click(screen.getByRole('button', { name: '제출' }));
-    await userEvent.dblClick(screen.getByRole('button', { name: '제출하기' }));
+    const confirmBtn = screen.getByRole('button', { name: '제출하기' });
+    // 한 번의 act 안에서(리렌더 전에) 타이머 만료와 수동 제출이 연달아 일어난다.
+    act(() => {
+      vi.advanceTimersByTime(timeLimitSec(exam.length) * 1000 + 1000);
+      fireEvent.click(confirmBtn);
+      fireEvent.click(confirmBtn);
+    });
     const p = progressStore.getState().progress;
     expect(p.mockHistory).toHaveLength(1);
     expect(p.records[exam[0].id].attempts).toBe(1);
@@ -83,12 +93,49 @@ describe('모의고사', () => {
     expect(screen.getByText('단계 1')).toBeInTheDocument();
   });
 
-  it('주소의 seed가 바뀌면 새 시험으로 시작', async () => {
-    const { unmount } = renderApp('/mock?n=1&seed=7');
+  it('주소의 seed가 바뀌면(같은 라우터에서) 새 시험으로 시작', async () => {
+    progressStore.setState({ progress: emptyProgress() });
+    render(
+      <MemoryRouter initialEntries={['/mock?n=1&seed=7']}>
+        <App />
+        <Link to="/mock?n=1&seed=8">다른 시험</Link>
+      </MemoryRouter>,
+    );
     await userEvent.click(screen.getByRole('button', { name: '시작' }));
     expect(screen.getByRole('timer')).toBeInTheDocument();
-    unmount();
-    renderApp('/mock?n=1&seed=8');
+    await userEvent.click(screen.getByRole('link', { name: '다른 시험' }));
     expect(screen.getByRole('button', { name: '시작' })).toBeInTheDocument();
+    expect(screen.queryByRole('timer')).toBeNull();
+  });
+
+  it('n은 1~10으로 제한하고 잘못된 값은 5', () => {
+    const count = (q: string) => {
+      const { unmount } = renderApp('/mock?' + q);
+      const t = screen.getByText(/문항 · 제한시간/).textContent;
+      unmount();
+      return t;
+    };
+    const per = (n: number) => buildMockExam(allQuestions, n, mulberry32(7)).length;
+    const label = (n: number) => `${per(n)}문항 · 제한시간 ${Math.ceil(timeLimitSec(per(n)) / 60)}분`;
+    expect(count('n=0&seed=7')).toBe(label(1));
+    expect(count('n=-3&seed=7')).toBe(label(1));
+    expect(count('n=99&seed=7')).toBe(label(10));
+    expect(count('n=abc&seed=7')).toBe(label(5));
+    expect(count('seed=7')).toBe(label(5));
+  });
+
+  it('seed가 정수가 아니면 시드 없이 출제(크래시 없음)', () => {
+    renderApp('/mock?n=1&seed=1.5');
+    expect(screen.getByRole('button', { name: '시작' })).toBeInTheDocument();
+  });
+
+  it('중간에 나간 뒤 시간이 지나도 저장·타이머 없음', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { unmount } = renderApp('/mock?n=1&seed=7');
+    await userEvent.click(screen.getByRole('button', { name: '시작' }));
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => { vi.advanceTimersByTime(timeLimitSec(exam.length) * 1000 + 5000); });
+    expect(progressStore.getState().progress.mockHistory).toHaveLength(0);
   });
 });
