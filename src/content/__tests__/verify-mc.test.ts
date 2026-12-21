@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { expectAnswer, expectExact } from './verifyHelpers';
+import { expectExact } from './verifyHelpers';
+import { getQuestion } from '../index';
+import { questions } from '../mc';
 import { inductionTorque, maxTorqueSlip } from '../../visuals/math/machine';
 import { averageDc } from '../../visuals/math/rectifier';
 
@@ -46,18 +48,19 @@ describe('전기기기 검산', () => {
     expectExact('mc-q11', 'Δ-Δ와 Δ-Y');
   });
   it('mc-q12 슬립', () => {
-    expect((1800 - 1710) / 1800).toBeCloseTo(0.05, 12);
-    // '95 %' 가 '5 %' 를 포함하므로 정확히 일치만 확인
-    const q = expectAnswer('mc-q12', '5 %');
-    expect(q.choices[q.answer]).toBe('5 %');
+    const ns = (120 * 60) / 4;
+    expect((ns - 1710) / ns).toBeCloseTo(0.05, 12);
+    expectExact('mc-q12', '5 %');
   });
   it('mc-q13 Po = (1−s)P2', () => {
     expect((1 - 0.04) * 10).toBeCloseTo(9.6, 12);
     expectExact('mc-q13', '9.6 kW');
   });
   it('mc-q14 비례추이', () => {
-    expect(maxTorqueSlip(0.6) / maxTorqueSlip(0.2)).toBeCloseTo(3, 12);
-    expect(inductionTorque(0.6, 0.6)).toBeCloseTo(inductionTorque(0.2, 0.2), 12);
+    const sm2 = maxTorqueSlip(3 * 0.2);
+    expect(sm2).toBeCloseTo(0.6, 12);
+    expect(sm2 / maxTorqueSlip(0.2)).toBeCloseTo(3, 12);
+    expect(inductionTorque(sm2, 3 * 0.2)).toBeCloseTo(inductionTorque(0.2, 0.2), 12);
     expectExact('mc-q14', '0.6, 최대토크는 변하지 않는다');
   });
   it('mc-q15 0.9E', () => {
@@ -72,5 +75,22 @@ describe('전기기기 검산', () => {
   });
   it('mc-q17 인버터', () => {
     expectExact('mc-q17', '인버터');
+  });
+
+  it('도해: 문제가 정한 값은 visual.props 에 있다', () => {
+    expect(getQuestion('mc-q05')!.visual).toEqual({ type: 'phasor', props: { mode: 'syncGen', xs: 0.8 } });
+    expect(getQuestion('mc-q12')!.visual).toMatchObject({ props: { slip: 0.05 } });
+    expect(getQuestion('mc-q14')!.visual).toMatchObject({ props: { r2: 0.2 } });
+    expect(getQuestion('mc-q15')!.visual).toMatchObject({ props: { rectifier: 'full', alphaDeg: 0 } });
+    // 발전기·V결선 문항에 전동기/폐 Δ 도해를 쓰지 않는다
+    expect(getQuestion('mc-q01')!.visual).toBeNull();
+    expect(getQuestion('mc-q10')!.visual).toBeNull();
+  });
+  it('정답 위치가 한쪽으로 몰리지 않는다', () => {
+    const cnt = [0, 0, 0, 0];
+    questions.forEach((q) => cnt[q.answer]++);
+    expect(Math.max(...cnt)).toBeLessThanOrEqual(5);
+    const seq = questions.map((q) => q.answer);
+    expect(seq.join('')).not.toBe('10231023102310231'.slice(0, seq.length));
   });
 });

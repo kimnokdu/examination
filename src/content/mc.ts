@@ -23,7 +23,7 @@ export const concepts: Concept[] = [
     ],
     visual: { type: 'circuit', props: { template: 'dcShunt' } },
     points: [
-      '직권 전동기는 $\\phi\\propto I$ 이므로 기동토크가 크지만, 무부하(벨트 운전)에서는 전류가 줄어 자속이 거의 0 이 되고 속도가 위험속도까지 오른다. 반드시 부하와 직결한다.',
+      '직권 전동기는 $\\phi\\propto I$ 이므로 기동토크가 크지만, 무부하(벨트 운전)에서는 전류가 줄어 자속이 거의 0 이 되고 속도가 위험속도까지 오른다. 벨트 대신 직결하거나 기어(치차)로 연결해 부하가 벗겨지지 않게 한다.',
       '분권 전동기는 운전 중 계자회로가 끊어지면 자속이 잔류자속 정도로 줄어 속도가 급상승한다. 계자회로에 퓨즈를 넣지 않는다.',
       '$T=9.55P/N$ 에서 P 는 W 로 넣는다. kg·m 단위로 쓰면 계수가 $0.975$ 이고 값은 약 $1/9.8$ 배이다.',
     ],
@@ -42,7 +42,7 @@ export const concepts: Concept[] = [
       '동기기의 회전속도는 주파수와 극수만으로 정해지는 동기속도 $N_s=120f/p$ 이다. 부하가 변해도 속도는 변하지 않는다.',
       '단락비 $K_s$ 는 무부하 정격전압을 내는 계자전류와 3상 단락 정격전류를 내는 계자전류의 비이며, 동기임피던스(pu)의 역수이다.',
       '단락비가 큰 기계는 동기임피던스가 작고 전압변동률이 작으며 안정도가 높은 대신, 철을 많이 쓰므로 무겁고 비싸며 효율이 약간 낮다.',
-      '1상 출력은 $P=\\dfrac{EV}{X_s}\\sin\\delta$ 이고 부하각 $\\delta$ 가 $90^\\circ$ 일 때 최대가 된다.',
+      '1상 출력은 $P=\\dfrac{EV}{X_s}\\sin\\delta$ 이고 부하각 $\\delta$ 가 $90^\\circ$ 일 때 최대가 된다(비돌극기·원통형 기준).',
     ],
     formulas: [
       { label: '동기속도', tex: 'N_s=\\dfrac{120f}{p}\\ [\\text{rpm}]' },
@@ -52,8 +52,8 @@ export const concepts: Concept[] = [
     visual: { type: 'phasor', props: { mode: 'syncGen' } },
     points: [
       '단락비가 큰 기계(철기계): 동기임피던스 ↓, 전압변동률 ↓, 안정도 ↑, 단락전류 ↑, 공극 ↑, 무겁고 비쌈, 철손 ↑ 로 효율 ↓.',
-      '병렬운전 조건: 기전력의 크기·위상·주파수·파형이 같아야 한다. 크기가 다르면 무효순환전류, 위상이 다르면 유효순환전류(동기화력)가 흐른다.',
-      '전기자 반작용: 지상 전류는 감자작용, 진상 전류는 증자작용을 한다.',
+      '병렬운전 조건: 기전력의 크기·위상·주파수·파형이 같아야 한다. 크기가 다르면 무효순환전류, 위상이 다르면 유효순환전류(동기화전류)가 흐른다.',
+      '전기자 반작용(발전기 기준; 전동기는 반대): 지상 전류는 감자작용, 진상 전류는 증자작용을 한다.',
     ],
     traps: [
       '$K_s=100/\\%Z_s$ 이다. $\\%Z_s/100$ (pu 값) 은 단락비의 역수이므로 구분한다.',
@@ -82,7 +82,7 @@ export const concepts: Concept[] = [
     visual: { type: 'circuit', props: { template: 'transformerEq' } },
     points: [
       '철손 $P_i$ 는 부하와 무관한 고정손, 동손은 부하율의 제곱에 비례하는 가변손이다. 최대효율 부하율은 $P_i=m^2P_c$ 에서 나온다.',
-      '$p$ 는 전부하 동손을 정격용량으로 나눈 값(%저항강하), $q$ 는 %리액턴스강하이다. 지상이면 $\\sin\\theta$ 항이 더해지고 진상이면 빼진다.',
+      '$p$ 는 전부하 동손을 정격용량으로 나눈 값(%저항강하, $p[\\%]=P_c/P_n\\times100$), $q$ 는 %리액턴스강하이다. 지상이면 $\\sin\\theta$ 항이 더해지고 진상이면 빼진다.',
       '전압은 비례(1차 → 2차 $1/a$)하지만 임피던스는 제곱 비례이다. 환산은 항상 $a^2$.',
     ],
     traps: [
@@ -165,7 +165,8 @@ export const concepts: Concept[] = [
       { label: '3상 반파', tex: 'E_d=1.17E' },
       { label: '3상 전파', tex: 'E_d=1.35E' },
       { label: '위상제어 단상 전파', tex: 'E_d=0.9E\\dfrac{1+\\cos\\alpha}{2}' },
-      { label: '위상제어 3상 전파', tex: 'E_d=1.35E\\cos\\alpha' },
+      { label: '위상제어 3상 전파 (저항 부하는 α ≤ 60° 까지)', tex: 'E_d=1.35E\\cos\\alpha' },
+      { label: '3상 전파, 저항 부하 α > 60°', tex: 'E_d=1.35E\\,[1+\\cos(\\alpha+60^\\circ)]' },
     ],
     visual: { type: 'waveform', props: { mode: 'rectifier', rectifier: 'full' } },
     tables: [
@@ -175,8 +176,8 @@ export const concepts: Concept[] = [
         rows: [
           ['단상 반파', '0.45', '교류 전압 실효값'],
           ['단상 전파', '0.9', '교류 전압 실효값(중간탭형은 한쪽 권선)'],
-          ['3상 반파', '1.17', '상전압'],
-          ['3상 전파', '1.35', '선간전압'],
+          ['3상 반파', '1.17', '상전압 실효값'],
+          ['3상 전파', '1.35', '선간전압 실효값'],
         ],
       },
       {
@@ -192,8 +193,8 @@ export const concepts: Concept[] = [
     ],
     points: [
       '단상 전파(중간탭) 정류기의 다이오드 최대역전압(PIV)은 $2\\sqrt2E$ 이다(E 는 한쪽 권선 전압 실효값).',
-      '위상제어 3상 전파는 $\\alpha=90^\\circ$ 에서 평균전압이 0 이 된다. 이보다 크면 전력이 전원으로 돌아가는 인버터 운전이 가능하다.',
-      '3상 전파의 $E$ 는 선간전압, 3상 반파의 $E$ 는 상전압이다. 기준이 달라 계수가 1.17 과 1.35 로 갈린다.',
+      '유도성 부하(전류 연속)에서 위상제어 3상 전파는 $\\alpha=90^\\circ$ 에서 평균전압이 0 이 되고, 직류 전원이 있으면 $\\alpha>90^\\circ$ 에서 전력을 교류 쪽으로 돌려보내는 인버터 운전이 된다. 저항 부하에서는 $\\alpha\\le60^\\circ$ 까지만 $1.35E\\cos\\alpha$ 이고, 그 이상은 $1.35E[1+\\cos(\\alpha+60^\\circ)]$ 로 $\\alpha=120^\\circ$ 에서 0 이며 인버터 운전은 불가능하다.',
+      '같은 상전압 $V_p$ 기준으로 보면 3상 전파는 $2.34V_p$ 로 반파 $1.17V_p$ 의 2배이다. 1.35 는 이 값을 선간전압($V_L=\\sqrt3V_p$) 기준으로 쓴 계수이다.',
     ],
     traps: [
       '문제에서 "선간 200 V" 처럼 선간전압을 주면 3상 전파는 그 값에 바로 $1.35$ 를 곱한다. 상전압으로 환산해 곱하지 않는다.',
@@ -206,18 +207,18 @@ export const questions: Question[] = [
   {
     id: 'mc-q01', subject: 'mc', conceptIds: ['mc-dc'], frequency: 3,
     stem: '4극 중권 직류발전기의 전기자 총도체 수가 500, 1극당 자속이 0.01 Wb 이고 1,200 rpm 으로 돌 때 유기기전력은?',
-    choices: ['200 V', '100 V', '50 V', '400 V'], answer: 1,
+    choices: ['200 V', '50 V', '100 V', '400 V'], answer: 2,
     steps: [
-      { text: '유기기전력은 $E=\\dfrac{pZ\\phi N}{60a}$. 중권이므로 병렬회로수 $a=p=4$ 이다.', highlight: { focus: ['armature'] } },
+      { text: '유기기전력은 $E=\\dfrac{pZ\\phi N}{60a}$. 중권이므로 병렬회로수 $a=p=4$ 이다.' },
       { text: '$E=\\dfrac{4\\times500\\times0.01\\times1200}{60\\times4}=\\dfrac{24000}{240}=100$ V.' },
-      { text: '함정: 파권($a=2$)으로 풀면 200 V, 극쌍 수 2 를 $p$ 에 넣으면 50 V, $a=1$ 로 두면 400 V 가 나온다. 중권은 $a=p$.' },
+      { text: '함정: 파권($a=2$)으로 풀면 200 V, 극쌍 수 2 를 $p$ 에 넣으면(a=4 는 그대로) 50 V, $a=1$ 로 두면 400 V 가 나온다. 중권은 $a=p$.' },
     ],
-    visual: { type: 'circuit', props: { template: 'dcShunt' } },
+    visual: null,
     tip: '중권이면 $a=p$ 로 약분: $E=Z\\phi N/60$. $500\\times0.01\\times1200/60=100$.',
   },
   {
     id: 'mc-q02', subject: 'mc', conceptIds: ['mc-dc'], frequency: 3,
-    stem: '출력 10 kW 의 직류 전동기가 1,000 rpm 으로 회전하고 있다. 발생 토크는 몇 N·m 인가?',
+    stem: '출력 10 kW 의 직류 전동기가 1,000 rpm 으로 회전하고 있다. 축 토크는 몇 N·m 인가?',
     choices: ['95.5 N·m', '9.75 N·m', '955 N·m', '0.955 N·m'], answer: 0,
     steps: [
       { text: '토크는 $T=\\dfrac{P}{\\omega}=9.55\\dfrac{P}{N}$ [N·m]. 여기서 $P$ 는 [W] 로 넣는다.' },
@@ -230,19 +231,19 @@ export const questions: Question[] = [
   {
     id: 'mc-q03', subject: 'mc', conceptIds: ['mc-dc'], frequency: 3,
     stem: '직권 전동기로 부하를 구동할 때 벨트 전동 방식을 쓰지 않는 이유로 가장 알맞은 것은?',
-    choices: ['기동토크가 부족하다', '역회전할 수 있다', '벨트가 벗겨지면 무부하가 되어 위험속도에 이른다', '정류가 불량해진다'], answer: 2,
+    choices: ['기동토크가 부족하다', '역회전할 수 있다', '정류가 불량해진다', '벨트가 벗겨지면 무부하가 되어 위험속도에 이른다'], answer: 3,
     steps: [
       { text: '직권 전동기는 계자가 전기자와 직렬이어서 자속이 부하전류에 비례한다. 속도는 $N\\propto\\dfrac{V-I_aR_a}{\\phi}$.' },
       { text: '벨트가 벗겨져 무부하가 되면 전류 $I_a$ 가 작아지고 자속 $\\phi$ 가 0 에 가까워지므로 $N$ 이 한없이 커져 위험속도에 이른다.' },
       { text: '함정: 직권은 기동토크가 오히려 큰 것이 장점이다. 직권 전동기는 전원 극성을 바꿔도 회전방향이 같으므로 역회전 문제도 아니고, 정류와는 관계가 없다.' },
     ],
     visual: null,
-    tip: '직권은 벨트·기어 대신 직결, 분권은 계자 단선 주의 — 둘 다 속도 폭주.',
+    tip: '직권은 벨트 운전 금지 → 직결 또는 기어(치차) 연결, 분권은 계자 단선 주의 — 둘 다 속도 폭주.',
   },
   {
     id: 'mc-q04', subject: 'mc', conceptIds: ['mc-sync'], frequency: 3,
     stem: '60 Hz 전원에 연결된 4극 동기발전기의 동기속도는?',
-    choices: ['1,200 rpm', '3,600 rpm', '900 rpm', '1,800 rpm'], answer: 3,
+    choices: ['1,200 rpm', '1,800 rpm', '3,600 rpm', '900 rpm'], answer: 1,
     steps: [
       { text: '동기속도는 $N_s=\\dfrac{120f}{p}$ [rpm].' },
       { text: '$N_s=\\dfrac{120\\times60}{4}=1{,}800$ rpm.' },
@@ -254,19 +255,19 @@ export const questions: Question[] = [
   {
     id: 'mc-q05', subject: 'mc', conceptIds: ['mc-sync'], frequency: 3,
     stem: '퍼센트 동기임피던스가 80 % 인 동기발전기의 단락비는?',
-    choices: ['0.8', '1.25', '1.5', '0.0125'], answer: 1,
+    choices: ['0.8', '1.5', '0.0125', '1.25'], answer: 3,
     steps: [
-      { text: '단락비는 동기임피던스(pu)의 역수이다. $K_s=\\dfrac{1}{Z_s[\\text{pu}]}=\\dfrac{100}{\\%Z_s}$.', highlight: { xs: 0.8, focus: ['jXI'] } },
-      { text: '$K_s=\\dfrac{100}{80}=1.25$. 그림은 $X_s=0.8$ pu 일 때의 페이저이다.', highlight: { xs: 0.8, focus: ['E'] } },
+      { text: '단락비는 동기임피던스(pu)의 역수이다. $K_s=\\dfrac{1}{Z_s[\\text{pu}]}=\\dfrac{100}{\\%Z_s}$.', highlight: { focus: ['jXI'] } },
+      { text: '$K_s=\\dfrac{100}{80}=1.25$. 그림은 $X_s=0.8$ pu 일 때의 페이저이다.', highlight: { focus: ['E'] } },
       { text: '함정: 0.8 은 $\\%Z_s/100$ 으로 단락비의 역수를 쓴 것, 0.0125 는 $1/\\%Z_s$ 를 계산한 것(100 누락)이다. 1.5 는 이 식에서 나오지 않는 값이므로 어림으로 고르지 않는다.' },
     ],
-    visual: { type: 'phasor', props: { mode: 'syncGen' } },
+    visual: { type: 'phasor', props: { mode: 'syncGen', xs: 0.8 } },
     tip: '$K_s=100/\\%Z_s$. 80 % → 1.25, 단락비는 1 근처가 일반적.',
   },
   {
     id: 'mc-q06', subject: 'mc', conceptIds: ['mc-sync'], frequency: 3,
     stem: '단락비가 큰 동기기의 특징으로 알맞지 않은 것은?',
-    choices: ['전압변동률이 크다', '동기임피던스가 작다', '안정도가 높다', '기계가 크고 무겁다'], answer: 0,
+    choices: ['동기임피던스가 작다', '안정도가 높다', '전압변동률이 크다', '기계가 크고 무겁다'], answer: 2,
     steps: [
       { text: '단락비는 동기임피던스(pu)의 역수이다. 단락비가 크면 동기임피던스가 작다.' },
       { text: '동기임피던스가 작으면 부하 전류에 의한 내부 전압강하가 작아 전압변동률은 작고, 출력 곡선이 높아 안정도가 좋다. 철을 많이 써서 기계는 크고 무겁고 비싸다.' },
@@ -278,11 +279,11 @@ export const questions: Question[] = [
   {
     id: 'mc-q07', subject: 'mc', conceptIds: ['mc-transformer'], frequency: 3,
     stem: '권수비가 30 인 변압기의 2차 저항이 0.02 Ω 이다. 이 저항을 1차 쪽으로 환산한 값은?',
-    choices: ['0.6 Ω', '1.8 Ω', '18 Ω', '$2.2\\times10^{-5}$ Ω'], answer: 2,
+    choices: ['18 Ω', '0.6 Ω', '1.8 Ω', '$2.2\\times10^{-5}$ Ω'], answer: 0,
     steps: [
       { text: '2차 임피던스를 1차로 환산하면 권수비의 제곱을 곱한다. $r_2\'=a^2r_2$ (리액턴스도 $x_2\'=a^2x_2$).', highlight: { focus: ['r2', 'x2'] } },
       { text: '$r_2\'=30^2\\times0.02=900\\times0.02=18$ Ω.', highlight: { focus: ['r2'] } },
-      { text: '함정: 0.6 Ω 은 $a$ 를 한 번만 곱한 것, 1.8 Ω 은 자릿수가 한 자리 어긋난 값, $2.2\\times10^{-5}$ Ω 은 $r_2/a^2$ 으로 환산 방향을 거꾸로 한 것이다.' },
+      { text: '함정: 0.6 Ω 은 $a$ 를 한 번만 곱한 것, 1.8 Ω 은 0.02 Ω 을 0.002 Ω 로 한 자리 잘못 옮겨 $900\\times0.002$ 를 계산한 값, $2.2\\times10^{-5}$ Ω 은 $r_2/a^2$ 으로 환산 방향을 거꾸로 한 것이다.' },
     ],
     visual: { type: 'circuit', props: { template: 'transformerEq' } },
     tip: '임피던스 환산은 항상 $a^2$: 2차→1차는 곱, 1차→2차는 나눔.',
@@ -290,7 +291,7 @@ export const questions: Question[] = [
   {
     id: 'mc-q08', subject: 'mc', conceptIds: ['mc-transformer'], frequency: 3,
     stem: '어떤 변압기의 %저항강하가 2 %, %리액턴스강하가 3 % 이다. 역률 0.8(지상)인 부하에서 전압변동률은?',
-    choices: ['3.6 %', '5.0 %', '4.2 %', '3.4 %'], answer: 3,
+    choices: ['3.6 %', '3.4 %', '5.0 %', '4.2 %'], answer: 1,
     steps: [
       { text: '전압변동률은 $\\varepsilon=p\\cos\\theta+q\\sin\\theta$. 저항강하 $p$ 는 $r_1$, $r_2\'$ 의 합에서, 리액턴스강하 $q$ 는 $x_1$, $x_2\'$ 의 합에서 나온다. 지상이면 두 항을 더한다.', highlight: { focus: ['r1', 'r2'] } },
       { text: '$\\cos\\theta=0.8$ 이면 $\\sin\\theta=0.6$ 이다. 리액턴스 항을 계산하면 $q\\sin\\theta=3\\times0.6=1.8$.', highlight: { focus: ['x1', 'x2'] } },
@@ -302,11 +303,11 @@ export const questions: Question[] = [
   {
     id: 'mc-q09', subject: 'mc', conceptIds: ['mc-transformer'], frequency: 3,
     stem: '철손이 500 W, 전부하 동손이 2,000 W 인 변압기가 최대효율로 운전되는 부하는?',
-    choices: ['1/4 부하', '1/2 부하', '3/4 부하', '전부하'], answer: 1,
+    choices: ['1/4 부하', '3/4 부하', '전부하', '1/2 부하'], answer: 3,
     steps: [
       { text: '최대효율은 철손(고정손)과 동손(가변손)이 같을 때이다. 부하율 $m$ 에서 동손은 $m^2P_c$ 이므로 $P_i=m^2P_c$.', highlight: { focus: ['g0'] } },
       { text: '$m=\\sqrt{\\dfrac{P_i}{P_c}}=\\sqrt{\\dfrac{500}{2000}}=\\sqrt{0.25}=0.5$. 즉 1/2 부하에서 동손도 $0.25\\times2000=500$ W 로 철손과 같아진다.', highlight: { focus: ['r1', 'r2'] } },
-      { text: '함정: 1/4 부하는 제곱근을 빠뜨리고 $P_i/P_c=0.25$ 를 부하율로 쓴 값이다. 전부하는 동손이 철손의 4배라 최대효율점이 아니다.' },
+      { text: '함정: 1/4 부하는 제곱근을 빠뜨리고 $P_i/P_c=0.25$ 를 부하율로 쓴 값, 3/4 부하는 $1-P_i/P_c=0.75$ 처럼 비를 뒤집어 쓴 값이다. 전부하는 동손이 철손의 4배라 최대효율점이 아니다.' },
     ],
     visual: { type: 'circuit', props: { template: 'transformerEq' } },
     tip: '철손=동손 조건: $m=\\sqrt{P_i/P_c}$. 비가 1/4 이면 부하율은 1/2.',
@@ -314,21 +315,21 @@ export const questions: Question[] = [
   {
     id: 'mc-q10', subject: 'mc', conceptIds: ['mc-connection'], frequency: 3,
     stem: '용량 100 kVA 인 단상 변압기 3대를 Δ결선해 운전하던 중 1대가 고장나 나머지 2대를 V결선으로 운전한다. 이때 3상 출력은?',
-    choices: ['173.2 kVA', '200 kVA', '100 kVA', '300 kVA'], answer: 0,
+    choices: ['200 kVA', '173.2 kVA', '100 kVA', '300 kVA'], answer: 1,
     steps: [
-      { text: 'V결선의 출력은 변압기 1대 용량의 $\\sqrt3$ 배이다. $P_V=\\sqrt3P_1$.', highlight: { focus: ['D'] } },
+      { text: 'V결선의 출력은 변압기 1대 용량의 $\\sqrt3$ 배이다. $P_V=\\sqrt3P_1$.' },
       { text: '$P_V=\\sqrt3\\times100\\approx173.2$ kVA. 고장 전 Δ결선 300 kVA 의 $57.7\\%$ 이다.' },
       { text: '함정: 200 kVA 는 2대 용량을 단순 합한 것, 100 kVA 는 1대 용량, 300 kVA 는 고장 전 Δ결선 출력이다.' },
     ],
-    visual: { type: 'circuit', props: { template: 'wyeDelta' } },
+    visual: null,
     tip: 'V결선 = $\\sqrt3P_1$, 이용률 86.6 %, 출력비 57.7 %.',
   },
   {
     id: 'mc-q11', subject: 'mc', conceptIds: ['mc-connection'], frequency: 3,
     stem: '3상 변압기 두 대를 병렬운전하려 한다. 다음 중 병렬운전이 불가능한 결선 조합은?',
-    choices: ['Δ-Δ와 Y-Y', 'Δ-Y와 Δ-Y', 'Δ-Δ와 Δ-Y', 'Y-Δ와 Y-Δ'], answer: 2,
+    choices: ['Δ-Δ와 Δ-Y', 'Δ-Δ와 Y-Y', 'Δ-Y와 Δ-Y', 'Y-Δ와 Y-Δ'], answer: 0,
     steps: [
-      { text: '병렬운전하려면 극성·권수비·%임피던스 외에 1·2차 사이의 위상변위가 같아야 한다.', highlight: { focus: ['Y'] } },
+      { text: '병렬운전하려면 극성·권수비·%임피던스 외에 1·2차 사이의 위상변위가 같아야 한다.' },
       { text: 'Δ-Y 결선은 1·2차 전압 사이에 $30^\\circ$ 위상차가 생기지만 Δ-Δ는 위상차가 없다. 위상변위가 다른 두 대를 병렬하면 순환전류가 흘러 병렬운전이 불가능하다.', highlight: { focus: ['D'] } },
       { text: '함정: Δ-Δ와 Y-Y 는 둘 다 변위가 없어 가능, Δ-Y끼리·Y-Δ끼리도 변위가 같아 가능하다. 위상변위가 다른 조합 하나만 골라야 한다.' },
     ],
@@ -338,11 +339,11 @@ export const questions: Question[] = [
   {
     id: 'mc-q12', subject: 'mc', conceptIds: ['mc-induction'], frequency: 3,
     stem: '60 Hz, 4극 유도전동기가 1,710 rpm 으로 회전할 때 슬립은?',
-    choices: ['3 %', '10 %', '95 %', '5 %'], answer: 3,
+    choices: ['3 %', '10 %', '5 %', '95 %'], answer: 2,
     steps: [
       { text: '먼저 동기속도를 구한다. $N_s=\\dfrac{120\\times60}{4}=1{,}800$ rpm.' },
       { text: '슬립 $s=\\dfrac{N_s-N}{N_s}=\\dfrac{1800-1710}{1800}=0.05=5\\ \\%$. 그림의 운전점이 $s=0.05$ 에 해당한다.', highlight: { slip: 0.05, focus: ['operating'] } },
-      { text: '함정: 95 % 는 속도비 $N/N_s=1-s$ 이다. 10 % 는 극수를 8 로 보아 분모를 900 으로 한 값이고, 3 % 는 이 식에서 나오지 않는 값이다.' },
+      { text: '함정: 95 % 는 속도비 $N/N_s=1-s$ 이다. 10 % 는 속도차 90 rpm 을 두 배로 잡아 $180/1800$ 으로 계산한 값이고, 3 % 는 이 식에서 나오지 않는 값이다.' },
     ],
     visual: { type: 'torqueSlip', props: { r2: 0.2, slip: 0.05 } },
     tip: '슬립 = (동기속도 − 회전속도)/동기속도. 속도비 $N/N_s$ 는 $1-s$.',
@@ -362,7 +363,7 @@ export const questions: Question[] = [
   {
     id: 'mc-q14', subject: 'mc', conceptIds: ['mc-induction'], frequency: 3,
     stem: '권선형 유도전동기에서 최대토크가 생기는 슬립이 0.2 이다. 2차 회로의 저항을 3배로 하면 최대토크 슬립과 최대토크는 어떻게 되는가?',
-    choices: ['0.6, 최대토크는 변하지 않는다', '0.6, 최대토크 3배', '0.067, 최대토크는 변하지 않는다', '0.2, 최대토크 3배'], answer: 0,
+    choices: ['0.6, 최대토크 3배', '0.067, 최대토크는 변하지 않는다', '0.2, 최대토크 3배', '0.6, 최대토크는 변하지 않는다'], answer: 3,
     steps: [
       { text: '비례추이: $\\dfrac{r_2}{s}$ 가 같으면 같은 토크가 나온다. 최대토크 슬립은 $s_m\\propto r_2$.', highlight: { r2: 0.2, focus: ['tmax'] } },
       { text: '$r_2$ 를 3배로 하면 $s_m=0.2\\times3=0.6$. 곡선이 옆으로 밀릴 뿐 꼭대기 높이는 그대로이다.', highlight: { r2: 0.6, focus: ['shift', 'tmax'] } },
@@ -374,7 +375,7 @@ export const questions: Question[] = [
   {
     id: 'mc-q15', subject: 'mc', conceptIds: ['mc-rectifier'], frequency: 2,
     stem: '교류 100 V(실효값)를 저항 부하에 단상 전파 정류했을 때 직류 평균전압은?',
-    choices: ['45 V', '117 V', '90 V', '135 V'], answer: 2,
+    choices: ['90 V', '45 V', '117 V', '135 V'], answer: 0,
     steps: [
       { text: '단상 전파 정류의 직류 평균전압은 교류 실효값의 0.9 배이다. $E_d=0.9E$.', highlight: { rectifier: 'full', alphaDeg: 0, focus: ['output'] } },
       { text: '$E_d=0.9\\times100=90$ V. 점선이 평균값 $E_d$ 이다.', highlight: { rectifier: 'full', alphaDeg: 0, focus: ['average'] } },
@@ -386,10 +387,10 @@ export const questions: Question[] = [
   {
     id: 'mc-q16', subject: 'mc', conceptIds: ['mc-rectifier'], frequency: 2,
     stem: '3상 전파 위상제어 정류회로에 선간전압 200 V 를 가하고 점호각을 60° 로 했을 때 직류 평균전압은? (저항 부하)',
-    choices: ['270 V', '117 V', '234 V', '135 V'], answer: 3,
+    choices: ['270 V', '117 V', '135 V', '234 V'], answer: 2,
     steps: [
       { text: '3상 전파 위상제어의 평균전압은 $E_d=1.35E\\cos\\alpha$ 이며 $E$ 는 선간전압이다.' },
-      { text: '$E_d=1.35\\times200\\times\\cos60^\\circ=270\\times0.5=135$ V.' },
+      { text: '$E_d=1.35\\times200\\times\\cos60^\\circ=270\\times0.5=135$ V. 저항 부하는 $\\alpha\\le60^\\circ$ 까지 이 식이 성립하며 $\\alpha=60^\\circ$ 는 그 경계이다($1+\\cos120^\\circ=0.5$ 로 같은 값).' },
       { text: '함정: 270 V 는 $\\cos\\alpha$ 를 빠뜨린 값, 234 V 는 반파 계수 1.17 을 선간전압에 곱한 값, 117 V 는 그 234 V 에 $\\cos60^\\circ$ 를 곱한 값이다.' },
     ],
     visual: null,
