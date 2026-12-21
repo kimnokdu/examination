@@ -10,7 +10,7 @@ describe('전기자기학 검산', () => {
   });
   it('em-q02 선전하 전계 λ/(2πε0 r) = 2kλ/r', () => {
     expect((2 * k * 2e-8) / 1).toBeCloseTo(360, 9);
-    expectAnswer('em-q02', '360');
+    expect(expectAnswer('em-q02', '360').choices[2]).toBe('360 V/m');
   });
   it('em-q04 C ∝ S/d', () => {
     expect(0.5 / 2).toBe(0.25);
@@ -22,8 +22,9 @@ describe('전기자기학 검산', () => {
   });
   it('em-q06 영상력 Q²/(16πε0 d²) = kQ²/(4d²)', () => {
     expect((k * 1e-12) / (4 * 1)).toBeCloseTo(2.25e-3, 12);
-    expectAnswer('em-q06', '흡인력');
-    expectAnswer('em-q06', '2.25');
+    const q = expectAnswer('em-q06', '2.25');
+    expect(q.choices[q.answer]).toContain('흡인력');
+    expect(q.choices.filter((c) => c.includes('2.25') && c.includes('흡인력'))).toHaveLength(1);
   });
   it('em-q07 굴절각', () => {
     const t2 = Math.atan(Math.tan(Math.PI / 6) * (6 / 2)) * 180 / Math.PI;
@@ -40,7 +41,9 @@ describe('전기자기학 검산', () => {
   });
   it('em-q10 평행도선 힘', () => {
     expect(((2 * 10 * 10) / 1) * 1e-7).toBeCloseTo(2e-5, 15);
-    expectAnswer('em-q10', '흡인력');
+    const q = expectAnswer('em-q10', '흡인력');
+    expect(q.choices.filter((c) => c.includes('2\\times10^{-5}') && c.includes('흡인력'))).toHaveLength(1);
+    expect(q.choices[q.answer]).toContain('2\\times10^{-5}');
   });
   it('em-q11 가동접속', () => {
     expect(4 + 9 + 2 * 0.5 * Math.sqrt(4 * 9)).toBe(19);
@@ -48,7 +51,7 @@ describe('전기자기학 검산', () => {
   });
   it('em-q12 e = Blv', () => {
     expect(0.5 * 0.4 * 10).toBeCloseTo(2, 12);
-    expectAnswer('em-q12', '2 V');
+    expect(expectAnswer('em-q12', '2 V').choices[3]).toBe('2 V');
   });
   it('em-q13 δ ∝ 1/√f', () => {
     expect(1 / Math.sqrt(4)).toBe(0.5);

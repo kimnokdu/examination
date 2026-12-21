@@ -190,10 +190,10 @@ export const concepts: Concept[] = [
     visual: { type: 'waveform', props: { mode: 'phase', phaseDeg: 0, labels: ['E', 'H'] } },
     points: [
       '자유공간에서 $\\eta_0=120\\pi\\approx377\\ \\Omega$, $v=c=3\\times10^8$ m/s.',
-      '매질에서 $v$ 와 $\\eta$ 는 모두 $\\sqrt{\\varepsilon_s\\mu_s}$ 또는 $\\sqrt{\\mu_s/\\varepsilon_s}$ 로 줄어든다.',
+      '$v$ 는 항상 $1/\\sqrt{\\varepsilon_s\\mu_s}$ 배로 줄고, $\\eta$ 는 $\\varepsilon_s>\\mu_s$ 일 때만 줄어든다.',
     ],
     traps: [
-      '$v$ 는 $\\sqrt{\\varepsilon_s\\mu_s}$ 로, $\\eta$ 는 $\\sqrt{\\mu_s/\\varepsilon_s}$ 로 나눈다. 둘을 같은 식으로 처리하지 않는다.',
+      '$\\eta$ 는 $\\sqrt{\\mu_s/\\varepsilon_s}$ 를 곱한다($=\\sqrt{\\varepsilon_s/\\mu_s}$ 로 나눈다). 거꾸로 나누면 $240\\pi$ 같은 오답이 나온다.',
       '변위전류는 전하의 이동이 아니라 $\\mathbf D$ 의 시간 변화이다.',
     ],
   },
@@ -208,6 +208,7 @@ export const questions: Question[] = [
       { text: '쿨롱 법칙 $F=9\\times10^9\\dfrac{Q_1Q_2}{r^2}$ 를 쓴다.', highlight: { focus: ['force'] } },
       { text: '$F=9\\times10^9\\times\\dfrac{2\\times10^{-6}\\times8\\times10^{-6}}{3^2}=0.016$ N' },
     ],
+    visual: { type: 'electricField', props: { mode: 'pointCharges', sign2: 1 } },
     tip: '$9\\times10^9$ 와 분모 $r^2=9$ 가 약분된다 → $16\\times10^{-12}\\times10^9$.',
   },
   {
@@ -217,7 +218,7 @@ export const questions: Question[] = [
     steps: [
       { text: '무한 직선 전하 둘레의 전계는 거리에 반비례한다: $E=\\dfrac{\\lambda}{2\\pi\\varepsilon_0 r}$', highlight: { focus: ['lines'] } },
       { text: '$\\dfrac{1}{4\\pi\\varepsilon_0}=9\\times10^9$ 이므로 $\\dfrac{1}{2\\pi\\varepsilon_0}=2\\times9\\times10^9$ 로 바꿔 쓴다.', highlight: { focus: ['equip'] } },
-      { text: '$E=2\\times9\\times10^9\\times\\dfrac{2\\times10^{-8}}{1}=360$ V/m', highlight: { focus: ['force'] } },
+      { text: '$E=2\\times9\\times10^9\\times\\dfrac{2\\times10^{-8}}{1}=360$ V/m' },
     ],
     tip: '선전하는 $2\\times9\\times10^9\\times\\lambda/r$ 로 바로 계산한다. 2배 계수를 빠뜨리면 180 V/m 함정.',
   },
@@ -234,7 +235,7 @@ export const questions: Question[] = [
     steps: [
       { text: '도체 내부에는 전하가 없고 정전 평형 상태이므로 전계는 0 이다.', highlight: { focus: ['lines'] } },
       { text: '전계가 0 이면 내부 어디서나 전위 차가 없으므로 내부 전위는 일정하다.', highlight: { focus: ['equip'] } },
-      { text: '그 값은 표면 전위와 같다: $V=\\dfrac{Q}{4\\pi\\varepsilon_0 a}$ (0 이 아니다).', highlight: { focus: ['force'] } },
+      { text: '그 값은 표면 전위와 같다: $V=\\dfrac{Q}{4\\pi\\varepsilon_0 a}$ (0 이 아니다).' },
     ],
     tip: '도체 내부: 전계는 0, 전위는 0 이 아니라 표면 전위와 같은 일정값.',
   },
@@ -250,7 +251,7 @@ export const questions: Question[] = [
     answer: 3,
     steps: [
       { text: '평행판 정전용량은 $C=\\dfrac{\\varepsilon S}{d}$ 이므로 $S$ 에 비례하고 $d$ 에 반비례한다.', highlight: { focus: ['plates'] } },
-      { text: '$S\\to\\dfrac12S$, $d\\to2d$ 를 대입한다: $C^{\\prime}=\\dfrac{\\varepsilon(S/2)}{2d}$.', highlight: { focus: ['lines'] } },
+      { text: '$S\\to\\dfrac12S$, $d\\to2d$ 를 대입한다: $C^{\\prime}=\\dfrac{\\varepsilon(S/2)}{2d}$.', highlight: { focus: ['plates'], distance: 2 } },
       { text: '$C^{\\prime}=\\dfrac12\\times\\dfrac12\\,C=\\dfrac14\\,C$ : 각 변화의 비율을 곱하면 된다.', highlight: { focus: ['plates'] } },
     ],
     tip: '비율 문제는 $S$ 는 분자, $d$ 는 분모에 두고 변화율만 곱한다.',
@@ -274,7 +275,7 @@ export const questions: Question[] = [
   },
   {
     id: 'em-q06', subject: 'em', conceptIds: ['em-image'], frequency: 2,
-    stem: '접지된 무한 도체 평면으로부터 1 m 떨어진 곳에 $Q=1\\ \\mu$C 의 점전하가 있다. 이 점전하에 작용하는 힘의 크기와 종류는?',
+    stem: '진공 중에서 접지된 무한 도체 평면으로부터 1 m 떨어진 곳에 $Q=1\\ \\mu$C 의 점전하가 있다. 이 점전하에 작용하는 힘의 크기와 종류는?',
     choices: [
       '$2.25\\times10^{-3}$ N, 반발력',
       '$2.25\\times10^{-3}$ N, 흡인력',
@@ -283,7 +284,7 @@ export const questions: Question[] = [
     ],
     answer: 1,
     steps: [
-      { text: '접지 도체판은 대칭 위치(거리 $2d$)의 반대 부호 영상전하 $-Q$ 로 바꾸어 생각한다.', highlight: { focus: ['image'] } },
+      { text: '접지 도체판은 실전하에서 $2d$ 떨어진 대칭 위치의 반대 부호 영상전하 $-Q$ 로 바꾸어 생각한다.', highlight: { focus: ['image'] } },
       { text: '힘은 $F=\\dfrac{Q^2}{4\\pi\\varepsilon_0(2d)^2}=\\dfrac{Q^2}{16\\pi\\varepsilon_0d^2}=9\\times10^9\\times\\dfrac{(10^{-6})^2}{4\\times1^2}$', highlight: { focus: ['force'] } },
       { text: '$F=2.25\\times10^{-3}$ N. 영상전하는 반대 부호이므로 도체판 쪽으로 끌리는 흡인력이다.', highlight: { focus: ['force','image'] } },
     ],
@@ -318,7 +319,7 @@ export const questions: Question[] = [
     answer: 3,
     steps: [
       { text: '무한 직선 전류의 자계는 앙페르 법칙으로 $H=\\dfrac{I}{2\\pi r}$ 이다.', highlight: { focus: ['field'] } },
-      { text: '$H=\\dfrac{10}{2\\pi\\times0.5}=\\dfrac{10}{\\pi}$', highlight: { focus: ['r'] } },
+      { text: '$H=\\dfrac{10}{2\\pi\\times0.5}=\\dfrac{10}{\\pi}$', highlight: { focus: ['r'], r: 0.5 } },
       { text: '$H\\approx3.18$ AT/m. $2\\pi r$ 의 $2$ 를 빠뜨리면 6.37 AT/m 함정.', highlight: { focus: ['field'] } },
     ],
     tip: '직선: $I/(2\\pi r)$. $r=0.5$ 이면 분모가 $\\pi$ 가 되어 $10/\\pi$.',
@@ -334,9 +335,9 @@ export const questions: Question[] = [
     ],
     answer: 0,
     steps: [
-      { text: '원형코일 중심 자계는 $H=\\dfrac{NI}{2a}$ 이다. 직선의 $2\\pi r$ 과 구분한다.', highlight: { focus: ['field'] } },
+      { text: '원형코일 중심 자계는 $H=\\dfrac{NI}{2a}$ 이다. 직선의 $2\\pi r$ 과 구분한다.' },
       { text: '$H=\\dfrac{10\\times2}{2\\times0.1}=\\dfrac{20}{0.2}$' },
-      { text: '$H=100$ AT/m. $N$ 을 빠뜨리면 10 AT/m 계열의 오답이 나온다.', highlight: { focus: ['field'] } },
+      { text: '$H=100$ AT/m. $2\\pi a$ 로 계산하면 31.8, $2$ 를 빠뜨리면 200 이 되는 함정이다.' },
     ],
     tip: '원형코일은 $NI/(2a)$, 직선은 $I/(2\\pi r)$. 분모가 다르다.',
     visual: { type: 'magneticField', props: { mode: 'solenoid' } },
@@ -353,7 +354,7 @@ export const questions: Question[] = [
     answer: 1,
     steps: [
       { text: '평행도선 단위길이당 힘: $F=\\dfrac{\\mu_0I_1I_2}{2\\pi r}=\\dfrac{2I_1I_2}{r}\\times10^{-7}$ N/m', highlight: { focus: ['force'] } },
-      { text: '$F=\\dfrac{2\\times10\\times10}{1}\\times10^{-7}=2\\times10^{-5}$ N/m', highlight: { focus: ['r'] } },
+      { text: '$F=\\dfrac{2\\times10\\times10}{1}\\times10^{-7}=2\\times10^{-5}$ N/m' },
       { text: '같은 방향 전류는 서로 끌어당기므로 흡인력이다.', highlight: { focus: ['force'] } },
     ],
     tip: '$2I_1I_2/r\\times10^{-7}$ 로 암기. 같은 방향은 흡인, 반대 방향은 반발.',
@@ -388,7 +389,7 @@ export const questions: Question[] = [
     steps: [
       { text: '운동 기전력 $e=Blv\\sin\\theta$ 를 쓴다.', highlight: { focus: ['field'] } },
       { text: '직각이므로 $\\sin\\theta=1$: $e=0.5\\times0.4\\times10$', highlight: { focus: ['emf'] } },
-      { text: '$e=2$ V.', highlight: { focus: ['emf'] } },
+      { text: '$e=2$ V.' },
     ],
     tip: '직각 운동이면 $e=Blv$ 를 곱하기만. 각도가 주어지면 $\\sin\\theta$ 를 곱한다.',
   },
@@ -420,9 +421,9 @@ export const questions: Question[] = [
     ],
     answer: 1,
     steps: [
-      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}$, $\\eta=120\\pi\\sqrt{\\dfrac{\\mu_s}{\\varepsilon_s}}$ 를 쓴다.', highlight: { focus: ['phase'] } },
+      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}$, $\\eta=120\\pi\\sqrt{\\dfrac{\\mu_s}{\\varepsilon_s}}$ 를 쓴다.' },
       { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{4}}=1.5\\times10^8$ m/s' },
-      { text: '$\\eta=120\\pi\\times\\sqrt{\\dfrac14}=60\\pi\\ \\Omega$. $\\eta$ 는 $\\varepsilon_s$ 가 클수록 작아진다.', highlight: { focus: ['phase'] } },
+      { text: '$\\eta=120\\pi\\times\\sqrt{\\dfrac14}=60\\pi\\ \\Omega$. $\\eta$ 는 $\\varepsilon_s$ 가 클수록 작아진다.' },
     ],
     tip: '$v$ 도 $\\eta$ 도 $\\sqrt{\\varepsilon_s}=2$ 로 나눈다 ($\\mu_s=1$ 일 때).',
   },
@@ -437,8 +438,8 @@ export const questions: Question[] = [
     ],
     answer: 2,
     steps: [
-      { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.', highlight: { focus: ['phase'] } },
-      { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.', highlight: { focus: ['phase'] } },
+      { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.' },
+      { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.' },
       { text: '변위전류는 유전체·진공에서도 자계를 만들어 전자파 전파의 근거가 된다.' },
     ],
     tip: '$\\partial\\mathbf D/\\partial t$ = 변위전류밀도, $\\mathbf J$ = 전도전류밀도.',

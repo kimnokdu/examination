@@ -49,3 +49,12 @@ describe('도해 SVG 수치 검증', () => {
     });
   });
 });
+
+describe('점전하 도해 sign2 속성', () => {
+  it('sign2: 1 이면 같은 부호(반발력), 기본값은 흡인력', () => {
+    const rep = render(<Visual spec={{ type: 'electricField', props: { mode: 'pointCharges', sign2: 1 } }} />);
+    expect(rep.container.textContent).toContain('같은 부호: 반발력');
+    const att = render(<Visual spec={{ type: 'electricField', props: { mode: 'pointCharges' } }} />);
+    expect(att.container.textContent).toContain('다른 부호: 흡인력');
+  });
+});

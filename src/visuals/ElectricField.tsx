@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
@@ -7,7 +7,7 @@ import { emph, f1, f2 } from './common/geom';
 import { seedPoints, traceFieldLine, type Charge, type Point } from './math/field';
 import { isFocus, type VisualBaseProps } from './types';
 
-type Props = VisualBaseProps & { mode?: 'pointCharges' | 'parallelPlate' | 'image' | string; distance?: number };
+type Props = VisualBaseProps & { mode?: 'pointCharges' | 'parallelPlate' | 'image' | string; distance?: number; sign2?: 1 | -1 };
 
 const VIEW = '0 0 360 240';
 const [OX, OY, S] = [180, 120, 60];
@@ -61,8 +61,8 @@ function traceAll(charges: Charge[], n: number, bounds = BOUNDS): Point[][] {
   return sources.flatMap((c) => seedPoints(c, n, 0.1).map((s) => traceFieldLine(charges, s, { bounds }, dir)));
 }
 
-function PointCharges({ focus }: Props) {
-  const [sign2, setSign2] = useState<1 | -1>(-1);
+function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
+  const [sign2, setSign2] = useSyncedState<1 | -1>(sign2Prop);
   const charges: Charge[] = useMemo(() => [{ q: 1, x: -1, y: 0 }, { q: sign2, x: 1, y: 0 }], [sign2]);
   const lines = useMemo(() => traceAll(charges, 16), [charges]);
   const L = emph(focus, 'lines', 'var(--text)', 1.1);
