@@ -58,3 +58,12 @@ describe('점전하 도해 sign2 속성', () => {
     expect(att.container.textContent).toContain('다른 부호: 흡인력');
   });
 });
+
+describe('1선 지락 도해 fault 속성', () => {
+  it('fault: true 이면 지락 화면(건전상 √3배)을, 기본값은 정상 화면을 보여준다', () => {
+    const on = render(<Visual spec={{ type: 'phasor', props: { mode: 'groundFault', fault: true } }} />);
+    expect(on.container.textContent).toContain('건전상(b, c)의 대지전압');
+    const off = render(<Visual spec={{ type: 'phasor', props: { mode: 'groundFault' } }} />);
+    expect(off.container.textContent).toContain('정상: 중성점 N = 대지 G');
+  });
+});

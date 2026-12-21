@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
@@ -17,6 +16,7 @@ type Props = VisualBaseProps & {
   xl?: number;
   xc?: number;
   showOperator?: boolean;
+  fault?: boolean;
 };
 
 const VIEW = '0 0 360 260';
@@ -231,8 +231,8 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
   );
 }
 
-function GroundFault({ focus }: Props) {
-  const [fault, setFault] = useState(false);
+function GroundFault({ focus, fault: faultProp = false }: Props) {
+  const [fault, setFault] = useSyncedState(faultProp);
   const [ox, oy] = [120, 140];
   const L = 80;
   const N = emph(focus, 'neutral', 'var(--text)');

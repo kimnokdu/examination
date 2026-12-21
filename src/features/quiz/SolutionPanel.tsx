@@ -13,7 +13,7 @@ export default function SolutionPanel({ question }: { question: Question; chosen
   const steps = question.steps;
   const total = steps.length;
   const current = Math.min(shown, total);
-  const spec = question.visual ?? getConcept(question.conceptIds[0])?.visual;
+  const spec = question.visual === null ? undefined : (question.visual ?? getConcept(question.conceptIds[0])?.visual);
 
   return (
     <div className="solution">

@@ -301,10 +301,11 @@ export const questions: Question[] = [
     ],
     answer: 2,
     steps: [
-      { text: '경계 조건에서 굴절 법칙 $\\dfrac{\\tan\\theta_1}{\\tan\\theta_2}=\\dfrac{\\varepsilon_1}{\\varepsilon_2}$ 가 나온다.', highlight: { focus: ['lines'] } },
+      { text: '경계 조건에서 굴절 법칙 $\\dfrac{\\tan\\theta_1}{\\tan\\theta_2}=\\dfrac{\\varepsilon_1}{\\varepsilon_2}$ 가 나온다.' },
       { text: '$\\tan\\theta_2=\\tan30^\\circ\\times\\dfrac{\\varepsilon_2}{\\varepsilon_1}=\\dfrac{1}{\\sqrt3}\\times3=\\sqrt3$' },
-      { text: '$\\theta_2=60^\\circ$. 유전율이 큰 쪽에서 법선에서 더 멀어진다는 방향과도 일치한다.', highlight: { focus: ['lines'] } },
+      { text: '$\\theta_2=60^\\circ$. 유전율이 큰 쪽에서 법선에서 더 멀어진다는 방향과도 일치한다.' },
     ],
+    visual: null,
     tip: '$\\tan$ 비 = $\\varepsilon$ 비. $\\varepsilon$ 큰 쪽이 각이 크다 → 답이 30° 보다 커야 한다.',
   },
   {
@@ -374,6 +375,7 @@ export const questions: Question[] = [
       { text: '가동접속은 자속이 합쳐지므로 $L=L_1+L_2+2M$ 이다.' },
       { text: '$L=4+9+2\\times3=19$ mH. 차동접속이면 $4+9-6=7$ mH.' },
     ],
+    visual: null,
     tip: '가동 $+2M$, 차동 $-2M$. $\\sqrt{L_1L_2}$ 가 정수로 떨어지는지 먼저 확인.',
   },
   {
@@ -408,6 +410,7 @@ export const questions: Question[] = [
       { text: '$f\\to4f$ 이면 $\\delta^{\\prime}=\\dfrac{1}{\\sqrt4}\\,\\delta=\\dfrac12\\,\\delta$' },
       { text: '$f$ 에 반비례하는 것이 아니라 $\\sqrt f$ 에 반비례한다는 점이 함정이다.' },
     ],
+    visual: null,
     tip: '표피 두께는 $1/\\sqrt{f\\mu\\sigma}$. 4배면 1/2, 100배면 1/10.',
   },
   {

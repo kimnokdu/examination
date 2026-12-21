@@ -27,7 +27,7 @@ export const concepts: Concept[] = [
       '$E_0$ 식에서 $m_0$ 는 전선 표면계수, $m_1$ 은 날씨계수, $\\delta$ 는 상대공기밀도, $d$ 는 전선 지름[cm].',
     ],
     traps: [
-      'L 은 $\\log(D/r)$ 에 비례, C 는 반비례다. 복도체처럼 $r$ 이 커지면 L 은 줄고 C 는 는다.',
+      '$D/r$ 가 커질수록 L 이 커진다($L=0.05+0.4605\\log_{10}(D/r)$). 반대로 C 는 작아진다. 복도체처럼 $r$ 이 커지면 L 은 줄고 C 는 는다.',
       '코로나는 임계전압이 낮을수록 잘 생긴다. 굵은 전선·복도체는 임계전압을 높이는 대책이다.',
     ],
   },
@@ -83,7 +83,7 @@ export const concepts: Concept[] = [
       props: { mode: 'fault', items: [{ label: '발전기', pz: 10 }, { label: '변압기', pz: 5 }], baseMVA: 10, kv: 22.9 },
     },
     points: [
-      '$\\%Z=PZ/(10V^2)$ 는 P 를 kVA, V 를 kV 로 넣는 식이다. 단위가 다르면 10 의 자리가 어긋난다.',
+      '$\\%Z=PZ/(10V^2)$ 는 P 를 kVA, V 를 kV 로 넣는 식이다. 단위가 다르면 자릿수(10의 거듭제곱)가 어긋난다.',
       '%Z 는 기준용량이 다르면 비교할 수 없으므로 먼저 기준용량으로 환산한다.',
       '단락용량 $P_s=\\sqrt3\\,V I_s$ 와 $P_s=\\dfrac{100}{\\%Z}P_n$ 은 같은 값이다.',
     ],
@@ -136,7 +136,7 @@ export const concepts: Concept[] = [
     title: '이상전압·보호계전',
     frequency: 3,
     summary: [
-      '이상전압은 뇌서지(직격뢰·유도뢰)와 개폐서지로 나뉜다.',
+      '이상전압은 외부 원인(뇌서지: 직격뢰·유도뢰)과 내부 원인(개폐서지, 지락 시 전위상승 등)으로 나뉜다.',
       '가공지선은 직격뢰를 차폐하고, 매설지선은 철탑 접지저항을 낮춰 역섬락을 막으며, 피뢰기는 기기에 들어오는 서지를 제한전압으로 억제한다.',
       '보호계전기는 고장을 검출해 차단기를 동작시킨다. 대상 설비와 고장 종류에 맞는 계전기를 골라야 한다.',
     ],
@@ -192,7 +192,7 @@ export const concepts: Concept[] = [
     frequency: 3,
     summary: [
       '역률개선은 부하에 병렬로 진상 콘덴서를 달아 무효전력을 줄이는 것이며, 필요한 용량은 $Q_c=P(\\tan\\theta_1-\\tan\\theta_2)$ 이다.',
-      '수용률·부등률·부하율은 설비 용량 결정에 쓰는 지표다. 수용률은 설비용량 대비 최대수요, 부등률은 개별 최대의 합 대비 합성 최대, 부하율은 평균 대비 최대로 정의한다.',
+      '수용률·부등률·부하율은 설비 용량 결정에 쓰는 지표다. 수용률 $=\\dfrac{\\text{최대수요}}{\\text{설비용량}}$, 부등률 $=\\dfrac{\\sum\\text{개별 최대}}{\\text{합성 최대}}$ (1 이상), 부하율 $=\\dfrac{\\text{평균}}{\\text{최대}}$ 로 정의한다.',
       '같은 전력을 보낼 때 선로손실은 $P_l=\\dfrac{P^2R}{V^2\\cos^2\\theta}$ 이므로 전압이 높고 역률이 좋을수록 줄어든다.',
     ],
     formulas: [
@@ -271,6 +271,7 @@ export const questions: Question[] = [
       { text: '$D_e=\\sqrt[3]{2\\times2\\times4}=\\sqrt[3]{16}\\approx2.52$ m. 간격 $D$ 로 쓰면 $\\sqrt[3]{2}\\,D$ 이다.' },
       { text: '함정: 2 m 는 이웃 간격 그대로, 2.83 m 는 $\\sqrt{2\\times4}$, 4 m 는 가장 먼 간격이다. 세 거리 모두 곱해 세제곱근을 한다.' },
     ],
+    visual: null,
     tip: '수평 배치는 $D_e=1.26D$ 로 암기. 간격 2 m 면 $1.26\\times2=2.52$ m.',
   },
   {
@@ -283,7 +284,7 @@ export const questions: Question[] = [
       { text: '$C=0.02413/\\log_{10}(D/r)$ 이므로 정전용량은 증가하고, 전선 표면 전계가 낮아져 코로나 임계전압은 올라간다. 따라서 옳지 않은 것은 인덕턴스 증가이다.', highlight: { focus: ['Y'] } },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'pi' } },
-    tip: '복도체: L↓ C↑ 코로나↓(임계전압↑) 송전용량↑. 인덕턴스 "증가" 는 무조건 오답.',
+    tip: '복도체: L↓ C↑ 코로나↓(임계전압↑) 송전용량↑. 인덕턴스 "증가" 는 틀린 설명.',
   },
   {
     id: 'pw-q03', subject: 'pw', conceptIds: ['pw-transmission'], frequency: 3,
@@ -305,7 +306,7 @@ export const questions: Question[] = [
     steps: [
       { text: '저항을 무시한 선로의 송전전력은 $P=\\dfrac{V_sV_r}{X}\\sin\\delta$ 이다.', highlight: { focus: ['Vs', 'Vr'] } },
       { text: '$\\dfrac{V_sV_r}{X}=\\dfrac{154\\times154}{50}\\approx474.3$ MW. 리액턴스 X 가 분모에 들어간다.', highlight: { focus: ['Z'] } },
-      { text: '$P=474.3\\times\\sin30^\\circ=474.3\\times0.5\\approx237$ MW' },
+      { text: '$P=474.3\\times\\sin30^\\circ=474.3\\times0.5\\approx237$ MW', highlight: { focus: ['Vs', 'Vr'] } },
       { text: '함정: 474 MW 는 $\\sin\\delta$ 를 빠뜨린 값, 411 MW 는 $\\sin60^\\circ$ (cos 와 혼동), 137 MW 는 237 MW 를 $\\sqrt3$ 로 나눈 값이다.' },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'pi' } },
@@ -325,7 +326,7 @@ export const questions: Question[] = [
       { text: '무부하·경부하에서는 선로 정전용량에 진상 충전전류 $I_c$ 가 흐른다.', highlight: { focus: ['charging'] } },
       { text: '이 전류가 직렬 리액턴스 $jX$ 를 지나며 $V_s=V_r+jXI_c$ 가 되어 $V_r$ 이 $V_s$ 보다 높아진다.', highlight: { focus: ['Vr'] } },
       { text: '대책은 지상 전류를 흘려 충전전류를 상쇄하는 분로리액터이다. 슬라이더의 충전전류가 줄면 $V_s$ 와 $V_r$ 의 차이도 줄어든다.', highlight: { focus: ['Vs'], charging: 0.1 } },
-      { text: '함정: 직렬콘덴서는 전압강하를 보상하는 장치이고, 전력용 콘덴서는 진상 전류를 더 늘려 현상을 악화시킨다. 코로나·복도체는 페란티 현상과 무관하다.' },
+      { text: '함정: 직렬콘덴서는 전압강하를 보상하는 장치이고, 전력용 콘덴서는 진상 전류를 더 늘려 현상을 악화시킨다. 코로나는 페란티 현상의 원인이 아니고, 복도체는 오히려 정전용량을 늘려 페란티 현상을 키우므로 대책이 아니다.' },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'ferranti' } },
     tip: '페란티 = 정전용량(진상 전류) → 분로리액터. 콘덴서 계열은 모두 오답.',
@@ -347,7 +348,7 @@ export const questions: Question[] = [
     stem: '22.9 kV 계통에서 기준용량 10 MVA 로 환산한 합성 %Z 가 10 % 이다. 이 점에서 3상 단락이 일어났을 때 단락전류는?',
     choices: ['25.2 kA', '2.52 kA', '4.37 kA', '1.46 kA'], answer: 1,
     steps: [
-      { text: '먼저 기준 정격전류를 구한다: $I_n=\\dfrac{P_n}{\\sqrt3\\,V}=\\dfrac{10\\times10^6}{\\sqrt3\\times22.9\\times10^3}\\approx252$ A', highlight: { focus: ['pz'] } },
+      { text: '먼저 기준 정격전류를 구한다: $I_n=\\dfrac{P_n}{\\sqrt3\\,V}=\\dfrac{10\\times10^6}{\\sqrt3\\times22.9\\times10^3}\\approx252$ A' },
       { text: '단락전류는 $I_s=\\dfrac{100}{\\%Z}I_n=\\dfrac{100}{10}\\times252\\approx2{,}520$ A', highlight: { focus: ['fault'] } },
       { text: '$I_s\\approx2.52$ kA. 함정: 25.2 kA 는 %Z=1 % 값, 4.37 kA 는 $\\sqrt3$ 를 빠뜨린 값, 1.46 kA 는 $\\sqrt3$ 로 한 번 더 나눈 값이다.' },
     ],
@@ -359,9 +360,9 @@ export const questions: Question[] = [
     stem: '154 kV 송전선의 1선당 임피던스가 20 Ω 이다. 기준용량 100 MVA 로 환산한 %임피던스는?',
     choices: ['84.3 %', '0.843 %', '4.87 %', '8.43 %'], answer: 3,
     steps: [
-      { text: '$\\%Z=\\dfrac{PZ}{10V^2}$ (P 는 kVA, V 는 kV) 를 쓴다. 기준용량 100 MVA 는 100,000 kVA.', highlight: { focus: ['pz'] } },
-      { text: '$\\%Z=\\dfrac{100\\,000\\times20}{10\\times154^2}=\\dfrac{2\\times10^6}{237\\,160}\\approx8.43\\ \\%$', highlight: { focus: ['fault'] } },
-      { text: '함정: 84.3 % 는 분모의 10 을 빠뜨린 값, 0.843 % 는 자릿수를 거꾸로 맞춘 값, 4.87 % 는 8.43 을 $\\sqrt3$ 로 나눈 값이다.', highlight: { focus: ['pz'] } },
+      { text: '$\\%Z=\\dfrac{PZ}{10V^2}$ (P 는 kVA, V 는 kV) 를 쓴다. 기준용량 100 MVA 는 100,000 kVA.' },
+      { text: '$\\%Z=\\dfrac{100\\,000\\times20}{10\\times154^2}=\\dfrac{2\\times10^6}{237\\,160}\\approx8.43\\ \\%$', highlight: { focus: ['pz'] } },
+      { text: '함정: 84.3 % 는 분모의 10 을 빠뜨린 값, 0.843 % 는 100 MVA 를 10,000 kVA 로 잘못 환산한 값, 4.87 % 는 8.43 을 $\\sqrt3$ 로 나눈 값이다.', highlight: { focus: ['fault'] } },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'fault', items: [{ label: '선로 Z', pz: 8.43 }], baseMVA: 100, kv: 154 } },
     tip: 'P 는 kVA, V 는 kV 로 넣고 분모는 $10V^2$. 154 kV 의 $V^2\\approx23\\,716$.',
@@ -372,8 +373,8 @@ export const questions: Question[] = [
     choices: ['1배', '$\\sqrt3$배', '$\\sqrt2$배', '3배'], answer: 1,
     steps: [
       { text: '평상시에는 중성점이 대지 전위이므로 대지전압이 상전압 $V_p$ 이다.', highlight: { focus: ['neutral'] } },
-      { text: '1선 지락 시 지락상 전위가 대지와 같아지고, 건전상 전압은 지락상 기준의 선간전압 크기가 된다. 도해에서 1선 지락 버튼을 누르면 확인된다.', highlight: { focus: ['healthy'] } },
-      { text: '선간전압은 상전압의 $\\sqrt3$ 배이므로 건전상 대지전압도 $\\sqrt3$ 배이다. 1배는 평상시 값, $\\sqrt2$ 는 최대값 환산과의 혼동이며, 3배는 선간전압을 넘으므로 나올 수 없다.' },
+      { text: '1선 지락 시 지락상 전위가 대지와 같아지고, 건전상 전압은 지락상 기준의 선간전압 크기가 된다. 도해에서 지락 상태의 도해에서 건전상 두 선이 강조된다.', highlight: { focus: ['healthy'], fault: true } },
+      { text: '선간전압은 상전압의 $\\sqrt3$ 배이므로 건전상 대지전압도 $\\sqrt3$ 배이다. 1배는 평상시 값, $\\sqrt2$ 는 최대값 환산과의 혼동이며, 3배는 선간전압을 넘으므로 나올 수 없다.', highlight: { fault: true } },
     ],
     tip: '비접지 1선 지락: 건전상 $\\sqrt3$ 배, 지락전류는 작다. 직접접지는 건전상 상승이 가장 작다.',
   },
@@ -388,9 +389,9 @@ export const questions: Question[] = [
     ],
     answer: 0,
     steps: [
-      { text: '소호리액터는 중성점과 대지 사이에 넣고, 3상의 대지 정전용량 합 $3C$ 와 병렬공진시킨다.', highlight: { focus: ['neutral'] } },
-      { text: '공진 조건은 $\\omega L=\\dfrac{1}{3\\omega C}$ 이므로 $L=\\dfrac{1}{3\\omega^2C}$ 이다.' },
-      { text: '함정: $\\dfrac{1}{3\\omega C}$ 는 리액턴스 $\\omega L$ 값이고, 3 을 빠뜨리거나 분자에 두면 각각 $\\dfrac{1}{\\omega^2C}$, $\\dfrac{3}{\\omega^2C}$ 가 된다.', highlight: { focus: ['neutral'] } },
+      { text: '소호리액터는 중성점과 대지 사이에 넣고, 3상의 대지 정전용량 합 $3C$ 와 병렬공진시킨다.', highlight: { focus: ['neutral'], fault: true } },
+      { text: '공진 조건은 $\\omega L=\\dfrac{1}{3\\omega C}$ 이므로 $L=\\dfrac{1}{3\\omega^2C}$ 이다.', highlight: { fault: true } },
+      { text: '함정: $\\dfrac{1}{3\\omega C}$ 는 리액턴스 $\\omega L$ 값이고, 3 을 빠뜨리거나 분자에 두면 각각 $\\dfrac{1}{\\omega^2C}$, $\\dfrac{3}{\\omega^2C}$ 가 된다.', highlight: { fault: true } },
     ],
     tip: '$\\omega L=1/(3\\omega C)$ 에서 양변을 $\\omega$ 로 나누면 $L=1/(3\\omega^2C)$.',
   },
@@ -407,7 +408,7 @@ export const questions: Question[] = [
   },
   {
     id: 'pw-q12', subject: 'pw', conceptIds: ['pw-protection'], frequency: 3,
-    stem: '전력용 변압기의 내부 단락·지락 고장을 1·2차 전류 차이로 검출하여 보호하는 데 가장 적합한 계전기는?',
+    stem: '변압기 내부고장 보호에 가장 적합한 계전기는?',
     choices: ['거리계전기', '과전압계전기', '비율차동계전기', '방향지락계전기'], answer: 2,
     steps: [
       { text: '변압기 내부고장이 나면 1차 전류와 2차 전류(변압비 환산)의 합이 맞지 않아 차전류가 흐른다.' },
@@ -424,7 +425,7 @@ export const questions: Question[] = [
       { text: '$Q_c=P(\\tan\\theta_1-\\tan\\theta_2)$ 를 쓴다. 유효전력 P 는 역률을 바꾸어도 그대로이다.', highlight: { focus: ['P'] } },
       { text: '$\\cos\\theta_1=0.6$ 이면 $\\tan\\theta_1=\\dfrac{0.8}{0.6}=\\dfrac43$, $\\cos\\theta_2=0.8$ 이면 $\\tan\\theta_2=\\dfrac{0.6}{0.8}=\\dfrac34$.', highlight: { focus: ['Q'] } },
       { text: '$Q_c=300\\times\\left(\\dfrac43-\\dfrac34\\right)=300\\times\\dfrac{7}{12}=175$ kVA. 도해의 Qc 가 두 무효전력의 차이이다.', highlight: { focus: ['Qc'] } },
-      { text: '함정: 225 kVA 는 $\\tan\\theta_2$ 만, 400 kVA 는 $\\tan\\theta_1$ 만 곱한 값이다. 두 값을 빼야 한다.' },
+      { text: '함정: 225 kVA 는 $\\tan\\theta_2$ 만, 400 kVA 는 $\\tan\\theta_1$ 만 곱한 값이다. 100 kVA 는 피상전력 $300/0.6=500$ kVA 에 역률 차 $0.8-0.6=0.2$ 를 곱한 값으로, 역률 차는 무효전력 차가 아니다. $\\tan$ 의 차를 구해야 한다.' },
     ],
     visual: { type: 'phasor', props: { mode: 'power', angleDeg: 53.13, improveDeg: 36.87 } },
     tip: '역률 0.6 → tan=4/3, 0.8 → tan=3/4. 암기: (4/3−3/4)=7/12.',
@@ -436,8 +437,9 @@ export const questions: Question[] = [
     steps: [
       { text: '부등률 $=\\dfrac{\\sum\\text{개별 최대수용전력}}{\\text{합성 최대수용전력}}$ 이다.' },
       { text: '$\\dfrac{50+30+20}{80}=\\dfrac{100}{80}=1.25$' },
-      { text: '함정: 0.8 은 분자와 분모를 거꾸로 한 값이다. 부등률은 1 이상이어야 하므로 1 보다 작은 보기는 먼저 지운다.' },
+      { text: '함정: 0.8 은 분자와 분모를 거꾸로 한 값이다. 부등률은 1 이상이어야 하므로 1 보다 작은 보기는 먼저 지운다. 2.0 은 합 100 을 합성 최대 대신 가장 큰 개별 최대 50 으로 나눈 값이다. 1.5 는 분자가 120 kW(한 부하를 중복 합산)일 때만 나오는 값으로, 주어진 수치에서는 만들어지지 않는다.' },
     ],
+    visual: null,
     tip: '부등률 ≥ 1. 개별 최대의 합을 합성 최대로 나눈다.',
   },
   {

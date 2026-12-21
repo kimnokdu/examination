@@ -36,6 +36,7 @@ export interface Question {
   answer: 0 | 1 | 2 | 3;
   steps: SolutionStep[];
   tip?: string;
-  visual?: VisualSpec;
+  /** undefined: 개념의 도해로 대체, null: 도해 없음 */
+  visual?: VisualSpec | null;
   frequency: 1 | 2 | 3;
 }

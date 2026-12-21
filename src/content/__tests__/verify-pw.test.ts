@@ -1,13 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { expectAnswer } from './verifyHelpers';
-
-/** 정답 보기가 기대 문자열과 정확히 같고, 그 문자열을 포함하는 보기가 정답 하나뿐인지 확인한다 */
-function expectExact(id: string, exact: string) {
-  const q = expectAnswer(id, exact);
-  expect(q.choices[q.answer], id).toBe(exact);
-  expect(q.choices.filter((c) => c.includes(exact)), id).toHaveLength(1);
-  return q;
-}
+import { expectExact } from './verifyHelpers';
 
 describe('전력공학 검산', () => {
   it('pw-q01 등가선간거리', () => {
@@ -51,5 +43,15 @@ describe('전력공학 검산', () => {
   it('pw-q16 수력 출력', () => {
     expect(9.8 * 20 * 50 * 0.8).toBeCloseTo(7840, 9);
     expectExact('pw-q16', '7,840 kW');
+  });
+  it('pw-q09 비접지 건전상 √3배', () => {
+    expect(Math.hypot(1, 0) * Math.sqrt(3)).toBeCloseTo(1.732, 3);
+    expectExact('pw-q09', '$\\sqrt3$배');
+  });
+  it('pw-q10 소호리액터 L = 1/(3ω²C)', () => {
+    const w = 2 * Math.PI * 60, C = 1e-6;
+    const L = 1 / (3 * w * w * C);
+    expect(w * L).toBeCloseTo(1 / (3 * w * C), 9);
+    expectExact('pw-q10', '$\\dfrac{1}{3\\omega^2C}$');
   });
 });
