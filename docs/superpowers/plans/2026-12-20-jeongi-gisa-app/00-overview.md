@@ -20,6 +20,8 @@
 | `03-screens.md` | Task 7 홈·과목·개념 · Task 8 문제 풀이 · Task 9 모의고사 · Task 10 오답노트·통계 |
 | `04-content.md` | Task 11~15 과목별 콘텐츠와 검산 테스트 |
 | `05-release.md` | Task 16 분량 검증·PWA·빌드·브라우저 확인·아티팩트 게시 |
+| `06-mobile.md` | Task 17 아이콘·Pages 배포 워크플로·README · Task 18 안드로이드 앱(Capacitor)과 APK 자동 빌드 |
+| `07-figures.md` | Task 19~23 과목별 도해 보강과 글자 배치 검사 |
 
 ## Global Constraints
 
@@ -102,5 +104,5 @@ src/
 
 ## 실행 순서와 의존
 
-Task 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11~15(서로 독립, 순서 무관) → 16.
+Task 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11~15(서로 독립, 순서 무관) → 16 → 19 → 20 → 21 → 22 → 23 → 17 → 18.
 각 Task 끝에서 `npm test`가 모두 통과해야 다음으로 넘어간다.
