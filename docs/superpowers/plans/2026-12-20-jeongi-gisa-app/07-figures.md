@@ -1602,16 +1602,25 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 
 **Files:**
 - Create: `src/features/concept/ConceptVisual.tsx`
-- Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`
-- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/visuals/Phasor.tsx`, `src/visuals/StepResponse.tsx`, `src/theme.css`
-- Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `textBoxes.test.tsx`, `smoke.test.tsx`, `phasor.test.tsx`
+- Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`, `src/visuals/__tests__/layout.tsx`, `layout.smoke.test.tsx`, `layout.em.test.tsx`, `layout.pw.test.tsx`, `layout.mc.test.tsx`, `layout.cc.test.tsx`, `layout.kec.test.tsx`, `textColors.test.tsx`
+- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/theme.css`, `vite.config.ts`, 글자 자리를 고칠 그림(`src/visuals/ElectricField.tsx`, `MagneticField.tsx`, `Phasor.tsx`, `Bode.tsx`, `StepResponse.tsx`, `TransmissionLine.tsx`, `pw/PowerAngle.tsx`, `common/spots.ts`)
+- Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `sweep.tsx`, `textBoxes.ts`, `textBoxes.test.tsx`, `mcLines.test.tsx`, `smoke.test.tsx`, `phasor.test.tsx`
 - Rename(Test): `src/features/__tests__/quiz.visualNull.test.tsx` → `quiz.visualFallback.test.tsx`
 
 **Interfaces:**
 - Consumes: Task 19~23의 모든 도해
 - Produces: `Concept.visualLabel?: string`, `Concept.moreVisuals?: { label: string; spec: VisualSpec }[]`, `<ConceptVisual concept />`, `questionVisual(q: Question): VisualSpec | undefined`. `Question.visual`에서 `null`이 없어진다.
 
-문항에서만 볼 수 있던 새 그림을 개념 카드에서도 버튼으로 바꿔 볼 수 있게 한다. 그리고 "모든 개념과 문항에 맞는 그림이 있다"를 테스트로 굳힌다.
+문항에서만 볼 수 있던 새 그림을 개념 카드에서도 버튼으로 바꿔 볼 수 있게 한다. "모든 개념과 문항에 맞는 그림이 있다", "그림 글자가 걸리지 않고 잘 보인다"를 테스트로 굳힌다.
+
+이 Task의 코드는 복사본에서 모두 돌려 보았다(전체 시험, 타입 검사, 두 가지 빌드 통과). 같은 코드가 작업 폴더의 `task-24.patch`에 있다. 저장소 루트에서 시험 파일만 먼저 적용해 실패를 보고, 나머지를 적용해 통과를 본다.
+```bash
+PATCH=.superpowers/sdd/00-overview/task-24.patch
+git apply --check $PATCH                              # 걸리면 여기서 멈추고 보고한다
+git apply --include='*__tests__*' $PATCH && npx vitest run src/visuals src/content src/features/concept   # 실패를 확인
+git apply --exclude='*__tests__*' $PATCH
+```
+적용한 뒤 `git diff`를 처음부터 끝까지 읽으며 아래 Step과 견준다. 아래와 다른 곳이 있으면 보고한다.
 
 - [ ] **Step 1: 타입과 고르기 함수**
 
@@ -1628,9 +1637,31 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 /** 해설에 보일 그림: 문항의 그림, 없으면 첫 관련 개념의 그림 */
 export const questionVisual = (q: Question): VisualSpec | undefined => q.visual ?? getConcept(q.conceptIds[0])?.visual;
 ```
-`visual: null`인 문항이 없어지므로 `quiz.visualNull.test.tsx`는 `quiz.visualFallback.test.tsx`로 이름을 바꾸고, 남는 규칙을 확인하게 고친다(제목 "그림이 따로 없는 문항은 첫 관련 개념의 그림으로 해설한다"): `allQuestions.find((x) => !x.visual && getConcept(x.conceptIds[0])?.visual)`인 문항(em-q02 등)을 열어 답을 확인하면 `.solution svg`가 있고, 그 `aria-label`이 `<Visual spec={개념의 visual} />`을 따로 그렸을 때와 같다.
+`visual: null`인 문항이 없어지므로 `quiz.visualNull.test.tsx`는 이름을 바꾸고, 남는 규칙을 확인하게 고친다. `src/features/__tests__/quiz.visualFallback.test.tsx`
+```tsx
+import { describe, it, expect } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderApp } from '../../test/renderApp';
+import { allQuestions, getConcept } from '../../content';
+import { Visual } from '../../visuals/Visual';
 
-- [ ] **Step 2: 개념 카드 그림 (테스트 먼저)**
+describe('그림이 따로 없는 문항', () => {
+  it('첫 관련 개념의 그림으로 해설한다', async () => {
+    const q = allQuestions.find((x) => !x.visual)!;
+    const own = render(<Visual spec={getConcept(q.conceptIds[0])!.visual!} />);
+    const picture = own.container.querySelector('svg')!.getAttribute('aria-label');
+    own.unmount();
+
+    renderApp(`/quiz/run?src=question&id=${q.id}`);
+    await userEvent.click(within(screen.getByRole('group', { name: '보기' })).getAllByRole('button')[q.answer]);
+    await userEvent.click(screen.getByRole('button', { name: '확인' }));
+    expect(document.querySelector('.solution svg')).toHaveAttribute('aria-label', picture);
+  });
+});
+```
+
+- [ ] **Step 2: 개념 카드 그림**
 
 `src/features/concept/__tests__/ConceptVisual.test.tsx`
 ```tsx
@@ -1668,7 +1699,6 @@ describe('개념 카드의 그림', () => {
   });
 });
 ```
-
 `src/features/concept/ConceptVisual.tsx`
 ```tsx
 import { useState } from 'react';
@@ -1691,11 +1721,18 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
   );
 }
 ```
-`ConceptPage`의 `{concept.visual && <Visual spec={concept.visual} />}`를 `<ConceptVisual key={concept.id} concept={concept} />`로 바꾼다. `src/theme.css`에 `.concept-visual { margin: 12px 0; }`를 더하고, 고르는 버튼 줄과 도해의 조작 버튼 줄이 헷갈리지 않는지 휴대폰 폭에서 본다.
+`ConceptPage`의 `{concept.visual && <Visual spec={concept.visual} />}`를 `<ConceptVisual key={concept.id} concept={concept} />`로 바꾼다. 그림을 고르는 버튼은 도해 안의 조작 버튼(칠한 버튼)과 바로 위아래로 놓이므로 밑줄 탭으로 그린다. `src/theme.css` 끝에:
+```css
+/* 개념 카드의 그림 고르기: 도해 안의 조작 버튼과 헷갈리지 않게 밑줄 탭으로 */
+.concept-visual { margin: 16px 0 12px; }
+.concept-visual > .seg { display: flex; gap: 0 4px; border-bottom: 1px solid var(--line); }
+.concept-visual > .seg button { margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+.concept-visual > .seg button[aria-pressed='true'] { background: none; border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+```
 
 - [ ] **Step 3: 개념마다 그림 연결**
 
-첫 그림(`visual`)은 그대로 두고 `visualLabel`과 `moreVisuals`를 더한다. 문항에 쓴 것과 같은 props를 쓴다.
+첫 그림(`visual`)은 그대로 두고 `visualLabel`과 `moreVisuals`를 더한다. 문항에 쓴 것과 같은 props를 쓴다. 표에 없는 개념은 그림이 한 장이다.
 
 | 개념 | visualLabel | moreVisuals (버튼 이름: 그림) |
 |---|---|---|
@@ -1724,12 +1761,176 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
 | kec-insulation | 절연저항 | 절연내력: `testVoltage` |
 | kec-support | 지지선 | 전주 매설 깊이: `poleDepth` |
 
-첫 그림의 이름이 실제 그림과 다르면(표를 쓴 뒤 그림이 바뀐 경우) 그림에 맞게 고치고 보고한다.
+버튼 이름이 실제 그림과 다르면 고치지 말고 보고한다.
 
 - [ ] **Step 4: 모든 그림 검사**
 
-`src/visuals/__tests__/cases.ts`에서 `CHECKED_TYPES`를 지우고, `textBoxes.test.tsx`는 모든 도해를 본다: `checked`를 `(spec): spec is VisualSpec => !!spec`로 바꾸고 개념의 `moreVisuals`도 `cases`에 넣는다(`{ name: `${id} ${label}`, spec }`). 새로 걸리는 그림이 있으면 그림을 고친다(검사를 느슨하게 하지 않는다).
+지금은 글자끼리의 겹침과 화면 밖만 여러 그림에서 보고, 선과 점이 글자를 지나는지는 일부 그림에서만 본다. 모든 그림을 세 가지로 본다. 한 파일에서 돌리면 30초쯤 걸리므로 과목별 파일로 나눠 동시에 돌린다. 새로 걸리는 그림이 있으면 그림을 고친다(검사를 느슨하게 하지 않는다).
 
+`src/visuals/__tests__/cases.ts`에서 `CHECKED_TYPES`를 지운다. `sweep.tsx`에 추가하고, `mcLines.test.tsx`도 이것을 쓴다(지금은 눈금을 모두 돌아 한 파일에 25초가 걸린다):
+```ts
+/** 슬라이더가 설 수 있는 값. 13개보다 많으면 처음부터 끝까지 고르게 13개만 */
+export function stops({ min, max, step }: HTMLInputElement): number[] {
+  const all = steps(Number(min), Number(max), Number(step));
+  return all.length <= 13 ? all : Array.from({ length: 13 }, (_, k) => all[Math.round((k * (all.length - 1)) / 12)]);
+}
+```
+
+`src/visuals/__tests__/textBoxes.ts`: 꺾은선을 읽고, clipPath로 잘려 보이지 않는 선은 빼고, 점을 찍어 어림하던 교차 계산을 `common/spots.ts`의 `crosses`로 바꾼다(더 빠르고 정확하다). `crosses`를 내보낸다. `textBoxes`가 돌려주는 상자에는 `onFill: t.classList.contains('on-fill')`(칠한 도형 위에 일부러 쓴 글자)를 더하고, `dotProblems`는 글자 내용 대신 이 값으로 그런 글자를 뺀다(`!b.onFill && dots.some(…)`). 지금은 같은 글자가 두 개면 가려진 쪽도 넘어간다. `textProblems`는 그대로 둔다.
+```ts
+import { crosses, type Segment } from '../common/spots';
+
+/** clipPath 로 잘려 보이지 않는 점인가 */
+function hidden(svg: Element, el: Element): (x: number, y: number) => boolean {
+  const id = /#([^)]+)/.exec(el.getAttribute('clip-path') ?? '')?.[1];
+  const rect = id && svg.querySelector(`[id="${id}"] rect`);
+  if (!rect) return () => false;
+  const [x0, y0, w, h] = ['x', 'y', 'width', 'height'].map((a) => Number(rect.getAttribute(a)));
+  return (x, y) => x < x0 || x > x0 + w || y < y0 || y > y0 + h;
+}
+
+/** <line>, <polyline>, 그리고 직선 명령(M·L·H·V)만 쓴 <path> 의 보이는 선분. 호가 섞인 path 와 눈금 격자(--line)는 뺀다 */
+function segments(svg: Element): Segment[] {
+  const out: Segment[] = [];
+  for (const el of svg.querySelectorAll('line, path, polyline')) {
+    if (el.getAttribute('stroke') === 'var(--line)') continue;
+    if (el.tagName === 'line') {
+      out.push(['x1', 'y1', 'x2', 'y2'].map((a) => Number(el.getAttribute(a))) as Segment);
+      continue;
+    }
+    const d = el.tagName === 'polyline' ? `M${el.getAttribute('points')!.trim().split(/\s+/).join('L')}` : el.getAttribute('d') ?? '';
+    if (/[^MLHV\d\s.,-]/.test(d)) continue;
+    const off = hidden(svg, el);
+    let [x, y] = [0, 0];
+    for (const [, cmd, args] of d.matchAll(/([MLHV])([^MLHV]*)/g)) {
+      const n = args.trim().split(/[\s,]+/).map(Number);
+      const [nx, ny] = cmd === 'H' ? [n[0], y] : cmd === 'V' ? [x, n[0]] : [n[0], n[1]];
+      if (cmd !== 'M' && !(off(x, y) && off(nx, ny))) out.push([x, y, nx, ny]);
+      [x, y] = [nx, ny];
+    }
+  }
+  return out;
+}
+
+/** 선이 지나가는 글자. tol: 글자 상자를 안쪽으로 줄이는 폭(px) */
+export function lineProblems(svg: Element, tol = 1): string[] {
+  const segs = segments(svg);
+  return textBoxes(svg)
+    .filter((b) => segs.some((s) => crosses([b.x0 + tol, b.y0 + tol, b.x1 - tol, b.y1 - tol], s)))
+    .map((b) => `선이 지나감: ${b.text}`);
+}
+```
+
+`src/visuals/__tests__/layout.tsx`
+```tsx
+import { expect } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { conceptsBySubject, questionsBySubject, questionVisual } from '../../content';
+import type { SubjectId, VisualSpec } from '../../content/types';
+import { Visual } from '../Visual';
+import { stops } from './sweep';
+import { dotProblems, lineProblems, RAW_SUB, textProblems } from './textBoxes';
+
+export interface Case { name: string; spec: VisualSpec; override?: Record<string, unknown> }
+
+/** 한 과목의 개념 그림과, 문항의 그림을 처음 모습과 강조가 있는 해설 단계마다 */
+export const subjectCases = (subject: SubjectId): Case[] => [
+  ...conceptsBySubject(subject).flatMap(({ id, visual, moreVisuals = [] }) => [
+    ...(visual ? [{ name: id, spec: visual }] : []),
+    ...moreVisuals.map(({ label, spec }) => ({ name: `${id} ${label}`, spec })),
+  ]),
+  ...questionsBySubject(subject).flatMap((q) => {
+    const spec = questionVisual(q);
+    if (!spec) return [];
+    return [{ name: q.id, spec }, ...q.steps.flatMap(({ highlight }, i) => (highlight ? [{ name: `${q.id} 단계 ${i + 1}`, spec, override: highlight }] : []))];
+  }),
+];
+
+/** 버튼을 누르지 않은 상태와 하나씩 누른 상태마다, 슬라이더를 하나씩 처음부터 끝까지 옮기며 글자 자리를 본다 */
+export function checkLayout({ spec, override }: Case) {
+  const show = () => render(<Visual spec={spec} override={override} />);
+  const problems = new Set<string>();
+  const look = (c: HTMLElement, where: string) => {
+    const svg = c.querySelector('svg')!;
+    for (const p of [...textProblems(svg), ...lineProblems(svg), ...dotProblems(svg)]) problems.add(`[${where}] ${p}`);
+    for (const el of c.querySelectorAll('figcaption, .viz-slider > span, button')) {
+      if (RAW_SUB.test(el.textContent ?? '')) problems.add(`[${where}] 아래첨자를 바꾸지 않은 글자: ${el.textContent}`);
+    }
+  };
+  const first = show();
+  look(first.container, '처음');
+  const buttons = first.container.querySelectorAll('button').length;
+  first.unmount();
+  for (let b = 0; b <= buttons; b++) {
+    const { container, unmount } = show();
+    if (b > 0) { fireEvent.click(container.querySelectorAll('button')[b - 1]); look(container, `버튼 ${b}`); }
+    container.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((input, s) => {
+      const start = input.value;
+      for (const value of stops(input)) {
+        fireEvent.change(input, { target: { value: String(value) } });
+        look(container, `버튼 ${b || '없음'}, 슬라이더 ${s + 1} = ${input.value}`);
+      }
+      fireEvent.change(input, { target: { value: start } });
+    });
+    unmount();
+  }
+  expect([...problems]).toEqual([]);
+}
+```
+`layout.em.test.tsx`(다른 네 과목도 `em`만 바꿔 같은 모양):
+```tsx
+import { describe, it } from 'vitest';
+import { checkLayout, subjectCases } from './layout';
+
+describe('em 그림의 글자가 다른 글자, 선, 점에 걸리지 않는다', () => {
+  it.each(subjectCases('em'))('$name', checkLayout);
+});
+```
+`layout.smoke.test.tsx`
+```tsx
+import { describe, it } from 'vitest';
+import { SMOKE_CASES } from './cases';
+import { checkLayout } from './layout';
+
+describe('여러 props 로 그린 그림의 글자가 다른 글자, 선, 점에 걸리지 않는다', () => {
+  it.each(SMOKE_CASES.map((spec) => ({ name: JSON.stringify(spec), spec })))('$name', checkLayout);
+});
+```
+`textBoxes.test.tsx`는 검사 함수가 제대로 잡는지만 보게 다시 쓴다(`mcLines.test.tsx`에 있는 "점선이 글자를 지나면 …", "점이 글자를 덮으면 …"은 여기로 옮긴 셈이니 거기서 지운다. Task 23에서 KEC 그림에만 걸던 선·점 검사도 `layout.*`가 모든 그림에 대신한다).
+```tsx
+import type { ReactNode } from 'react';
+import { describe, it, expect } from 'vitest';
+import { render } from '@testing-library/react';
+import { dotProblems, lineProblems, textProblems } from './textBoxes';
+
+/** "전압" 글자가 하나 있는 그림에 body 를 더한 것 */
+const draw = (body: ReactNode) => render(<svg viewBox="0 0 100 50"><text x={10} y={20}>전압</text>{body}</svg>).container.querySelector('svg')!;
+/** 왼쪽 절반만 보이는(또는 오른쪽 절반만) 가로선 */
+const clipped = (x: number) => <><clipPath id="half"><rect x={x} y={0} width={50} height={50} /></clipPath><path clipPath="url(#half)" d="M10 16 H40" /></>;
+
+describe('글자 자리 검사가 잡는 것', () => {
+  it('겹친 글자와 화면 밖 글자', () => {
+    expect(textProblems(draw(<><text x={14} y={22}>전류</text><text x={95} y={40}>화면 밖 글자</text></>)))
+      .toEqual(['겹침: 전압 ↔ 전류', '화면 밖: 화면 밖 글자']);
+  });
+
+  it.each<[string, ReactNode, ReactNode]>([
+    ['선', <line x1={0} y1={16} x2={90} y2={16} />, <line x1={0} y1={30} x2={90} y2={30} />],
+    ['path', <path d="M0 30 H20 V0" />, <path d="M0 30 H60 V0" />],
+    ['꺾은선', <polyline points="0,0 20,16 40,50" />, <polyline points="0,40 20,30 60,30" />],
+    ['잘린 path', clipped(0), clipped(50)],
+  ])('%s: 글자를 지나면 잡고, 비켜 있거나 보이지 않으면 넘어간다', (_, hit, clear) => {
+    expect(lineProblems(draw(hit))).toEqual(['선이 지나감: 전압']);
+    expect(lineProblems(draw(clear))).toEqual([]);
+  });
+
+  it('글자를 덮은 점은 잡고, 비켜 있거나 속이 빈 원은 넘어간다', () => {
+    // 칠한 도형 위에 일부러 쓴 같은 글자가 있어도, 가려진 쪽은 잡는다
+    expect(dotProblems(draw(<><circle cx={20} cy={16} r={5} fill="red" /><text className="on-fill" x={60} y={40}>전압</text></>))).toEqual(['점이 가림: 전압']);
+    expect(dotProblems(draw(<><circle cx={60} cy={16} r={5} fill="red" /><circle cx={20} cy={16} r={5} fill="none" /></>))).toEqual([]);
+  });
+});
+```
 `src/visuals/__tests__/smoke.test.tsx`에 추가:
 ```tsx
 it('SMOKE_CASES 가 등록된 도해를 모두 덮는다', () => {
@@ -1749,8 +1950,7 @@ it('기호의 아래첨자를 풀어 쓰지 않는다', () => {
   expect([...flat]).toEqual([]);
 });
 ```
-
-`src/content/__tests__/figures.test.tsx`: 첫 테스트의 `q.visual`을 `questionVisual(q)`로 바꾸고 아래를 추가한다.
+`src/content/__tests__/figures.test.tsx`: 첫 테스트의 `q.visual`을 `questionVisual(q)`로 바꾸고 아래를 추가한다. `integrity.test.ts`의 "도해 타입이 등록되어 있다"는 `moreVisuals`도 보게 한다.
 ```tsx
 describe('모든 개념과 문항에 그림이 있다', () => {
   it('개념마다 그림이 있고, 여러 장이면 버튼 이름이 모두 있고 서로 다르다', () => {
@@ -1779,18 +1979,159 @@ describe('모든 개념과 문항에 그림이 있다', () => {
   });
 });
 ```
-`integrity.test.ts`의 "도해 타입이 등록되어 있다"는 `moreVisuals`도 보게 한다.
 
-- [ ] **Step 5: 이전 그림에 남은 글자 자리 (Task 20 검토에서 미룬 것)**
+- [ ] **Step 5: 이전 그림에 남은 글자 자리**
 
-- `Phasor`의 `vi`(테스트 먼저): θ 글자가 위상각 65~71° 부근에서 Q 점선에, 각이 작을 때 호와 I 화살표에 걸린다. 같은 파일의 `spotPicker`로 자리를 고른다: V·I 화살표, Q 점선, P 막대, 그리고 P·Q·V·I 글자를 피한다. 후보는 이등분선 위 반지름 36, 46, 58, 70, 그다음 V축 건너편의 호 옆, 끝으로 원점 왼쪽. `phasor.test.tsx`에 θ −90…90을 1° 간격으로 돌려 글자가 다른 글자, 화살표, Q 점선에 걸리지 않고 θ가 늘 보이는지(θ = 0이면 없어도 된다) 확인한다.
-- `Phasor`의 `rlc`: "I →"를 V 점선이 지나간다. 가로축 오른쪽 끝 아래(x = ox + 230, y = oy + 16, 오른쪽 맞춤)로 옮긴다.
-- `StepResponse` 1차계: "τ" 글자가 자기 점선 위에 있다. 점선 오른쪽(x + 5, 왼쪽 맞춤)으로 옮긴다.
+Task 19~21에서 만든 그림과 처음 그림에, 슬라이더를 옮기거나 강조하면 선·점이 글자를 지나는 곳이 남아 있다. 아래처럼 고친다(코드는 `task-24.patch`). 표의 그림을 모두 그려 본다.
 
-- [ ] **Step 6: 확인과 커밋**
+| 그림 | 걸리던 곳 | 고친 모습 |
+|---|---|---|
+| `electricField` 점전하·영상법 | "+Q", "영상전하 −Q", "F"를 전기력선이 지나간다 | 전하 이름은 원(반지름 12) 안에 쓰고, 전기력선은 원 둘레에서 시작하고 끝난다. 영상전하는 점선 원 안에 "−Q", 아래에 "영상전하". "F"는 전기력선 사이의 가장 가까운 빈 곳 |
+| `magneticField` 직선 도선 | "I"가 첫 원의 화살촉에, "r"이 원에 걸린다 | 원을 r = 1, 2, 3에 맞춰(r = 1이 36px) 그린다. "I"는 도선 바로 위, "r"은 원과 원 사이 가운데 |
+| `magneticField` 움직이는 도체 | 전류 화살촉이 "×"에 닿는다 | 화살표를 도선 쪽으로 3px |
+| `phasor` vi, power | θ, θ₁, Q 등이 호, Q 점선, P 막대, 화살표에 걸린다 | 글자를 모두 `spotPicker`로 놓는다. θ는 이등분선 위 → Q선 오른쪽 → V축 건너편 → 원점 왼쪽 순서 |
+| `phasor` rlc | "I →"를 V 점선이, V_L·V_C 글자를 옆 화살표가 지나간다 | "I →"는 가로축 오른쪽 끝 아래. V가 아래로 기울면 V_R 글자는 축 위. 크기가 0인 전압은 이름을 쓰지 않는다 |
+| `phasor` groundFault | "N"이 b상 화살표에 닿는다 | 원점 왼쪽 |
+| `bode` | 제목, "GM", "PM", "−3 dB"를 곡선과 점선이 지나간다 | 제목은 두 그래프 모두 오른쪽 위, GM은 뒤쪽 교차점 오른쪽 0 dB 위, PM은 앞쪽 교차점 왼쪽 −180° 아래, "−3 dB"는 평평한 이득선 위 |
+| `stepResponse` 1차계 | "τ"가 자기 점선 위. cc-q14에서 τ를 2.4 이상으로 옮기면 "63.2%"가 화면 밖 | τ는 점선 오른쪽, 63.2%는 오른쪽 끝에 가까우면 점의 왼쪽 아래 |
+| `stepResponse` 2차계 | "최종값 1"을 응답 곡선이, "M_p"를 점이 가린다 | 최종값은 `spotPicker`, M_p는 3px 위 |
+| `transmissionLine` 페란티 | "I_c (+90°)"가 V_r 점에 닿는다 | 화살표 끝의 오른쪽 |
+| `powerAngle` | 강조한 점이 "최대 … MW"와 눈금 0을 덮고, 90°에서 같은 값이 두 번 나온다 | 점을 조금 작게, "최대"를 4px 위로, 90°에서는 점의 값을 쓰지 않는다 |
+
+`phasor.test.tsx`: 파일 안의 `crosses`를 지우고 `common/spots.ts`의 것을 쓴다(글자 상자는 `[x0, y0, x1, y1]`로 넘긴다). 그리고 아래를 추가한다.
+```tsx
+/** props 로 그린 페이저의 글자 문제와 글자 이름 */
+const look = (props: Record<string, unknown>) => {
+  const { container, unmount } = render(<Visual spec={{ type: 'phasor', props }} />);
+  const svg = container.querySelector('svg')!;
+  const out = { problems: [...textProblems(svg), ...lineProblems(svg)], names: textBoxes(svg).map((b) => b.text) };
+  unmount();
+  return out;
+};
+
+describe('페이저 글자는 어떤 값에서도 다른 글자와 선에 걸리지 않는다', () => {
+  it('전압·전류: 위상차 1° 간격, θ 는 늘 보인다', () => {
+    const bad: string[] = [];
+    for (let deg = -90; deg <= 90; deg++) {
+      const { problems, names } = look({ mode: 'vi', angleDeg: deg });
+      bad.push(...problems.map((p) => `${deg}° ${p}`));
+      if (deg !== 0 && !names.includes('θ')) bad.push(`${deg}° θ 없음`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('전력 삼각형: 개선 전후의 각', () => {
+    const bad: string[] = [];
+    for (let a = 5; a <= 80; a += 5) for (let b = 0; b <= a; b += 5) bad.push(...look({ mode: 'power', angleDeg: a, improveDeg: b }).problems.map((p) => `${a}°/${b}° ${p}`));
+    expect(bad).toEqual([]);
+  });
+  it('RLC 직렬: X_L, X_C', () => {
+    const bad: string[] = [];
+    for (let l = 0; l <= 10; l++) for (let c = 0; c <= 10; c++) bad.push(...look({ mode: 'rlc', xl: l / 5, xc: c / 5 }).problems.map((p) => `${l / 5}/${c / 5} ${p}`));
+    expect(bad).toEqual([]);
+  });
+});
+```
+
+- [ ] **Step 6: 글자 전용 색**
+
+주황·초록·빨강 글자는 밝은 화면에서 바탕과의 대비가 2.3~4.2:1이라 작은 글자가 흐리다. 선·면의 색은 그대로 두고 글자만 같은 계열의 진한 색(어두운 테마에서는 밝은 색)으로 바꿔 4.5:1을 넘긴다. 도해 코드는 고치지 않는다. `.viz-svg text` 안에서 색 토큰을 다시 정의하면 글자의 `fill="var(--ok)"`가 그 값을 쓴다. `<g fill>`에서 물려받은 색에는 듣지 않으므로 글자에는 `fill`을 직접 쓴다.
+
+`src/visuals/__tests__/textColors.test.tsx`
+```tsx
+import css from '../../theme.css?raw';
+import { describe, it, expect } from 'vitest';
+import { render } from '@testing-library/react';
+import { Visual } from '../Visual';
+import { SMOKE_CASES } from './cases';
+
+/** theme.css 에서 선택자가 맞는 블록들의 `--이름: 값` */
+const vars = (selector: string): Record<string, string> => Object.fromEntries(
+  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, s]) => s.trim() === selector)
+    .flatMap(([, , body]) => [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
+);
+const light = vars(':root');
+const dark = vars(':root[data-theme=dark]');
+
+const luminance = (hex: string) => [1, 3, 5]
+  .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** 도해 글자마다 실제로 칠해지는 색 토큰과 그 글자. 칠한 도형 위의 글자(on-fill)는 바탕이 달라 뺀다 */
+function textTokens(): Map<string, string> {
+  const ink = vars('.viz-svg text');
+  const used = new Map<string, string>();
+  for (const spec of SMOKE_CASES) {
+    const { container, unmount } = render(<Visual spec={spec} />);
+    for (const t of container.querySelectorAll('.viz-svg text:not(.on-fill)')) {
+      const own = t.matches('[fill]') ? t : t.closest('[fill]'); // 색은 fill 속성으로만 준다
+      const token = /var\(--([\w-]+)/.exec(own?.getAttribute('fill') ?? '')?.[1];
+      // 규칙은 글자에 직접 쓴 색만 바꾼다. <g fill> 에서 물려받은 색은 그대로다
+      const real = own === t ? /var\(--([\w-]+)\)/.exec(ink[token!] ?? '')?.[1] ?? token : token;
+      if (real) used.set(real, `${spec.type} "${t.textContent}"`);
+    }
+    unmount();
+  }
+  return used;
+}
+
+describe('글자색', () => {
+  it('어두운 테마의 색은 두 곳(data-theme, prefers-color-scheme)에 똑같이 적혀 있다', () => {
+    expect(vars(':root:not([data-theme=light])')).toEqual(dark);
+  });
+
+  it('도해와 상태 글자는 두 테마의 모든 바탕에서 4.5:1 이상으로 구분된다', () => {
+    const tokens = new Map([...textTokens(), ...['text', 'ok-ink', 'bad-ink', 'warn-ink'].map((t): [string, string] => [t, 'theme.css'])]);
+    const weak: string[] = [];
+    for (const [theme, colors] of Object.entries({ light, dark: { ...light, ...dark } })) {
+      for (const [token, where] of tokens) {
+        for (const bg of ['bg', 'surface', 'surface-2']) {
+          const ratio = contrast(colors[token], colors[bg]);
+          if (ratio < 4.5) weak.push(`${theme} --${token} / --${bg} ${ratio.toFixed(2)}: ${where}`);
+        }
+      }
+    }
+    expect(weak).toEqual([]);
+  });
+});
+```
+`src/theme.css`: `:root`와 어두운 테마 두 곳(`data-theme=dark`, `prefers-color-scheme`)에 `--ok-ink`, `--bad-ink`, `--warn-ink`, `--pw-ink`, `--wire-brown-ink`, `--wire-gray-ink`를 더하고, "도해 글자" 규칙 앞에 아래를 넣는다. 상태 글자(`.sync-synced`, `.sync-unsaved`, `.acc-val.*`)도 `-ink`를 쓴다.
+```css
+/* 도해 글자는 같은 계열의 진한 색으로. 도해 코드는 선·면과 똑같이 var(--ok) 등을 쓴다 */
+.viz-svg text { --ok: var(--ok-ink); --bad: var(--bad-ink); --warn: var(--warn-ink); --pw: var(--pw-ink); --wire-brown: var(--wire-brown-ink); --wire-gray: var(--wire-gray-ink); }
+```
+| 토큰 | 밝은 테마 | 어두운 테마 |
+|---|---|---|
+| `--ok-ink` | `#257c35` | `#32a949` |
+| `--bad-ink` | `#d42020` | `#e96c6c` |
+| `--warn-ink` | `#9e5c00` | `#f08c00` |
+| `--pw-ink` | `#ba470a` | `#f3691e` |
+| `--wire-brown-ink` | `#8f6243` | `#c8956d` |
+| `--wire-gray-ink` | `#666d75` | `#adb5bd` |
+
+`vite.config.ts`: 스타일시트를 글자로 읽는 시험에 내용을 주고(`css`), 시험을 빠르게 하고(`pool`), 묶음 크기 알림을 끈다.
+```ts
+  // 오프라인에서 쓰도록 처음에 통째로 받는 앱이라 묶음을 나누지 않는다
+  build: { outDir: mode === 'embed' ? 'dist-embed' : 'dist', chunkSizeWarningLimit: 1200 },
+…
+  test: {
+    environment: 'jsdom',
+    pool: 'vmThreads', // jsdom 을 파일마다가 아니라 일꾼마다 한 번 만든다(전체 시험이 두 배쯤 빨라진다)
+    setupFiles: ['./src/test/setup.ts'],
+    css: { include: /\?raw$/ }, // 스타일시트는 글자로 읽는 시험(?raw)에만 내용을 준다
+  },
+```
+
+- [ ] **Step 7: 확인과 커밋**
 
 Run: `npm test`, `npx tsc --noEmit`, `npm run build` → 모두 통과, 출력에 경고 없음
+Step 5의 그림과, 개념 카드에 새로 붙은 그림을 그려 본다. 어두운 화면도 한 장 본다.
 ```bash
-git add src
-git commit -m "feat: 개념 카드에서 그림 여러 장 보기, 모든 그림 검사"
+git add src vite.config.ts
+git commit -m "feat: 개념 카드에서 그림 여러 장 보기, 모든 그림의 글자 자리와 색 검사"
 ```

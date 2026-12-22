@@ -15,8 +15,8 @@
 
 **Files:**
 - Create: `scripts/make-icons.mjs`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/maskable-512.png`, `.github/workflows/pages.yml`, `README.md`, `.gitattributes`
-- Create(Step 0): `src/store/otherWindows.ts`, `src/store/__tests__/otherWindows.test.ts`
-- Modify: `src/main.tsx`, `src/pwa.ts`, `src/pwa.test.ts`, `src/features/mock/MockExamPage.tsx`, `src/features/__tests__/mock.test.tsx`(Step 0), `vite.config.ts`(매니페스트 아이콘), `package.json`(스크립트 `icons`, devDependency `sharp`), `package-lock.json`
+- Create(Step 0): `src/store/otherWindows.ts`, `src/store/__tests__/otherWindows.test.ts`, `src/lib/useNow.ts`
+- Modify: `src/main.tsx`, `src/pwa.ts`, `src/pwa.test.ts`, `src/features/mock/MockExamPage.tsx`, `src/features/__tests__/mock.test.tsx`, `src/features/home/HomePage.tsx`, `src/features/review/ReviewPage.tsx`, `src/features/quiz/QuizRunPage.tsx`, `src/features/__tests__/home.test.tsx`, `review.test.tsx`, `quiz.fixes.test.tsx`(Step 0), `vite.config.ts`(매니페스트 아이콘), `package.json`(스크립트 `icons`, devDependency `sharp`), `package-lock.json`
 
 **Interfaces:**
 - Consumes: Task 16의 `npm run build`(→ `dist/`), `public/icon.svg`(배경 `#1d2bd8`)
@@ -210,6 +210,81 @@ git add src
 git commit -m "fix: 같은 기기의 다른 창이 저장한 기록을 덮어쓰지 않게"
 ```
 
+- [ ] **Step 0-1: 앱을 켜 둔 채 날이 바뀔 때, 한 문제만 다시 풀 때**
+
+설치한 앱은 며칠씩 켜진 채로 있다. 홈과 오답노트는 화면을 처음 연 때의 시각으로 복습 목록과 D-day를 세므로, 다음 날 열어도 어제 내용이 남는다. 또 문제 하나를 푼 결과 화면의 "다시 풀기"는 지금과 같은 주소라서 눌러도 아무 일이 없다. 테스트를 먼저 쓰고 실패하는지 본다. 아래 코드는 복사본에서 돌려 확인했다.
+
+`src/features/__tests__/home.test.tsx`: `afterEach`, `vi`를 import하고, `describe` 맨 위에 `afterEach(() => { vi.useRealTimers(); });`, 그리고
+```tsx
+  it('앱을 켜 둔 채 날이 바뀌면, 다시 볼 때 복습 목록과 D-day 를 새로 센다', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 22) });
+    const dueAt = new Date(2027, 0, 2, 9).getTime();
+    renderApp('/', { examDate: '2027-01-10', examDateAt: 1, records: { [allQuestions[0].id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt } } } });
+    expect(screen.getByText('D-9')).toBeInTheDocument();
+    expect(screen.getByText('오늘 복습할 문제가 없어요')).toBeInTheDocument();
+    vi.setSystemTime(new Date(2027, 0, 2, 10));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByText('D-8')).toBeInTheDocument();
+    expect(screen.getByText('오늘 복습할 문제 1개')).toBeInTheDocument();
+  });
+```
+`src/features/__tests__/review.test.tsx`(import와 `afterEach`는 위와 같고 `fireEvent`도 가져온다):
+```tsx
+  it('앱을 켜 둔 채 복습할 때가 되면, 다시 볼 때 목록에 나온다', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now });
+    renderApp('/review', { records: { [a.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: now + DAY } } } });
+    expect(screen.getByRole('button', { name: '오늘 복습 (0)' })).toBeInTheDocument();
+    vi.setSystemTime(now + DAY);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByRole('button', { name: '오늘 복습 (1)' })).toBeInTheDocument();
+  });
+```
+`src/features/__tests__/quiz.fixes.test.tsx`:
+```tsx
+  it('한 문제만 푼 결과 화면에서도 다시 풀기가 듣는다', async () => {
+    const q = qs[0];
+    renderApp(`/quiz/run?src=question&id=${q.id}`);
+    for (let round = 0; round < 2; round++) {
+      await userEvent.click(choiceButtons()[(q.answer + 1) % 4]);
+      await userEvent.click(screen.getByRole('button', { name: '확인' }));
+      await userEvent.click(screen.getByRole('button', { name: '결과 보기' }));
+      await userEvent.click(screen.getByRole('link', { name: '다시 풀기' }));
+      expect(screen.getByText('1 / 1')).toBeInTheDocument();
+    }
+  });
+```
+
+`src/lib/useNow.ts`
+```ts
+import { useEffect, useState } from 'react';
+
+/** 지금 시각. 화면이 다시 보일 때마다 새로 읽어서, 앱을 켜 둔 채 날이 바뀌어도 복습 목록과 D-day 가 맞는다. */
+export function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') setNow(Date.now()); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
+  return now;
+}
+```
+- `HomePage.tsx`: `const now = useNow();`를 두고 `daysUntil(examDate, now)`, `dueQuestionIds(records, now)`(의존성에 `now` 추가)로 쓴다.
+- `ReviewPage.tsx`: `const [now] = useState(() => Date.now());`를 `const now = useNow();`로 바꾼다.
+- `QuizRunPage.tsx`: `search` 대신 이동할 때마다 새로 생기는 `useLocation().key`를 `key`로 쓴다.
+```tsx
+/** 링크를 누를 때마다(같은 주소의 다시 풀기도) 세션을 새로 시작하도록 key 로 분리한다. */
+export default function QuizRunPage() {
+  const { key } = useLocation();
+  return <QuizRun key={key} />;
+}
+```
+`npm test`, `npx tsc --noEmit` 통과 후 따로 커밋한다:
+```
+git add src
+git commit -m "fix: 켜 둔 앱의 복습 목록이 날짜를 따라가고, 다시 풀기가 항상 듣게"
+```
+
 - [ ] **Step 1: 아이콘 만들기**
 
 Run: `npm i -D sharp`
@@ -302,12 +377,13 @@ jobs:
 - [ ] **Step 4: 리눅스 CI 에서 깨질 만한 것 미리 확인**
 
 - `.gitattributes`: `* text=auto` 와 `gradlew text eol=lf`, `*.sh text eol=lf`, `*.bat text eol=crlf`, `*.png binary`, `*.jar binary`, `*.p12 binary`.
+- `vite.config.ts`의 `test`에 `testTimeout: 30_000`을 둔다. 그림을 촘촘히 훑는 시험은 이 PC에서도 바쁠 때 3~4초가 걸려, 느린 CI 에서는 기본값 5초를 넘을 수 있다.
 - CI 시계는 UTC 다. `TZ=UTC npm test`(Git Bash)가 통과하는지 확인한다. 실패하면 앱이 아니라 테스트의 시간대 가정을 고치고, 앱 쪽 문제로 보이면 보고한다.
 - `package-lock.json`에 리눅스용 바이너리 항목이 있는지 확인한다: `@rolldown/binding-linux-x64-gnu`, `lightningcss-linux-x64-gnu`, `@typescript/typescript-linux-x64`, `@img/sharp-linux-x64`. 하나라도 없으면 보고한다.
 
 - [ ] **Step 5: README**
 
-`README.md`(한국어, 한 화면 분량): 무엇인지 한 문단 / 휴대폰에 설치하는 법 두 가지(① Chrome 에서 Pages 주소를 열고 메뉴 → "홈 화면에 추가" 또는 "앱 설치", ② APK 고정 주소에서 내려받아 설치, 처음 한 번 "출처를 알 수 없는 앱" 허용) / 기록이 저장되는 곳(그 기기 안에만 저장되고 PWA·APK·Claude 아티팩트의 기록은 서로 따로 쌓임, 앱을 지우거나 앱 데이터를 삭제하면 사라짐) / 개발 명령(`npm install`, `npm run dev`, `npm test`, `npm run build`) / 문제 추가하는 법(`src/content/<과목>.ts`에 항목을 추가하고 `npm test`) / 문제는 기출 유형을 참고해 새로 쓴 것이고 기술기준은 KEC 2022년 11월 개정까지 대조했다는 안내.
+`README.md`(한국어, 한 화면 분량): 무엇인지 한 문단 / 휴대폰에 설치하는 법 두 가지(① Chrome 에서 Pages 주소를 열고 메뉴 → "홈 화면에 추가" 또는 "앱 설치", ② APK 고정 주소에서 내려받아 설치, 처음 한 번 "출처를 알 수 없는 앱" 허용) / 기록이 저장되는 곳(그 기기 안에만 저장되고 PWA·APK·Claude 아티팩트의 기록은 서로 따로 쌓임, 앱을 지우거나 앱 데이터를 삭제하면 사라짐) / 개발 명령(`npm install`, `npm run dev`, `npm test`, `npm run build`) / 문제 추가하는 법(`src/content/<과목>.ts`에 항목을 추가하고 `npm test`) / 문제는 기출 유형을 참고해 새로 쓴 것이고 기술기준은 2026년 1월 5일 시행 한국전기설비규정(산업통상부 공고 제2025-227호)과 대조했다는 안내.
 
 - [ ] **Step 6: Commit**
 
