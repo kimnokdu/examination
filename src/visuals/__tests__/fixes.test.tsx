@@ -48,3 +48,11 @@ describe('Visual 오류 경계', () => {
     spy.mockRestore();
   });
 });
+
+describe('접지 도해 TT 설명', () => {
+  it('전원에서 오는 PE 가 없다고 쓴다', () => {
+    const { container } = render(<Visual spec={{ type: 'grounding', props: { system: 'TT' } }} />);
+    expect(container.textContent).toContain('전원에서 오는 PE 없음');
+    expect(container.textContent).not.toContain('PE선 없음');
+  });
+});

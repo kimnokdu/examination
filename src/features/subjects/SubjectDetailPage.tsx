@@ -16,6 +16,7 @@ export default function SubjectDetailPage() {
   return (
     <section className="page">
       <h1>{subject.name}</h1>
+      {subject.note && <p className="muted small">{subject.note}</p>}
       {units.length === 0 && <p className="card muted">이 과목의 개념 카드는 준비 중이에요.</p>}
       {units.map(({ unit, concepts }) => (
         <div key={unit}>

@@ -7,8 +7,14 @@ import { specialHvHeight, specialHvSteps } from '../../visuals/math/clearance';
 const fmt = (v: number) => `${Math.round(v).toLocaleString('en-US')} V`;
 /** KEC 142.3.2 보호도체 최소 단면적(선도체와 같은 재질) */
 const protective = (s: number) => (s <= 16 ? s : s <= 35 ? 16 : s / 2);
-/** KEC 331.7 전주 매설 깊이(전장 L m) */
-const poleDepth = (len: number) => (len <= 15 ? len / 6 : 2.5);
+/** KEC 331.7 전주 매설 깊이(연약 지반이 아닌 곳, 철근콘크리트주). 전장 m, 설계하중 kN */
+const poleDepth = (len: number, load: number): number => {
+  const basic = len <= 15 ? len / 6 : 2.5;
+  if (load <= 6.8 && len <= 16) return basic;
+  if (load <= 6.8 && len <= 20) return 2.8;
+  if (load > 6.8 && load <= 9.8 && len >= 14 && len <= 20) return Math.round((basic + 0.3) * 100) / 100;
+  throw new Error(`범위 밖: ${len} m, ${load} kN`);
+};
 
 describe('전기설비기술기준 검산', () => {
   it('kec-q01 저압 범위 (구 기준 600 V / 750 V 와 구분)', () => {
@@ -39,9 +45,7 @@ describe('전기설비기술기준 검산', () => {
     expect(protective(50)).toBe(25);
     // 오답 보기가 나오는 경로
     expect(protective(35)).toBe(16); // 16: 16<S≤35 구간 값을 S=50 에 적용
-    expect(protective(16)).toBe(16);
-    expect(protective(70)).toBe(35); // 35: 경계값 35 를 그대로 쓴 값과 구분
-    expectExact('kec-q09', '25 mm²');
+    expect(expectExact('kec-q09', '25 mm²').choices).toContain(`${protective(35)} mm²`);
   });
   it('kec-q10 380 V 저압 → DC 500 V, 1.0 MΩ', () => {
     const rule = (v: number, extraLow: boolean) => (extraLow ? { dc: 250, mohm: 0.5 } : v <= 500 ? { dc: 500, mohm: 1.0 } : { dc: 1000, mohm: 1.0 });
@@ -82,14 +86,19 @@ describe('전기설비기술기준 검산', () => {
   it('kec-q16 지선 안전율 2.5, 4.31 kN', () => {
     expectExact('kec-q16', '2.5 이상, 4.31 kN');
   });
-  it('kec-q17 전장 15 m 이하 1/6', () => {
-    expect(poleDepth(12)).toBe(2);
-    expect(poleDepth(15)).toBe(2.5);
-    expect(poleDepth(16)).toBe(2.5);
-    expect(12 / 8).toBe(1.5);
-    expectExact('kec-q17', '2.0 m 이상');
+  it('kec-q17 전장 12 m, 6.8 kN 이하 → L/6', () => {
+    expect(poleDepth(12, 6.8)).toBe(2);
+    expect(poleDepth(15, 6.8)).toBe(2.5);
+    expect(poleDepth(16, 6.8)).toBe(2.5);
+    expect(poleDepth(18, 6.8)).toBe(2.8);
+    expect(poleDepth(14, 9.8)).toBeCloseTo(14 / 6 + 0.3, 2);
+    expect(poleDepth(18, 9.8)).toBe(2.8);
+    const q = expectExact('kec-q17', '2.0 m 이상');
+    expect(q.stem).toContain('설계하중 6.8 kN 이하인 철근콘크리트주');
+    // 2.8 m 보기는 다른 조건(16 m 초과 20 m 이하)의 값이고, 함정 설명이 그 조건을 말한다
+    expect(q.choices).toContain(`${poleDepth(18, 6.8)} m 이상`);
+    expect(q.steps.at(-1)!.text).toContain('2.8 m 는 전장 16 m 초과 20 m 이하 철근콘크리트주(설계하중 6.8 kN 이하)의 값');
   });
-
   it('도해: 문제가 정한 값은 visual.props 에 있다', () => {
     expect(getQuestion('kec-q04')!.visual).toEqual({ type: 'grounding', props: { system: 'TN-C' } });
     expect(getQuestion('kec-q05')!.visual).toEqual({ type: 'grounding', props: { system: 'TT' } });
@@ -121,5 +130,45 @@ describe('전기설비기술기준 검산', () => {
     // 개념별 첫 문항 정답 위치가 한 값에 몰리지 않는다
     const starts = concepts.map((c) => questions.find((q) => q.conceptIds[0] === c.id)!.answer);
     expect(Math.max(...[0, 1, 2, 3].map((k) => starts.filter((v) => v === k).length))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('리뷰 반영: 조건·단서', () => {
+  const concept = (id: string) => concepts.find((c) => c.id === id)!;
+  const table = (id: string, title: string) => concept(id).tables!.find((t) => t.title.startsWith(title))!;
+  const step = (id: string, i: number) => getQuestion(id)!.steps[i];
+  const all = () => JSON.stringify([concepts, questions]);
+
+  it('"없는 값" 식의 단정을 쓰지 않는다', () => {
+    expect(all()).not.toMatch(/없는 값|규정이 없다|규정에 없는|없는 숫자/);
+  });
+  it('절연내력 배수 순서와 0.92배 최저값', () => {
+    expect(concept('kec-insulation').summary.join(' ')).toMatch(/1\.25배 → .*1\.1배 → .*0\.92배 → .*0\.72배 → .*0\.64배/);
+    expect(table('kec-insulation', '전로의 절연내력').rows[1][1]).toContain('(최저 500 V)');
+    expect(concept('kec-insulation').summary.join(' ')).toContain('저항성분의 누설전류를 1 mA 이하');
+  });
+  it('특고압 높이 표는 장소 × 전압', () => {
+    const t = table('kec-overhead', '특고압');
+    expect(t.headers).toEqual(['장소', '35 kV 이하', '35 kV 초과 160 kV 이하', '160 kV 초과']);
+    expect(t.rows.map((r) => r.slice(1, 3))).toEqual([
+      ['5 m', '6 m'], ['5 m', '5 m'], ['6 m', '6 m'], ['6.5 m', '6.5 m'], ['4 m(특고압 절연전선·케이블)', '5 m(케이블)'],
+    ]);
+  });
+  it('지선·접지도체·격벽·계통 ref', () => {
+    expect(JSON.stringify(concept('kec-support'))).toContain('교통에 지장이 없으면 4.5 m');
+    expect(table('kec-earthing-conductor', '접지도체').rows.map((r) => r[0])).toContain('중성점 접지용');
+    expect(concept('kec-underground').summary.join(' ')).toContain('내화성 격벽을 설치하거나');
+    expect(concept('kec-earthing-system').ref).toBe('KEC 203.1~203.4');
+  });
+  it('문항 조건과 함정 설명', () => {
+    expect(getQuestion('kec-q13')!.stem).toContain('교통이 번잡한 일반 도로');
+    expect(getQuestion('kec-q14')!.stem).toContain('일반 장소(산지·철도 횡단이 아닌 곳)');
+    expect(step('kec-q04', 2).highlight).toEqual({ system: 'IT', focus: ['sourceEarth'] });
+    expect(step('kec-q13', 0).highlight).toEqual({ focus: ['road', 'rail', 'bridge', 'other'] });
+    expect(step('kec-q13', 1).highlight).toEqual({ focus: ['road'] });
+    expect(step('kec-q06', 1).text).toContain('4 mm²');
+    expect(step('kec-q07', 1).text).toContain('보호본딩도체');
+    expect(step('kec-q08', 1).text).toContain('0.3 m 이상 깊이');
+    expect(step('kec-q15', 1).text).toContain('직접매설식과 관로식은 모두');
   });
 });

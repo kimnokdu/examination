@@ -12,7 +12,7 @@ const DESC: Record<Sys, string> = {
   'TN-S': 'TN-S: 전원측 접지, N·PE 전 구간 분리 — 외함은 PE에 접속',
   'TN-C': 'TN-C: PEN 한 선으로 겸용 — 외함은 PEN에 접속',
   'TN-C-S': 'TN-C-S: 전원측은 PEN 겸용, 분기점 이후 N·PE 분리',
-  TT: 'TT: 전원측 접지, PE선 없음 — 외함은 설비측 별도 접지극',
+  TT: 'TT: 전원측 접지, 전원에서 오는 PE 없음 — 외함은 설비측 접지극에 접속',
   IT: 'IT: 전원측 비접지(또는 임피던스 Z 접지) — 외함은 설비측 접지극',
 };
 const BROWN = 'var(--wire-brown, #a9744f)';

@@ -1,6 +1,6 @@
 export type SubjectId = 'em' | 'pw' | 'mc' | 'cc' | 'kec';
 
-export interface Subject { id: SubjectId; name: string; short: string; colorVar: string }
+export interface Subject { id: SubjectId; name: string; short: string; colorVar: string; note?: string }
 
 export type VisualType =
   | 'phasor' | 'circuit' | 'waveform' | 'electricField' | 'magneticField'
