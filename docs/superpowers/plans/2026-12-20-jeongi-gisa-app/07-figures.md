@@ -1757,7 +1757,7 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
 | cc-transfer | 피드백 접속 | 최종값: `stepResponse` order 1, tau 0.5, gain 2.5 |
 | cc-stability | 보드선도 | 적분요소: `bode` integrator, K 10 / 극의 위치: `polePlane` |
 | kec-voltage | 전압의 구분 | 전선의 색: `wireColors` |
-| kec-earthing-conductor | 접지극 깊이 | 접지도체 굵기: `conductorSize` / 보호도체 굵기: `peSize` |
+| kec-earthing-conductor | 접지극 깊이 | 접지도체: `conductorSize` / 보호도체: `peSize` |
 | kec-insulation | 절연저항 | 절연내력: `testVoltage` |
 | kec-support | 지지선 | 전주 매설 깊이: `poleDepth` |
 
@@ -2127,7 +2127,18 @@ describe('글자색', () => {
   },
 ```
 
-- [ ] **Step 7: 확인과 커밋**
+- [ ] **Step 7: 폭 360px 휴대폰**
+
+갤럭시 대부분은 화면 폭이 360px이다. 이 폭에서 개념 카드의 네 칸 표 두 개(`pw-neutral`, `kec-earthing-system`)가 4~5px 넘치고, 식 세 개가 옆으로 잘린다.
+- `src/theme.css`의 `.table-wrap .nowrap` 규칙 뒤에:
+```css
+/* 폭 360px 휴대폰에서 네 칸 표가 옆으로 넘치지 않게 */
+@media (max-width: 374px) { .table-wrap th, .table-wrap td { padding-inline: 5px; } }
+```
+- 식 세 개를 `\\begin{gathered} … \\\\[6pt] … \\end{gathered}`로 두 줄에 쓴다: `pw-fault`의 "%임피던스", `mc-dc`의 "유기기전력", `cc-symmetric`의 "연산자"($a^2=1\angle240^\circ=…$).
+- `cc.ts`의 `\\angle-120`, `\\angle-60`은 빼기 부호 양옆이 벌어진다(“1∠ − 120°”). `\\angle{-}120`처럼 쓴다.
+
+- [ ] **Step 8: 확인과 커밋**
 
 Run: `npm test`, `npx tsc --noEmit`, `npm run build` → 모두 통과, 출력에 경고 없음
 Step 5의 그림과, 개념 카드에 새로 붙은 그림을 그려 본다. 어두운 화면도 한 장 본다.
