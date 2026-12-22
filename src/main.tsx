@@ -6,7 +6,7 @@ import './theme.css';
 import App from './App';
 import { progressStore } from './store/progressStore';
 import { startClaudeSync, type ClaudeLike } from './store/claudeSync';
-import { canReloadNow, canUseServiceWorker } from './pwa';
+import { canUseServiceWorker, updateHandlers } from './pwa';
 
 startClaudeSync(progressStore, { claude: (window as unknown as { claude?: ClaudeLike }).claude });
 
@@ -21,10 +21,11 @@ if (import.meta.env.MODE === 'production' && canUseServiceWorker(window, navigat
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const applyUpdate = registerSW({
       immediate: true,
-      // 문제를 푸는 중이면 미루고, 다음에 앱을 열 때 적용한다.
-      onNeedRefresh: () => {
-        if (canReloadNow(window.location.hash)) void applyUpdate(true);
-      },
+      ...updateHandlers({
+        hash: () => window.location.hash,
+        reload: () => window.location.reload(),
+        apply: () => void applyUpdate(true),
+      }),
     });
   });
 }

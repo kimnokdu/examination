@@ -9,7 +9,7 @@ import type { VisualBaseProps } from './types';
 
 type Props = VisualBaseProps & { model?: 'type1third' | 'firstOrder' | string; K?: number; T1?: number; T2?: number; T?: number };
 
-const VIEW = '0 0 360 300';
+const VIEW = '0 0 360 312';
 const [X0, X1] = [44, 340];
 const [GY0, GY1] = [20, 140]; // 이득 그래프 위/아래
 const [PY0, PY1] = [175, 275]; // 위상 그래프 위/아래
@@ -46,7 +46,7 @@ function Plots({ lay, gain, phase, gainStyle, phaseStyle, clipId }: {
         <g key={label}>
           <line x1={xOf(w)} y1={GY0} x2={xOf(w)} y2={GY1} stroke="var(--line)" strokeWidth={0.6} />
           <line x1={xOf(w)} y1={PY0} x2={xOf(w)} y2={PY1} stroke="var(--line)" strokeWidth={0.6} />
-          <text x={xOf(w)} y={PY1 + 13} fontSize="11" textAnchor="middle" fill="var(--muted)">{label}</text>
+          <text x={xOf(w)} y={PY1 + 18} fontSize="11" textAnchor="middle" fill="var(--muted)">{label}</text>
         </g>
       ))}
       {dbLines.map((db) => (
@@ -65,7 +65,7 @@ function Plots({ lay, gain, phase, gainStyle, phaseStyle, clipId }: {
       <rect x={X0} y={PY0} width={X1 - X0} height={PY1 - PY0} fill="none" stroke="var(--line)" />
       <text x={X0 + 4} y={GY0 + 11} fontSize="11" fill="var(--muted)">이득 (dB)</text>
       <text x={X0 + 4} y={PY0 + 11} fontSize="11" fill="var(--muted)">위상 (°)</text>
-      <text x={X1} y={PY1 + 22} fontSize="11" textAnchor="end" fill="var(--muted)">ω (rad/s, 로그)</text>
+      <text x={X1} y={PY1 + 32} fontSize="11" textAnchor="end" fill="var(--muted)">ω (rad/s, 로그)</text>
       <path d={curve(gain, yG)} clipPath={`url(#${clipId}g)`} fill="none" stroke={gainStyle.color} strokeWidth={gainStyle.width} />
       <path d={curve(phase, yP)} clipPath={`url(#${clipId}p)`} fill="none" stroke={phaseStyle.color} strokeWidth={phaseStyle.width} />
     </g>
@@ -85,6 +85,7 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
   const clampW = (w: number) => Math.min(Math.max(w, lay.wMin), 100);
   const wpc = phaseCrossover(T1, T2);
   const wgc = gainCrossover(K, T1, T2);
+  const gcLeft = wgc <= wpc; // 가까우면 겹치므로 왼쪽 글자는 왼쪽으로, 오른쪽 글자는 오른쪽으로 뻗는다
   const gm = gainMarginDb(K, T1, T2);
   const pm = phaseMarginDeg(K, T1, T2);
   const stable = gm > 0 && pm > 0;
@@ -104,8 +105,8 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
       <Plots lay={lay} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeType1(K, T1, T2, w).magDb} phase={(w) => bodeType1(K, T1, T2, w).phaseDeg} />
       <line x1={xOf(clampW(wgc))} y1={GY0} x2={xOf(clampW(wgc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
       <line x1={xOf(clampW(wpc))} y1={GY0} x2={xOf(clampW(wpc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
-      <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor="middle">ωgc</text>
-      <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor="middle">ωpc</text>
+      <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>ωgc</text>
+      <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>ωpc</text>
       <Arrow x1={xOf(clampW(wpc))} y1={yG(Math.min(Math.max(gDot, -60), 60))} x2={xOf(clampW(wpc))} y2={yG(0)} color={gmE.color} width={gmE.width} head={7} />
       <text x={xOf(clampW(wpc)) + 6} y={(yG(gDot) + yG(0)) / 2 + 4} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
       <Arrow x1={xOf(clampW(wgc))} y1={yP(-180)} x2={xOf(clampW(wgc))} y2={yP(pDot)} color={pmE.color} width={pmE.width} head={7} />

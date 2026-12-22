@@ -127,3 +127,10 @@ a.continue-link { display: flex; align-items: center; min-height: 44px; }
 .mock-row .row { margin: 2px 0; }
 .mock-subject { display: inline-flex; align-items: center; gap: 4px; }
 .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* 도해 글자: 선이 지나가도 읽히게 배경색 테두리. 색을 채운 도형 위 글자는 on-fill 로 뺀다. */
+.viz-svg text:not(.on-fill) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.steps .katex .base { margin-block: 3px; }
+.table-wrap th, .table-wrap td { word-break: keep-all; overflow-wrap: anywhere; }
+.seg + .concept-list, .seg + .muted { margin-top: 10px; }
+.concept-list > li > .btn { margin-top: 6px; }

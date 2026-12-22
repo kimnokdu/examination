@@ -49,7 +49,7 @@ function Charged({ c }: { c: Charge }) {
   return (
     <g>
       <circle cx={px(c.x)} cy={py(c.y)} r={10} fill={pos ? 'var(--bad)' : 'var(--accent)'} stroke="none" />
-      <text x={px(c.x)} y={py(c.y) + 5} fontSize="14" textAnchor="middle" fill="var(--bg)" stroke="none">{pos ? '+' : '−'}</text>
+      <text className="on-fill" x={px(c.x)} y={py(c.y) + 5} fontSize="14" textAnchor="middle" fill="var(--bg)" stroke="none">{pos ? '+' : '−'}</text>
     </g>
   );
 }
@@ -160,11 +160,11 @@ function ImagePlane({ distance = 1, focus }: Props) {
       <rect x={0} y={0} width={OX} height={240} fill="var(--surface-2)" stroke="none" opacity={0.5} />
       {hatch.map((y) => <line key={y} x1={OX - 12} y1={y + 12} x2={OX} y2={y} stroke="var(--muted)" strokeWidth={1} />)}
       <line x1={OX} y1={0} x2={OX} y2={240} stroke="var(--text)" strokeWidth={2.5} />
-      <text x={OX - 8} y={232} fontSize="11" textAnchor="end" fill="var(--muted)">접지 무한평면</text>
+      <text className="on-fill" x={OX - 8} y={232} fontSize="11" textAnchor="end" fill="var(--muted)">접지 무한평면</text>
       <FieldLines lines={lines} color={L.color} width={L.width} />
       <circle cx={px(-d)} cy={py(0)} r={10} fill="none" stroke={I.color} strokeWidth={I.width} strokeDasharray="4 3" />
-      <text x={px(-d)} y={py(0) + 5} fontSize="14" textAnchor="middle" fill={I.color}>−</text>
-      <text x={px(-d)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill={I.color}>영상전하 −Q</text>
+      <text className="on-fill" x={px(-d)} y={py(0) + 5} fontSize="14" textAnchor="middle" fill={I.color}>−</text>
+      <text className="on-fill" x={px(-d)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill={I.color}>영상전하 −Q</text>
       <Charged c={charges[0]} />
       <text x={px(d)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill="var(--muted)">+Q</text>
       <Arrow x1={px(d) - 14} y1={py(0) - 22} x2={px(d) - 14 - Math.min(40, 8 + 22 / (d * d))} y2={py(0) - 22} color={F.color} width={F.width} />

@@ -11,13 +11,13 @@ type Props = VisualBaseProps & { mode?: 'overhead' | 'special' | 'underground' |
 
 const VIEW = '0 0 360 240';
 
-function Dim({ x, y1, y2, label, color, anchor = 'start' }: { x: number; y1: number; y2: number; label: string; color: string; anchor?: 'start' | 'end' }) {
+function Dim({ x, y1, y2, label, color, anchor = 'start', onFill = false }: { x: number; y1: number; y2: number; label: string; color: string; anchor?: 'start' | 'end'; onFill?: boolean }) {
   return (
     <g>
       <line x1={x} y1={y1} x2={x} y2={y2} stroke={color} strokeWidth={1.4} />
       <line x1={x - 4} y1={y1} x2={x + 4} y2={y1} stroke={color} strokeWidth={1.4} />
       <line x1={x - 4} y1={y2} x2={x + 4} y2={y2} stroke={color} strokeWidth={1.4} />
-      <text x={x + (anchor === 'start' ? 6 : -6)} y={(y1 + y2) / 2 + 4} fontSize="12" textAnchor={anchor} fill={color}>{label}</text>
+      <text className={onFill ? 'on-fill' : undefined} x={x + (anchor === 'start' ? 6 : -6)} y={(y1 + y2) / 2 + 4} fontSize="12" textAnchor={anchor} fill={color}>{label}</text>
     </g>
   );
 }
@@ -132,8 +132,8 @@ function Underground({ focus }: Props) {
                   <circle cx={it.x} cy={top + 11} r={6} fill={E.color} stroke="none" />
                 </g>
               )}
-            <Dim x={it.x - 22} y1={g} y2={top} label={`${f1(it.d)} m`} color={dim(E)} anchor="end" />
-            <text x={it.x} y={top + 44} fontSize="11" textAnchor="middle" fill="currentColor">{it.sub}</text>
+            <Dim x={it.x - 22} y1={g} y2={top} label={`${f1(it.d)} m`} color={dim(E)} anchor="end" onFill />
+            <text className="on-fill" x={it.x} y={top + 44} fontSize="11" textAnchor="middle" fill="currentColor">{it.sub}</text>
           </g>
         );
       })}

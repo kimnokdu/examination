@@ -17,7 +17,7 @@ type Props = VisualBaseProps & {
 
 const VIEW = '0 0 360 200';
 const X0 = 30;
-const W = 310;
+const W = 290; // 오른쪽에 Vm/√2 글자 자리
 const END = 4 * Math.PI;
 const xOf = (th: number) => X0 + (th / END) * W;
 
@@ -44,14 +44,14 @@ function TimeAxis({ y }: { y: number }) {
   );
 }
 
-function Phase({ phaseDeg = 30, labels = ['v', 'i'], focus }: Props) {
+function Phase({ phaseDeg = 30, labels, focus }: Props) {
   const [phi, setPhi] = useSyncedState(phaseDeg);
   const y0 = 100;
   const A = 60;
   const yOf = (v: number) => y0 - A * v;
   const rms = emph(focus, 'rms', 'var(--muted)', 1.2);
   const ph = emph(focus, 'phase', 'var(--text)', 1.5);
-  const [l1, l2] = labels;
+  const [l1, l2] = labels ?? ['v', 'i'];
   const pr = rad(phi);
   return (
     <Figure
@@ -61,10 +61,15 @@ function Phase({ phaseDeg = 30, labels = ['v', 'i'], focus }: Props) {
       controls={<Slider label="위상차" min={-90} max={90} step={1} value={phi} onChange={setPhi} format={(v) => `${v}°`} />}
     >
       <TimeAxis y={y0} />
-      <line x1={X0} y1={yOf(1)} x2={X0 + W} y2={yOf(1)} stroke="var(--line)" strokeDasharray="5 4" />
-      <text x={X0 + W + 2} y={yOf(1) + 4} fontSize="11" fill="var(--muted)">Vm</text>
-      <line x1={X0} y1={yOf(Math.SQRT1_2)} x2={X0 + W} y2={yOf(Math.SQRT1_2)} stroke={rms.color} strokeWidth={rms.width} strokeDasharray="5 4" />
-      <text x={X0 + W + 2} y={yOf(Math.SQRT1_2) + 4} fontSize="11" fill={rms.color}>Vm/√2</text>
+      {/* 실효값 기준선은 전압·전류 파형에서만 뜻이 있다 */}
+      {!labels && (
+        <g>
+          <line x1={X0} y1={yOf(1)} x2={X0 + W} y2={yOf(1)} stroke="var(--line)" strokeDasharray="5 4" />
+          <text x={X0 + W + 2} y={yOf(1) + 4} fontSize="11" fill="var(--muted)">Vm</text>
+          <line x1={X0} y1={yOf(Math.SQRT1_2)} x2={X0 + W} y2={yOf(Math.SQRT1_2)} stroke={rms.color} strokeWidth={rms.width} strokeDasharray="5 4" />
+          <text x={X0 + W + 2} y={yOf(Math.SQRT1_2) + 4} fontSize="11" fill={rms.color}>Vm/√2</text>
+        </g>
+      )}
       <path d={curve((t) => Math.sin(t), yOf)} fill="none" stroke="var(--cc)" strokeWidth={2.2} />
       <path d={curve((t) => Math.sin(t - pr), yOf)} fill="none" stroke="var(--pw)" strokeWidth={2.2} />
       {phi !== 0 && (

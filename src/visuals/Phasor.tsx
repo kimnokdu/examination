@@ -143,10 +143,10 @@ function ThreePhase({ focus, showOperator }: Props) {
       )}
       {opOn && (
         <>
-          <path d={arcPath(ox, oy, 30, 0, 120)} fill="none" stroke={op.color} strokeWidth={op.width} strokeDasharray="3 3" />
-          <path d={arcPath(ox, oy, 42, 120, 240)} fill="none" stroke={op.color} strokeWidth={op.width} strokeDasharray="3 3" />
-          <text x={ox + 6} y={oy - 34} fontSize="12" fill={op.color}>a (120°)</text>
-          <text x={ox - 62} y={oy + 12} fontSize="12" fill={op.color}>a² (240°)</text>
+          <path d={arcPath(ox, oy, 52, 0, 120)} fill="none" stroke={op.color} strokeWidth={op.width} strokeDasharray="3 3" />
+          <path d={arcPath(ox, oy, 28, 0, 240)} fill="none" stroke={op.color} strokeWidth={op.width} strokeDasharray="3 3" />
+          <text x={ox + 30} y={oy - 52} fontSize="12" fill={op.color}>a (120°)</text>
+          <text x={ox - 36} y={oy + 10} fontSize="12" textAnchor="end" fill={op.color}>a² (240°)</text>
         </>
       )}
     </Figure>
@@ -208,6 +208,9 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
   const [jx, jy] = polar(vx, oy, X * U, 90 - th);
   const eMag = Math.hypot((jx - ox) / U, (oy - jy) / U);
   const delta = (Math.atan2(oy - jy, jx - ox) * 180) / Math.PI;
+  // jXsI 글자: 벡터 중점에서 E 반대쪽(법선 방향)으로 8만큼
+  const jxLx = (vx + jx) / 2 + 8 * Math.cos(rad(th));
+  const jxLy = (oy + jy) / 2 + 8 * Math.sin(rad(th)) + 4;
   return (
     <Figure
       viewBox={VIEW}
@@ -223,7 +226,8 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
       <Axis ox={ox} oy={oy} />
       <Arrow x1={ox} y1={oy} x2={vx} y2={oy} color={V.color} width={V.width} label="V" />
       <Arrow x1={ox} y1={oy} x2={ix} y2={iy} color={I.color} width={I.width} label="I" />
-      <Arrow x1={vx} y1={oy} x2={jx} y2={jy} color={JX.color} width={JX.width} label="jXsI" />
+      <Arrow x1={vx} y1={oy} x2={jx} y2={jy} color={JX.color} width={JX.width} />
+      {X > 0 && <text x={jxLx} y={jxLy} fontSize="13" fill={JX.color}>jXsI</text>}
       <Arrow x1={ox} y1={oy} x2={jx} y2={jy} color={E.color} width={E.width} label="E" />
       <path d={arcPath(ox, oy, 40, 0, delta)} fill="none" stroke={D.color} strokeWidth={D.width} />
       <text x={ox + 48} y={oy - 8} fontSize="13" fill={D.color}>δ</text>

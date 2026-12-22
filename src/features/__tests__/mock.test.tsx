@@ -9,6 +9,7 @@ import { progressStore } from '../../store/progressStore';
 import { allQuestions } from '../../content';
 import { buildMockExam, timeLimitSec } from '../../lib/mockExam';
 import { mulberry32 } from '../../lib/shuffle';
+import { MOCK_RUN_KEY } from '../../lib/mockRun';
 
 const exam = buildMockExam(allQuestions, 1, mulberry32(7));
 const choice = (i: number) => within(screen.getByRole('group', { name: '보기' })).getAllByRole('button')[i];
@@ -137,5 +138,80 @@ describe('모의고사', () => {
     expect(vi.getTimerCount()).toBe(0);
     act(() => { vi.advanceTimersByTime(timeLimitSec(exam.length) * 1000 + 5000); });
     expect(progressStore.getState().progress.mockHistory).toHaveLength(0);
+  });
+});
+
+describe('모의고사 이어 풀기', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
+  const saved = () => JSON.parse(localStorage.getItem(MOCK_RUN_KEY) ?? 'null');
+
+  it('답하고 나갔다 오면 같은 문항·같은 답에서 이어 푼다', async () => {
+    const first = renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    await press('다음');
+    await userEvent.click(choice(2));
+    first.unmount();
+    renderApp('/mock?n=1&seed=8');
+    expect(screen.getByRole('heading', { name: '풀던 모의고사가 있어요' })).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^1 / ${exam.length}문항 · 남은 시간 \\d\\d:\\d\\d$`))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '시작' })).not.toHaveClass('primary');
+    expect(screen.getByText('새로 시작하면 풀던 시험은 지워져요')).toBeInTheDocument();
+    await press('이어서 풀기');
+    expect(screen.getByText(`2 / ${exam.length}`)).toBeInTheDocument();
+    expect(choice(2)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('시간이 지난 시험은 채점하기 → 자동 제출, 기록 1건', async () => {
+    const startedAt = Date.now() - (timeLimitSec(exam.length) + 60) * 1000;
+    localStorage.setItem(MOCK_RUN_KEY, JSON.stringify({ v: 1, ids: exam.map((q) => q.id), startedAt, index: 0, answers: { [exam[0].id]: exam[0].answer } }));
+    renderApp('/mock?n=1&seed=7');
+    expect(screen.getByText(`1 / ${exam.length}문항 · 제한시간이 끝났어요`)).toBeInTheDocument();
+    await press('채점하기');
+    expect(screen.getByText('시간 종료로 자동 제출되었어요')).toBeInTheDocument();
+    expect(progressStore.getState().progress.mockHistory).toHaveLength(1);
+    expect(progressStore.getState().progress.records[exam[0].id].attempts).toBe(1);
+    expect(saved()).toBeNull();
+  });
+
+  it('제출한 뒤에는 이어 풀 것이 없다', async () => {
+    const first = renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    expect(saved()).not.toBeNull();
+    await press('제출');
+    await press('제출하기');
+    expect(saved()).toBeNull();
+    first.unmount();
+    renderApp('/mock?n=1&seed=7');
+    expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
+    expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
+  });
+
+  it('새로 시작하면 풀던 시험을 바꾼다', async () => {
+    const first = renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    await userEvent.click(choice(0));
+    first.unmount();
+    renderApp('/mock?n=1&seed=8');
+    await press('시작');
+    expect(saved().ids).toEqual(buildMockExam(allQuestions, 1, mulberry32(8)).map((q) => q.id));
+    expect(saved().answers).toEqual({});
+  });
+
+  it('번호판은 버튼 아래 접힌 목록에 있고, 마지막 문항에서만 제출이 강조된다', async () => {
+    renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    const summary = screen.getByText(`문항 목록 · 0/${exam.length} 답함`);
+    const details = summary.closest('details')!;
+    expect(details).not.toHaveAttribute('open');
+    expect(screen.getByRole('group', { name: '보기' }).compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: '다음' })).toHaveClass('primary');
+    expect(screen.getByRole('button', { name: '제출' })).not.toHaveClass('primary');
+    await userEvent.click(summary);
+    expect(details).toHaveAttribute('open');
+    await press(`${exam.length}번 문제로 이동`);
+    expect(screen.getByText(`문항 목록 · 0/${exam.length} 답함`).closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByRole('button', { name: '제출' })).toHaveClass('primary');
   });
 });

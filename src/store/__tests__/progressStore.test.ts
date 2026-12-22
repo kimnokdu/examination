@@ -40,6 +40,13 @@ describe('progressStore', () => {
     expect(h).toHaveLength(20);
     expect(h[0].id).toBe('m21');
   });
+  it('같은 id의 모의고사 결과는 하나만 남긴다', () => {
+    const s = mk();
+    const r = { id: 'm1', at: 1, perSubject: [], average: 0, passed: false, durationSec: 0 };
+    s.getState().addMockResult(r);
+    s.getState().addMockResult({ ...r, at: 2, average: 50 });
+    expect(s.getState().progress.mockHistory).toEqual([{ ...r, at: 2, average: 50 }]);
+  });
   it('저장소가 없으면 unsaved 상태', () => {
     expect(createProgressStore({ storage: null }).getState().syncStatus).toBe('unsaved');
   });

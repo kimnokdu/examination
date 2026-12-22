@@ -7,3 +7,13 @@ export function canUseServiceWorker(win: object, nav: object): boolean {
 export function canReloadNow(hash: string): boolean {
   return !/^#\/(quiz\/run|mock)(?=[/?]|$)/.test(hash);
 }
+
+/** registerSW 에 넘길 처리. 문제를 푸는 중이면 적용도 새로고침도 미루고, 다음에 앱을 열 때 적용한다. */
+export function updateHandlers(env: { hash(): string; reload(): void; apply(): void }) {
+  return {
+    // 새 버전을 받아 대기 중일 때
+    onNeedRefresh: () => { if (canReloadNow(env.hash())) env.apply(); },
+    // 다른 창이 새 버전을 적용했을 때(처리하지 않으면 라이브러리가 무조건 새로고침한다)
+    onNeedReload: () => { if (canReloadNow(env.hash())) env.reload(); },
+  };
+}

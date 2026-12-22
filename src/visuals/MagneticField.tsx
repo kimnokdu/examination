@@ -165,10 +165,12 @@ function MovingConductor({ focus }: Props) {
       caption={`e = Blv = ${B} × ${L} × ${v} = ${f2(e)} V (B = ${B} T, l = ${L} m 고정)`}
       controls={<Slider label="속도 v" min={0} max={20} step={1} value={v} onChange={setV} format={(x) => `${x} m/s`} />}
     >
-      {cols.flatMap((x) => [95, 120, 145].map((y) => (
-        <text key={`${x}-${y}`} x={x} y={y + 5} fontSize="14" textAnchor="middle" fill={F.color}>×</text>
-      )))}
-      <text x={318} y={120} fontSize="11" textAnchor="end" fill={F.color}>B (⊗)</text>
+      {cols.flatMap((x) => [95, 120, 145]
+        .filter((y) => !(v > 0 && x === 210 && y === 95)) // '유기전류 i' 글자 자리
+        .map((y) => (
+          <text key={`${x}-${y}`} x={x} y={y + 5} fontSize="14" textAnchor="middle" fill={F.color}>×</text>
+        )))}
+      <text x={320} y={62} fontSize="11" textAnchor="end" fill={F.color}>B (⊗)</text>
       <path d={`M${bx} ${top} H60 V${bot} H${bx}`} fill="none" stroke="var(--text)" strokeWidth={2} />
       <line x1={bx} y1={top} x2={320} y2={top} stroke="var(--text)" strokeWidth={2} />
       <line x1={bx} y1={bot} x2={320} y2={bot} stroke="var(--text)" strokeWidth={2} />
@@ -183,7 +185,7 @@ function MovingConductor({ focus }: Props) {
           <Arrow x1={bx + 12} y1={bot - 14} x2={bx + 12} y2={top + 14} color={E.color} width={E.width} head={9} />
           <Arrow x1={140} y1={top + 14} x2={100} y2={top + 14} color={E.color} width={E.width} head={9} />
           <Arrow x1={100} y1={bot - 14} x2={140} y2={bot - 14} color={E.color} width={E.width} head={9} />
-          <text x={bx + 20} y={top + 34} fontSize="12" fill={E.color} stroke="var(--bg)" strokeWidth={3} paintOrder="stroke">유기전류 i</text>
+          <text x={bx + 20} y={top + 34} fontSize="12" fill={E.color}>유기전류 i</text>
         </g>
       )}
     </Figure>

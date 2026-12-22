@@ -45,7 +45,7 @@ export function createProgressStore({ storage, now = Date.now }: { storage: Stor
         }),
       setLastConcept: (conceptId) => update((p, t) => ({ ...p, lastConceptId: conceptId, lastConceptAt: t })),
       addMockResult: (r) =>
-        update((p) => ({ ...p, mockHistory: [r, ...p.mockHistory].sort((a, b) => b.at - a.at).slice(0, MOCK_HISTORY_LIMIT) })),
+        update((p) => ({ ...p, mockHistory: [r, ...p.mockHistory.filter((m) => m.id !== r.id)].sort((a, b) => b.at - a.at).slice(0, MOCK_HISTORY_LIMIT) })),
       replaceProgress: (p) => set({ progress: p }),
       setSyncStatus: (s) => set({ syncStatus: s }),
     };

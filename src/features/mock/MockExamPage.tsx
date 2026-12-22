@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { allQuestions, getSubject } from '../../content';
+import { allQuestions, getQuestion, getSubject } from '../../content';
 import { buildMockExam, failedSubjects, scoreMock, timeLimitSec } from '../../lib/mockExam';
+import { clearMockRun, loadMockRun, saveMockRun, type MockRun } from '../../lib/mockRun';
 import type { MockResult } from '../../lib/progress';
 import { mulberry32 } from '../../lib/shuffle';
+import { getStorage } from '../../store/localBackend';
 import { progressStore } from '../../store/progressStore';
 import QuestionView from '../quiz/QuestionView';
 import SolutionPanel from '../quiz/SolutionPanel';
@@ -32,7 +34,9 @@ function MockExam() {
   const seedRaw = params.get('seed');
   const seed = seedRaw !== null && seedRaw !== '' && Number.isInteger(Number(seedRaw)) ? Number(seedRaw) : null;
 
-  const [exam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
+  const [exam, setExam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
+  const [storage] = useState(getStorage);
+  const [saved] = useState(() => loadMockRun(storage, (id) => getQuestion(id) !== undefined));
   const limit = timeLimitSec(exam.length);
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -52,6 +56,7 @@ function MockExam() {
     (byTimer: boolean) => {
       if (submitted.current) return;
       submitted.current = true;
+      clearMockRun(storage);
       const now = Date.now();
       const current = answersRef.current;
       const durationSec = Math.min(limit, Math.max(0, Math.round((now - startedAt) / 1000)));
@@ -66,8 +71,14 @@ function MockExam() {
       setTimeUp(byTimer);
       setPhase('result');
     },
-    [exam, limit, startedAt],
+    [exam, limit, startedAt, storage],
   );
+
+  // 풀던 시험은 시작할 때와 답·위치가 바뀔 때마다 이 기기에 남긴다.
+  useEffect(() => {
+    if (phase !== 'running' || submitted.current) return;
+    saveMockRun(storage, { v: 1, ids: exam.map((q) => q.id), startedAt, index, answers: answers as MockRun['answers'] });
+  }, [phase, exam, startedAt, index, answers, storage]);
 
   useEffect(() => {
     if (phase !== 'running') return;
@@ -77,6 +88,7 @@ function MockExam() {
       if (left <= 0) submit(true);
     };
     const id = setInterval(tick, 1000);
+    tick();
     return () => clearInterval(id);
   }, [phase, limit, startedAt, submit]);
 
@@ -90,20 +102,41 @@ function MockExam() {
     );
   }
 
+  const resume = (run: MockRun) => {
+    const questions = run.ids.map((id) => getQuestion(id)!);
+    setExam(questions);
+    setStartedAt(run.startedAt);
+    setRemaining(timeLimitSec(questions.length) - Math.floor((Date.now() - run.startedAt) / 1000));
+    setIndex(run.index);
+    setAnswers(run.answers);
+    setPhase('running');
+  };
+
   if (phase === 'ready') {
+    const left = saved ? timeLimitSec(saved.ids.length) - Math.floor((Date.now() - saved.startedAt) / 1000) : 0;
     return (
       <section className="page">
         <h1>미니 모의고사</h1>
         <p>{exam.length}문항 · 제한시간 {Math.ceil(limit / 60)}분</p>
         <p>과목별 40점 미만 과락 · 평균 60점 이상 합격 · 제출 전까지 정답은 보이지 않아요</p>
+        {saved && (
+          <div className="card">
+            <h2>풀던 모의고사가 있어요</h2>
+            <p>{Object.keys(saved.answers).length} / {saved.ids.length}문항 · {left > 0 ? `남은 시간 ${mmss(left)}` : '제한시간이 끝났어요'}</p>
+            <button key="resume" type="button" className="btn primary" onClick={() => resume(saved)}>
+              {left > 0 ? '이어서 풀기' : '채점하기'}
+            </button>
+          </div>
+        )}
         <button
           key="start"
           type="button"
-          className="btn primary"
+          className={saved ? 'btn' : 'btn primary'}
           onClick={() => { setStartedAt(Date.now()); setRemaining(limit); setPhase('running'); }}
         >
           시작
         </button>
+        {saved && <p className="muted">새로 시작하면 풀던 시험은 지워져요</p>}
       </section>
     );
   }
@@ -176,20 +209,6 @@ function MockExam() {
   return (
     <section className="page">
       <div role="timer" aria-live="off" className="timer">남은 시간 {mmss(remaining)}</div>
-      <div className="qgrid">
-        {exam.map((x, i) => (
-          <button
-            key={x.id}
-            type="button"
-            aria-label={`${i + 1}번 문제로 이동`}
-            aria-current={i === index ? 'true' : undefined}
-            className={[answers[x.id] !== undefined ? 'answered' : '', i === index ? 'current' : ''].filter(Boolean).join(' ')}
-            onClick={() => go(i)}
-          >
-            {i + 1}
-          </button>
-        ))}
-      </div>
       <QuestionView
         question={q}
         selected={answers[q.id] ?? null}
@@ -200,8 +219,8 @@ function MockExam() {
       {/* 같은 자리에서 바뀌는 버튼은 key 를 달리해 연타가 다음 버튼에 전달되지 않게 한다 */}
       <div className="row">
         {index > 0 && <button key="prev" type="button" className="btn" onClick={() => go(index - 1)}>이전</button>}
-        {index < exam.length - 1 && <button key="next" type="button" className="btn" onClick={() => go(index + 1)}>다음</button>}
-        <button key="submit" type="button" className="btn primary" onClick={() => setConfirming(true)}>제출</button>
+        {index < exam.length - 1 && <button key="next" type="button" className="btn primary" onClick={() => go(index + 1)}>다음</button>}
+        <button key="submit" type="button" className={index < exam.length - 1 ? 'btn' : 'btn primary'} onClick={() => setConfirming(true)}>제출</button>
       </div>
       {confirming && (
         <div className="card" role="group" aria-label="제출 확인">
@@ -212,6 +231,24 @@ function MockExam() {
           </div>
         </div>
       )}
+      {/* 번호판은 문제 아래에 접어 둔다. key 가 바뀌어 이동하면 다시 닫힌다. */}
+      <details className="card" key={index}>
+        <summary>문항 목록 · {exam.length - unanswered}/{exam.length} 답함</summary>
+        <div className="qgrid">
+          {exam.map((x, i) => (
+            <button
+              key={x.id}
+              type="button"
+              aria-label={`${i + 1}번 문제로 이동`}
+              aria-current={i === index ? 'true' : undefined}
+              className={[answers[x.id] !== undefined ? 'answered' : '', i === index ? 'current' : ''].filter(Boolean).join(' ')}
+              onClick={() => go(i)}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
