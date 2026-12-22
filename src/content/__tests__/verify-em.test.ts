@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { expectAnswer } from './verifyHelpers';
+import { expectAnswer, expectExact } from './verifyHelpers';
 
 const k = 9e9;
 
@@ -51,7 +51,7 @@ describe('전기자기학 검산', () => {
   });
   it('em-q12 e = Blv', () => {
     expect(0.5 * 0.4 * 10).toBeCloseTo(2, 12);
-    expect(expectAnswer('em-q12', '2 V').choices[3]).toBe('2 V');
+    expectExact('em-q12', '2 V');
   });
   it('em-q13 δ ∝ 1/√f', () => {
     expect(1 / Math.sqrt(4)).toBe(0.5);

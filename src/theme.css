@@ -1,5 +1,6 @@
 /* 테마: Claude 뷰어는 data-theme 을, 그 외에는 prefers-color-scheme 을 따른다. */
 :root {
+  --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
   color-scheme: light dark;
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #1d2330; --muted: #5b6577;
   --line: #d9dee7; --accent: #1d2bd8; --ok: #2f9e44; --bad: #e03131; --warn: #f08c00;
@@ -30,8 +31,8 @@ input, select, textarea, button { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-.app { min-height: 100dvh; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
-.app-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.app { min-height: 100dvh; padding: 0 var(--safe-right) calc(var(--tabbar-h) + var(--safe-bottom)) var(--safe-left); }
+.app-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + var(--safe-top)) 16px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .app-title { font-weight: 700; }
 .app-main { max-width: 860px; margin: 0 auto; padding: 16px; }
 .page h1 { font-size: 1.35rem; margin: 4px 0 12px; }
@@ -39,7 +40,7 @@ input, select, textarea, button { font-size: 16px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-decoration: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn:disabled { opacity: .45; cursor: default; }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--tabbar-h) + var(--safe-bottom)); padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left); background: var(--surface); border-top: 1px solid var(--line); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; color: var(--muted); text-decoration: none; }
 .tab.active { color: var(--accent); font-weight: 600; }
 .muted { color: var(--muted); }
@@ -80,7 +81,7 @@ input, select, textarea, button { font-size: 16px; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
 caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
-.sticky-cta { position: sticky; bottom: calc(var(--tabbar-h) + 8px); display: flex; justify-content: center; margin-top: 16px; }
+.sticky-cta { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 8px); display: flex; justify-content: center; margin-top: 16px; }
 
 .dday { font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
 .field { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -100,7 +101,7 @@ caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
 /* Task 8: 문제 풀이 */
 .choices{display:grid;gap:8px;margin:12px 0}.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}.choice[aria-pressed='true']{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}.choice.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}.result-banner{font-weight:700;padding:10px 12px;border-radius:10px}.result-banner.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.result-banner.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.steps{padding-left:0;list-style:none;display:grid;gap:8px}.steps li{padding:8px 10px;border-left:3px solid var(--line)}.steps li.current{border-color:var(--accent)}.step-no{display:block;font-size:.75rem;color:var(--muted)}.tip{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-radius:10px;padding:8px 12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.stack{display:grid;gap:8px}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;position:sticky;top:var(--header-h);z-index:4;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;position:sticky;top:calc(var(--header-h) + var(--safe-top));z-index:4;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line)}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0}
 .qgrid button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
 .qgrid .answered{background:var(--surface-2)}

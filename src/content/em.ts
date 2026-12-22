@@ -260,12 +260,12 @@ export const questions: Question[] = [
     id: 'em-q05', subject: 'em', conceptIds: ['em-capacitance'], frequency: 3,
     stem: '정전용량 $2\\ \\mu$F 인 콘덴서를 100 V 로 충전했다. 이 콘덴서에 저장된 정전에너지는?',
     choices: [
-      '0.01 J',
-      '0.02 J',
       '0.1 J',
+      '0.02 J',
+      '0.01 J',
       '0.005 J',
     ],
-    answer: 0,
+    answer: 2,
     steps: [
       { text: '저장 에너지는 $W=\\dfrac12CV^2$ 이다.', highlight: { focus: ['plates'] } },
       { text: '$W=\\dfrac12\\times2\\times10^{-6}\\times100^2=\\dfrac12\\times2\\times10^{-6}\\times10^4$', highlight: { focus: ['lines'] } },
@@ -277,12 +277,12 @@ export const questions: Question[] = [
     id: 'em-q06', subject: 'em', conceptIds: ['em-image'], frequency: 2,
     stem: '진공 중에서 접지된 무한 도체 평면으로부터 1 m 떨어진 곳에 $Q=1\\ \\mu$C 의 점전하가 있다. 이 점전하에 작용하는 힘의 크기와 종류는?',
     choices: [
-      '$2.25\\times10^{-3}$ N, 반발력',
       '$2.25\\times10^{-3}$ N, 흡인력',
+      '$2.25\\times10^{-3}$ N, 반발력',
       '$9\\times10^{-3}$ N, 흡인력',
       '$4.5\\times10^{-3}$ N, 흡인력',
     ],
-    answer: 1,
+    answer: 0,
     steps: [
       { text: '접지 도체판은 실전하에서 $2d$ 떨어진 대칭 위치의 반대 부호 영상전하 $-Q$ 로 바꾸어 생각한다.', highlight: { focus: ['image'] } },
       { text: '힘은 $F=\\dfrac{Q^2}{4\\pi\\varepsilon_0(2d)^2}=\\dfrac{Q^2}{16\\pi\\varepsilon_0d^2}=9\\times10^9\\times\\dfrac{(10^{-6})^2}{4\\times1^2}$', highlight: { focus: ['force'] } },
@@ -296,10 +296,10 @@ export const questions: Question[] = [
     choices: [
       '30°',
       '45°',
-      '60°',
       '90°',
+      '60°',
     ],
-    answer: 2,
+    answer: 3,
     steps: [
       { text: '경계 조건에서 굴절 법칙 $\\dfrac{\\tan\\theta_1}{\\tan\\theta_2}=\\dfrac{\\varepsilon_1}{\\varepsilon_2}$ 가 나온다.' },
       { text: '$\\tan\\theta_2=\\tan30^\\circ\\times\\dfrac{\\varepsilon_2}{\\varepsilon_1}=\\dfrac{1}{\\sqrt3}\\times3=\\sqrt3$' },
@@ -313,11 +313,11 @@ export const questions: Question[] = [
     stem: '무한히 긴 직선 도선에 10 A 의 전류가 흐른다. 도선에서 0.5 m 떨어진 점의 자계의 세기는?',
     choices: [
       '6.37 AT/m',
-      '1.59 AT/m',
-      '31.8 AT/m',
       '3.18 AT/m',
+      '31.8 AT/m',
+      '1.59 AT/m',
     ],
-    answer: 3,
+    answer: 1,
     steps: [
       { text: '무한 직선 전류의 자계는 앙페르 법칙으로 $H=\\dfrac{I}{2\\pi r}$ 이다.', highlight: { focus: ['field'] } },
       { text: '$H=\\dfrac{10}{2\\pi\\times0.5}=\\dfrac{10}{\\pi}$', highlight: { focus: ['r'], r: 0.5 } },
@@ -329,12 +329,12 @@ export const questions: Question[] = [
     id: 'em-q09', subject: 'em', conceptIds: ['em-biot'], frequency: 3,
     stem: '반지름 0.1 m, 감은 수 10 회인 원형 코일에 2 A 의 전류가 흐른다. 코일 중심의 자계의 세기는?',
     choices: [
-      '100 AT/m',
       '50 AT/m',
+      '100 AT/m',
       '200 AT/m',
       '31.8 AT/m',
     ],
-    answer: 0,
+    answer: 1,
     steps: [
       { text: '원형코일 중심 자계는 $H=\\dfrac{NI}{2a}$ 이다. 직선의 $2\\pi r$ 과 구분한다.' },
       { text: '$H=\\dfrac{10\\times2}{2\\times0.1}=\\dfrac{20}{0.2}$' },
@@ -348,11 +348,11 @@ export const questions: Question[] = [
     stem: '진공 중에 1 m 간격으로 평행하게 놓인 두 직선 도선에 같은 방향으로 각각 10 A 의 전류가 흐른다. 단위길이당 작용하는 힘은?',
     choices: [
       '$2\\times10^{-5}$ N/m, 반발력',
-      '$2\\times10^{-5}$ N/m, 흡인력',
-      '$2\\times10^{-7}$ N/m, 흡인력',
       '$4\\pi\\times10^{-5}$ N/m, 흡인력',
+      '$2\\times10^{-7}$ N/m, 흡인력',
+      '$2\\times10^{-5}$ N/m, 흡인력',
     ],
-    answer: 1,
+    answer: 3,
     steps: [
       { text: '평행도선 단위길이당 힘: $F=\\dfrac{\\mu_0I_1I_2}{2\\pi r}=\\dfrac{2I_1I_2}{r}\\times10^{-7}$ N/m', highlight: { focus: ['force'] } },
       { text: '$F=\\dfrac{2\\times10\\times10}{1}\\times10^{-7}=2\\times10^{-5}$ N/m' },
@@ -364,12 +364,12 @@ export const questions: Question[] = [
     id: 'em-q11', subject: 'em', conceptIds: ['em-inductance'], frequency: 3,
     stem: '자기인덕턴스 $L_1=4$ mH, $L_2=9$ mH 인 두 코일의 결합계수가 $k=0.5$ 이다. 두 코일을 가동접속(직렬)했을 때 합성 인덕턴스는?',
     choices: [
-      '13 mH',
-      '7 mH',
       '19 mH',
+      '7 mH',
+      '13 mH',
       '16 mH',
     ],
-    answer: 2,
+    answer: 0,
     steps: [
       { text: '상호인덕턴스는 $M=k\\sqrt{L_1L_2}=0.5\\times\\sqrt{4\\times9}=3$ mH 이다.' },
       { text: '가동접속은 자속이 합쳐지므로 $L=L_1+L_2+2M$ 이다.' },
@@ -384,10 +384,10 @@ export const questions: Question[] = [
     choices: [
       '4 V',
       '0.2 V',
-      '20 V',
       '2 V',
+      '20 V',
     ],
-    answer: 3,
+    answer: 2,
     steps: [
       { text: '운동 기전력 $e=Blv\\sin\\theta$ 를 쓴다.', highlight: { focus: ['field'] } },
       { text: '직각이므로 $\\sin\\theta=1$: $e=0.5\\times0.4\\times10$', highlight: { focus: ['emf'] } },
@@ -399,12 +399,12 @@ export const questions: Question[] = [
     id: 'em-q13', subject: 'em', conceptIds: ['em-induction'], frequency: 2,
     stem: '도체에 흐르는 교류의 주파수를 4배로 높이면 표피 두께는 처음의 몇 배가 되는가? (도전율·투자율은 일정)',
     choices: [
-      '1/2배',
       '1/4배',
+      '1/2배',
       '2배',
       '4배',
     ],
-    answer: 0,
+    answer: 1,
     steps: [
       { text: '표피 두께는 $\\delta=\\dfrac{1}{\\sqrt{\\pi f\\mu\\sigma}}$ 이므로 $\\delta\\propto\\dfrac{1}{\\sqrt f}$ 이다.' },
       { text: '$f\\to4f$ 이면 $\\delta^{\\prime}=\\dfrac{1}{\\sqrt4}\\,\\delta=\\dfrac12\\,\\delta$' },
@@ -417,12 +417,12 @@ export const questions: Question[] = [
     id: 'em-q14', subject: 'em', conceptIds: ['em-wave'], frequency: 2,
     stem: '비유전율 $\\varepsilon_s=4$, 비투자율 $\\mu_s=1$ 인 무손실 매질 속을 진행하는 전자파의 전파속도와 고유임피던스는?',
     choices: [
-      '$1.5\\times10^8$ m/s, $240\\pi\\ \\Omega$',
       '$1.5\\times10^8$ m/s, $60\\pi\\ \\Omega$',
+      '$1.5\\times10^8$ m/s, $240\\pi\\ \\Omega$',
       '$3\\times10^8$ m/s, $120\\pi\\ \\Omega$',
       '$0.75\\times10^8$ m/s, $30\\pi\\ \\Omega$',
     ],
-    answer: 1,
+    answer: 0,
     steps: [
       { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}$, $\\eta=120\\pi\\sqrt{\\dfrac{\\mu_s}{\\varepsilon_s}}$ 를 쓴다.' },
       { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{4}}=1.5\\times10^8$ m/s' },
@@ -436,10 +436,10 @@ export const questions: Question[] = [
     choices: [
       '전도전류밀도',
       '자화전류밀도',
-      '변위전류밀도',
       '대류전류밀도',
+      '변위전류밀도',
     ],
-    answer: 2,
+    answer: 3,
     steps: [
       { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.' },
       { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.' },

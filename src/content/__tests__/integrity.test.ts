@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { allConcepts, allQuestions, getConcept, questionsByConcept, subjects } from '../index';
-import { extractMath } from '../../components/parseRich';
+import { allConcepts, allQuestions, conceptsBySubject, getConcept, questionsByConcept, questionsBySubject, subjects } from '../index';
+import { extractMath, parseRich } from '../../components/parseRich';
 import { renderTex } from '../../components/Tex';
 import type { Concept, Question } from '../types';
 import { visualRegistry } from '../../visuals/registry';
@@ -66,5 +66,44 @@ describe('콘텐츠 무결성', () => {
     allConcepts.forEach((c) => check(c.id, texOfConcept(c)));
     allQuestions.forEach((q) => check(q.id, texOfQuestion(q)));
     expect(failures).toEqual([]);
+  });
+
+  it('과목마다 개념 6개 이상·문항 12개 이상', () => {
+    for (const s of subjects) {
+      expect(conceptsBySubject(s.id).length, s.id).toBeGreaterThanOrEqual(6);
+      expect(questionsBySubject(s.id).length, s.id).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it('과목 안에서 정답 번호가 한쪽으로 쏠리지 않는다(각 번호 비율 ≤ 50%)', () => {
+    for (const s of subjects) {
+      const qs = questionsBySubject(s.id);
+      for (const k of [0, 1, 2, 3]) expect(qs.filter((q) => q.answer === k).length / qs.length, `${s.id} ${k}`).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it('정답 번호가 주기적으로 반복되지 않는다', () => {
+    for (const s of subjects) {
+      const seq = questionsBySubject(s.id).map((q) => q.answer);
+      for (const p of [2, 3, 4]) {
+        const len = Math.max(6, p * 2); // 적어도 두 주기를 본다
+        for (let i = 0; i + len <= seq.length; i++) {
+          const w = seq.slice(i, i + len);
+          expect(w.every((v, j) => j < p || v === w[j - p]), `${s.id} ${i + 1}번째 문항부터 주기 ${p}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('서식 기호($ 수식, ** 강조)의 짝이 맞는다', () => {
+    const texts: [string, string][] = [
+      ...allConcepts.flatMap((c) =>
+        [c.title, ...c.summary, ...c.points, ...c.traps, ...c.formulas.map((f) => f.label), ...(c.tables ?? []).flatMap((t) => [t.title, ...t.headers, ...t.rows.flat()])]
+          .map((t): [string, string] => [c.id, t])),
+      ...allQuestions.flatMap((q) => [q.stem, ...q.choices, ...q.steps.map((s) => s.text), q.tip ?? ''].map((t): [string, string] => [q.id, t])),
+    ];
+    for (const [id, t] of texts) {
+      for (const seg of parseRich(t)) if (seg.kind !== 'math') expect(seg.value, id).not.toMatch(/\$|\*\*/);
+    }
   });
 });
