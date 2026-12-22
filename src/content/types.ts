@@ -4,7 +4,8 @@ export interface Subject { id: SubjectId; name: string; short: string; colorVar:
 
 export type VisualType =
   | 'phasor' | 'circuit' | 'waveform' | 'electricField' | 'magneticField'
-  | 'stepResponse' | 'bode' | 'torqueSlip' | 'transmissionLine' | 'grounding' | 'clearance';
+  | 'stepResponse' | 'bode' | 'torqueSlip' | 'transmissionLine' | 'grounding' | 'clearance'
+  | 'refraction' | 'currentLoop' | 'coupledCoils' | 'skinDepth' | 'waveMedium' | 'displacementCurrent' | 'planeWave';
 
 export interface VisualSpec { type: VisualType; props?: Record<string, unknown> }
 

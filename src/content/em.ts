@@ -187,7 +187,7 @@ export const concepts: Concept[] = [
       { label: '전파속도', tex: 'v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}\\ [\\text{m/s}]' },
       { label: '포인팅 벡터', tex: '\\mathbf P=\\mathbf E\\times\\mathbf H\\ [\\text{W/m}^2]' },
     ],
-    visual: { type: 'waveform', props: { mode: 'phase', phaseDeg: 0, labels: ['E', 'H'] } },
+    visual: { type: 'planeWave' },
     points: [
       '자유공간에서 $\\eta_0=120\\pi\\approx377\\ \\Omega$, $v=c=3\\times10^8$ m/s.',
       '$v$ 는 항상 $1/\\sqrt{\\varepsilon_s\\mu_s}$ 배로 줄고, $\\eta$ 는 $\\varepsilon_s>\\mu_s$ 일 때만 줄어든다.',
@@ -301,11 +301,11 @@ export const questions: Question[] = [
     ],
     answer: 3,
     steps: [
-      { text: '경계 조건에서 굴절 법칙 $\\dfrac{\\tan\\theta_1}{\\tan\\theta_2}=\\dfrac{\\varepsilon_1}{\\varepsilon_2}$ 가 나온다.' },
-      { text: '$\\tan\\theta_2=\\tan30^\\circ\\times\\dfrac{\\varepsilon_2}{\\varepsilon_1}=\\dfrac{1}{\\sqrt3}\\times3=\\sqrt3$' },
-      { text: '$\\theta_2=60^\\circ$. 유전율이 큰 쪽에서 법선에서 더 멀어진다는 방향과도 일치한다.' },
+      { text: '경계 조건에서 굴절 법칙 $\\dfrac{\\tan\\theta_1}{\\tan\\theta_2}=\\dfrac{\\varepsilon_1}{\\varepsilon_2}$ 가 나온다.', highlight: { focus: ['components'] } },
+      { text: '$\\tan\\theta_2=\\tan30^\\circ\\times\\dfrac{\\varepsilon_2}{\\varepsilon_1}=\\dfrac{1}{\\sqrt3}\\times3=\\sqrt3$', highlight: { focus: ['theta2'] } },
+      { text: '$\\theta_2=60^\\circ$. 유전율이 큰 쪽에서 법선에서 더 멀어진다는 방향과도 일치한다.', highlight: { focus: ['theta1', 'theta2'] } },
     ],
-    visual: null,
+    visual: { type: 'refraction', props: { theta1: 30, eps1: 2, eps2: 6 } },
     tip: '$\\tan$ 비 = $\\varepsilon$ 비. $\\varepsilon$ 큰 쪽이 각이 크다 → 답이 30° 보다 커야 한다.',
   },
   {
@@ -336,12 +336,12 @@ export const questions: Question[] = [
     ],
     answer: 1,
     steps: [
-      { text: '원형코일 중심 자계는 $H=\\dfrac{NI}{2a}$ 이다. 직선의 $2\\pi r$ 과 구분한다.' },
-      { text: '$H=\\dfrac{10\\times2}{2\\times0.1}=\\dfrac{20}{0.2}$' },
-      { text: '$H=100$ AT/m. $2\\pi a$ 로 계산하면 31.8, $2$ 를 빠뜨리면 200 이 되는 함정이다.' },
+      { text: '원형코일 중심 자계는 $H=\\dfrac{NI}{2a}$ 이다. 직선의 $2\\pi r$ 과 구분한다.', highlight: { focus: ['field', 'a'] } },
+      { text: '$H=\\dfrac{10\\times2}{2\\times0.1}=\\dfrac{20}{0.2}$', highlight: { focus: ['coil', 'a'] } },
+      { text: '$H=100$ AT/m. $2\\pi a$ 로 계산하면 31.8, $2$ 를 빠뜨리면 200 이 되는 함정이다.', highlight: { focus: ['field'] } },
     ],
     tip: '원형코일은 $NI/(2a)$, 직선은 $I/(2\\pi r)$. 분모가 다르다.',
-    visual: { type: 'magneticField', props: { mode: 'solenoid' } },
+    visual: { type: 'currentLoop', props: { a: 0.1, N: 10, I: 2 } },
   },
   {
     id: 'em-q10', subject: 'em', conceptIds: ['em-inductance'], frequency: 3,
@@ -371,11 +371,11 @@ export const questions: Question[] = [
     ],
     answer: 0,
     steps: [
-      { text: '상호인덕턴스는 $M=k\\sqrt{L_1L_2}=0.5\\times\\sqrt{4\\times9}=3$ mH 이다.' },
-      { text: '가동접속은 자속이 합쳐지므로 $L=L_1+L_2+2M$ 이다.' },
-      { text: '$L=4+9+2\\times3=19$ mH. 차동접속이면 $4+9-6=7$ mH.' },
+      { text: '상호인덕턴스는 $M=k\\sqrt{L_1L_2}=0.5\\times\\sqrt{4\\times9}=3$ mH 이다.', highlight: { focus: ['M'] } },
+      { text: '가동접속은 자속이 합쳐지므로 $L=L_1+L_2+2M$ 이다.', highlight: { focus: ['flux'] } },
+      { text: '$L=4+9+2\\times3=19$ mH. 차동접속이면 $4+9-6=7$ mH.', highlight: { focus: ['total'] } },
     ],
-    visual: null,
+    visual: { type: 'coupledCoils', props: { L1: 4, L2: 9, k: 0.5 } },
     tip: '가동 $+2M$, 차동 $-2M$. $\\sqrt{L_1L_2}$ 가 정수로 떨어지는지 먼저 확인.',
   },
   {
@@ -406,11 +406,11 @@ export const questions: Question[] = [
     ],
     answer: 1,
     steps: [
-      { text: '표피 두께는 $\\delta=\\dfrac{1}{\\sqrt{\\pi f\\mu\\sigma}}$ 이므로 $\\delta\\propto\\dfrac{1}{\\sqrt f}$ 이다.' },
-      { text: '$f\\to4f$ 이면 $\\delta^{\\prime}=\\dfrac{1}{\\sqrt4}\\,\\delta=\\dfrac12\\,\\delta$' },
-      { text: '$f$ 에 반비례하는 것이 아니라 $\\sqrt f$ 에 반비례한다는 점이 함정이다.' },
+      { text: '표피 두께는 $\\delta=\\dfrac{1}{\\sqrt{\\pi f\\mu\\sigma}}$ 이므로 $\\delta\\propto\\dfrac{1}{\\sqrt f}$ 이다.', highlight: { focus: ['depth1'] } },
+      { text: '$f\\to4f$ 이면 $\\delta^{\\prime}=\\dfrac{1}{\\sqrt4}\\,\\delta=\\dfrac12\\,\\delta$', highlight: { focus: ['depth2'] } },
+      { text: '$f$ 에 반비례하는 것이 아니라 $\\sqrt f$ 에 반비례한다는 점이 함정이다.', highlight: { focus: ['depth1', 'depth2'] } },
     ],
-    visual: null,
+    visual: { type: 'skinDepth', props: { n: 4 } },
     tip: '표피 두께는 $1/\\sqrt{f\\mu\\sigma}$. 4배면 1/2, 100배면 1/10.',
   },
   {
@@ -424,10 +424,11 @@ export const questions: Question[] = [
     ],
     answer: 0,
     steps: [
-      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}$, $\\eta=120\\pi\\sqrt{\\dfrac{\\mu_s}{\\varepsilon_s}}$ 를 쓴다.' },
-      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{4}}=1.5\\times10^8$ m/s' },
-      { text: '$\\eta=120\\pi\\times\\sqrt{\\dfrac14}=60\\pi\\ \\Omega$. $\\eta$ 는 $\\varepsilon_s$ 가 클수록 작아진다.' },
+      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{\\varepsilon_s\\mu_s}}$, $\\eta=120\\pi\\sqrt{\\dfrac{\\mu_s}{\\varepsilon_s}}$ 를 쓴다.', highlight: { focus: ['speed', 'impedance'] } },
+      { text: '$v=\\dfrac{3\\times10^8}{\\sqrt{4}}=1.5\\times10^8$ m/s', highlight: { focus: ['speed'] } },
+      { text: '$\\eta=120\\pi\\times\\sqrt{\\dfrac14}=60\\pi\\ \\Omega$. $\\eta$ 는 $\\varepsilon_s$ 가 클수록 작아진다.', highlight: { focus: ['impedance'] } },
     ],
+    visual: { type: 'waveMedium', props: { eps: 4, mu: 1 } },
     tip: '$v$ 도 $\\eta$ 도 $\\sqrt{\\varepsilon_s}=2$ 로 나눈다 ($\\mu_s=1$ 일 때).',
   },
   {
@@ -441,10 +442,11 @@ export const questions: Question[] = [
     ],
     answer: 3,
     steps: [
-      { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.' },
-      { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.' },
-      { text: '변위전류는 유전체·진공에서도 자계를 만들어 전자파 전파의 근거가 된다.' },
+      { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.', highlight: { focus: ['conduction'] } },
+      { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.', highlight: { focus: ['displacement'] } },
+      { text: '변위전류는 유전체·진공에서도 자계를 만들어 전자파 전파의 근거가 된다.', highlight: { focus: ['displacement', 'H'] } },
     ],
+    visual: { type: 'displacementCurrent' },
     tip: '$\\partial\\mathbf D/\\partial t$ = 변위전류밀도, $\\mathbf J$ = 전도전류밀도.',
   },
 ];

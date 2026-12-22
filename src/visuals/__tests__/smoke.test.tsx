@@ -1,27 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { Visual } from '../Visual';
-import type { VisualSpec } from '../../content/types';
-
-export const SMOKE_CASES: VisualSpec[] = [
-  ...['vi', 'power', 'threePhase', 'rlc', 'syncGen', 'groundFault', 'unknown'].map((mode) => ({ type: 'phasor' as const, props: { mode, improveDeg: 20 } })),
-  ...['rlcSeries', 'rlcParallel', 'transformerEq', 'wyeDelta', 'dcShunt', 'rlStep', 'unknown'].map((template) => ({ type: 'circuit' as const, props: { template } })),
-  ...['phase', 'rectifier', 'resonance'].map((mode) => ({ type: 'waveform' as const, props: { mode } })),
-  ...['half', 'threeHalf', 'threeFull'].map((rectifier) => ({ type: 'waveform' as const, props: { mode: 'rectifier', rectifier, alphaDeg: 30 } })),
-  { type: 'stepResponse', props: { order: 1 } },
-  ...[0, 0.5, 1, 2].map((zeta) => ({ type: 'stepResponse' as const, props: { order: 2, zeta } })),
-  { type: 'bode', props: { model: 'type1third', K: 1 } },
-  { type: 'bode', props: { model: 'type1third', K: 5 } },
-  { type: 'bode', props: { model: 'firstOrder', K: 1, T: 0.1 } },
-  ...['pointCharges', 'parallelPlate', 'image', 'unknown'].map((mode) => ({ type: 'electricField' as const, props: { mode } })),
-  ...['wire', 'solenoid', 'parallelWires', 'movingConductor', 'unknown'].map((mode) => ({ type: 'magneticField' as const, props: { mode } })),
-  { type: 'torqueSlip', props: { r2: 0.6 } },
-  ...['pi', 'ferranti', 'fault', 'unknown'].map((mode) => ({ type: 'transmissionLine' as const, props: { mode } })),
-  { type: 'transmissionLine', props: { mode: 'fault', items: [] } },
-  { type: 'transmissionLine', props: { mode: 'fault', items: [{ label: '선로', pz: 0 }] } },
-  ...['TN-S', 'TN-C', 'TN-C-S', 'TT', 'IT', 'unknown'].map((system) => ({ type: 'grounding' as const, props: { system, showDepth: true } })),
-  ...['overhead', 'special', 'underground', 'unknown'].map((mode) => ({ type: 'clearance' as const, props: { mode } })),
-];
+import { SMOKE_CASES } from './cases';
 
 describe('도해 스모크', () => {
   it.each(SMOKE_CASES.map((s) => [JSON.stringify(s), s] as const))('%s', (_, spec) => {

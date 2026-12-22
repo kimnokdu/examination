@@ -166,7 +166,7 @@ function MovingConductor({ focus }: Props) {
       controls={<Slider label="속도 v" min={0} max={20} step={1} value={v} onChange={setV} format={(x) => `${x} m/s`} />}
     >
       {cols.flatMap((x) => [95, 120, 145]
-        .filter((y) => !(v > 0 && x === 210 && y === 95)) // '유기전류 i' 글자 자리
+        .filter((y) => !(v > 0 && (x === 210 || x === 250) && y === 95)) // '유기전류 i' 글자 자리
         .map((y) => (
           <text key={`${x}-${y}`} x={x} y={y + 5} fontSize="14" textAnchor="middle" fill={F.color}>×</text>
         )))}

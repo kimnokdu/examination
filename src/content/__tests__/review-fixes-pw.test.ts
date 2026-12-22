@@ -3,7 +3,7 @@ import { getConcept, getQuestion } from '../index';
 
 describe('전력공학 리뷰 반영', () => {
   it('관련 없는 도해는 visual: null 로 끈다', () => {
-    for (const id of ['pw-q01', 'pw-q14', 'em-q07', 'em-q11', 'em-q13']) {
+    for (const id of ['pw-q01', 'pw-q14']) {
       const q = getQuestion(id)!;
       expect(q.visual, id).toBeNull();
       for (const s of q.steps) expect(s.highlight, id).toBeUndefined();
