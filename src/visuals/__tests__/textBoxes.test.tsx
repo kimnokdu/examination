@@ -4,7 +4,7 @@ import { allConcepts, allQuestions } from '../../content';
 import type { VisualSpec } from '../../content/types';
 import { Visual } from '../Visual';
 import { CHECKED_TYPES, SMOKE_CASES } from './cases';
-import { textProblems } from './textBoxes';
+import { RAW_SUB, textProblems } from './textBoxes';
 
 interface Case { name: string; spec: VisualSpec; override?: Record<string, unknown> }
 const checked = (spec: VisualSpec | null | undefined): spec is VisualSpec => !!spec && CHECKED_TYPES.has(spec.type);
@@ -30,6 +30,9 @@ describe('도해 글자가 서로 겹치거나 화면 밖으로 나가지 않는
     const problems = new Set<string>();
     const look = (c: HTMLElement, where: string) => {
       for (const p of textProblems(c.querySelector('svg')!)) problems.add(`[${where}] ${p}`);
+      for (const el of c.querySelectorAll('figcaption, .viz-slider > span, button')) {
+        if (RAW_SUB.test(el.textContent ?? '')) problems.add(`[${where}] 아래첨자를 바꾸지 않은 글자: ${el.textContent}`);
+      }
     };
     const first = show();
     look(first.container, '처음');

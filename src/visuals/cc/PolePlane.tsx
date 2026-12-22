@@ -58,7 +58,7 @@ export default function PolePlane({ a2 = 2, a1 = 3, K: kProp = 3, focus }: Props
       ))}
       {cubicRoots(a2, a1, K).map((z, i) => {
         const [x, y] = [s.x(z.re), s.y(z.im)];
-        const color = isFocus(focus, 'poles') ? poles.color : z.re > 1e-9 ? 'var(--bad)' : 'currentColor';
+        const color = z.re > 1e-9 ? 'var(--bad)' : poles.color; // 오른쪽 근은 강조해도 빨강
         return <path key={i} d={`M${x - r} ${y - r} L${x + r} ${y + r} M${x - r} ${y + r} L${x + r} ${y - r}`} fill="none" stroke={color} strokeWidth={poles.width} />;
       })}
 

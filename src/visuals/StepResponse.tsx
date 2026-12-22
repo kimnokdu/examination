@@ -1,5 +1,6 @@
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
+import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2 } from './common/geom';
 import { dampingKind, firstOrderStep, overshoot, secondOrderStep } from './math/control';
@@ -9,36 +10,40 @@ type Props = VisualBaseProps & { order?: 1 | 2 | number; tau?: number; gain?: nu
 
 const VIEW = '0 0 360 220';
 const [PX0, PX1, PY0, PY1] = [40, 340, 190, 20]; // 값 0 → PY0, 값 2 → PY1
-/** 세로축은 0 ~ 2·gain */
-const yOf = (v: number, gain = 1) => PY0 + (Math.min(Math.max(v / gain, 0), 2) / 2) * (PY1 - PY0);
+/** 세로축은 0 ~ max (2차계는 2, 1차계는 1.2·gain) */
+const yOf = (v: number, max = 2) => PY0 + Math.min(Math.max(v / max, 0), 1) * (PY1 - PY0);
 const tick = (v: number) => Number(v.toFixed(2));
 const KO = { undamped: '무제동', under: '부족제동', critical: '임계제동', over: '과제동' } as const;
 
-function Frame({ tMax, unit, gain = 1 }: { tMax: number; unit: string; gain?: number }) {
+const quarters = (tMax: number) => [0, 0.25, 0.5, 0.75, 1].map((k) => [k * tMax, f1(k * tMax)] as const);
+
+function Frame({ tMax, unit, yMax = 2, yTicks = [0, 0.5, 1, 1.5, 2], tTicks = quarters(tMax) }: {
+  tMax: number; unit: string; yMax?: number; yTicks?: number[]; tTicks?: readonly (readonly [number, string])[];
+}) {
   const xOf = (t: number) => PX0 + (t / tMax) * (PX1 - PX0);
   return (
     <g>
       <line x1={PX0} y1={PY0} x2={PX1} y2={PY0} stroke="var(--line)" strokeWidth={1.2} />
       <line x1={PX0} y1={PY0} x2={PX0} y2={PY1} stroke="var(--line)" strokeWidth={1.2} />
-      {[0, 0.5, 1, 1.5, 2].map((v) => (
+      {yTicks.map((v) => (
         <g key={v}>
-          <line x1={PX0} y1={yOf(v)} x2={PX1} y2={yOf(v)} stroke="var(--line)" strokeWidth={0.5} />
-          <text x={PX0 - 5} y={yOf(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{tick(v * gain)}</text>
+          <line x1={PX0} y1={yOf(v, yMax)} x2={PX1} y2={yOf(v, yMax)} stroke="var(--line)" strokeWidth={0.5} />
+          <text x={PX0 - 5} y={yOf(v, yMax) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v}</text>
         </g>
       ))}
-      {[0, 0.25, 0.5, 0.75, 1].map((k) => (
-        <text key={k} x={xOf(k * tMax)} y={PY0 + 14} fontSize="11" textAnchor="middle" fill="var(--muted)">{f1(k * tMax)}</text>
+      {tTicks.map(([t, label]) => (
+        <text key={t} x={xOf(t)} y={PY0 + 14} fontSize="11" textAnchor="middle" fill="var(--muted)">{label}</text>
       ))}
       <text x={PX1} y={PY0 + 28} fontSize="11" textAnchor="end" fill="var(--muted)">{unit}</text>
     </g>
   );
 }
 
-function path(fn: (t: number) => number, tMax: number, n = 300) {
+function path(fn: (t: number) => number, tMax: number, max = 2, n = 300) {
   let d = '';
   for (let i = 0; i <= n; i++) {
     const t = (i / n) * tMax;
-    d += `${i === 0 ? 'M' : 'L'}${(PX0 + (t / tMax) * (PX1 - PX0)).toFixed(1)} ${yOf(fn(t)).toFixed(1)} `;
+    d += `${i === 0 ? 'M' : 'L'}${(PX0 + (t / tMax) * (PX1 - PX0)).toFixed(1)} ${yOf(fn(t), max).toFixed(1)} `;
   }
   return d;
 }
@@ -50,6 +55,10 @@ function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
   const fin = emph(focus, 'final', 'var(--muted)', 1.2);
   const tc = emph(focus, 'tau', 'var(--bad)', 1.4);
   const v = firstOrderStep(tau, tau);
+  const yMax = 1.2 * gain;
+  const y = (val: number) => yOf(val * gain, yMax); // val: 최종값을 1 로 한 값
+  const yTicks = [0, 1, 2, 3, 4, 5, 6].map((i) => tick((i * gain) / 5));
+  const tTicks = [0, 1, 2, 3, 4, 5].map((i) => [i * tauProp, String(tick(i * tauProp))] as const);
   const line = emph(focus, 'curve', 'var(--cc)', 2.6);
   const init = emph(focus, 'initial', 'var(--cc)', 2);
   return (
@@ -61,22 +70,22 @@ function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
         : `f(t) = ${gain}(1 − e^(−t/${f2(tau)})) → t = ∞ 에서 ${gain}`}
       controls={<Slider label="시정수 τ" min={0.2} max={3} step={0.1} value={tau} onChange={setTau} format={f1} />}
     >
-      <Frame tMax={tMax} unit="t" gain={gain} />
-      <line x1={PX0} y1={yOf(1)} x2={PX1} y2={yOf(1)} stroke={fin.color} strokeWidth={fin.width} strokeDasharray="5 4" />
-      <text x={PX1} y={yOf(1) - 4} fontSize="11" textAnchor="end" fill={isFocus(focus, 'final') ? fin.color : 'currentColor'}>{`최종값 ${gain}`}</text>
-      <path d={path((t) => firstOrderStep(t, tau), tMax)} fill="none" stroke={line.color} strokeWidth={line.width} />
+      <Frame tMax={tMax} unit="t" yMax={yMax} yTicks={yTicks} tTicks={tTicks} />
+      <line x1={PX0} y1={y(1)} x2={PX1} y2={y(1)} stroke={fin.color} strokeWidth={fin.width} strokeDasharray="5 4" />
+      <text x={PX1} y={y(1) - 4} fontSize="11" textAnchor="end" fill={isFocus(focus, 'final') ? fin.color : 'currentColor'}>{`최종값 ${gain}`}</text>
+      <path d={path((t) => gain * firstOrderStep(t, tau), tMax, yMax)} fill="none" stroke={line.color} strokeWidth={line.width} />
       {(gain !== 1 || isFocus(focus, 'initial')) && (
         <g>
-          <circle cx={PX0} cy={PY0} r={isFocus(focus, 'initial') ? 7 : 4} fill={init.color} />
+          <circle cx={PX0} cy={PY0} r={3.5} fill={init.color} />
           <text x={PX0 - 10} y={PY0 + 28} fontSize="11" fill={init.color}>초기값 0</text>
         </g>
       )}
       {tau <= tMax && (
         <g>
-          <line x1={xOf(tau)} y1={PY0} x2={xOf(tau)} y2={yOf(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
-          <line x1={PX0} y1={yOf(v)} x2={xOf(tau)} y2={yOf(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
-          <circle cx={xOf(tau)} cy={yOf(v)} r={4} fill={tc.color} />
-          <text x={xOf(tau) + 6} y={yOf(v) + 16} fontSize="11" fill={tc.color}>63.2%</text>
+          <line x1={xOf(tau)} y1={PY0} x2={xOf(tau)} y2={y(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
+          <line x1={PX0} y1={y(v)} x2={xOf(tau)} y2={y(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
+          <circle cx={xOf(tau)} cy={y(v)} r={4} fill={tc.color} />
+          <text x={xOf(tau) + 6} y={y(v) + 16} fontSize="11" fill={tc.color}>63.2%</text>
           <text x={xOf(tau)} y={PY0 - 4} fontSize="11" textAnchor="middle" fill={tc.color}>τ</text>
         </g>
       )}
@@ -100,11 +109,11 @@ function Second({ zeta: zetaProp = 0.5, wn: wnProp = 4, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="2차계 계단응답"
-      caption={`${KO[kind]} · ζ = ${f2(zeta)} · ωn = ${f1(wn)} · Mp = ${f1(mp * 100)}%`}
+      caption={`${KO[kind]} · ζ = ${f2(zeta)} · ω_n = ${f1(wn)} · M_p = ${f1(mp * 100)}%`}
       controls={
         <>
           <Slider label="감쇠비 ζ" min={0} max={2} step={0.05} value={zeta} onChange={setZeta} format={f2} />
-          <Slider label="고유 ωn" min={1} max={10} step={0.5} value={wn} onChange={setWn} format={f1} />
+          <Slider label="고유 ω_n" min={1} max={10} step={0.5} value={wn} onChange={setWn} format={f1} />
         </>
       }
     >
@@ -116,7 +125,7 @@ function Second({ zeta: zetaProp = 0.5, wn: wnProp = 4, focus }: Props) {
         <g>
           <line x1={xOf(tp)} y1={yOf(1)} x2={xOf(tp)} y2={yOf(1 + mp)} stroke={os.color} strokeWidth={os.width} />
           <circle cx={xOf(tp)} cy={yOf(1 + mp)} r={4} fill={pk.color} />
-          <text x={Math.min(xOf(tp) + 8, PX1 - 70)} y={yOf(1 + mp) - 6} fontSize="11" fill={pk.color}>Mp = {f1(mp * 100)}%</text>
+          <text x={Math.min(xOf(tp) + 8, PX1 - 70)} y={yOf(1 + mp) - 6} fontSize="11" fill={pk.color}>{svgSub(`M_p = ${f1(mp * 100)}%`)}</text>
         </g>
       )}
     </Figure>

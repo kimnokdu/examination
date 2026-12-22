@@ -13,16 +13,22 @@ const charWidth = (ch: string): number => {
 
 export const textWidth = (s: string, fontSize: number): number => [...s].reduce((w, ch) => w + charWidth(ch), 0) * fontSize;
 
+/** 아래첨자를 svgSub 로 쓰지 않고 그대로 남긴 글자 */
+export const RAW_SUB = /[_{}\u2090-\u209C\u1D62-\u1D6A]/;
+
+const isSub = (n: Node) => n instanceof Element && n.getAttribute('font-size') === '0.75em';
+
 export function textBoxes(svg: Element): TextBox[] {
   return [...svg.querySelectorAll('text')].filter((t) => t.textContent !== '').map((t) => {
     const text = t.textContent ?? '';
     const f = Number(t.getAttribute('font-size') ?? 12);
-    const w = textWidth(text, f);
+    const w = [...t.childNodes].reduce((sum, n) => sum + textWidth(n.textContent ?? '', isSub(n) ? f * 0.75 : f), 0);
+    const drop = [...t.childNodes].some(isSub) ? 0.35 : 0.18;
     const x = Number(t.getAttribute('x') ?? 0);
     const y = Number(t.getAttribute('y') ?? 0);
     const anchor = t.getAttribute('text-anchor') ?? 'start';
     const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
-    return { text, x0, x1: x0 + w, y0: y - 0.78 * f, y1: y + 0.18 * f };
+    return { text, x0, x1: x0 + w, y0: y - 0.78 * f, y1: y + drop * f };
   });
 }
 
@@ -33,7 +39,8 @@ export function textProblems(svg: Element, tol = 2): string[] {
   for (const t of svg.querySelectorAll('text')) {
     if (Number(t.getAttribute('font-size') ?? 12) < 11) out.push(`11 보다 작은 글자: ${t.textContent}`);
     if (t.closest('[transform]')) out.push(`transform 안의 글자: ${t.textContent}`);
-    if (t.querySelector('tspan')) out.push(`tspan 을 쓴 글자: ${t.textContent}`);
+    if (t.querySelector('tspan[x], tspan[y], tspan[dx]')) out.push(`자리를 따로 잡은 tspan: ${t.textContent}`);
+    if (RAW_SUB.test(t.textContent ?? '')) out.push(`아래첨자를 svgSub 로 쓰지 않은 글자: ${t.textContent}`);
   }
   const boxes = textBoxes(svg);
   boxes.forEach((a, i) => {

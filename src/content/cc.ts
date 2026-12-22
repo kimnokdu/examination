@@ -456,7 +456,7 @@ export const questions: Question[] = [
     steps: [
       { text: '루스표 1열은 $s^3:1,\\ s^2:2,\\ s^1:\\dfrac{2\\times3-K}{2}=\\dfrac{6-K}{2},\\ s^0:K$.', highlight: { focus: ['routh'] } },
       { text: '1열이 모두 양수여야 하므로 $\\dfrac{6-K}{2}>0\\Rightarrow K<6$, $K>0$. 따라서 $0<K<6$ ($K=6$ 이면 허수축 근 $\\pm j\\sqrt3$, 임계안정).', highlight: { K: 6, focus: ['axis', 'poles'] } },
-      { text: '함정: $K>6$ 은 $s^1$ 항이 음수라 부호변화가 생겨 불안정, $K<0$ 은 $s^0$ 항이 음수이고, $0<K<3$ 은 $\\dfrac{6-K}{2}>0$ 에서 2 로 나눈 6 을 3 으로 잘못 정리한 값이다.', highlight: { K: 8, focus: ['poles', 'routh'] } },
+      { text: '함정: $K>6$ 은 $s^1$ 항이 음수라 부호변화가 생겨 불안정, $K<0$ 은 $s^0$ 항이 음수이고, $0<K<3$ 은 $\\dfrac{6-K}{2}>0$ 에서 2 로 나눈 6 을 3 으로 잘못 정리한 값이다.', highlight: { K: 10, focus: ['poles', 'routh'] } },
     ],
     visual: { type: 'polePlane', props: { K: 3 } },
     tip: '3차식: $a_2a_1>a_0$ 이고 $a_0>0$ → $2\\cdot3>K>0$.',

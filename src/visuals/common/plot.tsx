@@ -1,3 +1,5 @@
+import { svgSub } from './sub';
+
 /** 그래프 영역(픽셀). y0 이 위, y1 이 아래 */
 export interface Box { x0: number; x1: number; y0: number; y1: number }
 export interface Scale {
@@ -40,8 +42,8 @@ export function Axes({ s, xTicks = [], yTicks = [], xLabel, yLabel, fmtX = Strin
       <path d={`M${x0} ${y0} V${y1} H${x1}`} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
       {xTicks.map((v) => <text key={`tx${v}`} x={s.x(v)} y={y1 + 14} fontSize="11" textAnchor="middle" fill="var(--muted)">{fmtX(v)}</text>)}
       {yTicks.map((v) => <text key={`ty${v}`} x={x0 - 5} y={s.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{fmtY(v)}</text>)}
-      {yLabel && <text x={x0} y={y0 - 7} fontSize="11" fill="var(--muted)">{yLabel}</text>}
-      {xLabel && <text x={x1} y={y1 + 28} fontSize="11" textAnchor="end" fill="var(--muted)">{xLabel}</text>}
+      {yLabel && <text x={x0} y={y0 - 7} fontSize="11" fill="var(--muted)">{svgSub(yLabel)}</text>}
+      {xLabel && <text x={x1} y={y1 + 28} fontSize="11" textAnchor="end" fill="var(--muted)">{svgSub(xLabel)}</text>}
     </g>
   );
 }

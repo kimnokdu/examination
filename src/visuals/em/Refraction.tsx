@@ -1,6 +1,7 @@
 import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
+import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
 import { arcPath, emph, f1, f2, rad } from '../common/geom';
 import { refractedFieldRatio, refractionAngle } from '../math/em';
@@ -54,11 +55,11 @@ export default function Refraction({ theta1: t1Prop = 30, eps1 = 2, eps2: e2Prop
         <line x1={x1} y1={y1} x2={x1} y2={OY} strokeWidth={comp ? 2.4 : 1.4} strokeDasharray="4 3" />
         <line x1={x2} y1={y2} x2={x2} y2={OY} strokeWidth={comp ? 2.4 : 1.4} strokeDasharray="4 3" />
       </g>
-      <text x={352} y={117} fontSize="13" textAnchor="end" fill={C.color}>E₁ₜ = E₂ₜ</text>
+      <text x={352} y={117} fontSize="13" textAnchor="end" fill={C.color}>{svgSub('E_{1t} = E_{2t}')}</text>
       {comp && (
         <g fill={C.color}>
-          <text x={352} y={76} fontSize="13" textAnchor="end">D₁ₙ = D₂ₙ</text>
-          <text x={352} y={95} fontSize="13" textAnchor="end">ε₁E₁ₙ = ε₂E₂ₙ</text>
+          <text x={352} y={76} fontSize="13" textAnchor="end">{svgSub('D_{1n} = D_{2n}')}</text>
+          <text x={352} y={95} fontSize="13" textAnchor="end">{svgSub('ε₁E_{1n} = ε₂E_{2n}')}</text>
         </g>
       )}
 

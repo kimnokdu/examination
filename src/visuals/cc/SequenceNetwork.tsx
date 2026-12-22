@@ -1,6 +1,7 @@
 import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
+import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
 import { emph, f2 } from '../common/geom';
 import { lineGroundFault } from '../math/ac';
@@ -16,7 +17,8 @@ export default function SequenceNetwork({ z0: z0Prop = 0.1, z1 = 0.2, z2 = 0.2, 
   const { i0, ig } = lineGroundFault(z0, z1, z2);
   const loop = emph(focus, 'series', 'var(--text)', 1.6);
   const zero = emph(focus, 'Z0', loop.color, loop.width);
-  const cur = emph(focus, 'I0', 'var(--pw)', 2.4);
+  const cur = { color: 'var(--pw)', width: 2.4 };
+  const zeroCur = emph(focus, 'I0', cur.color, cur.width); // 오른쪽 세 화살표 중 I₀ 만 강조한다
   const total = emph(focus, 'Ig', 'var(--bad)', 5);
   const px = Math.min(26, 210 / Math.max(ig, 1e-9)); // I₀ 1 단위의 화살표 길이
   const len = i0 * px;
@@ -50,14 +52,17 @@ export default function SequenceNetwork({ z0: z0Prop = 0.1, z1 = 0.2, z2 = 0.2, 
       </g>
       <text x={LX + 7} y={145} fontSize="12" fill={cur.color}>I₁ = I₂ = I₀</text>
 
-      {['I₁', 'I₂', 'I₀'].map((name, i) => (
-        <g key={name}>
-          <Arrow x1={270} y1={TOP + i * len} x2={270} y2={TOP + (i + 1) * len} color={cur.color} width={isFocus(focus, 'I0') ? 5 : 2.4} head={10} />
-          <text x={258} y={TOP + (i + 0.5) * len + 4} fontSize="13" textAnchor="end" fill={cur.color}>{name}</text>
-        </g>
-      ))}
+      {['I₁', 'I₂', 'I₀'].map((name, i) => {
+        const st = name === 'I₀' ? zeroCur : cur;
+        return (
+          <g key={name}>
+            <Arrow x1={270} y1={TOP + i * len} x2={270} y2={TOP + (i + 1) * len} color={st.color} width={st.width} head={10} />
+            <text x={258} y={TOP + (i + 0.5) * len + 4} fontSize={st === zeroCur && isFocus(focus, 'I0') ? 16 : 13} textAnchor="end" fill={st.color}>{name}</text>
+          </g>
+        );
+      })}
       <Arrow x1={306} y1={TOP} x2={306} y2={TOP + 3 * len} color={total.color} width={isFocus(focus, 'Ig') ? 9 : total.width} head={16} />
-      <text x={306} y={TOP + 3 * len + 18} fontSize="13" textAnchor="middle" fill={total.color}>I_g = 3I₀</text>
+      <text x={306} y={TOP + 3 * len + 18} fontSize="13" textAnchor="middle" fill={total.color}>{svgSub('I_g = 3I₀')}</text>
     </Figure>
   );
 }

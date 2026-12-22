@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
+import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2 } from './common/geom';
 import { bodeFirstOrder, bodeIntegrator, bodeType1, gainCrossover, gainMarginDb, phaseCrossover, phaseMarginDeg } from './math/control';
@@ -104,8 +105,8 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
       <Plots lay={lay} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeType1(K, T1, T2, w).magDb} phase={(w) => bodeType1(K, T1, T2, w).phaseDeg} />
       <line x1={xOf(clampW(wgc))} y1={GY0} x2={xOf(clampW(wgc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
       <line x1={xOf(clampW(wpc))} y1={GY0} x2={xOf(clampW(wpc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
-      <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>ωgc</text>
-      <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>ωpc</text>
+      <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>{svgSub('ω_{gc}')}</text>
+      <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>{svgSub('ω_{pc}')}</text>
       <Arrow x1={xOf(clampW(wpc))} y1={yG(Math.min(Math.max(gDot, -60), 60))} x2={xOf(clampW(wpc))} y2={yG(0)} color={gmE.color} width={gmE.width} head={7} />
       <text x={xOf(clampW(wpc)) + 6} y={(yG(gDot) + yG(0)) / 2 + 4} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
       <Arrow x1={xOf(clampW(wgc))} y1={yP(-180)} x2={xOf(clampW(wgc))} y2={yP(pDot)} color={pmE.color} width={pmE.width} head={7} />
@@ -183,7 +184,7 @@ function Integrator({ K: Kp = 10, focus }: Props) {
       <path d={`M${xOf(1)} ${yG(g1)} H${xOf(10)} V${yG(g10)}`} fill="none" stroke={slope.color} strokeWidth={slope.width} strokeDasharray="4 3" />
       <text x={xOf(10) + 6} y={yG(g1) + 10} fontSize="11" fill={slope.color}>−20 dB/dec</text>
       <circle cx={xOf(1)} cy={yG(g1)} r={r('w1')} fill={one.color} />
-      <text x={xOf(1) + 4} y={yG(g1) - 6} fontSize="11" fill={one.color}>{`ω = 1: ${Number(g1.toFixed(1))} dB`}</text>
+      <text x={xOf(1) + 10} y={yG(g1) - 6} fontSize="11" fill={one.color}>{`ω = 1: ${Number(g1.toFixed(1))} dB`}</text>
       <circle cx={xOf(K)} cy={yG(0)} r={r('crossover')} fill={cross.color} />
       <text x={Math.max(xOf(K) - 4, X0 + 88)} y={yG(0) + 16} fontSize="11" textAnchor="end" fill={cross.color}>ω = K 에서 0 dB</text>
     </Figure>

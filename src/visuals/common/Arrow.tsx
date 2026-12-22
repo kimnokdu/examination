@@ -1,3 +1,5 @@
+import { svgSub } from './sub';
+
 export function Arrow({ x1, y1, x2, y2, color = 'currentColor', width = 2, dashed = false, label, head = 9 }: {
   x1: number; y1: number; x2: number; y2: number; color?: string; width?: number; dashed?: boolean; label?: string; head?: number;
 }) {
@@ -10,7 +12,7 @@ export function Arrow({ x1, y1, x2, y2, color = 'currentColor', width = 2, dashe
     <g stroke={color} fill={color}>
       <line x1={x1} y1={y1} x2={bx} y2={by} strokeWidth={width} strokeDasharray={dashed ? '5 4' : undefined} />
       {len > 1 && <polygon points={`${x2},${y2} ${bx + px},${by - py} ${bx - px},${by + py}`} stroke="none" />}
-      {label && <text x={x2 + 8 * Math.cos(ang)} y={y2 + 8 * Math.sin(ang) + 4} fontSize="13" stroke="none" textAnchor={Math.cos(ang) < -0.3 ? 'end' : 'start'}>{label}</text>}
+      {label && <text x={x2 + 8 * Math.cos(ang)} y={y2 + 8 * Math.sin(ang) + 4} fontSize="13" stroke="none" textAnchor={Math.cos(ang) < -0.3 ? 'end' : 'start'}>{svgSub(label)}</text>}
     </g>
   );
 }

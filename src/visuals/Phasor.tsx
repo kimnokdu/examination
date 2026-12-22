@@ -1,6 +1,7 @@
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
+import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
 import { arcPath, emph, f1, f2, polar, rad } from './common/geom';
 import type { VisualBaseProps } from './types';
@@ -37,7 +38,7 @@ function VI({ angleDeg = 30, focus }: Props) {
   const P = emph(focus, 'P', 'var(--ok)');
   const Q = emph(focus, 'Q', 'var(--warn)');
   const T = emph(focus, 'theta');
-  const [lx, ly] = polar(ox, oy, 46, -th / 2);
+  const [lx, ly] = polar(ox, oy, 36, -th / 2);
   const qLen = Math.abs(iy - oy);
   return (
     <Figure
@@ -51,7 +52,7 @@ function VI({ angleDeg = 30, focus }: Props) {
       <line x1={footX} y1={oy} x2={ix} y2={iy} stroke={Q.color} strokeWidth={Q.width} strokeDasharray="4 3" />
       <Arrow x1={ox} y1={oy} x2={ox + U} y2={oy} color={V.color} width={V.width} label="V" />
       <Arrow x1={ox} y1={oy} x2={ix} y2={iy} color={I.color} width={I.width} label="I" />
-      <path d={arcPath(ox, oy, 32, 0, -th)} stroke={T.color} strokeWidth={T.width} fill="none" />
+      <path d={arcPath(ox, oy, 24, 0, -th)} stroke={T.color} strokeWidth={T.width} fill="none" />
       <text x={lx} y={ly + 4} fontSize="13" stroke="none" fill={T.color} textAnchor="middle">θ</text>
       <text x={(ox + footX) / 2} y={oy + (th >= 0 ? -10 : 18)} fontSize="12" fill={P.color} textAnchor="middle">P</text>
       {/* Q 가 아주 짧으면 숨기고, 짧으면 I 글자를 피해 점선 왼쪽에 둔다 */}
@@ -79,7 +80,7 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
   const caption =
     t2 === undefined
       ? `cosθ = ${f2(Math.cos(rad(t1)))} · Q = P·tanθ = ${f2(tan(t1))}P`
-      : `Qc = P(tanθ1 − tanθ2) = ${f2(tan(t1) - tan(t2))}P`;
+      : `Q_c = P(tanθ₁ − tanθ₂) = ${f2(tan(t1) - tan(t2))}P`;
   return (
     <Figure
       viewBox={VIEW}
@@ -87,9 +88,9 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
       caption={caption}
       controls={
         <>
-          <Slider label="θ1" min={0} max={80} step={1} value={t1} onChange={setT1} format={(v) => `${v}°`} />
+          <Slider label="θ₁" min={0} max={80} step={1} value={t1} onChange={setT1} format={(v) => `${v}°`} />
           {t2 !== undefined && (
-            <Slider label="θ2" min={0} max={80} step={1} value={t2} onChange={setT2} format={(v) => `${v}°`} />
+            <Slider label="θ₂" min={0} max={80} step={1} value={t2} onChange={setT2} format={(v) => `${v}°`} />
           )}
         </>
       }
@@ -101,13 +102,13 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
       <text x={xr + 8} y={oy - q1 / 2} fill={Q.color}>Q</text>
       <text x={ox + pLen / 2 - 14} y={oy - q1 / 2 - 8} textAnchor="end" fill={S.color}>S</text>
       <path d={arcPath(ox, oy, 28, 0, t1)} fill="none" stroke="currentColor" strokeWidth={1.5} />
-      <text x={ox + 36} y={oy - 6} fontSize="11">θ1</text>
+      <text x={ox + 36} y={oy - 6} fontSize="11">θ₁</text>
       {t2 !== undefined && (
         <>
           <Arrow x1={ox} y1={oy} x2={xr} y2={oy - q2} color="var(--accent)" width={2} dashed />
           <text x={sx} y={sy} fontSize="12" fill="var(--accent)">S′</text>
           <line x1={xr + 6} y1={oy - q2} x2={xr + 6} y2={oy - q1} stroke={Qc.color} strokeWidth={Qc.width + 3} />
-          <text x={xr + 14} y={oy - (q1 + q2) / 2 + 4} fill={Qc.color}>Qc</text>
+          <text x={xr + 14} y={oy - (q1 + q2) / 2 + 4} fill={Qc.color}>{svgSub('Q_c')}</text>
         </>
       )}
     </Figure>
@@ -129,7 +130,7 @@ function ThreePhase({ focus, showOperator }: Props) {
     <Figure
       viewBox={VIEW}
       title="3상 전압 페이저"
-      caption={showLine ? 'Vab = Va − Vb = √3·Vp ∠30° (선간전압이 상전압보다 30° 앞섬)' : '상전압 Va, Vb, Vc: 크기가 같고 120° 간격'}
+      caption={showLine ? 'V_{ab} = V_a − V_b = √3·V_p ∠30° (선간전압이 상전압보다 30° 앞섬)' : '상전압 V_a, V_b, V_c: 크기가 같고 120° 간격'}
       controls={
         <div className="seg">
           <button type="button" aria-pressed={showLine} onClick={() => setShowLine(!showLine)}>선간전압 보기</button>
@@ -137,13 +138,13 @@ function ThreePhase({ focus, showOperator }: Props) {
       }
     >
       <Axis ox={ox} oy={oy} />
-      <Arrow x1={ox} y1={oy} x2={ax} y2={ay} color={ph.color} width={ph.width} label="Va" />
-      <Arrow x1={ox} y1={oy} x2={bx} y2={by} color={ph.color} width={ph.width} label="Vb" />
-      <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color={ph.color} width={ph.width} label="Vc" />
+      <Arrow x1={ox} y1={oy} x2={ax} y2={ay} color={ph.color} width={ph.width} label="V_a" />
+      <Arrow x1={ox} y1={oy} x2={bx} y2={by} color={ph.color} width={ph.width} label="V_b" />
+      <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color={ph.color} width={ph.width} label="V_c" />
       {showLine && (
         <>
           <Arrow x1={bx} y1={by} x2={ax} y2={ay} color={ln.color} width={ln.width} />
-          <text x={(ax + bx) / 2 + 10} y={(ay + by) / 2 + 4} fontSize="12" fill="var(--accent)">√3·Vp ∠30°</text>
+          <text x={(ax + bx) / 2 + 10} y={(ay + by) / 2 + 4} fontSize="12" fill="var(--accent)">{svgSub('√3·V_p ∠30°')}</text>
         </>
       )}
       {opOn && (
@@ -171,7 +172,7 @@ function Rlc({ xl = 1.5, xc = 0.5, focus }: Props) {
   const x1 = ox + rLen;
   const y2 = oy - L * u;
   const y3 = y2 + C * u;
-  const kind = Math.abs(L - C) < 0.05 ? '공진: 순저항' : L > C ? 'XL>XC: 유도성(지상)' : 'XL<XC: 용량성(진상)';
+  const kind = Math.abs(L - C) < 0.05 ? '공진: 순저항' : L > C ? 'X_L>X_C: 유도성(지상)' : 'X_L<X_C: 용량성(진상)';
   return (
     <Figure
       viewBox={VIEW}
@@ -179,18 +180,18 @@ function Rlc({ xl = 1.5, xc = 0.5, focus }: Props) {
       caption={`${kind} · 전압은 전류 I 기준`}
       controls={
         <>
-          <Slider label="XL" min={0} max={2} step={0.1} value={L} onChange={setL} format={f1} />
-          <Slider label="XC" min={0} max={2} step={0.1} value={C} onChange={setC} format={f1} />
+          <Slider label="X_L" min={0} max={2} step={0.1} value={L} onChange={setL} format={f1} />
+          <Slider label="X_C" min={0} max={2} step={0.1} value={C} onChange={setC} format={f1} />
         </>
       }
     >
       <Axis ox={ox} oy={oy} />
       <Arrow x1={ox} y1={oy} x2={x1} y2={oy} color={R.color} width={R.width} />
-      <text x={ox + rLen / 2} y={oy + 16} textAnchor="middle" fill={R.color}>VR</text>
+      <text x={ox + rLen / 2} y={oy + 16} textAnchor="middle" fill={R.color}>{svgSub('V_R')}</text>
       <Arrow x1={x1} y1={oy} x2={x1} y2={y2} color={VL.color} width={VL.width} />
-      <text x={x1 + 8} y={(oy + y2) / 2 + 4} fill={VL.color}>VL</text>
+      <text x={x1 + 8} y={(oy + y2) / 2 + 4} fill={VL.color}>{svgSub('V_L')}</text>
       <Arrow x1={x1 + 22} y1={y2} x2={x1 + 22} y2={y3} color={VC.color} width={VC.width} />
-      <text x={x1 + 30} y={(y2 + y3) / 2 + 4} fill={VC.color}>VC</text>
+      <text x={x1 + 30} y={(y2 + y3) / 2 + 4} fill={VC.color}>{svgSub('V_C')}</text>
       <line x1={x1} y1={y2} x2={x1 + 22} y2={y2} stroke="var(--line)" strokeWidth={1} strokeDasharray="3 3" />
       <Arrow x1={ox} y1={oy} x2={x1} y2={y3} color={V.color} width={V.width} dashed />
       <text x={ox + 8} y={oy - 6} fontSize="11" fill="var(--muted)">I →</text>
@@ -200,21 +201,41 @@ function Rlc({ xl = 1.5, xc = 0.5, focus }: Props) {
 }
 
 type Spot = [x: number, y: number, anchor: 'start' | 'middle' | 'end'];
+type Segment = [x1: number, y1: number, x2: number, y2: number];
 
-/** 앞서 놓은 13px 글자와 겹치지 않는 첫 후보 자리를 고른다(다 겹치면 첫 후보). w: 글자 폭 */
-function spotPicker() {
-  const used: [number, number, number][] = []; // 왼쪽 끝, 기준선, 폭
-  return (w: number, spots: Spot[]): Spot => {
-    const left = ([x, , a]: Spot) => x - (a === 'middle' ? w / 2 : a === 'end' ? w : 0);
-    const free = (s: Spot) => used.every(([x, y, uw]) => left(s) >= x + uw || left(s) + w <= x || Math.abs(s[1] - y) >= 11);
-    const spot = spots.find(free) ?? spots[0];
-    used.push([left(spot), spot[1], w]);
-    return spot;
+/** 선분이 상자를 지나는가 */
+function crosses([x0, y0, x1, y1]: [number, number, number, number], [ax, ay, bx, by]: Segment) {
+  let [lo, hi] = [0, 1];
+  for (const [p, q] of [[ax - bx, ax - x0], [bx - ax, x1 - ax], [ay - by, ay - y0], [by - ay, y1 - ay]]) {
+    if (p === 0) { if (q < 0) return false; } else if (p < 0) lo = Math.max(lo, q / p); else hi = Math.min(hi, q / p);
+  }
+  return lo < hi;
+}
+
+/** 앞서 놓은 13px 글자와 벡터(여유 2px)에 걸리지 않는 첫 후보 자리. 없으면 undefined. w: 글자 폭, drop: 기준선 아래 높이 */
+function spotPicker(segments: Segment[]) {
+  const used: [number, number, number, number][] = [];
+  return (w: number, spots: Spot[], drop = 2.4): Spot | undefined => {
+    for (const spot of spots) {
+      const [x, y, anchor] = spot;
+      const left = x - (anchor === 'middle' ? w / 2 : anchor === 'end' ? w : 0);
+      const box: (typeof used)[number] = [left, y - 10.2, left + w, y + drop];
+      const clear = used.every((u) => box[0] >= u[2] || box[2] <= u[0] || box[1] >= u[3] || box[3] <= u[1]);
+      if (!clear || segments.some((s) => crosses([box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], s))) continue;
+      used.push(box);
+      return spot;
+    }
+    return undefined;
   };
 }
 
-function Label({ at: [x, y, anchor], color, children }: { at: Spot; color?: string; children: string }) {
-  return <text x={x} y={y} fontSize="13" textAnchor={anchor} fill={color}>{children}</text>;
+/** 우선 후보가 다 막혔을 때 화살표 끝 둘레를 가까운 곳부터 본다 */
+const around = (x: number, y: number): Spot[] => [10, 15, 21].flatMap((r) => [0, -45, 45, -90, 90, -135, 135, 180].map((a): Spot => [
+  x + r * Math.cos(rad(a)), y + r * Math.sin(rad(a)) + 4, Math.abs(a) === 90 ? 'middle' : Math.abs(a) < 90 ? 'start' : 'end',
+]));
+
+function Label({ at, color, children }: { at: Spot | undefined; color?: string; children: string }) {
+  return at ? <text x={at[0]} y={at[1]} fontSize="13" textAnchor={at[2]} fill={color}>{svgSub(children)}</text> : null;
 }
 
 function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
@@ -231,22 +252,25 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
   const [jx, jy] = polar(vx, oy, X * U, 90 - th);
   const eMag = Math.hypot((jx - ox) / U, (oy - jy) / U);
   const delta = (Math.atan2(oy - jy, jx - ox) * 180) / Math.PI;
-  // 글자 자리: V 는 화살표 끝 위, I 는 아래(진상이면 I 가 위로 가므로 반대). 겹치면 다음 후보(벡터 반대쪽)로 옮긴다
+  // 글자 자리: 글자마다 후보를 차례로 보고, 다른 글자나 벡터 네 개에 걸리지 않는 첫 자리를 쓴다
   const lead = th < 0;
-  const place = spotPicker();
-  place(7, [[ox + 48, oy - 8, 'start']]); // δ
-  const vSpots: Spot[] = [[vx - 2, oy - 7, 'end'], [vx - 2, oy + 15, 'end']];
-  const vAt = place(9, lead ? [vSpots[1], vSpots[0]] : vSpots);
+  const place = spotPicker([[ox, oy, vx, oy], [ox, oy, ix, iy], [vx, oy, jx, jy], [ox, oy, jx, jy]]);
+  // V: 화살표 끝 오른쪽, 없으면 끝 아래
+  const vAt = place(9, [[vx + 6, oy + 4, 'start'], [vx, oy + 16, 'middle'], [vx - 4, oy - 8, 'end'], [vx - 4, oy + 16, 'end'], ...around(vx, oy)]);
+  // E: 화살표 끝 위
+  const eAt = place(9, [[jx, jy - 8, 'middle'], [jx + 8, jy + 4, 'start'], [jx - 8, jy + 4, 'end'], ...around(jx, jy)]);
+  // I: 지상이면 끝 아래, 진상이면 끝 오른쪽
   const iBelow: Spot = [ix, iy + 17, 'middle'];
-  const iRight: Spot = [ix + 7, iy + 3, 'start'];
-  const iAt = place(9, lead ? [iRight, [ix, iy - 8, 'middle'], iBelow] : [iBelow, iRight]);
-  const eAng = Math.atan2(jy - oy, jx - ox); // SVG 좌표의 각
-  const eAt = place(9, [[jx + 8 * Math.cos(eAng), jy + 8 * Math.sin(eAng) + 4, 'start'], [jx, jy - 8, 'middle'], [jx - 7, jy - 3, 'end']]);
-  // t: 벡터를 따라간 위치(0 = V 끝, 1 = E 끝), d: 법선 방향 거리
-  const normal = (d: number, t = 0.5): Spot => [vx + (jx - vx) * t + d * Math.cos(rad(th)), oy + (jy - oy) * t + d * Math.sin(rad(th)) + 4, d < 0 ? 'end' : 'start'];
-  // 진상에서 I 화살표 끝이 벡터 중점 높이에 있으면 글자가 화살표에 걸리므로 E 쪽으로 올려 둔다
-  const onI = lead && Math.abs(iy - (oy + jy) / 2) < 14 && X >= 0.3;
-  const jxAt = X > 0 ? place(30, [...(onI ? [normal(8, 0.8)] : []), normal(8), normal(-8), normal(24), normal(-24)]) : undefined;
+  const iRight: Spot = [ix + 7, iy + 4, 'start'];
+  const iAt = place(9, [...(lead ? [iRight, iBelow] : [iBelow, iRight]), ...around(ix, iy)]);
+  // jX_sI: 벡터의 바깥(오른쪽). t: 벡터를 따라간 위치, d: 법선 거리. 자리가 없으면 숨긴다
+  const beside = [6, 10, 14, 20].flatMap((d) => [0.5, 0.65, 0.35, 0.8, 0.2].map((t): Spot => [
+    vx + (jx - vx) * t + d * Math.cos(rad(th)), oy + (jy - oy) * t + d * Math.sin(rad(th)) + 4, 'start',
+  ]));
+  const jxAt = X > 0 ? place(29, beside, 4.6) : undefined;
+  // δ: 각 안쪽(좁으면 더 바깥), 그다음 V 아래, 끝으로 원점 왼쪽(늘 비어 있다)
+  const inside = [62, 74, 86].map((r): Spot => { const [x, y] = polar(ox, oy, r, delta / 2); return [x, y + 4, 'middle']; });
+  const dAt = place(8, [[ox + 48, oy - 8, 'start'], ...inside, [ox + 48, oy + 15, 'start'], [ox + 26, oy + 15, 'start'], [ox - 6, oy - 5, 'end']]);
   return (
     <Figure
       viewBox="0 0 360 280"
@@ -255,7 +279,7 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
       controls={
         <>
           <Slider label="위상각 θ" min={-60} max={60} step={1} value={th} onChange={setTh} format={(v) => `${v}°`} />
-          <Slider label="동기 Xs" min={0} max={1.5} step={0.05} value={X} onChange={setX} format={f2} />
+          <Slider label="동기 X_s" min={0} max={1.5} step={0.05} value={X} onChange={setX} format={f2} />
         </>
       }
     >
@@ -265,11 +289,11 @@ function SyncGen({ angleDeg = 30, xs = 0.6, focus }: Props) {
       <Arrow x1={vx} y1={oy} x2={jx} y2={jy} color={JX.color} width={JX.width} />
       <Arrow x1={ox} y1={oy} x2={jx} y2={jy} color={E.color} width={E.width} />
       <path d={arcPath(ox, oy, 40, 0, delta)} fill="none" stroke={D.color} strokeWidth={D.width} />
-      <Label at={vAt}>V</Label>
-      <Label at={iAt}>I</Label>
-      <Label at={eAt}>E</Label>
-      {jxAt && <Label at={jxAt} color={JX.color}>jXsI</Label>}
-      <text x={ox + 48} y={oy - 8} fontSize="13" fill={D.color}>δ</text>
+      <Label at={vAt} color={V.color}>V</Label>
+      <Label at={iAt} color={I.color}>I</Label>
+      <Label at={eAt} color={E.color}>E</Label>
+      <Label at={jxAt} color={JX.color}>jX_sI</Label>
+      <Label at={dAt} color={D.color}>δ</Label>
     </Figure>
   );
 }
@@ -289,7 +313,7 @@ function GroundFault({ focus, fault: faultProp = false }: Props) {
     <Figure
       viewBox={VIEW}
       title="1선 지락 시 대지전압"
-      caption={fault ? '건전상(b, c)의 대지전압 = √3·Vp (상전압의 √3배)' : '정상: 중성점 N = 대지 G, 대지전압 = 상전압 Vp'}
+      caption={fault ? '건전상(b, c)의 대지전압 = √3·V_p (상전압의 √3배)' : '정상: 중성점 N = 대지 G, 대지전압 = 상전압 V_p'}
       controls={
         <div className="seg">
           <button type="button" aria-pressed={!fault} onClick={() => setFault(false)}>정상</button>

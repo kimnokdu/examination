@@ -66,8 +66,8 @@ export default function Feedback({ g, h = ['1'], closed, closedPos, positive: po
       <text x={174} y={24} fontSize="12" textAnchor="middle" fill="var(--muted)">G</text>
       <Value x={174} y={60} tf={numeric ? [String(G)] : g} />
 
-      <path d="M266 60 V144 H222 M126 144 H70" fill="none" stroke={loop.color} strokeWidth={loop.width} />
-      <Arrow x1={70} y1={144} x2={70} y2={71} color={loop.color} width={loop.width} />
+      <path d="M266 60 V144 H222 M126 144 H70 V120" fill="none" stroke={loop.color} strokeWidth={loop.width} />
+      <Arrow x1={70} y1={120} x2={70} y2={71} color={loop.color} width={loop.width} />
       <circle cx={266} cy={60} r={3.5} fill={loop.color} stroke="none" />
       <rect x={126} y={116} width={96} height={56} rx={4} fill="none" stroke={hBox.color} strokeWidth={hBox.width} />
       <text x={174} y={108} fontSize="12" textAnchor="middle" fill="var(--muted)">H</text>

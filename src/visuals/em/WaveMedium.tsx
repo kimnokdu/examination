@@ -36,8 +36,8 @@ export default function WaveMedium({ eps: epsProp = 4, mu: muProp = 1, focus }: 
       caption={`v = 3×10⁸/√(${eps}×${mu}) = ${f2(v / 1e8)}×10⁸ m/s · η = 120π√(${mu}/${eps}) = ${num(eta)}π Ω`}
       controls={
         <>
-          <Slider label="비유전율 εₛ" min={1} max={9} step={1} value={eps} onChange={setEps} />
-          <Slider label="비투자율 μₛ" min={1} max={4} step={1} value={mu} onChange={setMu} />
+          <Slider label="비유전율 ε_s" min={1} max={9} step={1} value={eps} onChange={setEps} />
+          <Slider label="비투자율 μ_s" min={1} max={4} step={1} value={mu} onChange={setMu} />
         </>
       }
     >
