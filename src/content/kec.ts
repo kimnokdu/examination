@@ -13,6 +13,7 @@ export const concepts: Concept[] = [
       '구 기준(저압 교류 600 V 이하·직류 750 V 이하)은 폐지되었다. 현행 KEC 에서는 교류와 직류의 저압 상한이 1 kV / 1.5 kV 로 다르다.',
       '교류 전선의 색상은 상(L1 갈색, L2 검은색, L3 회색)과 중성선 N(파란색)으로 정해져 있고, 보호도체는 녹색-노란색이다. 2023년 10월 개정 전 교재와 기출에는 흑색(검은색)·청색(파란색)으로 적혀 있다.',
     ],
+    visual: { type: 'voltageClass' },
     formulas: [],
     tables: [
       {
@@ -156,6 +157,7 @@ export const concepts: Concept[] = [
       '시험전압의 배수는 전압 구간과 중성점 접지 방식에 따라 다르다. 7 kV 초과에서는 비접지 등 1.25배 → 접지식(60 kV 초과) 1.1배 → 다중접지식(25 kV 이하) 0.92배 → 직접접지식(60 kV 초과) 0.72배 → 170 kV 초과 직접접지 발·변전소 0.64배로 낮아진다.',
       '저압 전로에서 절연저항 측정이 곤란한 경우 저항성분의 누설전류를 1 mA 이하로 유지하면 된다.',
     ],
+    visual: { type: 'insulationTest' },
     formulas: [
       { label: '절연내력 시험전압', tex: 'V_t=k\\times V_{\\max}\\quad(\\text{10분 인가})' },
     ],
@@ -300,6 +302,7 @@ export const concepts: Concept[] = [
       '연약 지반이 아닌 곳에서 전장(전체 길이) 16 m 이하·설계하중 6.8 kN 이하인 강관주·철근콘크리트주 또는 목주는, 전장 15 m 이하이면 전장의 1/6 이상, 15 m 를 넘으면 2.5 m 이상 묻는다.',
       '철근콘크리트주는 전장 16 m 초과 20 m 이하(6.8 kN 이하)이면 2.8 m 이상, 전장 14 m 이상 20 m 이하(6.8 kN 초과 9.8 kN 이하)이면 위의 1/6 또는 2.5 m 값에 0.3 m 를 더한다.',
     ],
+    visual: { type: 'guyWire' },
     formulas: [
       { label: '전주 매설 깊이(전장 $L$ 15 m 이하, 설계하중 6.8 kN 이하)', tex: 'd\\ge\\dfrac{L}{6}' },
     ],
@@ -345,10 +348,10 @@ export const questions: Question[] = [
     stem: '한국전기설비규정(KEC)에서 정한 저압의 범위는?',
     choices: ['교류 600 V 이하, 직류 750 V 이하', '교류 1.5 kV 이하, 직류 1 kV 이하', '교류 1 kV 이하, 직류 1.5 kV 이하', '교류 7 kV 이하, 직류 7 kV 이하'], answer: 2,
     steps: [
-      { text: 'KEC 의 전압 구분은 저압·고압·특고압이며, 저압은 교류 1 kV 이하, 직류 1.5 kV 이하이다.' },
-      { text: '함정: "600 V / 750 V" 는 폐지된 구 기준이다. "교류 1.5 kV / 직류 1 kV" 는 교류와 직류를 서로 바꾼 값이고, "7 kV 이하" 는 저압이 아니라 고압의 상한이다.' },
+      { text: 'KEC 의 전압 구분은 저압·고압·특고압이며, 저압은 교류 1 kV 이하, 직류 1.5 kV 이하이다.', highlight: { focus: ['low'] } },
+      { text: '함정: "600 V / 750 V" 는 폐지된 구 기준이다. "교류 1.5 kV / 직류 1 kV" 는 교류와 직류를 서로 바꾼 값이고, "7 kV 이하" 는 저압이 아니라 고압의 상한이다.', highlight: { focus: ['old', 'limit7'] } },
     ],
-    visual: null,
+    visual: { type: 'voltageClass', props: { volts: 1000 } },
     tip: '저압은 교류 1 kV·직류 1.5 kV 이하 (직류가 더 크다), 고압 상한은 AC·DC 모두 7 kV.',
   },
   {
@@ -356,10 +359,10 @@ export const questions: Question[] = [
     stem: 'KEC 에서 특고압으로 구분하는 전압의 기준은?',
     choices: ['7 kV 초과', '1 kV 초과', '22.9 kV 이상', '35 kV 초과'], answer: 0,
     steps: [
-      { text: '고압은 저압(교류 1 kV, 직류 1.5 kV)을 넘고 7 kV 이하, 특고압은 7 kV 를 초과하는 전압이다.' },
-      { text: '함정: "1 kV 초과" 는 교류 고압의 하한, "22.9 kV 이상" 은 대표적인 배전전압 값(특고압의 한 예일 뿐 기준이 아님), "35 kV 초과" 는 가공전선 높이 등에서 쓰이는 구간 경계(특고압 일반 장소 높이가 35 kV 를 경계로 5 m·6 m)이다.' },
+      { text: '고압은 저압(교류 1 kV, 직류 1.5 kV)을 넘고 7 kV 이하, 특고압은 7 kV 를 초과하는 전압이다.', highlight: { focus: ['high', 'special'] } },
+      { text: '함정: "1 kV 초과" 는 교류 고압의 하한, "22.9 kV 이상" 은 대표적인 배전전압 값(특고압의 한 예일 뿐 기준이 아님), "35 kV 초과" 는 가공전선 높이 등에서 쓰이는 구간 경계(특고압 일반 장소 높이가 35 kV 를 경계로 5 m·6 m)이다.', highlight: { volts: 22900, focus: ['special'] } },
     ],
-    visual: null,
+    visual: { type: 'voltageClass', props: { volts: 7000 } },
     tip: '고압 상한 = 특고압 하한 = 7 kV (초과부터 특고압).',
   },
   {
@@ -367,10 +370,10 @@ export const questions: Question[] = [
     stem: '교류 3상 4선식 설비에서 상별 전선의 식별 색상 중 L2 의 색은?',
     choices: ['갈색', '회색', '파란색', '검은색'], answer: 3,
     steps: [
-      { text: 'KEC 의 상별 색상은 L1 갈색, L2 검은색, L3 회색이고 중성선 N 은 파란색, 보호도체는 녹색-노란색이다. 옛 교재와 기출에는 흑색(검은색)·청색(파란색)으로 나온다.' },
-      { text: '함정: 갈색은 L1, 회색은 L3, 파란색은 중성선 N 의 색이다. "갈-검-회" 순서로 L1, L2, L3 를 외운다.' },
+      { text: 'KEC 의 상별 색상은 L1 갈색, L2 검은색, L3 회색이고 중성선 N 은 파란색, 보호도체는 녹색-노란색이다. 옛 교재와 기출에는 흑색(검은색)·청색(파란색)으로 나온다.', highlight: { focus: ['L2'] } },
+      { text: '함정: 갈색은 L1, 회색은 L3, 파란색은 중성선 N 의 색이다. "갈-검-회" 순서로 L1, L2, L3 를 외운다.', highlight: { focus: ['L1', 'L3', 'N'] } },
     ],
-    visual: null,
+    visual: { type: 'wireColors' },
     tip: '갈(L1) · 검(L2) · 회(L3), 중성선 파랑, 보호도체 녹황.',
   },
   {
@@ -402,10 +405,10 @@ export const questions: Question[] = [
     stem: '저압 전기설비의 접지도체를 구리로 시설할 때 최소 단면적은? (피뢰시스템은 접속되지 않는다)',
     choices: ['6 mm²', '2.5 mm²', '16 mm²', '50 mm²'], answer: 0,
     steps: [
-      { text: '접지도체의 최소 단면적은 구리이면 저압 6 mm²·고압 이상 16 mm², 철이면 50 mm² 이다. 저압이고 피뢰시스템이 접속되지 않으므로 6 mm² 이다.' },
-      { text: '함정: 16 mm² 는 고압 이상이거나 피뢰시스템이 접속된 경우의 값이고, 50 mm² 는 철 접지도체의 값이다. 2.5 mm² 는 선도체와 따로 배선하는 구리 보호도체(기계적 보호가 있을 때)의 최소값이지 접지도체 값이 아니다(보호가 없으면 4 mm²). 기출의 "큰 고장전류가 흐르지 않는 경우" 는 2025년 12월 개정 전 문구이다.' },
+      { text: '접지도체의 최소 단면적은 구리이면 저압 6 mm²·고압 이상 16 mm², 철이면 50 mm² 이다. 저압이고 피뢰시스템이 접속되지 않으므로 6 mm² 이다.', highlight: { focus: ['cu6'] } },
+      { text: '함정: 16 mm² 는 고압 이상이거나 피뢰시스템이 접속된 경우의 값이고, 50 mm² 는 철 접지도체의 값이다. 2.5 mm² 는 선도체와 따로 배선하는 구리 보호도체(기계적 보호가 있을 때)의 최소값이지 접지도체 값이 아니다(보호가 없으면 4 mm²). 기출의 "큰 고장전류가 흐르지 않는 경우" 는 2025년 12월 개정 전 문구이다.', highlight: { cond: 'high', focus: ['cu16', 'fe50'] } },
     ],
-    visual: null,
+    visual: { type: 'conductorSize', props: { cond: 'low' } },
     tip: '접지도체 구리: 저압 6, 고압 이상 16, 피뢰 접속 16. 철은 모두 50.',
   },
   {
@@ -413,10 +416,10 @@ export const questions: Question[] = [
     stem: '피뢰시스템이 접속되는 접지도체를 구리로 시설할 때 최소 단면적은?',
     choices: ['6 mm²', '10 mm²', '16 mm²', '25 mm²'], answer: 2,
     steps: [
-      { text: '피뢰시스템과 접속되는 접지도체는 저압·고압을 가리지 않고 구리 16 mm² 이상, 철 50 mm² 이상이다.' },
-      { text: '함정: 6 mm² 는 피뢰시스템이 접속되지 않는 저압 접지도체의 구리 값이다. 10 mm² 는 이동하여 사용하는 고압·특고압 기기의 접지도체(캡타이어케이블 등) 최소값이자 구리 PEN 도체의 최소값이고, 25 mm² 는 보호본딩도체(구리)를 이보다 굵게 할 필요가 없다는 상한값이다.' },
+      { text: '피뢰시스템과 접속되는 접지도체는 저압·고압을 가리지 않고 구리 16 mm² 이상, 철 50 mm² 이상이다.', highlight: { focus: ['cu16', 'fe50'] } },
+      { text: '함정: 6 mm² 는 피뢰시스템이 접속되지 않는 저압 접지도체의 구리 값이다. 10 mm² 는 이동하여 사용하는 고압·특고압 기기의 접지도체(캡타이어케이블 등) 최소값이자 구리 PEN 도체의 최소값이고, 25 mm² 는 보호본딩도체(구리)를 이보다 굵게 할 필요가 없다는 상한값이다.', highlight: { cond: 'low', focus: ['cu6'] } },
     ],
-    visual: null,
+    visual: { type: 'conductorSize', props: { cond: 'lightning' } },
     tip: '피뢰시스템 접속 구리 16 mm², 철 50 mm².',
   },
   {
@@ -436,11 +439,11 @@ export const questions: Question[] = [
     stem: '구리 선도체의 단면적이 50 mm² 일 때, 같은 재질 보호도체의 최소 단면적은?',
     choices: ['16 mm²', '35 mm²', '25 mm²', '50 mm²'], answer: 2,
     steps: [
-      { text: '보호도체 최소 단면적: $S\\le16$ 이면 $S$, $16<S\\le35$ 이면 16 mm², $S>35$ 이면 $S/2$.' },
-      { text: '$S=50>35$ 이므로 $S/2=50/2=25$ mm².' },
-      { text: '함정: 16 mm² 는 $16<S\\le35$ 구간의 값을 그대로 쓴 것, 35 mm² 는 경계값 35 를 보호도체로 착각한 것, 50 mm² 는 선도체와 같은 단면적(절반을 하지 않은 값)이다.' },
+      { text: '보호도체 최소 단면적: $S\\le16$ 이면 $S$, $16<S\\le35$ 이면 16 mm², $S>35$ 이면 $S/2$.', highlight: { focus: ['low', 'mid', 'high'] } },
+      { text: '$S=50>35$ 이므로 $S/2=50/2=25$ mm².', highlight: { focus: ['high', 'point'] } },
+      { text: '함정: 16 mm² 는 $16<S\\le35$ 구간의 값을 그대로 쓴 것, 35 mm² 는 경계값 35 를 보호도체로 착각한 것, 50 mm² 는 선도체와 같은 단면적(절반을 하지 않은 값)이다.', highlight: { focus: ['mid'] } },
     ],
-    visual: null,
+    visual: { type: 'peSize', props: { s: 50 } },
     tip: '16 이하 같게, 16~35 는 16, 35 초과는 절반.',
   },
   {
@@ -448,11 +451,11 @@ export const questions: Question[] = [
     stem: '사용전압 380 V 인 저압 전로(SELV·PELV·FELV 가 아님)의 절연저항 측정 시험전압과 판정 기준은?',
     choices: ['DC 250 V 측정, 0.5 MΩ 이상', 'DC 500 V 측정, 1.0 MΩ 이상', 'DC 1,000 V 측정, 1.0 MΩ 이상', 'DC 500 V 측정, 0.5 MΩ 이상'], answer: 1,
     steps: [
-      { text: '저압 전로의 절연저항: SELV·PELV 는 DC 250 V·0.5 MΩ, FELV를 포함한 500 V 이하는 DC 500 V·1.0 MΩ, 500 V 초과는 DC 1,000 V·1.0 MΩ 이상.' },
-      { text: '380 V 는 500 V 이하이고 SELV·PELV 가 아니므로 DC 500 V 로 측정해 1.0 MΩ 이상이면 적합하다.' },
-      { text: '함정: DC 250 V·0.5 MΩ 은 SELV·PELV 의 값, DC 1,000 V 는 500 V 초과에 쓰는 값이다. DC 500 V·0.5 MΩ 은 시험전압은 맞지만 기준값을 SELV 쪽에서 가져온 조합이다.' },
+      { text: '저압 전로의 절연저항: SELV·PELV 는 DC 250 V·0.5 MΩ, FELV를 포함한 500 V 이하는 DC 500 V·1.0 MΩ, 500 V 초과는 DC 1,000 V·1.0 MΩ 이상.', highlight: { focus: ['test', 'limit'] } },
+      { text: '380 V 는 500 V 이하이고 SELV·PELV 가 아니므로 DC 500 V 로 측정해 1.0 MΩ 이상이면 적합하다.', highlight: { focus: ['row'] } },
+      { text: '함정: DC 250 V·0.5 MΩ 은 SELV·PELV 의 값, DC 1,000 V 는 500 V 초과에 쓰는 값이다. DC 500 V·0.5 MΩ 은 시험전압은 맞지만 기준값을 SELV 쪽에서 가져온 조합이다.', highlight: { cls: 'selv', focus: ['row', 'limit'] } },
     ],
-    visual: null,
+    visual: { type: 'insulationTest', props: { cls: 'le500' } },
     tip: '500 V 이하 → DC 500 V·1.0 MΩ, 초과 → DC 1,000 V·1.0 MΩ, 0.5 MΩ 은 SELV·PELV.',
   },
   {
@@ -460,11 +463,11 @@ export const questions: Question[] = [
     stem: '최대사용전압 6,900 V 인 전로의 절연내력 시험전압은?',
     choices: ['10,350 V', '8,625 V', '7,590 V', '6,348 V'], answer: 0,
     steps: [
-      { text: '최대사용전압 7 kV 이하의 전로는 시험전압이 최대사용전압의 1.5배이다.' },
-      { text: '$6{,}900\\times1.5=10{,}350$ V 를 10분간 가해 견디는지 확인한다.' },
-      { text: '함정: 8,625 V 는 $\\times1.25$(7 kV 초과 60 kV 이하의 배수), 7,590 V 는 $\\times1.1$(60 kV 초과 접지식), 6,348 V 는 $\\times0.92$(다중접지)를 적용한 값이다.' },
+      { text: '최대사용전압 7 kV 이하의 전로는 시험전압이 최대사용전압의 1.5배이다.', highlight: { focus: ['bar'] } },
+      { text: '$6{,}900\\times1.5=10{,}350$ V 를 10분간 가해 견디는지 확인한다.', highlight: { focus: ['result'] } },
+      { text: '함정: 8,625 V 는 $\\times1.25$(7 kV 초과 60 kV 이하의 배수), 7,590 V 는 $\\times1.1$(60 kV 초과 접지식), 6,348 V 는 $\\times0.92$(다중접지)를 적용한 값이다.', highlight: { focus: ['others'] } },
     ],
-    visual: null,
+    visual: { type: 'testVoltage', props: { kv: 6.9, grounding: 'none' } },
     tip: '7 kV 이하는 1.5배. 먼저 최대사용전압이 어느 구간인지 본다.',
   },
   {
@@ -472,11 +475,11 @@ export const questions: Question[] = [
     stem: '최대사용전압 22,900 V 인 중성점 다중접지식 전로의 절연내력 시험전압은?',
     choices: ['28,625 V', '25,190 V', '21,068 V', '34,350 V'], answer: 2,
     steps: [
-      { text: '7 kV 초과 25 kV 이하의 중성점 다중접지식 전로는 시험전압이 최대사용전압의 0.92배이다.' },
-      { text: '$22{,}900\\times0.92=21{,}068$ V.' },
-      { text: '함정: 28,625 V 는 $\\times1.25$(일반 7 kV 초과 60 kV 이하), 25,190 V 는 $\\times1.1$, 34,350 V 는 $\\times1.5$(7 kV 이하의 배수)를 쓴 값이다. 다중접지식은 시험전압이 최대사용전압보다 낮다.' },
+      { text: '7 kV 초과 25 kV 이하의 중성점 다중접지식 전로는 시험전압이 최대사용전압의 0.92배이다.', highlight: { focus: ['bar'] } },
+      { text: '$22{,}900\\times0.92=21{,}068$ V.', highlight: { focus: ['result'] } },
+      { text: '함정: 28,625 V 는 $\\times1.25$(일반 7 kV 초과 60 kV 이하), 25,190 V 는 $\\times1.1$, 34,350 V 는 $\\times1.5$(7 kV 이하의 배수)를 쓴 값이다. 다중접지식은 시험전압이 최대사용전압보다 낮다.', highlight: { grounding: 'none', focus: ['bar', 'result'] } },
     ],
-    visual: null,
+    visual: { type: 'testVoltage', props: { kv: 22.9, grounding: 'multi' } },
     tip: '다중접지(25 kV 이하)는 0.92배 — 최대사용전압보다 낮은 것이 신호.',
   },
   {
@@ -520,10 +523,10 @@ export const questions: Question[] = [
     stem: '가공전선로의 지지물에 시설하는 지지선(옛 용어 지선)의 안전율과 허용 인장하중 최저값은?',
     choices: ['2.5 이상, 4.31 kN', '2.0 이상, 4.31 kN', '2.5 이상, 2.15 kN', '2.2 이상, 4.31 kN'], answer: 0,
     steps: [
-      { text: '지지선은 안전율 2.5 이상, 허용 인장하중 최저 4.31 kN 이다(소선 3가닥 이상·지름 2.6 mm 이상).' },
-      { text: '함정: 안전율 2.0 은 지지물 기초의 안전율, 2.2 는 고압 가공전선(경동선·내열동합금선)의 안전율이다. 2.15 kN 은 4.31 kN 의 절반일 뿐 지지선의 최저값이 아니다.' },
+      { text: '지지선은 안전율 2.5 이상, 허용 인장하중 최저 4.31 kN 이다(소선 3가닥 이상·지름 2.6 mm 이상).', highlight: { focus: ['guy', 'strand'] } },
+      { text: '함정: 안전율 2.0 은 지지물 기초의 안전율, 2.2 는 고압 가공전선(경동선·내열동합금선)의 안전율이다. 2.15 kN 은 4.31 kN 의 절반일 뿐 지지선의 최저값이 아니다.', highlight: { focus: ['base', 'wire'] } },
     ],
-    visual: null,
+    visual: { type: 'guyWire' },
     tip: '지지선 2.5 / 4.31 kN, 지지물 기초 2, 고압 경동선 2.2.',
   },
   {
@@ -531,11 +534,11 @@ export const questions: Question[] = [
     stem: '전장 12 m, 설계하중 6.8 kN 이하인 철근콘크리트주를 연약 지반이 아닌 곳에 세울 때 최소 매설 깊이는?',
     choices: ['1.5 m 이상', '2.5 m 이상', '2.8 m 이상', '2.0 m 이상'], answer: 3,
     steps: [
-      { text: '전장 16 m 이하·설계하중 6.8 kN 이하인 철근콘크리트주는 전장 15 m 이하이면 $L/6$ 이상, 15 m 초과이면 2.5 m 이상이다.' },
-      { text: '12 m 는 15 m 이하이므로 $12/6=2.0$ m 이상.' },
-      { text: '함정: 2.5 m 는 전장 15 m 초과 16 m 이하 전주의 값, 1.5 m 는 $L/8$ 로 계산한 것($12/8$)이다. 2.8 m 는 전장 16 m 초과 20 m 이하 철근콘크리트주(설계하중 6.8 kN 이하)의 값이다.' },
+      { text: '전장 16 m 이하·설계하중 6.8 kN 이하인 철근콘크리트주는 전장 15 m 이하이면 $L/6$ 이상, 15 m 초과이면 2.5 m 이상이다.', highlight: { focus: ['len'] } },
+      { text: '12 m 는 15 m 이하이므로 $12/6=2.0$ m 이상.', highlight: { focus: ['depth'] } },
+      { text: '함정: 2.5 m 는 전장 15 m 초과 16 m 이하 전주의 값, 1.5 m 는 $L/8$ 로 계산한 것($12/8$)이다. 2.8 m 는 전장 16 m 초과 20 m 이하 철근콘크리트주(설계하중 6.8 kN 이하)의 값이다.', highlight: { len: 16, focus: ['depth'] } },
     ],
-    visual: null,
+    visual: { type: 'poleDepth', props: { len: 12 } },
     tip: '16 m 이하·6.8 kN 이하 전주: 15 m 이하는 전장 ÷ 6, 15 m 초과는 2.5 m.',
   },
 ];

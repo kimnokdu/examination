@@ -109,9 +109,10 @@ describe('전기설비기술기준 검산', () => {
     expect(getQuestion('kec-q13')!.visual).toEqual({ type: 'clearance', props: { mode: 'overhead' } });
     expect(getQuestion('kec-q14')!.visual).toEqual({ type: 'clearance', props: { mode: 'special', kv: 345, mountain: false } });
     expect(getQuestion('kec-q15')!.visual).toEqual({ type: 'clearance', props: { mode: 'underground' } });
-    for (const id of ['kec-q01', 'kec-q02', 'kec-q03', 'kec-q06', 'kec-q07', 'kec-q09', 'kec-q10', 'kec-q11', 'kec-q12', 'kec-q16', 'kec-q17']) {
-      expect(getQuestion(id)!.visual, id).toBeNull();
-    }
+    expect(getQuestion('kec-q09')!.visual).toEqual({ type: 'peSize', props: { s: 50 } });
+    expect(getQuestion('kec-q11')!.visual).toEqual({ type: 'testVoltage', props: { kv: 6.9, grounding: 'none' } });
+    expect(getQuestion('kec-q12')!.visual).toEqual({ type: 'testVoltage', props: { kv: 22.9, grounding: 'multi' } });
+    expect(getQuestion('kec-q17')!.visual).toEqual({ type: 'poleDepth', props: { len: 12 } });
   });
   it('모든 개념에 조항(ref)이 있다', () => {
     expect(concepts).toHaveLength(7);

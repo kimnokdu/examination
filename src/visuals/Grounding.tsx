@@ -25,13 +25,12 @@ const PH = [
 ];
 
 /** 접지극: top에서 시작해 아래로 내려가는 막대 + 접지 기호. depth면 지표선·깊이 치수 표시 */
-function Earth({ x, top, depth, side, label, color, width, dim, dashed }: {
-  x: number; top: number; depth: boolean; side: 'left' | 'right'; label: string; color: string; width: number; dim: { color: string; width: number }; dashed?: boolean;
+function Earth({ x, top, depth = false, label, color, width, dim, dashed }: {
+  x: number; top: number; depth?: boolean; label: string; color: string; width: number; dim: { color: string; width: number }; dashed?: boolean;
 }) {
   const surface = Math.max(top, 124);
   const end = depth ? 164 : Math.max(top + 14, 140);
-  const dx = side === 'right' ? x - 24 : x + 24;
-  const da = side === 'right' ? 'end' : 'start';
+  const dx = x + 24;
   return (
     <g stroke={color} strokeWidth={width} fill="none" strokeDasharray={dashed ? '4 3' : undefined}>
       <line x1={x} y1={top} x2={x} y2={end} />
@@ -42,13 +41,13 @@ function Earth({ x, top, depth, side, label, color, width, dim, dashed }: {
       {depth && (
         <g>
           <line x1={x - 32} y1={surface} x2={x + 32} y2={surface} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
-          <text x={x + (side === 'right' ? 36 : -36)} y={surface + 3} fontSize="11" textAnchor={side === 'right' ? 'start' : 'end'} fill="var(--muted)" stroke="none">지표</text>
+          <text x={x + 36} y={surface + 3} fontSize="11" fill="var(--muted)" stroke="none">지표</text>
           <g stroke={dim.color} strokeWidth={dim.width} strokeDasharray="none">
             <line x1={dx} y1={surface} x2={dx} y2={end} />
             <line x1={dx - 4} y1={surface} x2={dx + 4} y2={surface} />
             <line x1={dx - 4} y1={end} x2={dx + 4} y2={end} />
           </g>
-          <text x={dx + (side === 'right' ? -6 : 6)} y={(surface + end) / 2 + 4} fontSize="11" textAnchor={da} fill={dim.color} stroke="none">지하 0.75 m 이상</text>
+          <text x={dx + 8} y={(surface + end) / 2 + 4} fontSize="11" fill={dim.color} stroke="none">지하 0.75 m 이상</text>
         </g>
       )}
     </g>
@@ -86,7 +85,7 @@ export default function Grounding({ system = 'TN-S', showDepth = false, focus }:
     <Figure
       viewBox={VIEW}
       title={`${cur} 접지 계통`}
-      caption={<>T: 대지에 직접 · I: 비접지/임피던스 · N: 전원 접지점에 접속 · S: 분리 · C: 겸용(PEN)<br /><strong>{DESC[cur]}</strong></>}
+      caption={<>T: 대지에 직접 · I: 비접지/임피던스 · N: 전원 접지점에 접속 · S: 분리 · C: 겸용(PEN)<br /><strong>{DESC[cur]}</strong>{showDepth && <><br />접지극 깊이 0.75 m 이상: 고압 이상 설비, 변압기 중성점 접지</>}</>}
       controls={
         <div className="seg">
           {SYSTEMS.map((s) => (
@@ -150,7 +149,7 @@ export default function Grounding({ system = 'TN-S', showDepth = false, focus }:
       {cur === 'TN-C' && <circle cx={BX + 12} cy={PENY} r={3} fill={PEN.color} stroke="none" />}
 
       {/* 전원측 접지 */}
-      <Earth x={36} top={cur === 'IT' ? 110 : 78} depth={showDepth && !local} side="left" label={cur === 'IT' ? '비접지/Z' : '전원측 접지'} color={SE.color} width={SE.width} dim={DP} dashed={cur === 'IT'} />
+      <Earth x={36} top={cur === 'IT' ? 110 : 78} depth={showDepth} label={cur === 'IT' ? '비접지/Z' : '전원측 접지'} color={SE.color} width={SE.width} dim={DP} dashed={cur === 'IT'} />
       {cur === 'IT' && (
         <g>
           <line x1={36} y1={78} x2={36} y2={98} stroke={SE.color} strokeWidth={SE.width} />
@@ -159,7 +158,7 @@ export default function Grounding({ system = 'TN-S', showDepth = false, focus }:
         </g>
       )}
       {/* 설비측 접지 */}
-      {local && <Earth x={BX + 40} top={114} depth={showDepth} side="right" label="설비측 접지" color={LE.color} width={LE.width} dim={DP} />}
+      {local && <Earth x={BX + 40} top={114} label="설비측 접지" color={LE.color} width={LE.width} dim={DP} />}
     </Figure>
   );
 }

@@ -10,6 +10,7 @@ const NEW_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
   'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'hydro',
   'windingPaths', 'torqueSpeed', 'speedLoad', 'syncPoles', 'shortCircuitRatio', 'openDelta', 'inductionPower', 'converterMap',
+  'voltageClass', 'wireColors', 'conductorSize', 'peSize', 'insulationTest', 'testVoltage', 'guyWire', 'poleDepth',
 ]);
 const html = (...args: Parameters<typeof Visual>) => renderToStaticMarkup(<Visual {...args[0]} />);
 

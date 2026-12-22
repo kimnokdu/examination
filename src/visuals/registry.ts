@@ -11,6 +11,14 @@ import TorqueSlip from './TorqueSlip';
 import TransmissionLine from './TransmissionLine';
 import Grounding from './Grounding';
 import Clearance from './Clearance';
+import VoltageClass from './kec/VoltageClass';
+import WireColors from './kec/WireColors';
+import ConductorSize from './kec/ConductorSize';
+import PeSize from './kec/PeSize';
+import InsulationTest from './kec/InsulationTest';
+import TestVoltage from './kec/TestVoltage';
+import GuyWire from './kec/GuyWire';
+import PoleDepth from './kec/PoleDepth';
 import Refraction from './em/Refraction';
 import CurrentLoop from './em/CurrentLoop';
 import CoupledCoils from './em/CoupledCoils';
@@ -52,4 +60,5 @@ export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   conductorSpacing: ConductorSpacing, lineDrop: LineDrop, powerAngle: PowerAngle, lossBars: LossBars, demandCurve: DemandCurve,
   arrester: Arrester, differentialRelay: DifferentialRelay, lightningGuard: LightningGuard, hydro: Hydro, rankine: Rankine,
   windingPaths: WindingPaths, torqueSpeed: TorqueSpeed, speedLoad: SpeedLoad, syncPoles: SyncPoles, shortCircuitRatio: ShortCircuitRatio, openDelta: OpenDelta, inductionPower: InductionPower, converterMap: ConverterMap,
+  voltageClass: VoltageClass, wireColors: WireColors, conductorSize: ConductorSize, peSize: PeSize, insulationTest: InsulationTest, testVoltage: TestVoltage, guyWire: GuyWire, poleDepth: PoleDepth,
 };

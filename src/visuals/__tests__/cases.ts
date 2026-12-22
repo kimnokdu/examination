@@ -49,13 +49,20 @@ export const SMOKE_CASES: VisualSpec[] = [
   ...['converter', 'inverter', 'chopper', 'cyclo', 'none'].map((pick) => ({ type: 'converterMap' as const, props: { pick } })),
   { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeFull', alphaDeg: 60, E: 200 } },
   { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeHalf', alphaDeg: 90, E: 100 } },
+  ...[220, 1200, 154000].map((volts) => ({ type: 'voltageClass' as const, props: { volts } })),
+  { type: 'wireColors' }, ...['low', 'high', 'lightning', 'unknown'].map((cond) => ({ type: 'conductorSize' as const, props: { cond } })),
+  ...[10, 25, 95].map((s) => ({ type: 'peSize' as const, props: { s } })),
+  ...['selv', 'le500', 'gt500', 'unknown'].map((cls) => ({ type: 'insulationTest' as const, props: { cls } })),
+  { type: 'testVoltage' }, { type: 'testVoltage', props: { kv: 66, grounding: 'grounded' } }, { type: 'testVoltage', props: { kv: 345, grounding: 'directStation' } },
+  { type: 'guyWire' }, { type: 'poleDepth' }, { type: 'poleDepth', props: { len: 18 } }, { type: 'poleDepth', props: { len: 12, load: 'heavy' } },
 ];
 
-/** 글자 배치까지 검사하는 도해. 나머지(grounding)는 뒤 Task 에서 고치며 추가한다. */
+/** 글자 배치까지 검사하는 도해 */
 export const CHECKED_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'circuit', 'waveform', 'stepResponse', 'bode', 'electricField', 'magneticField', 'transmissionLine', 'clearance',
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
   'phasor', 'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
   'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'lightningGuard', 'hydro', 'rankine',
   'torqueSlip', 'windingPaths', 'torqueSpeed', 'speedLoad', 'syncPoles', 'shortCircuitRatio', 'openDelta', 'inductionPower', 'converterMap',
+  'grounding', 'voltageClass', 'wireColors', 'conductorSize', 'peSize', 'insulationTest', 'testVoltage', 'guyWire', 'poleDepth',
 ]);

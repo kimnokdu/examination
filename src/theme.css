@@ -6,6 +6,7 @@
   --line: #d9dee7; --accent: #1d2bd8; --ok: #2f9e44; --bad: #e03131; --warn: #f08c00;
   --em: #7048e8; --pw: #e8590c; --mc: #2f9e44; --cc: #0b7285; --kec: #c2255c;
   --on-accent: #fff; --wire-brown: #a9744f; --wire-gray: #868e96;
+  --wire-black: #1d2330; --wire-blue: #1c7ed6; --wire-green: #2f9e44; --wire-yellow: #ffd43b; --copper: #c97b4a;
   --radius: 14px; --tabbar-h: 60px; --header-h: 46px;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   color: var(--text); background: var(--bg);
