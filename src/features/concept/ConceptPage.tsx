@@ -9,6 +9,9 @@ import { progressStore } from '../../store/progressStore';
 import { Visual } from '../../visuals/Visual';
 import NotFound from '../NotFound';
 
+/** 수식이 없는 짧은 칸은 낱말이 끊기지 않게 한 줄로 둔다. */
+const cellClass = (text: string) => (!text.includes('$') && [...text].length <= 7 ? 'nowrap' : undefined);
+
 export default function ConceptPage() {
   const { conceptId = '' } = useParams();
   const concept = getConcept(conceptId);
@@ -38,7 +41,7 @@ export default function ConceptPage() {
         <div className="formulas">
           {concept.formulas.map((f, i) => (
             <div className="formula" key={i}>
-              <span className="formula-label">{f.label}</span>
+              <span className="formula-label"><RichText text={f.label} /></span>
               <Tex tex={f.tex} display />
             </div>
           ))}
@@ -50,10 +53,10 @@ export default function ConceptPage() {
       {concept.tables?.map((t, i) => (
         <div className="table-wrap" key={i}>
           <table>
-            <caption>{t.title}</caption>
-            <thead><tr>{t.headers.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
+            <caption><RichText text={t.title} /></caption>
+            <thead><tr>{t.headers.map((h, j) => <th key={j} className={cellClass(h)}><RichText text={h} /></th>)}</tr></thead>
             <tbody>
-              {t.rows.map((r, j) => <tr key={j}>{r.map((cell, k) => <td key={k}><RichText text={cell} /></td>)}</tr>)}
+              {t.rows.map((r, j) => <tr key={j}>{r.map((cell, k) => <td key={k} className={cellClass(cell)}><RichText text={cell} /></td>)}</tr>)}
             </tbody>
           </table>
         </div>

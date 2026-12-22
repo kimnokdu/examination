@@ -46,6 +46,18 @@ describe('과목·개념', () => {
     expect(progressStore.getState().progress.lastConceptId).toBe('em-gauss');
   });
 
+  it('표의 짧은 칸은 줄을 바꾸지 않는다', () => {
+    const { unmount } = renderApp('/concepts/kec-earthing-system');
+    expect(screen.getAllByRole('cell', { name: 'TN-C-S' })[0]).toHaveClass('nowrap');
+    const long = screen.getAllByRole('cell').find((c) => [...c.textContent!].length > 7)!;
+    expect(long).not.toHaveClass('nowrap');
+    unmount();
+    const { container } = renderApp('/concepts/cc-transfer');
+    const math = [...container.querySelectorAll('.table-wrap th, .table-wrap td')].filter((c) => c.querySelector('.katex'));
+    expect(math.length).toBeGreaterThan(0);
+    for (const cell of math) expect(cell).not.toHaveClass('nowrap');
+  });
+
   it('없는 개념은 찾을 수 없음', () => {
     renderApp('/concepts/zz');
     expect(screen.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
