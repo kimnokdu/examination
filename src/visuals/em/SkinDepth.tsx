@@ -44,7 +44,7 @@ export default function SkinDepth({ n: nProp = 4, focus }: Props) {
     <Figure
       viewBox="0 0 360 230"
       title="주파수에 따른 표피 두께"
-      caption={`δ = 1/√(πfμσ) ∝ 1/√f · 주파수 ${n}배 → 표피 두께 1/√${n} = ${f2(ratio)}배 · 전류가 표면으로 몰린다`}
+      caption={`δ = 1/√(πfμσ) ∝ 1/√f · 주파수 ${n}배 → 표피 두께 1/√${n} = ${f2(ratio)}배${n === 1 ? '' : ' · 전류가 표면으로 몰린다'}`}
       controls={<Slider label="주파수 배율" min={1} max={25} step={1} value={n} onChange={setN} format={(v) => `${v}배`} />}
     >
       <Section cx={95} depth={D1} title="주파수 f" label="δ" focus={focus} name="depth1" />

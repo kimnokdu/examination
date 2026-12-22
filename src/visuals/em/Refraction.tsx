@@ -55,12 +55,17 @@ export default function Refraction({ theta1: t1Prop = 30, eps1 = 2, eps2: e2Prop
         <line x1={x2} y1={y2} x2={x2} y2={OY} strokeWidth={comp ? 2.4 : 1.4} strokeDasharray="4 3" />
       </g>
       <text x={352} y={117} fontSize="13" textAnchor="end" fill={C.color}>E₁ₜ = E₂ₜ</text>
-      {comp && <text x={352} y={96} fontSize="13" textAnchor="end" fill={C.color}>D₁ₙ = D₂ₙ</text>}
+      {comp && (
+        <g fill={C.color}>
+          <text x={352} y={76} fontSize="13" textAnchor="end">D₁ₙ = D₂ₙ</text>
+          <text x={352} y={95} fontSize="13" textAnchor="end">ε₁E₁ₙ = ε₂E₂ₙ</text>
+        </g>
+      )}
 
       <Arrow x1={x1} y1={y1} x2={OX} y2={OY} color={A1.color} width={A1.width} head={11} />
       <Arrow x1={OX} y1={OY} x2={x2} y2={y2} color={A2.color} width={A2.width} head={11} />
       <text x={x1 - 6} y={Math.min(y1 + 4, 116)} fontSize="13" textAnchor="end" fill={A1.color}>E₁</text>
-      <text x={x2 + 6} y={Math.max(y2 + 4, 142)} fontSize="13" fill={A2.color}>E₂</text>
+      <text className="on-fill" x={x2 + 6} y={Math.max(y2 + 4, 142)} fontSize="13" fill={A2.color}>E₂</text>
 
       {theta1 > 0 && (
         <g fill="none">
@@ -69,7 +74,7 @@ export default function Refraction({ theta1: t1Prop = 30, eps1 = 2, eps2: e2Prop
         </g>
       )}
       <text x={OX + 7} y={96} fontSize="13" fill={T1.color}>{`θ₁ = ${deg(theta1)}°`}</text>
-      <text x={OX - 7} y={166} fontSize="13" textAnchor="end" fill={T2.color}>{`θ₂ = ${deg(theta2)}°`}</text>
+      <text className="on-fill" x={OX - 7} y={166} fontSize="13" textAnchor="end" fill={T2.color}>{`θ₂ = ${deg(theta2)}°`}</text>
     </Figure>
   );
 }

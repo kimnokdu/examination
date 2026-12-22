@@ -48,7 +48,7 @@ export default function WaveMedium({ eps: epsProp = 4, mu: muProp = 1, focus }: 
         return (
           <g key={r.name}>
             <text x={X0} y={r.top} fontSize="13">{r.name}</text>
-            <text x={350} y={r.top} fontSize={isFocus(focus, 'speed') ? 15 : 13} textAnchor="end" fill={speed.color}>{`${(r.v / 1e8).toFixed(1)}×10⁸ m/s`}</text>
+            <text x={350} y={r.top} fontSize={isFocus(focus, 'speed') ? 15 : 13} textAnchor="end" fill={speed.color}>{`${f2(r.v / 1e8)}×10⁸ m/s`}</text>
             <path d={wave(len, y)} fill="none" stroke={speed.color} strokeWidth={speed.width} />
             <Arrow x1={X0 + len / 2} y1={y + 20} x2={X0 + len} y2={y + 20} color={speed.color} width={speed.width} head={8} />
             <Arrow x1={X0 + len / 2} y1={y + 20} x2={X0} y2={y + 20} color={speed.color} width={speed.width} head={8} />

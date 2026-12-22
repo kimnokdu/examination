@@ -70,7 +70,7 @@ export default function CoupledCoils({ L1 = 4, L2 = 9, k: kProp = 0.5, aiding: a
       <line x1={xSum} y1={140} x2={xSum} y2={168} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
       <text x={X0 - 6} y={172} fontSize="12" textAnchor="end">{`${sign}2M`}</text>
       <Arrow x1={xSum} y1={168} x2={xEnd} y2={168} color={twoM.color} width={isFocus(focus, 'M') ? 12 : 8} head={16} />
-      <text x={aiding ? xSum - 7 : xSum + 7} y={172} fontSize="12" textAnchor={aiding ? 'end' : 'start'} fill={twoM.color}>{`${sign}2M = ${num(2 * M)}`}</text>
+      <text x={aiding ? xSum - 7 : xSum + 7} y={172} fontSize="12" textAnchor={aiding ? 'end' : 'start'} fill={twoM.color}>{`${sign}2M = ${aiding || M === 0 ? '' : '−'}${num(2 * M)}`}</text>
 
       <line x1={xEnd} y1={168} x2={xEnd} y2={204} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
       <HBar x={X0} y={204} name="합성 L" value={`${num(L)} mH`} width={L * px} color={total.color} h={isFocus(focus, 'total') ? 22 : 16} />

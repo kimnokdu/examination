@@ -444,7 +444,7 @@ export const questions: Question[] = [
     steps: [
       { text: '우변 첫째 항 $\\mathbf J$ 는 전하가 실제로 이동하는 전도전류밀도이다.', highlight: { focus: ['conduction'] } },
       { text: '둘째 항은 전속밀도의 시간 변화율로, 맥스웰이 도입한 변위전류밀도이다.', highlight: { focus: ['displacement'] } },
-      { text: '변위전류는 유전체·진공에서도 자계를 만들어 전자파 전파의 근거가 된다.', highlight: { focus: ['displacement', 'H'] } },
+      { text: '변위전류는 유전체·진공에서도 자계를 만들어 전자파 전파의 근거가 된다.', highlight: { focus: ['displacement', 'Hgap'] } },
     ],
     visual: { type: 'displacementCurrent' },
     tip: '$\\partial\\mathbf D/\\partial t$ = 변위전류밀도, $\\mathbf J$ = 전도전류밀도.',

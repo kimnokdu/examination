@@ -17,6 +17,9 @@ export default function DisplacementCurrent({ charging: chProp = true, focus }: 
   const J = emph(focus, 'conduction', 'var(--pw)', 2.4);
   const D = emph(focus, 'displacement', 'var(--cc)', 1.8);
   const H = emph(focus, 'H', 'var(--pw)', 1.8);
+  // 'Hgap' 은 극판 사이 고리만, 'H' 는 세 고리 모두 강조한다
+  const gapKey = isFocus(focus, 'Hgap') ? 'Hgap' : 'H';
+  const Hgap = emph(focus, gapKey, 'var(--pw)', 1.8);
   return (
     <Figure
       viewBox="0 0 360 230"
@@ -39,10 +42,14 @@ export default function DisplacementCurrent({ charging: chProp = true, focus }: 
           <Arrow x1={104} y1={Y} x2={142} y2={Y} color={J.color} width={J.width + 0.6} head={11} />
           <Arrow x1={296} y1={Y} x2={336} y2={Y} color={J.color} width={J.width + 0.6} head={11} />
           {GAP_YS.map((y) => <Arrow key={y} x1={PL + 4} y1={y} x2={PR - 4} y2={y} color={D.color} width={D.width} dashed head={9} />)}
-          {[{ x: 80, rx: 12, ry: 32 }, { x: 180, rx: 22, ry: 62 }, { x: 270, rx: 12, ry: 32 }].map((l) => (
+          {[
+            { x: 80, rx: 12, ry: 32, key: 'H', look: H },
+            { x: 180, rx: 22, ry: 62, key: gapKey, look: Hgap },
+            { x: 270, rx: 12, ry: 32, key: 'H', look: H },
+          ].map((l) => (
             <g key={l.x}>
-              <TiltedLoop cx={l.x} cy={Y} rx={l.rx} ry={l.ry} color={H.color} width={H.width} />
-              <text x={l.x} y={Y - l.ry - 7} fontSize={isFocus(focus, 'H') ? 16 : 13} textAnchor="middle" fill={H.color}>H</text>
+              <TiltedLoop cx={l.x} cy={Y} rx={l.rx} ry={l.ry} color={l.look.color} width={l.look.width} />
+              <text x={l.x} y={Y - l.ry - 7} fontSize={isFocus(focus, l.key) ? 16 : 13} textAnchor="middle" fill={l.look.color}>H</text>
             </g>
           ))}
           <text x={80} y={168} fontSize={isFocus(focus, 'conduction') ? 15 : 13} textAnchor="middle" fill={J.color}>전도전류 J</text>
