@@ -1336,14 +1336,38 @@ git commit -m "feat: 전기기기 도해 8종과 3상 정류의 점호각"
 - Create: `src/visuals/math/kec.ts`
 - Create: `src/visuals/kec/VoltageClass.tsx`, `WireColors.tsx`, `ConductorSize.tsx`, `PeSize.tsx`, `InsulationTest.tsx`, `TestVoltage.tsx`, `GuyWire.tsx`, `PoleDepth.tsx`
 - Create(Test): `src/visuals/__tests__/kec.test.ts`
-- Modify: `src/theme.css`(전선·구리 색 토큰), `src/visuals/Grounding.tsx`(글자 자리), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/kec.ts`
-- Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-kec.test.ts`
+- Modify: `src/theme.css`(전선·구리 색 토큰), `src/visuals/Grounding.tsx`(깊이 치수·글자 자리), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/kec.ts`, `src/content/subjects.ts`
+- Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-kec.test.ts`, `src/features/__tests__/subjects.test.tsx`
 
 **Interfaces:**
 - Consumes (Task 19·20): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `svgSub`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
 - Produces: `math/kec.ts`, `VisualType` 추가: `'voltageClass' | 'wireColors' | 'conductorSize' | 'peSize' | 'insulationTest' | 'testVoltage' | 'guyWire' | 'poleDepth'`
 
-수치는 `src/content/kec.ts`의 표·풀이와 한 글자도 다르면 안 된다. 다르게 보이는 값을 찾으면 고치지 말고 보고한다.
+수치와 용어는 Step 0을 마친 `src/content/kec.ts`의 표·풀이와 한 글자도 다르면 안 된다. 다르게 보이는 값을 찾으면 고치지 말고 보고한다.
+
+- [ ] **Step 0: 내용을 현행 조문에 맞추기 (따로 커밋)**
+
+지금까지의 내용은 2022년 11월 개정까지 대조한 것이다. 국가법령정보센터의 현행 원문(KEC 공고 제2025-227호, 2026-01-05 시행 · 전기설비기술기준 고시 제2025-18호)과 다시 대조해 보니 정답은 모두 그대로이고 아래가 달라졌다.
+
+| 조항 | 현행 | 고치는 곳 |
+|---|---|---|
+| 121.2 | L2 검은색, N 파란색 (2023년 10월 전에는 흑색, 청색) | kec-voltage, q03 보기 |
+| 142.2 | 접지극은 동결 깊이를 고려한다. 0.75 m 는 고압 이상 설비와 변압기 중성점 접지(142.5)의 접지극에 걸린다 | kec-earthing-conductor, q08 |
+| 142.3.1 | 접지도체 최소 단면적은 구리 저압 6·고압 이상 16 mm², 철 50 mm², 알루미늄 금지. "큰 고장전류가 흐르지 않는 경우"라는 조건은 2025-12-30 개정에서 없어졌다. 제4의 "고압·특고압 전기설비용 6 mm² 이상 연동선" 문구는 남아 있다 | kec-earthing-conductor 의 표 두 개와 함정, q06, q07 |
+| 132 | 전로의 × 1.5, × 0.92 줄에는 최저 500 V 가 없다. 500 V 는 회전기(133)·변압기(135)·기구(136) 시험의 조건이다 | kec-insulation, q11 |
+| 기술기준 제52조 | "FELV를 포함한 500 V 이하" (2025-06-04) | kec-insulation, q10 |
+| 203.4 | IT 계통의 중성선은 둘 수도, 두지 않을 수도 있다 | kec-earthing-system 의 표 |
+| 331.11, 334.6 | 지선 → 지지선, 이격거리 → 간격 | kec-support, kec-underground, q16 |
+
+옛 용어는 기출에 그대로 나오므로 카드마다 한 번씩 풀이로만 남긴다. 바꿀 문장과 테스트는 스크립트 하나에 모두 들어 있다(복사본에서 돌려 콘텐츠 테스트 통과를 확인했다). 저장소 루트에서 한 번 실행한다. 바꿀 문장이 정확히 한 번씩 있지 않으면 아무것도 쓰지 않고 멈추니, 그때는 고치지 말고 보고한다.
+
+```bash
+python .superpowers/sdd/00-overview/task-23-kec-text.py
+npx vitest run src/content src/features/__tests__/subjects.test.tsx
+git diff
+git add src && git commit -m "fix: 기술기준 내용을 2026년 1월 시행 KEC 원문에 맞춤"
+```
+`git diff`는 처음부터 끝까지 읽는다. 표의 조항과 다른 수치나 어색한 문장이 있으면 보고한다.
 
 - [ ] **Step 1: 규정 수치 헬퍼 (테스트 먼저)**
 
@@ -1384,7 +1408,11 @@ describe('절연내력 시험전압 (KEC 132)', () => {
   it('배수를 곱한 값이 최저 시험전압보다 작으면 최저값', () => {
     expect(withstandTest(7.5, 'none')).toEqual({ row: 'upTo60', value: 10.5, byMin: true });
     expect(withstandTest(66, 'grounded')).toEqual({ row: 'over60Grounded', value: 75, byMin: true });
-    expect(withstandTest(0.3, 'none')).toEqual({ row: 'upTo7', value: 0.5, byMin: true });
+  });
+  it('7 kV 이하 전로에는 최저 시험전압이 없다 (500 V 는 회전기·변압기·기구를 시험할 때의 조건)', () => {
+    const t = withstandTest(0.3, 'none');
+    expect(t.value).toBeCloseTo(0.45, 9);
+    expect(t.byMin).toBe(false);
   });
   it('표는 배수가 큰 것부터 적혀 있다', () => {
     const k = Object.values(WITHSTAND).map((r) => r.k);
@@ -1426,11 +1454,11 @@ export const nextStandardSize = (s: number): number => STANDARD_SIZES.find((v) =
 
 /** KEC 132 전로의 절연내력. k: 최대사용전압에 곱하는 배수, min: 최저 시험전압 [kV](없으면 0). 배수가 큰 것부터 */
 export const WITHSTAND = {
-  upTo7: { name: '7 kV 이하', k: 1.5, min: 0.5 },
+  upTo7: { name: '7 kV 이하', k: 1.5, min: 0 },
   upTo60: { name: '7 kV 초과 60 kV 이하', k: 1.25, min: 10.5 },
   over60: { name: '60 kV 초과 비접지식', k: 1.25, min: 0 },
   over60Grounded: { name: '60 kV 초과 접지식', k: 1.1, min: 75 },
-  multi: { name: '25 kV 이하 다중접지식', k: 0.92, min: 0.5 },
+  multi: { name: '25 kV 이하 다중접지식', k: 0.92, min: 0 },
   over60Direct: { name: '60 kV 초과 직접접지식', k: 0.72, min: 0 },
   station170: { name: '170 kV 초과 발·변전소', k: 0.64, min: 0 },
 } as const;
@@ -1479,14 +1507,14 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 - 조작: 슬라이더 `전압` — 목록 [220, 380, 600, 750, 1000, 1200, 1500, 3300, 6600, 7000, 22900, 154000]의 번호(0~11), 표시는 "380 V"·"1.2 kV"·"22.9 kV". props의 값이 목록에 없으면 가장 가까운 것. 캡션: `1.2 kV → 교류는 고압(1 kV 초과) · 직류는 저압(1.5 kV 이하)`
 
 **`wireColors`** (360×240) — props 없음, focus `L1 | L2 | L3 | N | PE`
-- 전선 다섯 가닥을 가로로 나란히. 왼쪽에 "L1", "L2", "L3", "N", "PE", 가운데에 피복(높이 14, 둥근 끝)과 오른쪽 끝에 드러난 구리(`--copper`, 높이 6), 오른쪽에 "갈색", "흑색", "회색", "청색", "녹색-노란색". 색은 `--wire-*` 토큰, PE는 녹색 바탕에 노란 줄무늬. 피복마다 `--line` 테두리(어두운 화면에서 흑색이 보이게).
+- 전선 다섯 가닥을 가로로 나란히. 왼쪽에 "L1", "L2", "L3", "N", "PE", 가운데에 피복(높이 14, 둥근 끝)과 오른쪽 끝에 드러난 구리(`--copper`, 높이 6), 오른쪽에 "갈색", "검은색", "회색", "파란색", "녹색-노란색". 색은 `--wire-*` 토큰, PE는 녹색 바탕에 노란 줄무늬. 피복마다 `--line` 테두리(어두운 화면에서 검은색이 보이게).
 - 강조는 피복을 굵게(높이 20)하고 두 글자를 강조색·굵게. 전선 색 자체는 바꾸지 않는다.
-- 조작 없음. 캡션: `L1 갈색 · L2 흑색 · L3 회색 · 중성선 N 청색 · 보호도체 PE 녹색-노란색`
+- 조작 없음. 캡션: `L1 갈색 · L2 검은색(흑색) · L3 회색 · 중성선 N 파란색(청색) · 보호도체 PE 녹색-노란색`
 
-**`conductorSize`** (360×230) — props `lightning=false`, focus `cu6 | cu16 | fe50`
-- 접지도체 단면 세 개를 실제 비율로: 구리 6, 구리 16, 철 50 mm²(반지름 = √(A/π) × 11px → 15.2, 24.8, 43.9). 바닥선을 맞춰 나란히 놓고 아래에 "구리 6 mm²", "구리 16 mm²", "철 50 mm²", 그 아래 조건 "일반", "피뢰시스템 접속", "두 경우 모두".
-- 지금 조건에서 써야 하는 두 가지(일반이면 구리 6·철 50, 피뢰이면 구리 16·철 50)는 채우고, 나머지는 테두리만 점선으로 둔다. 구리 `--copper`, 철 `--muted`. 강조는 굵은 강조색 테두리와 글자.
-- 조작: `<Seg>` 일반/피뢰시스템 접속. 캡션: `큰 고장전류가 흐르지 않는 접지도체: 구리 6 mm² · 철제 50 mm² 이상` / `피뢰시스템이 접속되는 접지도체: 구리 16 mm² · 철제 50 mm² 이상`
+**`conductorSize`** (360×230) — props `cond='low'`(`'low' | 'high' | 'lightning'`, 모르는 값이면 `low`), focus `cu6 | cu16 | fe50`
+- 접지도체 단면 세 개를 실제 비율로: 구리 6, 구리 16, 철 50 mm²(반지름 = √(A/π) × 11px → 15.2, 24.8, 43.9). 바닥선을 맞춰 나란히 놓고 아래에 "구리 6 mm²", "구리 16 mm²", "철 50 mm²", 그 아래 조건 "저압", "고압 이상·피뢰 접속"(두 줄로 써도 된다), "모든 경우".
+- 지금 조건에서 써야 하는 두 가지(저압이면 구리 6·철 50, 고압 이상이거나 피뢰 접속이면 구리 16·철 50)는 채우고, 나머지는 테두리만 점선으로 둔다. 구리 `--copper`, 철 `--muted`. 강조는 굵은 강조색 테두리와 글자.
+- 조작: `<Seg>` 저압/고압 이상/피뢰시스템 접속. 캡션: `저압 접지도체: 구리 6 mm² · 철 50 mm² 이상` / `고압 이상 접지도체: 구리 16 mm² · 철 50 mm² 이상` / `피뢰시스템이 접속되는 접지도체: 저압이라도 구리 16 mm² · 철 50 mm² 이상`
 
 **`peSize`** (360×260) — props `s=50`, focus `low | mid | high | point`
 - box {x0: 48, x1: 336, y0: 30, y1: 196}, 가로 선도체 S 0~125 mm²(눈금 0, 16, 35, 50, 70, 95, 120), 세로 보호도체 0~70 mm²(눈금 0, 16, 35, 70). 세 구간을 따로 그린다: S ≤ 16 "S"(`low`), 16 < S ≤ 35 "16"(`mid`), S > 35 "S/2"(`high`). 35에서 16 → 17.5로 뛴다.
@@ -1495,9 +1523,9 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 
 **`insulationTest`** (360×260) — props `cls='le500'`(`'selv' | 'le500' | 'gt500'`), focus `test | limit | row`
 - 위(20~95): 절연저항계 상자("절연저항계", "DC 500 V")에서 나온 선이 전로(가로 도선, "전로")로 가고, 전로와 대지 사이에 절연저항 기호와 "R ≥ 1.0 MΩ", 절연저항계의 다른 단자는 대지로. 전로와 대지 사이에 직류를 걸어 잰다는 것이 보여야 한다.
-- 아래: 표처럼 세 줄 "SELV·PELV", "FELV·500 V 이하", "500 V 초과". 줄마다 시험전압 막대(DC 250·500·1,000 V, 1,000 V = 80px)와 절연저항 막대(0.5·1.0·1.0 MΩ, 1.0 = 44px), 막대 끝에 값. 열 제목 "시험전압", "절연저항(이상)".
+- 아래: 표처럼 세 줄 "SELV·PELV", "FELV를 포함한 500 V 이하"(좁으면 두 줄로), "500 V 초과". 줄마다 시험전압 막대(DC 250·500·1,000 V, 1,000 V = 80px)와 절연저항 막대(0.5·1.0·1.0 MΩ, 1.0 = 44px), 막대 끝에 값. 열 제목 "시험전압", "절연저항(이상)".
 - 지금 구분의 줄에 옅은 띠. `test`: 시험전압 막대들과 절연저항계의 전압 글자, `limit`: 절연저항 막대들과 R 글자, `row`: 지금 줄의 띠(진하게)와 이름.
-- 조작: `<Seg>` SELV·PELV/500 V 이하/500 V 초과. 캡션: `FELV, 500 V 이하 → DC 500 V 로 재서 1.0 MΩ 이상`(구분마다 값이 바뀐다)
+- 조작: `<Seg>` SELV·PELV/500 V 이하/500 V 초과. 캡션: `FELV를 포함한 500 V 이하 → DC 500 V 로 재서 1.0 MΩ 이상`(구분마다 값이 바뀐다)
 
 **`testVoltage`** (360×270) — props `kv=6.9, grounding='none'`, focus `bar | result | others`
 - `WITHSTAND`의 일곱 줄을 위에서 아래로(줄 높이 24): 왼쪽 이름(글자 11), 막대(x = 170부터, 1.0 = 100px), 막대 끝에 "1.5" "1.25" … "0.64". 1.0 자리에 세로 점선과 맨 위 "× 1 (최대사용전압)".
@@ -1505,18 +1533,21 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 - 조작: `<Seg>` 여섯 보기: "6.9 kV"(none), "22.9 kV 다중접지"(multi), "22.9 kV 그 밖"(none), "66 kV 비접지"(none), "154 kV 직접접지"(direct), "345 kV 발·변전소"(directStation). props가 보기에 없으면 눌린 버튼이 없다. 캡션: `최대사용전압 6.9 kV(7 kV 이하) × 1.5 = 10.35 kV 를 10분간`
 
 **`guyWire`** (360×290) — props 없음, focus `guy | strand | base | wire | road`
-- 지표선 y = 230. 왼쪽 전주(x = 80, 꼭대기 y = 50, 땅속까지)와 기초 블록(`base`), 꼭대기에서 왼쪽 밖으로 나가는 고압 가공전선(`wire`). 꼭대기 조금 아래에서 오른쪽으로 수평 지선이 도로(x 120~215)를 건너 지선주(x = 250, 꼭대기 y = 74)로 가고, 거기서 비스듬히 땅속 근가(앵커, x ≈ 325)로 내려간다(`guy`, 두 구간 모두). 장력 방향이 맞아야 한다: 전선이 왼쪽으로 당기고 지선이 오른쪽에서 버틴다.
-- 도로 위 세로 치수 "5 m 이상", 아래 작은 글자 "교통에 지장이 없으면 4.5 m"(`road`). 지선 옆 "안전율 2.5 이상", "인장하중 4.31 kN 이상"(`guy`). 오른쪽에 지선 단면 확대(원 안에 소선 세 가닥)와 "3가닥 이상", "지름 2.6 mm 이상"(`strand`). 기초 옆 "기초 안전율 2 이상"(`base`). 전선 위 "경동선 안전율 2.2 이상"(`wire`).
-- 조작 없음. 캡션: `지선 2.5 · 지지물 기초 2 · 고압 경동선 2.2 — 4.31 kN 이 따라붙는 쪽이 지선`
+- 지표선 y = 230. 왼쪽 전주(x = 80, 꼭대기 y = 50, 땅속까지)와 기초 블록(`base`), 꼭대기에서 왼쪽 밖으로 나가는 고압 가공전선(`wire`). 꼭대기 조금 아래에서 오른쪽으로 수평 지지선이 도로(x 120~215)를 건너 받침 기둥(x = 250, 꼭대기 y = 74)으로 가고, 거기서 비스듬히 땅속 앵커(전주 버팀대, x ≈ 325)로 내려간다(`guy`, 두 구간 모두). 장력 방향이 맞아야 한다: 전선이 왼쪽으로 당기고 지지선이 오른쪽에서 버틴다.
+- 도로 위 세로 치수 "5 m 이상", 아래 작은 글자 "교통에 지장이 없으면 4.5 m"(`road`). 지지선 옆 "지지선", "안전율 2.5 이상", "인장하중 4.31 kN 이상"(`guy`). 오른쪽에 지지선 단면 확대(원 안에 소선 세 가닥)와 "3가닥 이상", "지름 2.6 mm 이상"(`strand`). 기초 옆 "기초 안전율 2 이상"(`base`). 전선 위 "경동선 안전율 2.2 이상"(`wire`).
+- 조작 없음. 캡션: `지지선(옛 용어 지선) 2.5 · 지지물 기초 2 · 고압 경동선 2.2 — 4.31 kN 이 따라붙는 쪽이 지지선`
 
 **`poleDepth`** (360×290) — props `len=12, load='light'`, focus `len | depth`
 - 왼쪽: 지표선 y = 205, 전주를 비율대로(1 m = 9px). 땅 위 L − d, 땅속 d. 왼쪽 치수선 "전장 12 m"(`len`), 오른쪽 아래 치수선 "매설 2.0 m"(`depth`). 땅속은 옅게 칠한다.
 - 오른쪽: box {x0: 215, x1: 345, y0: 50, y1: 180}, 가로 전장 8~20 m(눈금 8, 12, 15, 20), 세로 깊이 0~3.5 m(눈금 0, 1, 2, 3). 지금 하중의 `poleDepth` 계단 그래프(15 m와 16 m에서 끊어 그린다)와 지금 전장의 점(`depth`).
 - 조작: 슬라이더 `전장 L` 8~20 m (1), `<Seg>` 6.8 kN 이하/6.8 초과 9.8 kN 이하. 뒤의 것을 고르면 슬라이더 최소가 14로 바뀌고 지금 값도 14 이상으로 맞춘다. 캡션: `전장 12 m → 12/6 = 2.0 m 이상 (설계하중 6.8 kN 이하, 연약 지반 제외)`, 16: `15 m 초과 16 m 이하 → 2.5 m 이상`, 18: `16 m 초과 20 m 이하 철근콘크리트주 → 2.8 m 이상`, 하중이 크면 `14/6 + 0.3 = 2.63 m 이상`·`2.5 + 0.3 = 2.8 m 이상`
 
-- [ ] **Step 4: 접지 도해의 "지표" 글자**
+- [ ] **Step 4: 접지 도해의 매설 깊이**
 
-`grounding`에 `showDepth`를 켜고 TN 계통을 보면 전원측 접지의 "지표" 글자가 왼쪽 밖으로 나간다. 전원측·설비측 모두 지표선의 오른쪽 끝에 쓴다. 고친 뒤 `CHECKED_TYPES`에 `grounding`을 넣어 다섯 계통이 모두 통과하는지 본다.
+`grounding`의 깊이 치수(`showDepth`)는 지금 TT·IT에서 설비측 접지극에 그려진다. 0.75 m 는 고압 이상 설비와 변압기 중성점 접지의 접지극에 걸린 값이므로(142.2), 다섯 계통 모두 전원측(변압기 중성점) 접지극에 그린다. 설비측에는 그리지 않는다.
+- `Earth`에서 `side`를 없애고, 치수선은 x + 24, "지하 0.75 m 이상"은 치수선 오른쪽(+8, 왼쪽 맞춤), "지표"는 지표선 오른쪽 끝(x + 36, 왼쪽 맞춤)에 쓴다. 지금은 TN 계통에서 "지표"가 왼쪽 밖으로 나간다.
+- `showDepth`이면 캡션 끝에 한 줄을 더한다: `접지극 깊이 0.75 m 이상: 고압 이상 설비, 변압기 중성점 접지`
+- 고친 뒤 `CHECKED_TYPES`에 `grounding`을 넣어 다섯 계통이 모두 통과하는지 본다.
 
 - [ ] **Step 5: 콘텐츠 연결**
 
@@ -1527,8 +1558,8 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 | kec-q01 | `{ type: 'voltageClass', props: { volts: 1000 } }` | `{ focus: ['low'] }`, `{ focus: ['old', 'limit7'] }` |
 | kec-q02 | `{ type: 'voltageClass', props: { volts: 7000 } }` | `{ focus: ['high', 'special'] }`, `{ volts: 22900, focus: ['special'] }` |
 | kec-q03 | `{ type: 'wireColors' }` | `{ focus: ['L2'] }`, `{ focus: ['L1', 'L3', 'N'] }` |
-| kec-q06 | `{ type: 'conductorSize', props: { lightning: false } }` | `{ focus: ['cu6'] }`, `{ focus: ['cu16', 'fe50'] }` |
-| kec-q07 | `{ type: 'conductorSize', props: { lightning: true } }` | `{ focus: ['cu16', 'fe50'] }`, `{ lightning: false, focus: ['cu6'] }` |
+| kec-q06 | `{ type: 'conductorSize', props: { cond: 'low' } }` | `{ focus: ['cu6'] }`, `{ cond: 'high', focus: ['cu16', 'fe50'] }` |
+| kec-q07 | `{ type: 'conductorSize', props: { cond: 'lightning' } }` | `{ focus: ['cu16', 'fe50'] }`, `{ cond: 'low', focus: ['cu6'] }` |
 | kec-q09 | `{ type: 'peSize', props: { s: 50 } }` | `{ focus: ['low', 'mid', 'high'] }`, `{ focus: ['high', 'point'] }`, `{ focus: ['mid'] }` |
 | kec-q10 | `{ type: 'insulationTest', props: { cls: 'le500' } }` | `{ focus: ['test', 'limit'] }`, `{ focus: ['row'] }`, `{ cls: 'selv', focus: ['row', 'limit'] }` |
 | kec-q11 | `{ type: 'testVoltage', props: { kv: 6.9, grounding: 'none' } }` | `{ focus: ['bar'] }`, `{ focus: ['result'] }`, `{ focus: ['others'] }` |
@@ -1542,7 +1573,7 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 `SMOKE_CASES`에 추가:
 ```ts
   ...[220, 1200, 154000].map((volts) => ({ type: 'voltageClass' as const, props: { volts } })),
-  { type: 'wireColors' }, { type: 'conductorSize' }, { type: 'conductorSize', props: { lightning: true } },
+  { type: 'wireColors' }, ...['low', 'high', 'lightning', 'unknown'].map((cond) => ({ type: 'conductorSize' as const, props: { cond } })),
   ...[10, 25, 95].map((s) => ({ type: 'peSize' as const, props: { s } })),
   ...['selv', 'le500', 'gt500', 'unknown'].map((cls) => ({ type: 'insulationTest' as const, props: { cls } })),
   { type: 'testVoltage' }, { type: 'testVoltage', props: { kv: 66, grounding: 'grounded' } }, { type: 'testVoltage', props: { kv: 345, grounding: 'directStation' } },
@@ -1553,7 +1584,7 @@ export function poleDepth(len: number, load: PoleLoad): number | null {
 - [ ] **Step 6: 확인과 커밋**
 
 Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
-새 도해와 접지 도해를 그림으로 뽑아 눈으로 본다(문항 11개의 기본·각 단계, 개념 카드 3개, 버튼별 모습과 슬라이더 양 끝, 다크 1장 — 전선 색은 다크에서도 구별되어야 한다).
+새 도해와 접지 도해를 그림으로 뽑아 눈으로 본다(문항 11개의 기본·각 단계, kec-q08, 개념 카드 3개, 버튼별 모습과 슬라이더 양 끝, 다크 1장 — 전선 색은 다크에서도 구별되어야 한다).
 ```bash
 git add src
 git commit -m "feat: 전기설비기술기준 도해 8종"
@@ -1568,6 +1599,7 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 - Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`
 - Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/visuals/Phasor.tsx`, `src/visuals/StepResponse.tsx`, `src/theme.css`
 - Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `textBoxes.test.tsx`, `smoke.test.tsx`, `phasor.test.tsx`
+- Rename(Test): `src/features/__tests__/quiz.visualNull.test.tsx` → `quiz.visualFallback.test.tsx`
 
 **Interfaces:**
 - Consumes: Task 19~23의 모든 도해
@@ -1590,6 +1622,7 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 /** 해설에 보일 그림: 문항의 그림, 없으면 첫 관련 개념의 그림 */
 export const questionVisual = (q: Question): VisualSpec | undefined => q.visual ?? getConcept(q.conceptIds[0])?.visual;
 ```
+`visual: null`인 문항이 없어지므로 `quiz.visualNull.test.tsx`는 `quiz.visualFallback.test.tsx`로 이름을 바꾸고, 남는 규칙을 확인하게 고친다(제목 "그림이 따로 없는 문항은 첫 관련 개념의 그림으로 해설한다"): `allQuestions.find((x) => !x.visual && getConcept(x.conceptIds[0])?.visual)`인 문항(em-q02 등)을 열어 답을 확인하면 `.solution svg`가 있고, 그 `aria-label`이 `<Visual spec={개념의 visual} />`을 따로 그렸을 때와 같다.
 
 - [ ] **Step 2: 개념 카드 그림 (테스트 먼저)**
 
@@ -1683,7 +1716,7 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
 | kec-voltage | 전압의 구분 | 전선의 색: `wireColors` |
 | kec-earthing-conductor | 접지극 깊이 | 접지도체 굵기: `conductorSize` / 보호도체 굵기: `peSize` |
 | kec-insulation | 절연저항 | 절연내력: `testVoltage` |
-| kec-support | 지선 | 전주 매설 깊이: `poleDepth` |
+| kec-support | 지지선 | 전주 매설 깊이: `poleDepth` |
 
 첫 그림의 이름이 실제 그림과 다르면(표를 쓴 뒤 그림이 바뀐 경우) 그림에 맞게 고치고 보고한다.
 

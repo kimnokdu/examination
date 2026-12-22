@@ -471,6 +471,8 @@ describe('회로이론·제어공학 검산', () => {
 
 **Files:** Modify `src/content/kec.ts` · Create `src/content/__tests__/verify-kec.test.ts`
 
+> 2026-12-22: 아래 표는 처음 계획이다. 현행 조문(KEC 공고 제2025-227호, 2026-01-05 시행)과 다시 대조한 결과가 `07-figures.md` Task 23 Step 0 에 있고, 서로 다르면 그쪽이 맞다.
+
 **개념 7개** (모두 `ref` 필수)
 
 | id | 단원 | 제목 | ★ | ref | 핵심 내용 (표·공식) | 도해 |

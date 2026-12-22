@@ -11,15 +11,204 @@
 
 2026-12-22 개정: 도구 버전(액션 v5~v8, Capacitor 9, JDK 21), `embed` 빌드 사용, 뒤로 가기 처리, 에뮬레이터 확인 단계를 반영했다.
 
-### Task 17: PNG 아이콘·매니페스트·Pages 배포 워크플로·README
+### Task 17: 기록 보호·PNG 아이콘·매니페스트·Pages 배포 워크플로·README
 
 **Files:**
 - Create: `scripts/make-icons.mjs`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/maskable-512.png`, `.github/workflows/pages.yml`, `README.md`, `.gitattributes`
-- Modify: `vite.config.ts`(매니페스트 아이콘), `package.json`(스크립트 `icons`, devDependency `sharp`), `package-lock.json`
+- Create(Step 0): `src/store/otherWindows.ts`, `src/store/__tests__/otherWindows.test.ts`
+- Modify: `src/main.tsx`, `src/pwa.ts`, `src/pwa.test.ts`, `src/features/mock/MockExamPage.tsx`, `src/features/__tests__/mock.test.tsx`(Step 0), `vite.config.ts`(매니페스트 아이콘), `package.json`(스크립트 `icons`, devDependency `sharp`), `package-lock.json`
 
 **Interfaces:**
 - Consumes: Task 16의 `npm run build`(→ `dist/`), `public/icon.svg`(배경 `#1d2bd8`)
 - Produces: `npm run icons`, `public/icons/*.png`, `.github/workflows/pages.yml`. Task 18이 `scripts/make-icons.mjs`를 확장한다.
+
+- [ ] **Step 0: 같은 휴대폰에서 창을 두 개 열어도 기록이 사라지지 않게**
+
+설치한 앱과 Chrome 탭은 저장소 하나를 함께 쓴다. 지금은 나중에 저장한 창이 먼저 저장한 창의 기록을 덮어쓴다(두 스토어로 재현해 확인함). 테스트를 먼저 쓰고, 고치기 전에는 실패하는지 본다. 아래 코드는 복사본에서 돌려 확인했다.
+
+`src/store/__tests__/otherWindows.test.ts`
+```ts
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { STORAGE_KEY } from '../localBackend';
+import { followOtherWindows } from '../otherWindows';
+import { createProgressStore } from '../progressStore';
+
+let clock = 1_700_000_000_000;
+const openWindow = () => createProgressStore({ storage: localStorage, now: () => (clock += 1000) });
+const savedIds = () => Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY)!).records).sort();
+/** 한 창이 저장하면 브라우저가 다른 창에 보내는 알림 */
+const notify = (key: string) => window.dispatchEvent(new StorageEvent('storage', { key }));
+const show = (state: DocumentVisibilityState) => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+  document.dispatchEvent(new Event('visibilitychange'));
+};
+
+describe('같은 기기의 다른 창', () => {
+  let stop = () => {};
+  afterEach(() => { stop(); vi.restoreAllMocks(); });
+
+  it('다른 창이 저장한 기록을 합치고, 그 뒤에 저장해도 지우지 않는다', () => {
+    const app = openWindow();
+    const tab = openWindow();
+    stop = followOtherWindows(app, localStorage);
+    tab.getState().answer('q1', true);
+    notify(STORAGE_KEY);
+    app.getState().answer('q2', false);
+    expect(savedIds()).toEqual(['q1', 'q2']);
+  });
+
+  it('숨어 있던 창은 다시 보일 때 합친다', () => {
+    const app = openWindow();
+    const tab = openWindow();
+    stop = followOtherWindows(app, localStorage);
+    show('hidden');
+    tab.getState().answer('q1', true);
+    expect(app.getState().progress.records.q1).toBeUndefined();
+    show('visible');
+    expect(app.getState().progress.records.q1.correct).toBe(1);
+  });
+
+  it('바뀐 것이 없거나 다른 키의 알림이면 상태를 그대로 둔다', () => {
+    const app = openWindow();
+    stop = followOtherWindows(app, localStorage);
+    app.getState().answer('q1', true);
+    const before = app.getState().progress;
+    notify(STORAGE_KEY);
+    openWindow().getState().answer('q2', true);
+    notify('jg-mock-run-v1');
+    expect(app.getState().progress).toBe(before);
+  });
+
+  it('저장된 기록이 깨졌거나 저장소가 없으면 이 창의 기록을 지킨다', () => {
+    const app = openWindow();
+    stop = followOtherWindows(app, localStorage);
+    app.getState().answer('q1', true);
+    const before = app.getState().progress;
+    localStorage.setItem(STORAGE_KEY, '{');
+    notify(STORAGE_KEY);
+    expect(app.getState().progress).toBe(before);
+    expect(() => followOtherWindows(app, null)()).not.toThrow();
+  });
+});
+```
+
+`src/store/otherWindows.ts`
+```ts
+import { mergeProgress, sameProgress } from '../lib/merge';
+import { loadLocal, STORAGE_KEY } from './localBackend';
+import type { ProgressStoreApi } from './progressStore';
+
+/**
+ * 같은 기기에서 창을 여러 개 열면(설치한 앱과 Chrome 탭) 저장소 하나를 함께 쓴다.
+ * 다른 창이 저장했을 때와 이 창이 다시 보일 때 저장된 기록을 합쳐서, 나중에 저장한 창이 앞선 기록을 덮어쓰지 않게 한다.
+ */
+export function followOtherWindows(store: ProgressStoreApi, storage: Storage | null): () => void {
+  if (!storage) return () => {};
+  const pull = () => {
+    const { progress: saved, status } = loadLocal(storage);
+    if (status !== 'ok') return;
+    const mine = store.getState().progress;
+    const merged = mergeProgress(mine, saved);
+    if (!sameProgress(merged, mine)) store.getState().replaceProgress(merged);
+  };
+  const onStorage = (e: StorageEvent) => { if (e.key === STORAGE_KEY) pull(); };
+  const onVisible = () => { if (document.visibilityState === 'visible') pull(); };
+  window.addEventListener('storage', onStorage);
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+}
+```
+
+`src/main.tsx`: `startClaudeSync(...)` 바로 다음 줄에 `followOtherWindows(progressStore, getStorage());`(`getStorage`는 `./store/localBackend`), 서비스 워커를 등록하는 `if` 안 첫 줄에 `keepRecords(window);`.
+
+`src/pwa.ts`에 추가:
+```ts
+/** 홈 화면에 설치한 앱이면, 저장 공간이 모자랄 때도 학습 기록을 지우지 말아 달라고 브라우저에 부탁한다. */
+export function keepRecords(win: Window): void {
+  if (!win.matchMedia?.('(display-mode: standalone)').matches) return;
+  win.navigator.storage?.persist?.().catch(() => {});
+}
+```
+`src/pwa.test.ts`에 추가(import에 `keepRecords` 추가):
+```ts
+describe('keepRecords', () => {
+  const open = (installed: boolean, storage?: object) =>
+    ({ matchMedia: () => ({ matches: installed }), navigator: { storage } }) as unknown as Window;
+  it('홈 화면에 설치한 앱에서만 기록 보존을 부탁한다', () => {
+    const persist = vi.fn(() => Promise.resolve(true));
+    keepRecords(open(false, { persist }));
+    expect(persist).not.toHaveBeenCalled();
+    keepRecords(open(true, { persist }));
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+  it('지원하지 않거나 거절해도 앱은 그대로 돈다', async () => {
+    expect(() => keepRecords(open(true))).not.toThrow();
+    keepRecords(open(true, { persist: () => Promise.reject(new TypeError('거절')) }));
+    await Promise.resolve();
+  });
+});
+```
+
+`src/features/mock/MockExamPage.tsx`: 두 창에서 같은 모의고사를 두 번 제출하지 않게 한다.
+- 파일 위쪽에 `const known = (id: string) => getQuestion(id) !== undefined;`를 두고 저장된 시험을 읽는 두 곳에서 쓴다. `saved`는 바꿀 수 있는 상태로(`const [saved, setSaved] = useState(() => loadMockRun(storage, known));`), 그 아래에 `const [gone, setGone] = useState(false);`.
+- `resume`은 인자를 받지 않고, 누를 때 다시 읽는다:
+```tsx
+  /** 그사이 다른 창에서 더 풀었거나 제출했을 수 있으니 누를 때 다시 읽는다. */
+  const resume = () => {
+    const run = loadMockRun(storage, known);
+    setSaved(run);
+    if (!run) { setGone(true); return; }
+    // … 나머지는 그대로
+```
+- 시작 화면의 "풀던 모의고사가 있어요" 카드 앞에 `{gone && <p role="status">다른 창에서 이미 끝난 시험이에요</p>}`.
+- `submit`에서 기록하는 부분:
+```tsx
+      // 다른 창에서 이미 제출한 시험이면 결과만 보여 주고 다시 기록하지 않는다.
+      if (!store.progress.mockHistory.some((m) => m.id === r.id)) {
+        store.addMockResult(r);
+        for (const q of exam) {
+          const a = current[q.id];
+          if (a !== undefined) store.answer(q.id, a === q.answer);
+        }
+      }
+```
+`src/features/__tests__/mock.test.tsx`의 "모의고사 이어 풀기"에 추가:
+```tsx
+  it('다른 창에서 이미 제출한 시험은 이어 풀 수 없다', async () => {
+    const first = renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    first.unmount();
+    renderApp('/mock?n=1&seed=7');
+    localStorage.removeItem(MOCK_RUN_KEY); // 다른 창이 제출하면서 지웠다
+    await press('이어서 풀기');
+    expect(screen.getByText('다른 창에서 이미 끝난 시험이에요')).toHaveAttribute('role', 'status');
+    expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
+    expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
+  });
+
+  it('두 창에서 같은 시험을 제출해도 기록은 한 번만 남는다', async () => {
+    const startedAt = Date.now() - 1000;
+    localStorage.setItem(MOCK_RUN_KEY, JSON.stringify({ v: 1, ids: exam.map((q) => q.id), startedAt, index: 0, answers: { [exam[0].id]: exam[0].answer } }));
+    renderApp('/mock?n=1&seed=7');
+    await press('이어서 풀기');
+    // 그사이 다른 창이 제출한 결과가 이 창에 합쳐졌다
+    act(() => progressStore.getState().addMockResult({ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average: 20, passed: false, durationSec: 1 }));
+    await press('제출');
+    await press('제출하기');
+    expect(screen.getByRole('heading', { name: '미니 모의고사 결과' })).toBeInTheDocument();
+    const p = progressStore.getState().progress;
+    expect(p.mockHistory.map((m) => m.average)).toEqual([20]);
+    expect(p.records[exam[0].id]).toBeUndefined();
+  });
+```
+`npm test`, `npx tsc --noEmit` 통과 후 따로 커밋한다:
+```
+git add src
+git commit -m "fix: 같은 기기의 다른 창이 저장한 기록을 덮어쓰지 않게"
+```
 
 - [ ] **Step 1: 아이콘 만들기**
 
