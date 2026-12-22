@@ -8,7 +8,8 @@ export type VisualType =
   | 'refraction' | 'currentLoop' | 'coupledCoils' | 'skinDepth' | 'waveMedium' | 'displacementCurrent' | 'planeWave'
   | 'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'
   | 'conductorSpacing' | 'lineDrop' | 'powerAngle' | 'lossBars' | 'demandCurve' | 'arrester' | 'differentialRelay'
-  | 'lightningGuard' | 'hydro' | 'rankine';
+  | 'lightningGuard' | 'hydro' | 'rankine'
+  | 'windingPaths' | 'torqueSpeed' | 'speedLoad' | 'syncPoles' | 'shortCircuitRatio' | 'openDelta' | 'inductionPower' | 'converterMap';
 
 export interface VisualSpec { type: VisualType; props?: Record<string, unknown> }
 

@@ -6,11 +6,10 @@ import { averageDc, plottedAverage, rectifiedSample, type RectifierKind } from '
 
 describe('정류 평균선 = 그려진 파형의 실제 평균', () => {
   const kinds: RectifierKind[] = ['half', 'full', 'threeHalf', 'threeFull'];
-  it.each(kinds.flatMap((k) => [0, 30, 60].map((a) => [k, a] as const)))('%s α=%i°', (kind, alpha) => {
-    const single = kind === 'half' || kind === 'full';
+  it.each(kinds.flatMap((k) => [0, 20, 45, 60, 90, 110].map((a) => [k, a] as const)))('%s α=%i°', (kind, alpha) => {
     const n = 24000;
     let sum = 0;
-    for (let i = 0; i < n; i++) sum += rectifiedSample(kind, ((i + 0.5) / n) * 4 * Math.PI, single ? alpha : 0);
+    for (let i = 0; i < n; i++) sum += rectifiedSample(kind, ((i + 0.5) / n) * 4 * Math.PI, alpha);
     const mean = sum / n;
     expect(Math.abs(plottedAverage(kind, alpha) - mean) / mean).toBeLessThan(0.01);
   });

@@ -33,6 +33,14 @@ import DifferentialRelay from './pw/DifferentialRelay';
 import LightningGuard from './pw/LightningGuard';
 import Hydro from './pw/Hydro';
 import Rankine from './pw/Rankine';
+import WindingPaths from './mc/WindingPaths';
+import TorqueSpeed from './mc/TorqueSpeed';
+import SpeedLoad from './mc/SpeedLoad';
+import SyncPoles from './mc/SyncPoles';
+import ShortCircuitRatio from './mc/ShortCircuitRatio';
+import OpenDelta from './mc/OpenDelta';
+import InductionPower from './mc/InductionPower';
+import ConverterMap from './mc/ConverterMap';
 
 export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   phasor: Phasor, circuit: Circuit, waveform: Waveform, stepResponse: StepResponse, bode: Bode,
@@ -43,4 +51,5 @@ export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   maxPower: MaxPower, twoWattmeter: TwoWattmeter, sequenceNetwork: SequenceNetwork, feedback: Feedback, polePlane: PolePlane,
   conductorSpacing: ConductorSpacing, lineDrop: LineDrop, powerAngle: PowerAngle, lossBars: LossBars, demandCurve: DemandCurve,
   arrester: Arrester, differentialRelay: DifferentialRelay, lightningGuard: LightningGuard, hydro: Hydro, rankine: Rankine,
+  windingPaths: WindingPaths, torqueSpeed: TorqueSpeed, speedLoad: SpeedLoad, syncPoles: SyncPoles, shortCircuitRatio: ShortCircuitRatio, openDelta: OpenDelta, inductionPower: InductionPower, converterMap: ConverterMap,
 };

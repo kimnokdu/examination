@@ -82,9 +82,10 @@ describe('전기기기 검산', () => {
     expect(getQuestion('mc-q12')!.visual).toMatchObject({ props: { slip: 0.05 } });
     expect(getQuestion('mc-q14')!.visual).toMatchObject({ props: { r2: 0.2 } });
     expect(getQuestion('mc-q15')!.visual).toMatchObject({ props: { rectifier: 'full', alphaDeg: 0 } });
-    // 발전기·V결선 문항에 전동기/폐 Δ 도해를 쓰지 않는다
-    expect(getQuestion('mc-q01')!.visual).toBeNull();
-    expect(getQuestion('mc-q10')!.visual).toBeNull();
+    expect(getQuestion('mc-q01')!.visual).toMatchObject({ props: { p: 4, Z: 500, phi: 0.01, N: 1200 } });
+    expect(getQuestion('mc-q10')!.visual).toMatchObject({ props: { p1: 100 } });
+    expect(getQuestion('mc-q13')!.visual).toMatchObject({ props: { p2: 10, s: 0.04 } });
+    expect(getQuestion('mc-q16')!.visual).toMatchObject({ props: { rectifier: 'threeFull', alphaDeg: 60, E: 200 } });
   });
   it('정답 위치가 한쪽으로 몰리지 않는다', () => {
     const cnt = [0, 0, 0, 0];

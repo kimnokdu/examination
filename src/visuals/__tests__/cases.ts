@@ -40,12 +40,22 @@ export const SMOKE_CASES: VisualSpec[] = [
   { type: 'differentialRelay' }, { type: 'differentialRelay', props: { fault: 'external' } },
   ...['groundWire', 'counterpoise', 'arrester', 'unknown'].map((part) => ({ type: 'lightningGuard' as const, props: { part } })),
   { type: 'hydro' }, ...['basic', 'regen', 'reheat', 'unknown'].map((cycle) => ({ type: 'rankine' as const, props: { cycle } })),
+  { type: 'windingPaths' }, { type: 'windingPaths', props: { winding: 'wave' } }, { type: 'torqueSpeed' },
+  ...[0.1, 1, 1.5].map((load) => ({ type: 'speedLoad' as const, props: { load } })),
+  ...[2, 8].map((p) => ({ type: 'syncPoles' as const, props: { p, f: 50 } })),
+  ...[0.5, 2].map((ks) => ({ type: 'shortCircuitRatio' as const, props: { ks } })),
+  { type: 'openDelta' }, { type: 'openDelta', props: { mode: 'delta', p1: 200 } },
+  { type: 'inductionPower' }, { type: 'inductionPower', props: { s: 0 } },
+  ...['converter', 'inverter', 'chopper', 'cyclo', 'none'].map((pick) => ({ type: 'converterMap' as const, props: { pick } })),
+  { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeFull', alphaDeg: 60, E: 200 } },
+  { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeHalf', alphaDeg: 90, E: 100 } },
 ];
 
-/** 글자 배치까지 검사하는 도해. 나머지(torqueSlip·grounding)는 뒤 Task 에서 고치며 추가한다. */
+/** 글자 배치까지 검사하는 도해. 나머지(grounding)는 뒤 Task 에서 고치며 추가한다. */
 export const CHECKED_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'circuit', 'waveform', 'stepResponse', 'bode', 'electricField', 'magneticField', 'transmissionLine', 'clearance',
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
   'phasor', 'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
   'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'lightningGuard', 'hydro', 'rankine',
+  'torqueSlip', 'windingPaths', 'torqueSpeed', 'speedLoad', 'syncPoles', 'shortCircuitRatio', 'openDelta', 'inductionPower', 'converterMap',
 ]);
