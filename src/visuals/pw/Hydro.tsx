@@ -26,11 +26,10 @@ export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus
   // 수압관: 취수구 → 수차
   const [ax, ay, bx, by] = [80, surf + 3, 187, CY];
   const len = Math.hypot(bx - ax, by - ay);
-  const [nx, ny] = [(by - ay) / len, -(bx - ax) / len]; // 관에 수직, 위쪽
+  const [nx, ny] = [-(by - ay) / len, (bx - ax) / len]; // 관에 수직, 아래쪽 (위쪽은 Q 글자 자리)
   const at = (t: number, off: number): [number, number] => [ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off];
   const [q1x, q1y] = at(0.2, 13);
   const [q2x, q2y] = at(0.62, 13);
-  const [qx, qy] = at(0.4, 24);
   const bar = (key: 'theory' | 'output', y: number, name: string, value: number, color: string) => {
     const on = isFocus(focus, key);
     const w = (190 * value) / theory;
@@ -60,7 +59,7 @@ export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus
       <text x={44} y={surf + 16} fontSize="11" textAnchor="middle">저수지</text>
       <line x1={ax} y1={ay} x2={bx} y2={by} stroke="var(--cc)" strokeWidth={7} opacity={0.55} />
       <Arrow x1={q1x} y1={q1y} x2={q2x} y2={q2y} color={q.color} width={q.width} />
-      <text x={qx} y={qy} fontSize={qOn ? 14 : 12} fill={q.color}>{`Q = ${Q} m³/s`}</text>
+      <text x={90} y={surf - 6} fontSize={qOn ? 14 : 12} fill={q.color}>{`Q = ${Q} m³/s`}</text>
 
       <rect x={190} y={TAIL} width={160} height={18} fill="var(--cc)" stroke="none" opacity={0.35} />
       <text x={310} y={TAIL + 13} fontSize="11" textAnchor="middle">방수로</text>

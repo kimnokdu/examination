@@ -28,4 +28,16 @@ describe('전력공학 도해: 선이 글자를 지나가지 않는다', () => {
   it('송전전력: 꼭대기 부근의 상차각', () => {
     for (const x of [40, 45, 50, 55, 60, 70, 80, 90, 100]) expect(sweep({ type: 'powerAngle', props: { x } }, steps(30, 150, 5)), `X = ${x}`).toEqual([]);
   });
+  it('수력: 모든 낙차 (Q 강조 포함)', () => {
+    for (const focus of [[], ['Q']]) expect(sweep({ type: 'hydro', props: { focus } }, steps(20, 100, 5)), `focus ${focus}`).toEqual([]);
+  });
+  it('비율차동: 내부·외부고장 (강조 포함)', () => {
+    for (const fault of ['internal', 'external']) {
+      for (const focus of [[], ['ct', 'relay']]) {
+        const { container, unmount } = render(<Visual spec={{ type: 'differentialRelay', props: { fault, focus } }} />);
+        expect(lineProblems(container.querySelector('svg')!), `${fault} ${focus}`).toEqual([]);
+        unmount();
+      }
+    }
+  });
 });

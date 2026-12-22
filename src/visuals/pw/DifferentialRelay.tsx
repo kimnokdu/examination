@@ -57,7 +57,7 @@ export default function DifferentialRelay({ fault: faultProp = 'internal', focus
       ))}
 
       <polygon points={internal ? bolt(180, 45) : bolt(298, 45)} fill="var(--bad)" stroke="none" />
-      <text x={internal ? 180 : 298} y={internal ? 84 : 82} fontSize="12" textAnchor="middle" fill="var(--bad)">{internal ? '내부 고장' : '외부 고장'}</text>
+      <text x={internal ? 180 : 306} y={internal ? 84 : 82} fontSize="12" textAnchor="middle" fill="var(--bad)">{internal ? '내부 고장' : '외부 고장'}</text>
 
       <Arrow x1={116} y1={110} x2={160} y2={110} color="var(--pw)" width={2.4} />
       <Arrow x1={200} y1={110} x2={244} y2={110} color="var(--pw)" width={2.4} />
