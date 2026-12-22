@@ -6,7 +6,8 @@
 
 **도해 공통 규칙 (모든 새 도해)**
 - 파일 하나 = 도해 하나 = `VisualType` 하나. 위치는 `src/visuals/<과목>/이름.tsx`. 여러 화면이 한 도해 안에서 바뀌면 props로 고른다.
-- `<Figure viewBox title caption controls>`로 감싼다. `viewBox` 폭은 360, 높이는 290 이하. 글자는 11 이상, `fontSize` 속성으로 쓴다. 글자에 `transform`·`<tspan>`을 쓰지 않는다(글자 배치 검사가 읽지 못한다).
+- `<Figure viewBox title caption controls>`로 감싼다. `viewBox` 폭은 360, 높이는 290 이하. 글자는 11 이상, `fontSize` 속성으로 쓴다. 글자에 `transform`을 쓰지 않고, 자리를 따로 잡은 `<tspan>`(x·y·dx)도 쓰지 않는다(글자 배치 검사가 읽지 못한다).
+- **아래첨자는 `common/sub.tsx`로 만든다(Task 20 Step 2-1).** `_` 뒤 한 글자 또는 중괄호 안 전체가 아래첨자다: `R_L`, `P_{max}`, `jX_sI`. 그림 글자는 `<text …>{svgSub('R_L = 1.00R')}</text>`, 캡션·슬라이더 이름·버튼·축 이름·`Arrow` 이름표·`HBar`·`Frac`은 문자열에 그대로 쓰면 부품이 바꾼다. 숫자 하나짜리(₀₁₂)는 유니코드를 써도 되지만 글자 아래첨자 유니코드(ₛ, ₙ, ₘ …)는 쓰지 않는다(글꼴에 없는 휴대폰이 있다). `Vs`, `Ia`처럼 풀어 쓰지도 않는다.
 - 색은 테마 토큰만: 전압·전계 계열 `--cc`, 전류·자계 계열 `--pw`, 결과·정상 `--ok`, 위험·한계 `--bad`, 기준·중간값 `--warn`, 보조 `--muted`, 틀 `--line`, 강조 `--accent`(emph가 처리). 색을 채운 도형 위 글자에는 `className="on-fill"`.
 - 강조는 `emph(focus, key, 기본색, 기본굵기)`와 `isFocus(focus, key)`로 한다. **focus 키 이름은 이 문서 그대로** 쓴다. 강조하면 그림이 실제로 달라져야 한다(선 굵기·색 또는 채움).
 - 조작은 `<Slider>`(최대 2개)와 `<Seg>`. 슬라이더·버튼 값은 `useSyncedState(prop)`로 두어 해설 단계를 넘기면 다시 맞춰진다.
@@ -461,7 +462,7 @@ git commit -m "feat: 전기자기학 도해 7종과 도해 글자 배치 검사"
 
 **Interfaces:**
 - Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
-- Produces: `<Frac x y num den color? fontSize? />`, `math/ac.ts`, `math/poly.ts`, `bodeIntegrator(K, w)`, `VisualType` 추가: `'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'`
+- Produces: `<Frac x y num den color? fontSize? />`, `svgSub(s)`·`htmlSub(s)`(`common/sub.tsx`), `math/ac.ts`, `math/poly.ts`, `bodeIntegrator(K, w)`, `VisualType` 추가: `'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'`
 
 - [ ] **Step 1: 수학 헬퍼 (테스트 먼저)**
 
@@ -653,13 +654,96 @@ export function Frac({ x, y, num, den, color = 'currentColor', fontSize = 14 }: 
 }
 ```
 
+- [ ] **Step 2-1: 아래첨자 (검토 뒤 추가)**
+
+`src/visuals/common/sub.tsx`
+```tsx
+import type { ReactNode } from 'react';
+
+/** `_` 뒤의 한 글자 또는 중괄호 안 전체가 아래첨자다: 'R_L', 'P_{max}', 'jX_sI'. 홀수 번째 조각이 아래첨자 */
+const split = (s: string) => s.split(/_(\{[^{}]+\}|[^\s{}])/).map((t, i) => (i % 2 ? t.replace(/^\{|\}$/g, '') : t));
+
+/** SVG 글자용: <text …>{svgSub('R_L = 1.00R')}</text> */
+export function svgSub(s: string): ReactNode {
+  const parts = split(s);
+  if (parts.length === 1) return s;
+  // 아래첨자는 0.75배 글자를 0.21em 내리고, 다음 조각이 그만큼 되돌린다(0.28 × 0.75 = 0.21)
+  return parts.map((t, i) => (i % 2
+    ? <tspan key={i} dy="0.28em" fontSize="0.75em">{t}</tspan>
+    : t && <tspan key={i} dy={i > 0 ? '-0.21em' : undefined}>{t}</tspan>));
+}
+
+/** HTML 글자용(캡션, 슬라이더·버튼 이름) */
+export function htmlSub(s: string): ReactNode {
+  const parts = split(s);
+  return parts.length === 1 ? s : parts.map((t, i) => (i % 2 ? <sub key={i}>{t}</sub> : t));
+}
+```
+
+`src/visuals/__tests__/sub.test.tsx`
+```tsx
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { htmlSub, svgSub } from '../common/sub';
+import { textBoxes, textProblems, textWidth } from './textBoxes';
+
+const draw = (s: string) =>
+  render(<svg viewBox="0 0 200 40"><text x={10} y={20} fontSize="12">{svgSub(s)}</text></svg>).container.querySelector('svg')!;
+const spans = (svg: Element) => [...svg.querySelectorAll('tspan')];
+
+describe('아래첨자', () => {
+  it('_ 뒤 한 글자만 내린다', () => {
+    const svg = draw('jX_sI');
+    expect(svg.textContent).toBe('jXsI');
+    expect(spans(svg).map((n) => [n.textContent, n.getAttribute('font-size')])).toEqual([['jX', null], ['s', '0.75em'], ['I', null]]);
+  });
+  it('중괄호는 여러 글자를 내린다', () => {
+    const svg = draw('P_{c2} : P_o');
+    expect(svg.textContent).toBe('Pc2 : Po');
+    expect(spans(svg).filter((n) => n.hasAttribute('font-size')).map((n) => n.textContent)).toEqual(['c2', 'o']);
+  });
+  it('내린 만큼 되돌린다', () => {
+    const drop = spans(draw('R_L + jX_L = 0')).reduce((y, n) => y + parseFloat(n.getAttribute('dy') ?? '0') * (n.hasAttribute('font-size') ? 0.75 : 1), 0);
+    expect(drop).toBeCloseTo(0, 9);
+  });
+  it('아래첨자가 없으면 글자 그대로 둔다', () => {
+    expect(svgSub('θ₁ = 30°')).toBe('θ₁ = 30°');
+    expect(htmlSub('I₀ = 2')).toBe('I₀ = 2');
+  });
+  it('HTML 은 sub 로 바꾼다', () => {
+    const { container } = render(<p>{htmlSub('R_L = R 에서 P_{max}')}</p>);
+    expect(container.innerHTML).toBe('<p>R<sub>L</sub> = R 에서 P<sub>max</sub></p>');
+  });
+});
+
+describe('글자 배치 검사와 아래첨자', () => {
+  it('아래첨자는 0.75배 폭으로 재고, 아래로 더 내려온다', () => {
+    const [box] = textBoxes(draw('P_{max}'));
+    expect(box.x1 - box.x0).toBeCloseTo(textWidth('P', 12) + textWidth('max', 9), 9);
+    expect(box.y1).toBeCloseTo(20 + 0.35 * 12, 9);
+  });
+  it('svgSub 로 만든 글자는 문제가 없고, 날것의 _ 와 글자 아래첨자는 걸린다', () => {
+    expect(textProblems(draw('R_L = 1.00R'))).toEqual([]);
+    const raw = (t: string) => textProblems(render(<svg viewBox="0 0 200 40"><text x={10} y={20}>{t}</text></svg>).container.querySelector('svg')!);
+    expect(raw('R_L')).toHaveLength(1);
+    expect(raw('s\u2098')).toHaveLength(1);
+  });
+});
+```
+
+`src/visuals/__tests__/textBoxes.ts`: 폭은 조각마다 재고(`font-size="0.75em"` 조각은 0.75배), 아래첨자가 있으면 상자 아래 끝을 `y + 0.35 × 글자 크기`로 둔다. `tspan` 규칙은 "x·y·dx로 자리를 따로 잡은 tspan"만 걸도록 바꾸고, `/[_{}\u2090-\u209C\u1D62-\u1D6A]/`가 글자에 남아 있으면 "아래첨자를 svgSub 로 쓰지 않은 글자"로 건다. 캡션·슬라이더·버튼 글자도 같은 정규식으로 본다(`textBoxes.test.tsx`).
+
+부품에 넣기: `Figure`(문자열 캡션 → `htmlSub`), `Slider`(이름), `Seg`(버튼 글자), `Axes`(축 이름), `Arrow`(이름표), `HBar`(이름·값), `Frac`(분자·분모). `src/theme.css`에 `.viz sub, .seg sub { font-size: .75em; line-height: 0; }`를 더한다.
+
+기존 도해의 표기: `Refraction` "E₁ₜ = E₂ₜ" → `E_{1t} = E_{2t}`, "D₁ₙ = D₂ₙ" → `D_{1n} = D_{2n}`, "ε₁E₁ₙ = ε₂E₂ₙ" → `ε₁E_{1n} = ε₂E_{2n}`; `WaveMedium` 슬라이더 `ε_s`, `μ_s`; `Phasor` `Q_c`, `θ₁`, `θ₂`, `V_{ab}`, `V_a`, `V_b`, `V_c`, `V_p`, `X_s`, `jX_sI`; `StepResponse` `ω_n`, `M_p`; `Bode` `ω_{gc}`, `ω_{pc}`. 송전선 도해는 Task 21, 회로·파형·토크 곡선은 Task 22에서 고친다.
+
 - [ ] **Step 3: 새 도해 5종**
 
 **`maxPower`** (`cc/MaxPower.tsx`, 360×290) — props `xl=-1`(X_L/X), `x=1`(X/R), focus `reactance | peak`
 - 위(0~80): 간단한 회로. 전원(원, "V_g")과 직렬로 상자 "R + jX"(내부), 상자 "R_L + jX_L"(부하).
-- 아래: box {x0: 44, x1: 330, y0: 108, y1: 244}, 가로 R_L/R 0~4(눈금 0, 1, 2, 3, 4), 세로 P/P_max 0~1.1(눈금 0, 0.5, 1). 얇은 기준 곡선 세 개: X_L = −X, 0, +X(xs = x(1 + 배수)). 곡선 끝에 이름 "X_L = −X", "X_L = 0", "X_L = +X".
+- 아래: box {x0: 44, x1: 330, y0: 108, y1: 244}, 가로 R_L/R 0~4(눈금 0, 1, 2, 3, 4), 세로 `P/P_{max}` 0~1.1(눈금 0, 0.5, 1). 얇은 기준 곡선 세 개: X_L = −X, 0, +X(xs = x(1 + 배수)). 곡선 끝에 이름 "X_L = −X", "X_L = 0", "X_L = +X".
 - 지금 고른 X_L의 곡선은 굵게 겹쳐 그리고, 꼭짓점(r = `bestLoadRatio`)에 점과 아래로 내린 점선, "R_L = 1.00R". `reactance` 강조는 굵은 곡선과 회로의 두 리액턴스 상자, `peak` 강조는 꼭짓점·점선·글자.
-- 조작: 슬라이더 `X_L / X` −2~2 (0.25). 캡션: 합이 0이면 `X_L = −X → 리액턴스 합 0 · R_L = R 에서 최대 P = V²/4R`, 아니면 `리액턴스 합 2.00X 가 남는다 → 아무리 맞춰도 P_max 의 62%`
+- 조작: 슬라이더 `X_L / X` −2~2 (0.25). 캡션: 합이 0이면 `X_L = −X → 리액턴스 합 0 · R_L = R 에서 최대 P = V²/4R`, 아니면 `리액턴스 합 2.00X 가 남는다 → 아무리 맞춰도 P_{max} 의 62%`
 
 **`twoWattmeter`** (`cc/TwoWattmeter.tsx`, 360×280) — props `w1=500, w2=300`, focus `P | Q | diff`
 - 위: 막대 세 줄. "W₁" 500 W, "W₂" 300 W, "P" = W₁과 W₂를 이어 붙인 막대 800 W. W₁ 막대에서 W₂보다 긴 부분(W₁−W₂)을 빗금이나 테두리로 구분하고 "W₁ − W₂ = 200"이라고 적는다(`diff`). W₂가 더 크면 W₂ 막대에 표시하고 절댓값을 쓴다. 축척은 P가 220px.
@@ -679,13 +763,13 @@ export function Frac({ x, y, num, den, color = 'currentColor', fontSize = 14 }: 
 - 조작: `<Seg>` 부궤환/정궤환. 캡션(문항): `부궤환: C/R = G/(1 + GH) = 10/(s+11)`, 정궤환 `정궤환: C/R = G/(1 − GH) = 10/(s−9)`. 숫자 모드: `C/R = 10/(1 + 10 × 1) = 0.91 · GH 가 크면 1/H 에 가까워진다`(H = 0이면 뒤 문장 없음)
 
 **`polePlane`** (`cc/PolePlane.tsx`, 360×260) — props `a2=2, a1=3, K=3`, focus `routh | poles | axis`
-- 왼쪽: s 평면. box {x0: 24, x1: 214, y0: 24, y1: 214}, 실수 −3~1, 허수 −2.5~2.5. 오른쪽 반면(실수 > 0)은 `--bad`로 옅게(불투명도 0.12) 칠하고 "불안정", 왼쪽에 "안정". 허수축은 굵게(`axis` 강조). 근은 × 표시(`poles` 강조), 원점 "0".
+- 왼쪽: s 평면. box {x0: 24, x1: 214, y0: 24, y1: 214}, 실수 −3~1, 허수 −2.5~2.5. 오른쪽 반면(실수 > 0)은 `--bad`로 옅게(불투명도 0.12) 칠하고 "불안정", 왼쪽에 "안정". 허수축은 굵게(`axis` 강조). 근은 × 표시(`poles` 강조는 크기와 굵기로, 오른쪽 근은 강조해도 `--bad` 그대로), 원점 "0".
 - 오른쪽: 루스표 1열을 상자 4개로 세로로: "s³ 1", "s² 2", "s¹ (6−K)/2 = 1.5", "s⁰ K = 3". 양수는 `--ok`, 0은 `--warn`, 음수는 `--bad` 글자. `routh` 강조는 상자 테두리.
 - 조작: 슬라이더 `K` −2~10 (0.5). 캡션: `K = 3 → 부호 변화 0번 · 세 근 모두 왼쪽 → 안정(0 < K < 6)`, K = 6 `K = 6 → s¹ 행이 0 · 허수축 근 ±j1.73 → 임계안정`, K = 0 `K = 0 → 원점에 근 → 임계안정`, 그 밖 `K = 8 → 부호 변화 2번 · 오른쪽 근 2개 → 불안정`
 
 - [ ] **Step 4: 계단응답·보드선도 확장**
 
-- `StepResponse`: `gain?: number`(기본 1). `order: 1`에서 `gain ≠ 1`이면 세로축을 0~2·gain으로 하고 눈금은 0, gain/2, gain, 1.5·gain, 2·gain. 곡선 = gain × `firstOrderStep`. 최종값 글자 "최종값 2.5". focus에 `curve`(곡선), `initial`(t = 0의 점과 "초기값 0") 추가. 캡션: `f(t) = 2.5(1 − e^(−t/0.50)) → t = ∞ 에서 2.5`. `gain`이 없을 때의 그림·캡션은 지금과 똑같아야 한다.
+- `StepResponse`: `gain?: number`(기본 1). 1차계는 넘침이 없으므로 `order: 1`의 세로축은 0~1.2·gain, 눈금은 gain/5마다(2.5면 0, 0.5, …, 3), 가로축은 0~5τ, 눈금은 τ마다(0.5면 0, 0.5, …, 2.5). 곡선 = gain × `firstOrderStep`. 최종값 글자 "최종값 2.5". focus에 `curve`(곡선), `initial`(t = 0의 점과 "초기값 0") 추가. 캡션: `f(t) = 2.5(1 − e^(−t/0.50)) → t = ∞ 에서 2.5`. `gain`이 없을 때의 캡션과 2차계의 그림은 지금과 똑같아야 한다.
 - `Bode`: `model: 'integrator'`, `K=10`. ω 0.1~1000, 이득 60~−60 dB, 위상 0~−180°(눈금 0, −90, −180; `Layout`에 위상 눈금 배열을 넣어 처리). 이득 직선, 위상은 −90° 수평선. 표시: ① ω = 1에서 10 사이 기울기 삼각형과 "−20 dB/dec"(`slope`), ② ω = K, 0 dB 점과 "ω = K 에서 0 dB"(`crossover`), ③ ω = 1 점과 "ω = 1: 20 dB"(`w1`). 슬라이더 `이득 K` 1~50. 캡션: `이득 = 20log(K/ω) · ω = 10 에서 0 dB · 위상은 항상 −90°`
 
 - [ ] **Step 5: 페이저 도해의 글자 겹침 고치기**
@@ -706,7 +790,7 @@ export function Frac({ x, y, num, den, color = 'currentColor', fontSize = 14 }: 
 | cc-q09 | `{ type: 'sequenceNetwork', props: { z0: 0.1, z1: 0.2, z2: 0.2 } }` | `{ focus: ['series'] }`, `{ focus: ['Ig', 'I0'] }`, `{ focus: ['Z0', 'I0'] }` |
 | cc-q13 | `{ type: 'feedback', props: { g: ['10', 's+1'], h: ['1'], closed: ['10', 's+11'], closedPos: ['10', 's−9'] } }` | `{ focus: ['loop'] }`, `{ focus: ['result'] }`, `{ focus: ['sum'] }` |
 | cc-q14 | `{ type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } }` | `{ focus: ['curve'] }`, `{ focus: ['final'] }`, `{ focus: ['initial', 'final'] }` |
-| cc-q17 | `{ type: 'polePlane', props: { K: 3 } }` | `{ focus: ['routh'] }`, `{ K: 6, focus: ['axis', 'poles'] }`, `{ K: 8, focus: ['poles', 'routh'] }` |
+| cc-q17 | `{ type: 'polePlane', props: { K: 3 } }` | `{ focus: ['routh'] }`, `{ K: 6, focus: ['axis', 'poles'] }`, `{ K: 10, focus: ['poles', 'routh'] }` |
 | cc-q18 | `{ type: 'bode', props: { model: 'integrator', K: 10 } }` | `{ focus: ['slope'] }`, `{ focus: ['crossover'] }`, `{ focus: ['w1'] }` |
 
 - 개념 `cc-transfer`의 visual: `{ type: 'feedback' }` (지금 그림이 없다. 숫자 모드).
@@ -741,11 +825,11 @@ git commit -m "feat: 회로이론·제어공학 도해 5종과 계단응답·보
 - Create: `src/visuals/math/pw.ts`
 - Create: `src/visuals/pw/ConductorSpacing.tsx`, `LineDrop.tsx`, `PowerAngle.tsx`, `LossBars.tsx`, `DemandCurve.tsx`, `Arrester.tsx`, `DifferentialRelay.tsx`, `LightningGuard.tsx`, `Hydro.tsx`, `Rankine.tsx`
 - Create(Test): `src/visuals/__tests__/pw.test.ts`
-- Modify: `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/pw.ts`
+- Modify: `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/pw.ts`, `src/visuals/TransmissionLine.tsx`(글자 표기만)
 - Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/review-fixes-pw.test.ts`
 
 **Interfaces:**
-- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Consumes (Task 19·20): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `svgSub`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
 - Produces: `math/pw.ts`, `VisualType` 추가: `'conductorSpacing' | 'lineDrop' | 'powerAngle' | 'lossBars' | 'demandCurve' | 'arrester' | 'differentialRelay' | 'lightningGuard' | 'hydro' | 'rankine'`
 
 - [ ] **Step 1: 수학 헬퍼 (테스트 먼저)**
@@ -896,8 +980,8 @@ export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H
 
 **`conductorSpacing`** (360×260) — props `layout='flat'`(`'flat' | 'triangle'`), `d=2`, focus `near | far | De`
 - 위: `flat`이면 가로 완금(가로선)에 매달린 도체 세 개(간격 90px, 이름 a·b·c)와 치수선 "D₁ = 2 m", "D₂ = 2 m"(도체 바로 아래), "D₃ = 4 m"(더 아래, 양 끝 도체 사이). `triangle`이면 정삼각형 꼭짓점 세 도체와 세 변의 치수. 간격 값이 바뀌어도 그림 모양은 그대로다(모든 거리가 같은 비율로 커진다).
-- 아래: 막대 네 줄 D₁, D₂, D₃, Dₑ(가장 긴 값이 200px, 값 표시). Dₑ는 `--ok`.
-- 조작: `<Seg>` 수평 배치/정삼각형 배치, 슬라이더 `간격 D` 1~6 m (0.5). 캡션: `Dₑ = ∛(2 × 2 × 4) = 2.52 m = 1.26D` / `정삼각형 배치: Dₑ = D = 2 m`
+- 아래: 막대 네 줄 D₁, D₂, D₃, D_e(가장 긴 값이 200px, 값 표시). D_e는 `--ok`.
+- 조작: `<Seg>` 수평 배치/정삼각형 배치, 슬라이더 `간격 D` 1~6 m (0.5). 캡션: `D_e = ∛(2 × 2 × 4) = 2.52 m = 1.26D` / `정삼각형 배치: D_e = D = 2 m`
 
 **`lineDrop`** (360×290) — props `I=100, R=10, X=20, pf=0.8`, focus `IR | IX | e | V`
 - 한 상의 페이저. 가로 기준은 수전단 전압 V_r. V_r은 길어서 중간을 끊어(`//`) 짧게 그린다: (20, 165) → (110, 165). 그 끝에서 IR 벡터(전류와 같은 방향, 아래로 θ 기울어짐), 이어서 jIX 벡터(IR에 수직, 90° 앞선 **오른쪽 위**), 원점에서 끝점까지 V_s 화살표. 축척은 0.07px/V로 고정한다(2,000 V = 140px. 역률 1이면 끝점이 위로 140px 올라가므로 이보다 크게 하면 화면을 벗어난다).
@@ -965,6 +1049,7 @@ export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H
 - 개념 `pw-protection`의 visual: `{ type: 'lightningGuard' }`, 개념 `pw-generation`의 visual: `{ type: 'rankine' }` (둘 다 지금 그림이 없다).
 - `src/content/__tests__/review-fixes-pw.test.ts`의 "관련 없는 도해는 visual: null 로 끈다"(pw-q01, pw-q14)를 지우고, 대신 pw-q03(`I: 100, R: 10, X: 20, pf: 0.8`), pw-q14(`peaks: [50, 30, 20], total: 80`), pw-q16(`Q: 20, H: 50, eta: 0.8`)의 props를 `toEqual`로 확인한다.
 - pw-q03의 풀이 4단계 문장과 그림이 맞는지 확인: 역률 0.6(sinθ 0.8)로 바꾸면 cos과 sin이 뒤바뀌어 3,810 V가 된다.
+- 기존 송전선 도해(`TransmissionLine.tsx`)의 글자를 아래첨자로: `V_s`, `V_r`, `I_c`, `jX·I_c`, 캡션의 `V_r > V_s`, `|V_s|/|V_r|`, `P_s`, `I_s`. 자리와 그림은 바꾸지 않는다.
 
 `SMOKE_CASES`에 추가:
 ```ts
@@ -995,11 +1080,11 @@ git commit -m "feat: 전력공학 도해 10종"
 **Files:**
 - Modify: `src/visuals/math/machine.ts`, `src/visuals/math/rectifier.ts`
 - Create: `src/visuals/mc/WindingPaths.tsx`, `TorqueSpeed.tsx`, `SpeedLoad.tsx`, `SyncPoles.tsx`, `ShortCircuitRatio.tsx`, `OpenDelta.tsx`, `InductionPower.tsx`, `ConverterMap.tsx`
-- Modify: `src/visuals/Waveform.tsx`(정류), `src/visuals/TorqueSlip.tsx`(글자), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/mc.ts`
+- Modify: `src/visuals/Waveform.tsx`(정류, 글자 표기), `src/visuals/TorqueSlip.tsx`(글자), `src/visuals/Circuit.tsx`(글자 표기만), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/mc.ts`
 - Modify(Test): `src/visuals/__tests__/machine.test.ts`, `src/visuals/__tests__/rectifier.test.ts`, `src/visuals/__tests__/fixes.test.tsx`, `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-mc.test.ts`
 
 **Interfaces:**
-- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Consumes (Task 19·20): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `svgSub`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
 - Produces: `machine.ts`·`rectifier.ts`의 아래 함수, `Waveform` 정류 모드의 props `E?: number`와 focus `alpha`, `VisualType` 추가: `'windingPaths' | 'torqueSpeed' | 'speedLoad' | 'syncPoles' | 'shortCircuitRatio' | 'openDelta' | 'inductionPower' | 'converterMap'`
 
 - [ ] **Step 1: 전기기기 수학 헬퍼 (테스트 먼저)**
@@ -1172,12 +1257,12 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
 **`syncPoles`** (360×270) — props `p=4, f=60`, focus `poles | cycles | speed`
 - 왼쪽 위: 회전자(원)에 자극 p개를 번갈아 N(`--bad`)·S(`--accent` 대신 `--cc`)로, 바깥에 고정자 고리와 회전 화살표. 오른쪽 위: 한 바퀴 동안의 유도전압 파형(p/2 주기)과 "한 바퀴 = 2주기".
 - 아래: 막대 네 줄 "2극 3,600", "4극 1,800", "6극 1,200", "8극 900"(rpm). 지금 극수의 막대만 진하게.
-- 조작: `<Seg>` 2극/4극/6극/8극, `<Seg>` 50 Hz/60 Hz. 캡션: `Nₛ = 120f/p = 120 × 60/4 = 1,800 rpm · 한 바퀴에 극쌍 수만큼(2주기) 전압이 생긴다`
+- 조작: `<Seg>` 2극/4극/6극/8극, `<Seg>` 50 Hz/60 Hz. 캡션: `N_s = 120f/p = 120 × 60/4 = 1,800 rpm · 한 바퀴에 극쌍 수만큼(2주기) 전압이 생긴다`
 
 **`shortCircuitRatio`** (360×290) — props `ks=1`, focus `zs | regulation | pmax`
 - 위: box {x0: 44, x1: 336, y0: 24, y1: 134}, 가로 부하전류 0~1.2(정격 = 1), 세로 단자전압 0~3(정격 = 1). 여자를 그대로 둔 단자전압 곡선(`terminalVoltage`). 단락비 1의 곡선을 얇은 점선으로 함께 그린다. 모든 곡선은 정격점 (1, 1)을 지난다. 전류 0에서 정격전압 1부터 무부하 전압까지 세로 화살표 "변동률"(`regulation`).
 - 아래: 막대 세 줄. "동기임피던스" 1/ks pu(`zs`, 최대 2가 180px), "전압변동률" %(`regulation`, 최대 172%가 180px), "최대출력" 배(`pmax`, 최대 2.72가 180px). 막대마다 단락비 1일 때의 위치에 가는 세로 눈금을 둔다.
-- 조작: 슬라이더 `단락비 Kₛ` 0.5~2 (0.1). 캡션: `단락비 2.0 → Zₛ = 1/2.0 = 0.50 pu · 변동률 36% · 최대출력 2.72배 (역률 0.8 지상, 저항 무시)`
+- 조작: 슬라이더 `단락비 K_s` 0.5~2 (0.1). 캡션: `단락비 2.0 → Z_s = 1/2.0 = 0.50 pu · 변동률 36% · 최대출력 2.72배 (역률 0.8 지상, 저항 무시)`
 
 **`openDelta`** (360×260) — props `p1=100, mode='V'`(`'V' | 'delta'`), focus `V | delta | sum2`
 - 위: 삼각형으로 이은 변압기 세 대(변마다 코일 기호와 "100 kVA"). `V`이면 한 변을 회색 점선으로 두고 "고장".
@@ -1186,7 +1271,7 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
 
 **`inductionPower`** (360×230) — props `p2=10, s=0.04`, focus `P2 | Pc2 | Po`
 - 전력 흐름 띠(폭이 전력에 비례, P₂ = 100px). 왼쪽 "2차 입력 P₂ = 10 kW"가 오른쪽으로 가다가, 아래로 갈라지는 "2차 동손 sP₂ = 0.4 kW"(`--bad`, 폭은 최소 3px)와 오른쪽으로 계속 가는 "기계적 출력 (1−s)P₂ = 9.6 kW"(`--ok`)로 나뉜다. 끝은 화살촉 모양.
-- 조작: 슬라이더 `슬립 s` 0~0.3 (0.01). 캡션: `P₂ : P_c2 : P_o = 1 : 0.04 : 0.96 → 10 = 0.4 + 9.6 kW`
+- 조작: 슬라이더 `슬립 s` 0~0.3 (0.01). 캡션: `P₂ : P_{c2} : P_o = 1 : 0.04 : 0.96 → 10 = 0.4 + 9.6 kW`
 
 **`converterMap`** (360×240) — props `pick='inverter'`(`'converter' | 'inverter' | 'chopper' | 'cyclo'`), focus 같은 네 이름
 - 왼쪽 원 "교류 AC"(안에 사인파), 오른쪽 원 "직류 DC"(안에 수평선). 화살표 네 개: AC→DC 위쪽 "컨버터(정류기)", DC→AC 아래쪽 "인버터", DC에서 자기에게 도는 고리 "초퍼", AC에서 자기에게 도는 고리 "사이클로컨버터". 강조할 것은 focus가 있으면 focus, 없으면 `pick`. 나머지는 `--muted`.
@@ -1195,9 +1280,11 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
 - [ ] **Step 4: 토크 곡선의 글자 겹침 고치기**
 
 글자 배치 검사를 기존 `torqueSlip`에 걸면 슬라이더 끝에서 다음이 걸린다. 고치고 `CHECKED_TYPES`에 넣는다. 기본 상태와 문항 상태의 그림 뜻은 바꾸지 않는다.
-- r₂ = 0.05: "sₘ = r₂/x = 0.05"가 오른쪽으로 나간다 → 글자를 그래프 안으로 끌어온다.
+- r₂ = 0.05: "s_m = r₂/x = 0.05"가 오른쪽으로 나간다 → 글자를 그래프 안으로 끌어온다.
 - r₂ ≥ 0.88: "Tmax"와 "기동토크"가 겹친다 → 한쪽 글자를 점 위쪽으로.
 - 운전 슬립이 0, 0.5 부근, 0.9 이상일 때 "운전점"이 "s = 0 (동기)", "Tmax", "기동토크"와 겹친다 → 운전점 글자를 점 위쪽에 두거나 겹칠 때만 옮긴다.
+
+기존 도해의 글자도 아래첨자로 바꾼다(자리와 그림은 그대로): `TorqueSlip` `s_m`, `T_{max}`; `Circuit` `X_L`, `X_C`, `V_L`, `V_p`, `I_L`, `I_p`, `I_a`, `I_f`, `E_a`, `R_a`, `R_f`(이름표와 캡션 모두); `Waveform` `V_m`, `E_d`, `I_{max}`, `f₀`. `src/visuals/__tests__/labels.test.tsx`처럼 글자를 찾는 테스트는 `textContent`로 비교하도록 맞춘다.
 
 - [ ] **Step 5: 콘텐츠 연결**
 
@@ -1253,7 +1340,7 @@ git commit -m "feat: 전기기기 도해 8종과 3상 정류의 점호각"
 - Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-kec.test.ts`
 
 **Interfaces:**
-- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Consumes (Task 19·20): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `svgSub`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
 - Produces: `math/kec.ts`, `VisualType` 추가: `'voltageClass' | 'wireColors' | 'conductorSize' | 'peSize' | 'insulationTest' | 'testVoltage' | 'guyWire' | 'poleDepth'`
 
 수치는 `src/content/kec.ts`의 표·풀이와 한 글자도 다르면 안 된다. 다르게 보이는 값을 찾으면 고치지 말고 보고한다.
@@ -1591,7 +1678,7 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
 | cc-phasor | 위상차 | 최대전력: `maxPower` |
 | cc-threephase | 3상 벡터 | 2전력계법: `twoWattmeter` |
 | cc-symmetric | 벡터 연산자 | 1선 지락: `sequenceNetwork` |
-| cc-transfer | 되먹임 | 최종값: `stepResponse` order 1, tau 0.5, gain 2.5 |
+| cc-transfer | 피드백 접속 | 최종값: `stepResponse` order 1, tau 0.5, gain 2.5 |
 | cc-stability | 보드선도 | 적분요소: `bode` integrator, K 10 / 극의 위치: `polePlane` |
 | kec-voltage | 전압의 구분 | 전선의 색: `wireColors` |
 | kec-earthing-conductor | 접지극 깊이 | 접지도체 굵기: `conductorSize` / 보호도체 굵기: `peSize` |
@@ -1608,6 +1695,19 @@ export default function ConceptVisual({ concept }: { concept: Concept }) {
 ```tsx
 it('SMOKE_CASES 가 등록된 도해를 모두 덮는다', () => {
   expect([...new Set(SMOKE_CASES.map((c) => c.type))].sort()).toEqual(Object.keys(visualRegistry).sort());
+});
+
+/** 아래첨자를 풀어 쓴 기호. svgSub·htmlSub 로 쓰면 글자 조각이 나뉘어 걸리지 않는다 */
+const FLAT = /(?<![A-Za-z])(V[sLrpmabcg]|V(ab|bc|ca)|I[acfLpsg]|E[ads]|R[afL]|X[sLC]|Qc|Ps|Mp|Tmax|Imax|f0|jXsI)(?![A-Za-z0-9])|ω(n|gc|pc)|θ[12]/;
+it('기호의 아래첨자를 풀어 쓰지 않는다', () => {
+  const flat = new Set<string>();
+  for (const spec of SMOKE_CASES) {
+    const { container, unmount } = render(<Visual spec={spec} />);
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (FLAT.test(walker.currentNode.textContent ?? '')) flat.add(`${spec.type}: ${walker.currentNode.textContent}`);
+    unmount();
+  }
+  expect([...flat]).toEqual([]);
 });
 ```
 

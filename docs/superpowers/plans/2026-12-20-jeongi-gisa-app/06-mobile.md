@@ -158,7 +158,53 @@ Run: `npm run build:embed` → `npx cap add android` → `npx cap sync android`.
 
 - [ ] **Step 2: 뒤로 가기**
 
-안드로이드의 뒤로 가기 버튼은 `@capacitor/app` 없이는 어느 화면에서든 앱을 닫는다. 테스트를 먼저 쓴다(`@capacitor/app`·`@capacitor/core`는 `vi.mock`): 네이티브가 아니면 리스너를 달지 않는다 / 이전 화면이 있으면 `history.back()` / 없으면 `App.exitApp()`.
+안드로이드의 뒤로 가기 버튼은 `@capacitor/app` 없이는 어느 화면에서든 앱을 닫는다. 테스트를 먼저 쓴다.
+
+`src/native.test.ts`
+```ts
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BackButtonListenerEvent } from '@capacitor/app';
+
+const h = vi.hoisted(() => ({ isNative: vi.fn(), addListener: vi.fn(), exitApp: vi.fn() }));
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: h.isNative } }));
+vi.mock('@capacitor/app', () => ({ App: { addListener: h.addListener, exitApp: h.exitApp } }));
+
+import { setupNativeBack } from './native';
+
+/** 등록된 뒤로 가기 처리를 부른다. */
+const pressBack = (event: BackButtonListenerEvent) => {
+  expect(h.addListener).toHaveBeenCalledWith('backButton', expect.any(Function));
+  (h.addListener.mock.calls[0][1] as (e: BackButtonListenerEvent) => void)(event);
+};
+
+describe('안드로이드 뒤로 가기', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('웹에서는 아무것도 등록하지 않는다', () => {
+    h.isNative.mockReturnValue(false);
+    setupNativeBack();
+    expect(h.addListener).not.toHaveBeenCalled();
+  });
+
+  it('이전 화면이 있으면 그 화면으로 간다', () => {
+    h.isNative.mockReturnValue(true);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    setupNativeBack();
+    pressBack({ canGoBack: true });
+    expect(back).toHaveBeenCalledOnce();
+    expect(h.exitApp).not.toHaveBeenCalled();
+  });
+
+  it('첫 화면이면 앱을 닫는다', () => {
+    h.isNative.mockReturnValue(true);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    setupNativeBack();
+    pressBack({ canGoBack: false });
+    expect(h.exitApp).toHaveBeenCalledOnce();
+    expect(back).not.toHaveBeenCalled();
+  });
+});
+```
 
 `src/native.ts`
 ```ts
@@ -178,14 +224,44 @@ export function setupNativeBack(): void {
 ```ts
 if (import.meta.env.MODE === 'embed') void import('./native').then((m) => m.setupNativeBack());
 ```
-웹사이트 빌드(`dist/`)에는 Capacitor 코드가 들어가지 않아야 한다.
+확인: `grep -rlE 'Capacitor|backButton' dist`가 아무것도 찾지 않아야 하고(웹사이트에는 이 코드가 없다), `dist-embed/assets`에는 `native-*.js`, `web-*.js`가 생긴다.
 
 - [ ] **Step 3: 아이콘과 시작 화면**
 
-`scripts/make-icons.mjs`가 `android/app/src/main/res`가 있으면 아래도 만들게 확장한다.
-- `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png`, `ic_launcher_round.png`: 48·72·96·144·192 px
-- `mipmap-*/ic_launcher_foreground.png`: 108·162·216·324·432 px, 투명 배경에 번개만, 번개 높이는 캔버스의 56%(적응형 아이콘 안전 영역 안)
-- `values/ic_launcher_background.xml`의 색 `#1D2BD8`
+`scripts/make-icons.mjs`를 아래로 바꾼다. 안드로이드 프로젝트가 있으면 적응형 아이콘과 옛 방식 아이콘까지 만든다.
+```js
+// public/icon.svg 로 홈 화면 아이콘(웹)과 안드로이드 아이콘 PNG 를 만든다. 실행: npm run icons
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import sharp from 'sharp';
+
+const BRAND = '#1d2bd8';
+const svg = readFileSync('public/icon.svg', 'utf8');
+const render = (source, size) => sharp(Buffer.from(source), { density: (72 * size) / 64 }).resize(size, size).png();
+
+mkdirSync('public/icons', { recursive: true });
+for (const size of [192, 512]) await render(svg, size).toFile(`public/icons/icon-${size}.png`);
+
+// maskable: 원형으로 잘려도 그림이 남도록 80% 크기로 가운데에 두고 배경을 채운다.
+await sharp({ create: { width: 512, height: 512, channels: 4, background: BRAND } })
+  .composite([{ input: await render(svg, 410).toBuffer(), gravity: 'centre' }])
+  .png()
+  .toFile('public/icons/maskable-512.png');
+
+const RES = 'android/app/src/main/res';
+if (existsSync(RES)) {
+  const bolt = svg.match(/<path d="([^"]+)"/)[1];
+  // 번개(x 16~52, y 6~58)를 캔버스 가운데에 높이 46%로 둔다. 적응형 아이콘은 가운데 원만 남기고 잘린다.
+  const scale = (64 * 0.46) / 52;
+  const foreground = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path transform="translate(32 32) scale(${scale}) translate(-34 -32)" d="${bolt}" fill="#ffd43b"/></svg>`;
+  const round = svg.replace(/<rect [^>]*\/>/, `<circle cx="32" cy="32" r="32" fill="${BRAND}"/>`).replace('<path ', '<path transform="translate(32 32) scale(.8) translate(-34 -32)" ');
+  for (const [density, size, canvas] of [['mdpi', 48, 108], ['hdpi', 72, 162], ['xhdpi', 96, 216], ['xxhdpi', 144, 324], ['xxxhdpi', 192, 432]]) {
+    await render(svg, size).toFile(`${RES}/mipmap-${density}/ic_launcher.png`);
+    await render(round, size).toFile(`${RES}/mipmap-${density}/ic_launcher_round.png`);
+    await render(foreground, canvas).toFile(`${RES}/mipmap-${density}/ic_launcher_foreground.png`);
+  }
+}
+```
+`values/ic_launcher_background.xml`의 색을 `#1D2BD8`로 바꾼다. 실행한 뒤 만들어진 PNG를 열어 본다: 전경 그림은 투명 배경에 번개만 있고, 가운데 지름 2/3 원 안에 여유 있게 들어와야 한다.
 
 시작 화면: `res/values/styles.xml`의 `AppTheme.NoActionBarLaunch`에서 `android:background`(Capacitor 로고 그림)를 빼고 `windowSplashScreenBackground` = `@color/ic_launcher_background`, `windowSplashScreenAnimatedIcon` = `@mipmap/ic_launcher_foreground`를 넣는다. 모든 `drawable*/splash.png`를 지우고, 쓰이지 않게 된 템플릿 아이콘 XML(`drawable-v24/ic_launcher_foreground.xml`, `drawable/ic_launcher_background.xml`)은 참조가 없는지 확인한 뒤 지운다. Capacitor 로고가 어디에도 남지 않아야 한다.
 
@@ -197,22 +273,22 @@ if (import.meta.env.MODE === 'embed') void import('./native').then((m) => m.setu
 ```gradle
     defaultConfig {
         // … 기존 값 유지, 아래 두 줄만 바꾼다
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
     }
     signingConfigs {
         release {
-            storeFile file('dohae.p12')
-            storeType 'pkcs12'
-            storePassword 'dohae-apk'
-            keyAlias 'dohae'
-            keyPassword 'dohae-apk'
+            storeFile = file('dohae.p12')
+            storeType = 'pkcs12'
+            storePassword = 'dohae-apk'
+            keyAlias = 'dohae'
+            keyPassword = 'dohae-apk'
         }
     }
     buildTypes {
         release {
             // … 기존 값 유지
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
         }
     }
 ```
@@ -236,7 +312,8 @@ for _ in $(seq 1 24); do
   sleep 5
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || continue
   adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1 || continue
-  if grep -q '아직 푼 문제가 없어요' smoke/ui.xml; then found=1; break; fi
+  # 한글이 &#xxxx; 로 적혀 나오는 기기도 있어 풀어서 찾는다.
+  if python3 -c "import html,sys; sys.exit('아직 푼 문제가 없어요' not in html.unescape(open('smoke/ui.xml', encoding='utf-8').read()))"; then found=1; break; fi
 done
 adb exec-out screencap -p > smoke/home.png || true
 adb logcat -d > smoke/logcat.txt || true
