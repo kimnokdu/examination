@@ -6,7 +6,9 @@ export type VisualType =
   | 'phasor' | 'circuit' | 'waveform' | 'electricField' | 'magneticField'
   | 'stepResponse' | 'bode' | 'torqueSlip' | 'transmissionLine' | 'grounding' | 'clearance'
   | 'refraction' | 'currentLoop' | 'coupledCoils' | 'skinDepth' | 'waveMedium' | 'displacementCurrent' | 'planeWave'
-  | 'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane';
+  | 'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'
+  | 'conductorSpacing' | 'lineDrop' | 'powerAngle' | 'lossBars' | 'demandCurve' | 'arrester' | 'differentialRelay'
+  | 'lightningGuard' | 'hydro' | 'rankine';
 
 export interface VisualSpec { type: VisualType; props?: Record<string, unknown> }
 

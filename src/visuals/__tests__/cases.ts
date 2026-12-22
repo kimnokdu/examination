@@ -32,6 +32,14 @@ export const SMOKE_CASES: VisualSpec[] = [
   { type: 'polePlane' }, { type: 'polePlane', props: { K: 6 } }, { type: 'polePlane', props: { K: -2 } },
   { type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } },
   { type: 'bode', props: { model: 'integrator', K: 10 } },
+  { type: 'conductorSpacing' }, { type: 'conductorSpacing', props: { layout: 'triangle', d: 3 } },
+  { type: 'lineDrop' }, { type: 'lineDrop', props: { pf: 1 } },
+  { type: 'powerAngle' }, { type: 'powerAngle', props: { delta: 120 } },
+  { type: 'lossBars' }, { type: 'demandCurve' }, { type: 'demandCurve', props: { peaks: [40, 40, 40], total: 100 } },
+  { type: 'arrester' }, { type: 'arrester', props: { limit: 1.15 } },
+  { type: 'differentialRelay' }, { type: 'differentialRelay', props: { fault: 'external' } },
+  ...['groundWire', 'counterpoise', 'arrester', 'unknown'].map((part) => ({ type: 'lightningGuard' as const, props: { part } })),
+  { type: 'hydro' }, ...['basic', 'regen', 'reheat', 'unknown'].map((cycle) => ({ type: 'rankine' as const, props: { cycle } })),
 ];
 
 /** 글자 배치까지 검사하는 도해. 나머지(torqueSlip·grounding)는 뒤 Task 에서 고치며 추가한다. */
@@ -39,4 +47,5 @@ export const CHECKED_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'circuit', 'waveform', 'stepResponse', 'bode', 'electricField', 'magneticField', 'transmissionLine', 'clearance',
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
   'phasor', 'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
+  'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'lightningGuard', 'hydro', 'rankine',
 ]);

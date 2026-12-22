@@ -8,6 +8,7 @@ import type { VisualType } from '../types';
 const NEW_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
   'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
+  'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'hydro',
 ]);
 const html = (...args: Parameters<typeof Visual>) => renderToStaticMarkup(<Visual {...args[0]} />);
 

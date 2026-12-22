@@ -23,6 +23,16 @@ import TwoWattmeter from './cc/TwoWattmeter';
 import SequenceNetwork from './cc/SequenceNetwork';
 import Feedback from './cc/Feedback';
 import PolePlane from './cc/PolePlane';
+import ConductorSpacing from './pw/ConductorSpacing';
+import LineDrop from './pw/LineDrop';
+import PowerAngle from './pw/PowerAngle';
+import LossBars from './pw/LossBars';
+import DemandCurve from './pw/DemandCurve';
+import Arrester from './pw/Arrester';
+import DifferentialRelay from './pw/DifferentialRelay';
+import LightningGuard from './pw/LightningGuard';
+import Hydro from './pw/Hydro';
+import Rankine from './pw/Rankine';
 
 export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   phasor: Phasor, circuit: Circuit, waveform: Waveform, stepResponse: StepResponse, bode: Bode,
@@ -31,4 +41,6 @@ export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   refraction: Refraction, currentLoop: CurrentLoop, coupledCoils: CoupledCoils, skinDepth: SkinDepth,
   waveMedium: WaveMedium, displacementCurrent: DisplacementCurrent, planeWave: PlaneWave,
   maxPower: MaxPower, twoWattmeter: TwoWattmeter, sequenceNetwork: SequenceNetwork, feedback: Feedback, polePlane: PolePlane,
+  conductorSpacing: ConductorSpacing, lineDrop: LineDrop, powerAngle: PowerAngle, lossBars: LossBars, demandCurve: DemandCurve,
+  arrester: Arrester, differentialRelay: DifferentialRelay, lightningGuard: LightningGuard, hydro: Hydro, rankine: Rankine,
 };

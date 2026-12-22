@@ -2,12 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { getConcept, getQuestion } from '../index';
 
 describe('전력공학 리뷰 반영', () => {
-  it('관련 없는 도해는 visual: null 로 끈다', () => {
-    for (const id of ['pw-q01', 'pw-q14']) {
-      const q = getQuestion(id)!;
-      expect(q.visual, id).toBeNull();
-      for (const s of q.steps) expect(s.highlight, id).toBeUndefined();
-    }
+  it('도해의 수치가 문항과 같다', () => {
+    expect(getQuestion('pw-q03')!.visual?.props).toEqual({ I: 100, R: 10, X: 20, pf: 0.8 });
+    expect(getQuestion('pw-q14')!.visual?.props).toEqual({ peaks: [50, 30, 20], total: 80 });
+    expect(getQuestion('pw-q16')!.visual?.props).toEqual({ Q: 20, H: 50, eta: 0.8 });
   });
   it('배전 요약이 부등률·부하율 분수를 명시한다', () => {
     const t = getConcept('pw-distribution')!.summary.join(' ');

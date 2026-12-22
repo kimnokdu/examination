@@ -1,6 +1,7 @@
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
+import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2 } from './common/geom';
 import { isFocus, type VisualBaseProps } from './types';
@@ -46,9 +47,9 @@ function Pi({ focus }: Props) {
       <text x={254} y={115} fontSize="12" fill={Y.color}>Y/2</text>
       <circle cx={40} cy={70} r={4} fill={Vs.color} stroke="none" />
       <circle cx={320} cy={70} r={4} fill={Vr.color} stroke="none" />
-      <text x={40} y={52} fontSize="13" textAnchor="middle" fill={Vs.color}>Vs</text>
+      <text x={40} y={52} fontSize="13" textAnchor="middle" fill={Vs.color}>{svgSub('V_s')}</text>
       <text x={40} y={92} fontSize="11" textAnchor="middle" fill="var(--muted)">송전단</text>
-      <text x={320} y={52} fontSize="13" textAnchor="middle" fill={Vr.color}>Vr</text>
+      <text x={320} y={52} fontSize="13" textAnchor="middle" fill={Vr.color}>{svgSub('V_r')}</text>
       <text x={320} y={92} fontSize="11" textAnchor="middle" fill="var(--muted)">수전단</text>
       <text x={180} y={180} fontSize="11" textAnchor="middle" fill="var(--muted)">선로 전체의 Y를 양끝에 절반씩 둔다</text>
     </Figure>
@@ -68,31 +69,31 @@ function Ferranti({ charging: icProp = 0.6, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="페란티 현상"
-      caption={`무부하·경부하: Vr > Vs → 분로리액터로 억제 · |Vs|/|Vr| = ${f2(vsLen / vr)}`}
+      caption={`무부하·경부하: V_r > V_s → 분로리액터로 억제 · |V_s|/|V_r| = ${f2(vsLen / vr)}`}
       controls={<Slider label="충전전류" min={0} max={1} step={0.05} value={ic} onChange={setIc} format={f2} />}
     >
       <circle cx={20} cy={50} r={4} fill={Vs.color} stroke="none" />
-      <text x={20} y={34} fontSize="12" textAnchor="middle" fill={Vs.color}>Vs</text>
+      <text x={20} y={34} fontSize="12" textAnchor="middle" fill={Vs.color}>{svgSub('V_s')}</text>
       <line x1={20} y1={50} x2={55} y2={50} stroke="var(--text)" strokeWidth={2} />
       <rect x={55} y={40} width={40} height={20} fill="none" stroke="var(--text)" strokeWidth={2} />
       <text x={75} y={54} fontSize="11" textAnchor="middle" fill="currentColor">jX</text>
       <line x1={95} y1={50} x2={150} y2={50} stroke="var(--text)" strokeWidth={2} />
       <circle cx={150} cy={50} r={4} fill={Vr.color} stroke="none" />
-      <text x={150} y={34} fontSize="12" textAnchor="middle" fill={Vr.color}>Vr</text>
+      <text x={150} y={34} fontSize="12" textAnchor="middle" fill={Vr.color}>{svgSub('V_r')}</text>
       <text x={150} y={22} fontSize="11" textAnchor="middle" fill="var(--muted)">무부하</text>
       <Cap x={120} y={50} color="var(--cc)" width={2} />
       <text x={20} y={110} fontSize="11" fill="var(--muted)">선로 충전용량</text>
       <Arrow x1={30} y1={72} x2={100} y2={72} color={C.color} width={C.width} />
-      <text x={36} y={88} fontSize="12" fill={C.color}>Ic</text>
+      <text x={36} y={88} fontSize="12" fill={C.color}>{svgSub('I_c')}</text>
       <Arrow x1={ox} y1={oy} x2={ox + vr} y2={oy} color={Vr.color} width={Vr.width} />
-      <text x={ox + vr + 6} y={oy + 4} fontSize="12" fill={Vr.color}>Vr</text>
+      <text x={ox + vr + 6} y={oy + 4} fontSize="12" fill={Vr.color}>{svgSub('V_r')}</text>
       <Arrow x1={ox} y1={oy} x2={ox} y2={oy - 70 * ic} color={C.color} width={C.width} />
-      <text x={ox - 8} y={oy - 70 * ic - 4} fontSize="12" textAnchor="end" fill={C.color}>Ic (+90°)</text>
+      <text x={ox - 8} y={oy - 70 * ic - 4} fontSize="12" textAnchor="end" fill={C.color}>{svgSub('I_c (+90°)')}</text>
       <Arrow x1={ox + vr} y1={oy + 24} x2={ox + vr - k} y2={oy + 24} color="var(--muted)" width={2} />
-      <text x={ox + vr + 6} y={oy + 28} fontSize="11" fill="var(--muted)">jX·Ic</text>
+      <text x={ox + vr + 6} y={oy + 28} fontSize="11" fill="var(--muted)">{svgSub('jX·I_c')}</text>
       <Arrow x1={ox} y1={oy + 48} x2={ox + vsLen} y2={oy + 48} color={Vs.color} width={Vs.width} />
-      <text x={ox + vsLen + 6} y={oy + 52} fontSize="12" fill={Vs.color}>Vs</text>
-      <text x={ox} y={oy + 76} fontSize="11" fill="var(--muted)">Vs = Vr + jX·Ic</text>
+      <text x={ox + vsLen + 6} y={oy + 52} fontSize="12" fill={Vs.color}>{svgSub('V_s')}</text>
+      <text x={ox} y={oy + 76} fontSize="11" fill="var(--muted)">{svgSub('V_s = V_r + jX·I_c')}</text>
     </Figure>
   );
 }
@@ -115,7 +116,7 @@ function Fault({ items: itemsProp, baseMVA = 10, kv = 22.9, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="단락전류·단락용량 계산"
-      caption={ok ? `합성 %Z = ${total}% → Ps = ${f1(ps)} MVA · Is = ${f1(isA)} A` : '%Z 합계가 0이라 계산할 수 없습니다'}
+      caption={ok ? `합성 %Z = ${total}% → P_s = ${f1(ps)} MVA · I_s = ${f1(isA)} A` : '%Z 합계가 0이라 계산할 수 없습니다'}
     >
       <circle cx={36} cy={70} r={16} fill="none" stroke="var(--text)" strokeWidth={1.8} />
       <text x={36} y={75} fontSize="13" textAnchor="middle" fill="currentColor">G</text>
@@ -137,9 +138,9 @@ function Fault({ items: itemsProp, baseMVA = 10, kv = 22.9, focus }: Props) {
       {ok ? (
         <g fontSize="11" fill="currentColor">
           <text x={20} y={130}>합성 %Z = {items.map((i) => i.pz).join(' + ')} = {total}% ({baseMVA} MVA 기준)</text>
-          <text x={20} y={150}>Is = 100/{total} × In · Ps = 100/{total} × {baseMVA} = {f1(ps)} MVA</text>
-          <text x={20} y={170}>In = P/(√3V) = {baseMVA} MVA/(√3×{kv} kV) = {f1(inA)} A</text>
-          <text x={20} y={190}>Is = 100/{total} × {f1(inA)} = {f1(isA)} A</text>
+          <text x={20} y={150}>{svgSub(`I_s = 100/${total} × I_n · P_s = 100/${total} × ${baseMVA} = ${f1(ps)} MVA`)}</text>
+          <text x={20} y={170}>{svgSub(`I_n = P/(√3V) = ${baseMVA} MVA/(√3×${kv} kV) = ${f1(inA)} A`)}</text>
+          <text x={20} y={190}>{svgSub(`I_s = 100/${total} × ${f1(inA)} = ${f1(isA)} A`)}</text>
         </g>
       ) : (
         <text x={20} y={140} fontSize="11" fill="var(--muted)">%Z 합계·기준용량·전압을 확인하세요</text>
