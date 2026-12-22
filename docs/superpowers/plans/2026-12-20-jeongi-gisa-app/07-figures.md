@@ -1081,7 +1081,8 @@ git commit -m "feat: 전력공학 도해 10종"
 - Modify: `src/visuals/math/machine.ts`, `src/visuals/math/rectifier.ts`
 - Create: `src/visuals/mc/WindingPaths.tsx`, `TorqueSpeed.tsx`, `SpeedLoad.tsx`, `SyncPoles.tsx`, `ShortCircuitRatio.tsx`, `OpenDelta.tsx`, `InductionPower.tsx`, `ConverterMap.tsx`
 - Modify: `src/visuals/Waveform.tsx`(정류, 글자 표기), `src/visuals/TorqueSlip.tsx`(글자), `src/visuals/Circuit.tsx`(글자 표기만), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/mc.ts`
-- Modify(Test): `src/visuals/__tests__/machine.test.ts`, `src/visuals/__tests__/rectifier.test.ts`, `src/visuals/__tests__/fixes.test.tsx`, `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-mc.test.ts`
+- Create(Test): `src/visuals/__tests__/sweep.tsx`(공통 도우미), `src/visuals/__tests__/mcLines.test.tsx`
+- Modify(Test): `src/visuals/__tests__/machine.test.ts`, `src/visuals/__tests__/rectifier.test.ts`, `src/visuals/__tests__/fixes.test.tsx`, `src/visuals/__tests__/pwLines.test.tsx`, `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-mc.test.ts`
 
 **Interfaces:**
 - Consumes (Task 19·20): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `svgSub`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
@@ -1236,7 +1237,9 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
 - 점호각 슬라이더를 네 방식 모두에 둔다. 최대는 단상 150, 3상 반파 150, 3상 전파 120. 방식을 바꾸면 지금 α를 새 최대로 자른다.
 - 점호각 표시(focus `alpha`): 시작점(단상 θ = 0, 3상 θ = 30°)과 시작점 + α에 세로 점선, 그 사이에 가로 화살표와 "α". α = 0이면 그리지 않는다(단, `alpha`를 강조하면 시작점 점선과 "α = 0"을 그린다).
 - `E?: number`를 주면 캡션이 전압 값이 된다: `Ed = 1.35 × 200 × cos60° = 135 V`(식이 바뀌는 구간은 `Ed = 1.35 × 200 × (1 + cos150°) = 36 V`처럼). 주지 않으면 지금처럼 E의 배수로 쓴다(3상에 α가 있으면 그 식으로).
-- 기존 테스트와 문항 mc-q15의 그림은 그대로여야 한다.
+- 3상 전파는 출력이 상전압의 √3배라 지금 자리에서는 "출력 3상전파" 글자가 파형과 평균선에 묻힌다. 정류 그래프를 통째로 아래로 옮겨(가로축 y ≈ 118) 글자가 늘 파형 위에 오게 한다.
+- 가로축 숫자(0, π, 2π …)는 정류와 위상차 모드 모두에서 파형이 지나간다. 숫자를 그래프 맨 아래(음의 반파 아래)로 내리고, 가로축 눈금에서 숫자까지 옅은 세로선(`--line`)을 긋는다. 위상차 모드의 각도 글자("30°")도 −90~90° 어디서나 파형에 걸리지 않게 한다.
+- 기존 테스트는 그대로 통과해야 하고, 문항 mc-q15의 파형·평균선·값도 그대로여야 한다(자리만 옮긴다).
 
 - [ ] **Step 3: 새 도해 8종**
 
@@ -1283,8 +1286,11 @@ export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0
 - r₂ = 0.05: "s_m = r₂/x = 0.05"가 오른쪽으로 나간다 → 글자를 그래프 안으로 끌어온다.
 - r₂ ≥ 0.88: "Tmax"와 "기동토크"가 겹친다 → 한쪽 글자를 점 위쪽으로.
 - 운전 슬립이 0, 0.5 부근, 0.9 이상일 때 "운전점"이 "s = 0 (동기)", "Tmax", "기동토크"와 겹친다 → 운전점 글자를 점 위쪽에 두거나 겹칠 때만 옮긴다.
+- "Tmax"는 기본 상태에서도 곡선이 지나가고, r₂가 작거나 클 때 "운전점"과 "기동토크"도 그렇다. 세 글자 모두 두 슬라이더 어디서나 지금 곡선, r₂ = 0.2 기준 곡선, 점선, 이동 화살표에 걸리지 않는 자리에 둔다. 후보 자리를 차례로 보고 빈 곳을 고르면 된다(`Phasor.tsx`의 `spotPicker`가 그렇게 한다. 함께 쓰려면 `common/`으로 옮긴다).
 
 기존 도해의 글자도 아래첨자로 바꾼다(자리와 그림은 그대로): `TorqueSlip` `s_m`, `T_{max}`; `Circuit` `X_L`, `X_C`, `V_L`, `V_p`, `I_L`, `I_p`, `I_a`, `I_f`, `E_a`, `R_a`, `R_f`(이름표와 캡션 모두); `Waveform` `V_m`, `E_d`, `I_{max}`, `f₀`. `src/visuals/__tests__/labels.test.tsx`처럼 글자를 찾는 테스트는 `textContent`로 비교하도록 맞춘다.
+
+**선 검사.** `pwLines.test.tsx`의 `sweep`·`steps`를 `src/visuals/__tests__/sweep.tsx`로 옮겨 함께 쓴다. `mcLines.test.tsx`에서 새 8종과 `torqueSlip`, `waveform`(정류 네 방식, 위상차)을 슬라이더 전체 범위, 버튼마다, 강조가 있을 때와 없을 때 `lineProblems`로 본다. 슬라이더가 둘이면 하나씩 움직이되 다른 하나는 처음·가운데·끝에 둔다. `lineProblems`가 정말 잡는지 보는 테스트도 하나 더한다(점선이 글자를 지나는 SVG → 1개, 비켜 있으면 0개).
 
 - [ ] **Step 5: 콘텐츠 연결**
 
