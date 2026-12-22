@@ -39,7 +39,7 @@ export default function InductionPower({ p2 = 10, s: sProp = 0.04, focus }: Prop
     >
       {band('P2', 'var(--warn)', `M${X0} ${TOP} H${SPLIT} V${TOP + BAND} H${X0} Z`)}
       {band('Po', 'var(--ok)', `M${SPLIT} ${TOP} H${HEAD} V${TOP - 8} L${HEAD + 32} ${TOP + wo / 2} L${HEAD} ${TOP + wo + 8} V${TOP + wo} H${SPLIT} Z`)}
-      {band('Pc2', 'var(--bad)', `M${SPLIT} ${cTop} H${DOWN} V186 H${DOWN + 6} L${cx} 200 L${DOWN - wc - 6} 186 H${DOWN - wc} V${bottom} H${SPLIT} Z`, 1)}
+      {s > 0 && band('Pc2', 'var(--bad)', `M${SPLIT} ${cTop} H${DOWN} V186 H${DOWN + 6} L${cx} 200 L${DOWN - wc - 6} 186 H${DOWN - wc} V${bottom} H${SPLIT} Z`, 1)}
       <text className="on-fill" x={(X0 + SPLIT) / 2} y={TOP + 44} fontSize={size('P2')} textAnchor="middle">2차 입력</text>
       <text className="on-fill" x={(X0 + SPLIT) / 2} y={TOP + 66} fontSize={size('P2')} textAnchor="middle">{svgSub(`P₂ = ${num(p2)} kW`)}</text>
       <text className="on-fill" x={SPLIT + 70} y={TOP + wo / 2 - 4} fontSize={size('Po')} textAnchor="middle">기계적 출력</text>

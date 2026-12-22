@@ -34,7 +34,7 @@ export default function SpeedLoad({ load: loadProp = 1, focus }: Props) {
       <text x={s.box.x1 - 6} y={s.y(3.4)} fontSize={danger ? 17 : 13} textAnchor="end" fill="var(--bad)">위험속도</text>
       <path d={s.path(seriesSpeed, 0.05)} fill="none" stroke={series.color} strokeWidth={series.width} />
       <path d={s.path(shuntSpeed)} fill="none" stroke={shunt.color} strokeWidth={shunt.width} />
-      <text x={s.x(1.25)} y={s.y(seriesSpeed(1.25)) + 18} fontSize={seriesOn ? 15 : 12} textAnchor="middle" fill={series.color}>직권</text>
+      <text x={s.x(1.25)} y={s.y(seriesSpeed(1.25)) + 24} fontSize={seriesOn ? 15 : 12} textAnchor="middle" fill={series.color}>직권</text>
       <text x={s.x(1.3)} y={s.y(shuntSpeed(1.3)) - 12} fontSize={shuntOn ? 15 : 12} textAnchor="middle" fill={shunt.color}>분권</text>
       {vs <= 4
         ? <circle cx={x} cy={s.y(vs)} r={seriesOn ? 7.5 : 6} fill={series.color} stroke="none" />

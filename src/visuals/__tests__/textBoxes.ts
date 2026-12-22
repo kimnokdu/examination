@@ -87,3 +87,13 @@ export function lineProblems(svg: Element, tol = 1): string[] {
     });
   })).map((b) => `선이 지나감: ${b.text}`);
 }
+
+/** 채운 작은 원(반지름 9 이하의 점)이 덮은 글자. 도형 위 글자(on-fill)는 뺀다. tol: 눈감아 주는 겹침(px) */
+export function dotProblems(svg: Element, tol = 1.5): string[] {
+  const dots = [...svg.querySelectorAll('circle')].filter((c) => Number(c.getAttribute('r')) <= 9 && c.closest('[fill]')?.getAttribute('fill') !== 'none');
+  const onFill = new Set([...svg.querySelectorAll('text.on-fill')].map((t) => t.textContent));
+  return textBoxes(svg).filter((b) => !onFill.has(b.text) && dots.some((c) => {
+    const [x, y, r] = ['cx', 'cy', 'r'].map((a) => Number(c.getAttribute(a)));
+    return Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r - tol;
+  })).map((b) => `점이 가림: ${b.text}`);
+}

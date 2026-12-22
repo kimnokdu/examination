@@ -34,7 +34,8 @@ export default function ShortCircuitRatio({ ks: ksProp = 1, focus }: Props) {
       controls={<Slider label="단락비 K_s" min={0.5} max={2} step={0.1} value={ks} onChange={setKs} format={f1} />}
     >
       <Axes s={s} xTicks={[0, 0.5, 1]} yTicks={[0, 1, 2, 3]} xLabel="부하전류 (정격 = 1)" yLabel="단자전압 (정격 = 1)" />
-      <text x={s.box.x1} y={s.box.y0 - 7} fontSize="11" textAnchor="end" fill="var(--muted)">{svgSub('점선: K_s = 1')}</text>
+      {/* K_s = 1 이면 점선이 실선에 가려 가리킬 것이 없다 */}
+      {ks !== 1 && <text x={s.box.x1} y={s.box.y0 - 7} fontSize="11" textAnchor="end" fill="var(--muted)">{svgSub('점선: K_s = 1')}</text>}
       <path d={`M${s.x(1)} ${s.box.y1} V${s.y(1)} H${s.box.x0}`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 3" />
       <path d={s.path((i) => terminalVoltage(1, i))} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="6 4" />
       <path d={s.path((i) => terminalVoltage(ks, i))} fill="none" stroke="var(--cc)" strokeWidth={2.4} />

@@ -212,10 +212,10 @@ function Resonance({ q = 5, focus }: Props) {
       {[0, 0.5, 1, 1.5, 2].map((x) => (
         <text key={x} x={xOf2(x)} y={yb + 14} fontSize="11" textAnchor="middle" fill="var(--muted)">{x}</text>
       ))}
-      <text x={px1} y={yb + 28} fontSize="11" textAnchor="end" fill="var(--muted)">{svgSub('f/f_0')}</text>
+      <text x={px1} y={yb + 26} fontSize="11" textAnchor="end" fill="var(--muted)">{svgSub('f/f_0')}</text>
       <text x={px0 + 4} y={yOf(1.05) + 8} fontSize="11" fill="var(--muted)">{svgSub('I/I_{max}')}</text>
       <line x1={xOf2(1)} y1={yb} x2={xOf2(1)} y2={yOf(1)} stroke={f0.color} strokeWidth={f0.width} strokeDasharray="4 3" />
-      <text x={xOf2(1)} y={yb + 28} fontSize="11" textAnchor="middle" fill={isFocus(focus, 'f0') ? f0.color : 'currentColor'}>{svgSub('f_0')}</text>
+      <text x={xOf2(1)} y={yb + 26} fontSize="11" textAnchor="middle" fill={isFocus(focus, 'f0') ? f0.color : 'currentColor'}>{svgSub('f_0')}</text>
       <line x1={px0} y1={yh} x2={px1} y2={yh} stroke="var(--line)" strokeDasharray="4 3" />
       <text x={px0 + 4} y={yh - 4} fontSize="11" fill="var(--muted)">0.707</text>
       <path d={d} fill="none" stroke="var(--cc)" strokeWidth={2.4} />
