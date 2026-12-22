@@ -21,7 +21,7 @@ describe('과목·개념', () => {
 
   it('기술기준만 기준 시점 안내를 보여 준다', () => {
     const { unmount } = renderApp('/subjects/kec');
-    expect(screen.getByText('KEC 2022년 11월 개정까지 대조한 값이에요. 시험 전에 이후 개정이 있는지 확인하세요.')).toBeInTheDocument();
+    expect(screen.getByText('2026년 1월 5일 시행 KEC 원문과 대조한 값이에요. 시험 전에 이후 개정이 있는지 확인하세요.')).toBeInTheDocument();
     unmount();
     renderApp('/subjects/em');
     expect(screen.queryByText(/개정까지 대조한 값/)).not.toBeInTheDocument();

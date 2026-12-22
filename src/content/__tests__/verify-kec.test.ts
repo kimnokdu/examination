@@ -23,8 +23,8 @@ describe('전기설비기술기준 검산', () => {
   it('kec-q02 특고압 7 kV 초과', () => {
     expectExact('kec-q02', '7 kV 초과');
   });
-  it('kec-q03 L2 흑색', () => {
-    expectExact('kec-q03', '흑색');
+  it('kec-q03 L2 검은색', () => {
+    expectExact('kec-q03', '검은색');
   });
   it('kec-q04 TN-C = PEN 겸용', () => {
     expectExact('kec-q04', '계통 전체에서 중성선과 보호도체를 겸용(PEN)한다');
@@ -32,14 +32,17 @@ describe('전기설비기술기준 검산', () => {
   it('kec-q05 TT = 독립 접지극', () => {
     expectExact('kec-q05', '노출도전부를 전원 접지와 전기적으로 독립된 접지극에 접속한다');
   });
-  it('kec-q06 큰 고장전류 안 흐르는 구리 접지도체 6 mm²', () => {
-    expectExact('kec-q06', '6 mm²');
+  it('kec-q06 저압 구리 접지도체 6 mm²', () => {
+    const q = expectExact('kec-q06', '6 mm²');
+    expect(q.stem).toContain('저압');
+    expect(q.stem).toContain('피뢰시스템은 접속되지 않는다');
   });
   it('kec-q07 피뢰시스템 접속 구리 접지도체 16 mm²', () => {
     expectExact('kec-q07', '16 mm²');
   });
   it('kec-q08 접지극 매설 지하 0.75 m', () => {
-    expectExact('kec-q08', '지하 0.75 m 이상');
+    // 142.2: 0.75 m 는 고압 이상 설비와 변압기 중성점 접지의 접지극에 걸린다
+    expect(expectExact('kec-q08', '지하 0.75 m 이상').stem).toContain('고압 이상 전기설비나 변압기 중성점 접지');
   });
   it('kec-q09 보호도체 S>35 → S/2', () => {
     expect(protective(50)).toBe(25);
@@ -83,7 +86,7 @@ describe('전기설비기술기준 검산', () => {
   it('kec-q15 직접매설 중량물 1.0 m', () => {
     expectExact('kec-q15', '1.0 m 이상');
   });
-  it('kec-q16 지선 안전율 2.5, 4.31 kN', () => {
+  it('kec-q16 지지선 안전율 2.5, 4.31 kN', () => {
     expectExact('kec-q16', '2.5 이상, 4.31 kN');
   });
   it('kec-q17 전장 12 m, 6.8 kN 이하 → L/6', () => {
@@ -142,9 +145,11 @@ describe('리뷰 반영: 조건·단서', () => {
   it('"없는 값" 식의 단정을 쓰지 않는다', () => {
     expect(all()).not.toMatch(/없는 값|규정이 없다|규정에 없는|없는 숫자/);
   });
-  it('절연내력 배수 순서와 0.92배 최저값', () => {
+  it('절연내력 배수 순서와 최저값', () => {
     expect(concept('kec-insulation').summary.join(' ')).toMatch(/1\.25배 → .*1\.1배 → .*0\.92배 → .*0\.72배 → .*0\.64배/);
-    expect(table('kec-insulation', '전로의 절연내력').rows[1][1]).toContain('(최저 500 V)');
+    const mins = table('kec-insulation', '전로의 절연내력').rows.map((r) => /최저 ([\d.]+ k?V)/.exec(r[1])?.[1] ?? null);
+    expect(mins).toEqual([null, null, '10.5 kV', null, '75 kV', null, null]);
+    expect(concept('kec-insulation').traps.join(' ')).toContain('최저 시험전압 500 V 는 회전기, 변압기 권선, 기구 등의 전로');
     expect(concept('kec-insulation').summary.join(' ')).toContain('저항성분의 누설전류를 1 mA 이하');
   });
   it('특고압 높이 표는 장소 × 전압', () => {
@@ -154,11 +159,19 @@ describe('리뷰 반영: 조건·단서', () => {
       ['5 m', '6 m'], ['5 m', '5 m'], ['6 m', '6 m'], ['6.5 m', '6.5 m'], ['4 m(특고압 절연전선·케이블)', '5 m(케이블)'],
     ]);
   });
-  it('지선·접지도체·격벽·계통 ref', () => {
+  it('지지선·접지도체·격벽·계통 ref', () => {
     expect(JSON.stringify(concept('kec-support'))).toContain('교통에 지장이 없으면 4.5 m');
-    expect(table('kec-earthing-conductor', '접지도체').rows.map((r) => r[0])).toContain('중성점 접지용');
+    expect(table('kec-earthing-conductor', '접지도체의 최소 단면적').rows).toEqual([
+      ['저압', '6 mm²', '50 mm²'], ['고압 이상', '16 mm²', '50 mm²'], ['피뢰시스템이 접속되는 경우', '16 mm²', '50 mm²'],
+    ]);
+    expect(table('kec-earthing-conductor', '접지도체의 굵기').rows.map((r) => r[1])).toEqual(['6 mm² 이상', '16 mm² 이상', '6 mm² 이상']);
     expect(concept('kec-underground').summary.join(' ')).toContain('내화성 격벽을 설치하거나');
     expect(concept('kec-earthing-system').ref).toBe('KEC 203.1~203.4');
+  });
+  it('현행 용어를 쓰고 옛 용어는 풀이로만 남긴다 (2023년 10월 개정)', () => {
+    const gloss = /옛 용어 (지선|이격거리)|옛 표기 (흑색|청색)|흑색\(검은색\)|청색\(파란색\)/g;
+    expect(all().match(gloss)).toHaveLength(9);
+    expect(all().replace(gloss, '')).not.toMatch(/(?<!지)지선|이격|흑색|청색/);
   });
   it('문항 조건과 함정 설명', () => {
     expect(getQuestion('kec-q13')!.stem).toContain('교통이 번잡한 일반 도로');
