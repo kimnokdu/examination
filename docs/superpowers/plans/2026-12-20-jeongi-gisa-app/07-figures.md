@@ -984,9 +984,9 @@ export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H
 - 조작: `<Seg>` 수평 배치/정삼각형 배치, 슬라이더 `간격 D` 1~6 m (0.5). 캡션: `D_e = ∛(2 × 2 × 4) = 2.52 m = 1.26D` / `정삼각형 배치: D_e = D = 2 m`
 
 **`lineDrop`** (360×290) — props `I=100, R=10, X=20, pf=0.8`, focus `IR | IX | e | V`
-- 한 상의 페이저. 가로 기준은 수전단 전압 V_r. V_r은 길어서 중간을 끊어(`//`) 짧게 그린다: (20, 165) → (110, 165). 그 끝에서 IR 벡터(전류와 같은 방향, 아래로 θ 기울어짐), 이어서 jIX 벡터(IR에 수직, 90° 앞선 **오른쪽 위**), 원점에서 끝점까지 V_s 화살표. 축척은 0.07px/V로 고정한다(2,000 V = 140px. 역률 1이면 끝점이 위로 140px 올라가므로 이보다 크게 하면 화면을 벗어난다).
-- 전류 I는 원점에서 오른쪽 아래로 짧은 화살표, 각 θ 표시(θ = 0이면 생략).
-- 아래(y ≈ 195): 꺾인 곳마다 세로 안내 점선을 내려 가로 성분을 막대로 이어 붙인다. 첫 막대 아래에 오른쪽 맞춤으로 "IRcosθ = 800 V"(`IR`), 둘째 막대 아래에 왼쪽 맞춤으로 "IXsinθ = 1,200 V"(`IX`). 그 아래 전체 길이 치수선과 "한 상 2,000 V → 선간 √3 × 2,000 = 3,464 V"(`e`).
+- 한 상의 페이저. 가로 기준은 수전단 전압 V_r. V_r은 길어서 중간을 끊어(`//`) 짧게 그린다: (20, 160) → (110, 160). 그 끝에서 IR 벡터(전류와 같은 방향, 아래로 θ 기울어짐), 이어서 jIX 벡터(IR에 수직, 90° 앞선 **오른쪽 위**), 원점에서 끝점까지 V_s 화살표. 축척은 0.07px/V로 고정한다(2,000 V = 140px. 역률 1이면 끝점이 위로 140px 올라가므로 이보다 크게 하면 화면을 벗어난다).
+- 전류 I는 원점에서 오른쪽 아래로 짧은 화살표(60px, IR과 평행), 각 θ 표시(θ = 0이면 생략). V_s 선이 V_r 바로 위를 지나므로 "V_r"는 선 아래 x ≈ 95에 둔다.
+- 아래: IR 끝은 역률 0.5에서 y = 221까지 내려오므로 막대는 그보다 아래인 y 232~240에 둔다. 꺾인 곳마다 세로 안내 점선을 내려 가로 성분을 막대로 이어 붙인다. 막대 아래(기준선 y ≈ 254)에 첫 막대는 이음매에 오른쪽 맞춤으로 "IRcosθ = 800 V"(`IR`), 둘째 막대는 이음매에서 왼쪽 맞춤으로 "IXsinθ = 1,200 V"(`IX`). 그 아래 y = 264에 전체 길이 치수선, y ≈ 281에 "한 상 2,000 V → 선간 √3 × 2,000 = 3,464 V"(`e`).
 - `V` 강조: V_s, V_r 화살표와 글자.
 - 조작: 슬라이더 `역률 cosθ` 0.5~1 (0.05). 캡션: `e = √3 × I(R cosθ + X sinθ) = √3 × 100 × (10×0.80 + 20×0.60) = 3,464 V`
 
@@ -1049,7 +1049,7 @@ export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H
 - 개념 `pw-protection`의 visual: `{ type: 'lightningGuard' }`, 개념 `pw-generation`의 visual: `{ type: 'rankine' }` (둘 다 지금 그림이 없다).
 - `src/content/__tests__/review-fixes-pw.test.ts`의 "관련 없는 도해는 visual: null 로 끈다"(pw-q01, pw-q14)를 지우고, 대신 pw-q03(`I: 100, R: 10, X: 20, pf: 0.8`), pw-q14(`peaks: [50, 30, 20], total: 80`), pw-q16(`Q: 20, H: 50, eta: 0.8`)의 props를 `toEqual`로 확인한다.
 - pw-q03의 풀이 4단계 문장과 그림이 맞는지 확인: 역률 0.6(sinθ 0.8)로 바꾸면 cos과 sin이 뒤바뀌어 3,810 V가 된다.
-- 기존 송전선 도해(`TransmissionLine.tsx`)의 글자를 아래첨자로: `V_s`, `V_r`, `I_c`, `jX·I_c`, 캡션의 `V_r > V_s`, `|V_s|/|V_r|`, `P_s`, `I_s`. 자리와 그림은 바꾸지 않는다.
+- 기존 송전선 도해(`TransmissionLine.tsx`)의 글자를 아래첨자로: `V_s`, `V_r`, `I_c`, `jX·I_c`, `I_n`, 캡션의 `V_r > V_s`, `|V_s|/|V_r|`, `P_s`, `I_s`. 자리와 그림은 바꾸지 않는다.
 
 `SMOKE_CASES`에 추가:
 ```ts
@@ -1566,8 +1566,8 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 **Files:**
 - Create: `src/features/concept/ConceptVisual.tsx`
 - Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`
-- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/theme.css`
-- Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `textBoxes.test.tsx`, `smoke.test.tsx`
+- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/visuals/Phasor.tsx`, `src/visuals/StepResponse.tsx`, `src/theme.css`
+- Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `textBoxes.test.tsx`, `smoke.test.tsx`, `phasor.test.tsx`
 
 **Interfaces:**
 - Consumes: Task 19~23의 모든 도해
@@ -1698,7 +1698,7 @@ it('SMOKE_CASES 가 등록된 도해를 모두 덮는다', () => {
 });
 
 /** 아래첨자를 풀어 쓴 기호. svgSub·htmlSub 로 쓰면 글자 조각이 나뉘어 걸리지 않는다 */
-const FLAT = /(?<![A-Za-z])(V[sLrpmabcg]|V(ab|bc|ca)|I[acfLpsg]|E[ads]|R[afL]|X[sLC]|Qc|Ps|Mp|Tmax|Imax|f0|jXsI)(?![A-Za-z0-9])|ω(n|gc|pc)|θ[12]/;
+const FLAT = /(?<![A-Za-z])(V[sLrpmabcgRC]|V(ab|bc|ca)|I[acfLnpsg]|E[ads]|R[afL]|X[sLC]|Qc|Ps|Mp|Tmax|Imax|f0|jXsI)(?![A-Za-z0-9])|ω(n|gc|pc)|θ[12]/;
 it('기호의 아래첨자를 풀어 쓰지 않는다', () => {
   const flat = new Set<string>();
   for (const spec of SMOKE_CASES) {
@@ -1742,7 +1742,13 @@ describe('모든 개념과 문항에 그림이 있다', () => {
 ```
 `integrity.test.ts`의 "도해 타입이 등록되어 있다"는 `moreVisuals`도 보게 한다.
 
-- [ ] **Step 5: 확인과 커밋**
+- [ ] **Step 5: 이전 그림에 남은 글자 자리 (Task 20 검토에서 미룬 것)**
+
+- `Phasor`의 `vi`(테스트 먼저): θ 글자가 위상각 65~71° 부근에서 Q 점선에, 각이 작을 때 호와 I 화살표에 걸린다. 같은 파일의 `spotPicker`로 자리를 고른다: V·I 화살표, Q 점선, P 막대, 그리고 P·Q·V·I 글자를 피한다. 후보는 이등분선 위 반지름 36, 46, 58, 70, 그다음 V축 건너편의 호 옆, 끝으로 원점 왼쪽. `phasor.test.tsx`에 θ −90…90을 1° 간격으로 돌려 글자가 다른 글자, 화살표, Q 점선에 걸리지 않고 θ가 늘 보이는지(θ = 0이면 없어도 된다) 확인한다.
+- `Phasor`의 `rlc`: "I →"를 V 점선이 지나간다. 가로축 오른쪽 끝 아래(x = ox + 230, y = oy + 16, 오른쪽 맞춤)로 옮긴다.
+- `StepResponse` 1차계: "τ" 글자가 자기 점선 위에 있다. 점선 오른쪽(x + 5, 왼쪽 맞춤)으로 옮긴다.
+
+- [ ] **Step 6: 확인과 커밋**
 
 Run: `npm test`, `npx tsc --noEmit`, `npm run build` → 모두 통과, 출력에 경고 없음
 ```bash
