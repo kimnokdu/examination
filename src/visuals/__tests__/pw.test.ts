@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  arresterVoltage, bellLoad, equivalentSpacing, hydroPower, spreadForTotal, spreadLoads, surgeWave, totalPeak, transferPower, voltageDrop,
+  arresterVoltage, bellLoad, equivalentSpacing, hydroPower, sparkTime, spreadForTotal, spreadLoads, surgeWave, totalPeak, transferPower, voltageDrop,
 } from '../math/pw';
 
 describe('등가선간거리', () => {
@@ -46,6 +46,11 @@ describe('피뢰기', () => {
   it('서지 파형은 0 에서 시작하고 최대값이 1 이다', () => {
     expect(surgeWave(0)).toBe(0);
     expect(Math.max(...Array.from({ length: 601 }, (_, i) => surgeWave(i / 10)))).toBeCloseTo(1, 4);
+  });
+  it('방전개시 시각에 서지가 방전개시전압에 닿는다', () => {
+    const t = sparkTime(1.8, 0.72);
+    expect(t).toBeGreaterThan(0);
+    expect(1.8 * surgeWave(t)).toBeCloseTo(0.72, 9);
   });
   it('방전개시전압을 넘지 않고, 방전한 뒤에는 제한전압 이하로 눌린다', () => {
     const v = Array.from({ length: 601 }, (_, i) => arresterVoltage(i / 10, 1.8, 0.72, 0.6));

@@ -416,7 +416,7 @@ export const questions: Question[] = [
     steps: [
       { text: '변압기 내부고장이 나면 1차 전류와 2차 전류(변압비 환산)의 합이 맞지 않아 차전류가 흐른다.', highlight: { focus: ['ct'] } },
       { text: '이 차전류를 이용하는 계전기가 비율차동계전기이며, 변압기·발전기 내부고장 보호용이다.', highlight: { focus: ['relay'] } },
-      { text: '함정: 거리계전기는 송전선 단락, 과전압계전기는 전압 상승, 방향지락계전기는 비접지 계통의 지락 선택에 쓴다.', highlight: { fault: 'external', focus: ['ct', 'relay'] } },
+      { text: '그림처럼 고장이 외부에 있으면 들어온 만큼 나가 차전류가 0 이므로 비율차동 계전기는 동작하지 않는다. 함정: 거리계전기는 송전선 단락, 과전압계전기는 전압 상승, 방향지락계전기는 비접지 계통의 지락 선택에 쓴다.', highlight: { fault: 'external', focus: ['ct', 'relay'] } },
     ],
     visual: { type: 'differentialRelay', props: { fault: 'internal' } },
     tip: '변압기 내부고장 = 비율차동, 기계적 가스·아크 = 부흐홀츠.',

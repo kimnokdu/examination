@@ -10,7 +10,7 @@ import { isFocus, type VisualBaseProps } from '../types';
 type Props = VisualBaseProps & { Q?: number; H?: number; eta?: number };
 
 const TAIL = 140; // 방수면의 y
-const CY = TAIL - 17; // 수차·발전기의 중심. H = 20 m 에서도 수압관이 아래로 흐르는 높이
+const CY = TAIL - 2; // 수차·발전기의 중심. 방수면 높이에 두어 H = 20 m 에서도 수압관이 눈에 띄게 내려간다
 const num = (v: number) => Math.round(v).toLocaleString('en-US');
 
 export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus }: Props) {
@@ -24,7 +24,7 @@ export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus
   const qOn = isFocus(focus, 'Q');
   const hOn = isFocus(focus, 'H');
   // 수압관: 취수구 → 수차
-  const [ax, ay, bx, by] = [80, surf + 4, 204, CY];
+  const [ax, ay, bx, by] = [80, surf + 3, 187, CY];
   const len = Math.hypot(bx - ax, by - ay);
   const [nx, ny] = [(by - ay) / len, -(bx - ax) / len]; // 관에 수직, 위쪽
   const at = (t: number, off: number): [number, number] => [ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off];
@@ -64,13 +64,13 @@ export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus
 
       <rect x={190} y={TAIL} width={160} height={18} fill="var(--cc)" stroke="none" opacity={0.35} />
       <text x={310} y={TAIL + 13} fontSize="11" textAnchor="middle">방수로</text>
-      <line x1={238} y1={CY} x2={252} y2={CY} stroke="var(--text)" strokeWidth={3} />
+      <line x1={213} y1={CY} x2={246} y2={CY} stroke="var(--text)" strokeWidth={3} />
       <g fill="var(--bg)" stroke="var(--text)" strokeWidth={1.6}>
-        <circle cx={221} cy={CY} r={17} />
-        <circle cx={269} cy={CY} r={17} />
+        <circle cx={200} cy={CY} r={13} />
+        <circle cx={265} cy={CY} r={19} />
       </g>
-      <text x={221} y={CY + 4} fontSize="11" textAnchor="middle">수차</text>
-      <text x={269} y={CY + 4} fontSize="11" textAnchor="middle">발전기</text>
+      <text x={200} y={CY + 4} fontSize="11" textAnchor="middle">수차</text>
+      <text x={265} y={CY + 4} fontSize="11" textAnchor="middle">발전기</text>
 
       <path d={`M330 ${surf} H344 M337 ${surf} V${TAIL} M330 ${TAIL} H344`} fill="none" stroke={h.color} strokeWidth={h.width} />
       <text x={354} y={surf - 6} fontSize={hOn ? 15 : 13} textAnchor="end" fill={h.color}>{`H = ${H} m`}</text>

@@ -21,11 +21,20 @@ export default function PowerAngle({ vs = 154, vr = 154, x: xProp = 50, delta: d
   const maxOn = isFocus(focus, 'pmax');
   const pointOn = isFocus(focus, 'point');
   const [px, py] = [s.x(delta), s.y(p)];
-  // 곡선이 오르는 동안은 점의 오른쪽 아래, 내려가는 동안은 오른쪽 위가 빈 곳이다.
-  // 꼭대기를 막 지난 곳은 최대값 글자를 비켜 오른쪽으로 더 민다
-  const atEnd = delta > 150;
-  const labelX = atEnd ? px - 8 : delta > 90 ? Math.max(px + 8, s.x(90) + 44) : px + 8;
-  const labelY = delta <= 90 ? Math.min(py + 15, s.box.y1 - 6) : Math.max(py - 7, s.box.y0 + 11); // 위의 "불안정 영역" 아래
+  // 점 글자의 자리. 곡선과 "최대" 점선을 함께 피한다
+  const peakX = s.x(90);
+  const lowRight = { x: px + 8, y: Math.min(py + 15, s.box.y1 - 6), anchor: 'start' as const };
+  const spot = (() => {
+    if (delta > 150) return { x: px - 8, y: py - 7, anchor: 'end' as const };
+    // 꼭대기 부근과 그 너머: 오른쪽 위. 위의 "불안정 영역" 아래에 둔다
+    if (delta >= 85) return { x: Math.max(px + 8, peakX + 44), y: Math.max(py - 7, s.box.y0 + 11), anchor: 'start' as const };
+    if (px + 60 <= peakX) return lowRight; // 90° 점선에 닿지 않는다
+    if (py - s.y(pmax) >= 18) return { x: px - 8, y: py - 4, anchor: 'end' as const };
+    // 최대값 선에 바짝 붙은 점: 90° 점선 오른쪽, 내려가는 곡선 아래
+    const x0 = Math.max(px + 8, peakX + 6);
+    const rightEnd = ((x0 + 52 - s.box.x0) / (s.box.x1 - s.box.x0)) * 180;
+    return { x: x0, y: Math.max(py + 15, s.y(transferPower(vs, vr, x, rightEnd)) + 15), anchor: 'start' as const };
+  })();
   return (
     <Figure
       viewBox="0 0 360 250"
@@ -46,7 +55,7 @@ export default function PowerAngle({ vs = 154, vr = 154, x: xProp = 50, delta: d
       <text x={s.x(90)} y={s.y(pmax) - 7} fontSize={maxOn ? 14 : 12} textAnchor="middle" fill={max.color}>{`최대 ${Math.round(pmax)} MW`}</text>
       <path d={`M${px} ${s.box.y1} V${py} H${s.box.x0}`} fill="none" stroke={point.color} strokeWidth={pointOn ? 3 : point.width} strokeDasharray="3 3" />
       <circle cx={px} cy={py} r={pointOn ? 7 : 4.5} fill={point.color} stroke="none" />
-      <text x={labelX} y={labelY} fontSize={pointOn ? 14 : 12} textAnchor={atEnd ? 'end' : 'start'} fill={point.color}>{`${Math.round(p)} MW`}</text>
+      <text x={spot.x} y={spot.y} fontSize={pointOn ? 14 : 12} textAnchor={spot.anchor} fill={point.color}>{`${Math.round(p)} MW`}</text>
     </Figure>
   );
 }

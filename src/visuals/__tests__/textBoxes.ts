@@ -53,3 +53,37 @@ export function textProblems(svg: Element, tol = 2): string[] {
   });
   return out;
 }
+
+/** <line> 과 직선 명령(M·L·H·V)만 쓴 <path> 의 선분. 호가 섞인 path 와 눈금 격자(--line)는 뺀다 */
+function segments(svg: Element): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (const el of svg.querySelectorAll('line, path')) {
+    if (el.getAttribute('stroke') === 'var(--line)') continue;
+    if (el.tagName === 'line') {
+      out.push(['x1', 'y1', 'x2', 'y2'].map((a) => Number(el.getAttribute(a))) as [number, number, number, number]);
+      continue;
+    }
+    const d = el.getAttribute('d') ?? '';
+    if (/[^MLHV\d\s.,-]/.test(d)) continue;
+    let [x, y] = [0, 0];
+    for (const [, cmd, args] of d.matchAll(/([MLHV])([^MLHV]*)/g)) {
+      const n = args.trim().split(/[\s,]+/).map(Number);
+      const [nx, ny] = cmd === 'H' ? [n[0], y] : cmd === 'V' ? [x, n[0]] : [n[0], n[1]];
+      if (cmd !== 'M') out.push([x, y, nx, ny]);
+      [x, y] = [nx, ny];
+    }
+  }
+  return out;
+}
+
+/** 선이 지나가는 글자. tol: 글자 상자를 안쪽으로 줄이는 폭(px) */
+export function lineProblems(svg: Element, tol = 1): string[] {
+  const segs = segments(svg);
+  return textBoxes(svg).filter((b) => segs.some(([ax, ay, bx, by]) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay)) * 2 + 1;
+    return Array.from({ length: n + 1 }, (_, i) => i / n).some((t) => {
+      const [x, y] = [ax + (bx - ax) * t, ay + (by - ay) * t];
+      return x > b.x0 + tol && x < b.x1 - tol && y > b.y0 + tol && y < b.y1 - tol;
+    });
+  })).map((b) => `선이 지나감: ${b.text}`);
+}

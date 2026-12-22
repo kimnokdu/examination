@@ -40,7 +40,7 @@ export default function LineDrop({ I = 100, R = 10, X = 20, pf: pfProp = 0.8, fo
     >
       {/* 주어진 값: V_s 가 가장 높이 올라가는 역률 1 에서도 비는 왼쪽 위 */}
       {[`I = ${I} A`, `R = ${R} Ω`, `X = ${X} Ω`].map((t, i) => <text key={t} x={12} y={22 + 18 * i} fontSize="12" fill="var(--muted)">{t}</text>)}
-      <path d={`M${x1} ${y1} V240 M${x2} ${y2} V264 M${KX} ${OY} V264`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
+      <path d={`M${x1} ${y1} V240 M${x2} ${y2} V240 M${KX} ${OY} V240`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
       <Arrow x1={OX} y1={OY} x2={KX} y2={OY} color={v.color} width={v.width} />
       <path d="M60 167 L66 153 M67 167 L73 153" fill="none" stroke={v.color} strokeWidth={1.4} />
       <text x={95} y={177} fontSize={vOn ? 15 : 13} textAnchor="middle" fill={v.color}>{svgSub('V_r')}</text>
@@ -57,15 +57,16 @@ export default function LineDrop({ I = 100, R = 10, X = 20, pf: pfProp = 0.8, fo
       )}
 
       <Arrow x1={KX} y1={OY} x2={x1} y2={y1} color={vir.color} width={vir.width} />
-      <text x={(KX + x1) / 2 - 7} y={(OY + y1) / 2 + 15} fontSize={irOn ? 15 : 13} textAnchor="end" fill={vir.color}>IR</text>
+      <text x={(KX + x1) / 2 + 6} y={(OY + y1) / 2 - 5} fontSize={irOn ? 15 : 13} fill={vir.color}>IR</text>
       {ix > 0 && <Arrow x1={x1} y1={y1} x2={x2} y2={y2} color={vix.color} width={vix.width} />}
-      {ix > 0 && <text x={(x1 + x2) / 2 + 9} y={(y1 + y2) / 2 + 10} fontSize={ixOn ? 15 : 13} fill={vix.color}>jIX</text>}
+      {/* jIX 가 곧추서면 오른쪽의 안내선에 걸리므로 왼쪽에 쓴다 */}
+      {ix > 0 && <text x={(x1 + x2) / 2 + (theta < 30 ? -9 : 7)} y={(y1 + y2) / 2 + (theta < 30 ? 4 : 10)} fontSize={ixOn ? 15 : 13} textAnchor={theta < 30 ? 'end' : 'start'} fill={vix.color}>jIX</text>}
 
       <rect x={KX} y={irOn ? 229 : 232} width={x1 - KX} height={irOn ? 14 : 8} fill={vir.color} stroke="none" />
       <rect x={x1} y={ixOn ? 229 : 232} width={x2 - x1} height={ixOn ? 14 : 8} fill={vix.color} stroke="none" opacity={ixOn ? 1 : 0.55} />
       <text x={x1 - 4} y={256} fontSize={irOn ? 13 : 12} textAnchor="end" fill={vir.color}>{`IRcosθ = ${num(ir)} V`}</text>
       <text x={x1 + 4} y={256} fontSize={ixOn ? 13 : 12} fill={vix.color}>{`IXsinθ = ${num(ix)} V`}</text>
-      <path d={`M${KX} 259 V269 M${KX} 264 H${x2} M${x2} 259 V269`} fill="none" stroke={e.color} strokeWidth={e.width} />
+      <path d={`M${KX} 261 V270 M${KX} 265 H${x2} M${x2} 261 V270`} fill="none" stroke={e.color} strokeWidth={e.width} />
       <text x={180} y={283} fontSize={eOn ? 14 : 12} textAnchor="middle" fill={e.color}>{`한 상 ${num(perPhase)} V → 선간 √3 × ${num(perPhase)} = ${num(line)} V`}</text>
     </Figure>
   );

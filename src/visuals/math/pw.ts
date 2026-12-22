@@ -51,17 +51,22 @@ const SURGE_PEAK_AT = Math.log(40 / 1.5) / (1 / 1.5 - 1 / 40);
 /** 뇌서지 파형. t 는 μs, 최대값 1 */
 export const surgeWave = (t: number): number => (t <= 0 ? 0 : surgeRaw(t) / surgeRaw(SURGE_PEAK_AT));
 
-/** 피뢰기를 단 기기의 단자전압. 서지가 spark 에 닿으면 방전하고, 그 뒤로는 limit 이하로 눌린다. */
-export function arresterVoltage(t: number, peak: number, spark: number, limit: number): number {
-  const v = peak * surgeWave(t);
-  if (peak < spark) return v;
+/** 파고값 peak 인 서지가 spark 에 처음 닿는 시각 [μs]. peak >= spark 일 때만 뜻이 있다 */
+export function sparkTime(peak: number, spark: number): number {
   let lo = 0;
   let hi = SURGE_PEAK_AT;
   for (let i = 0; i < 40; i++) {
     const m = (lo + hi) / 2;
     if (peak * surgeWave(m) < spark) lo = m; else hi = m;
   }
-  return t < lo ? v : Math.min(v, limit);
+  return hi;
+}
+
+/** 피뢰기를 단 기기의 단자전압. 서지가 spark 에 닿으면 방전하고, 그 뒤로는 limit 이하로 눌린다. */
+export function arresterVoltage(t: number, peak: number, spark: number, limit: number): number {
+  const v = peak * surgeWave(t);
+  if (peak < spark) return v;
+  return t < sparkTime(peak, spark) ? v : Math.min(v, limit);
 }
 
 /** 수력 출력 [kW] */
