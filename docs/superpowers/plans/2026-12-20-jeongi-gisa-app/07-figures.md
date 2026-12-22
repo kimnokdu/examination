@@ -1,8 +1,8 @@
-# 07 · 도해 보강 (Task 19–23) — 2026-12-22 추가
+# 07 · 도해 보강 (Task 19–24) — 2026-12-22 추가
 
 전 과목을 점검해 보니 38문항은 풀이와 맞는 그림이 없고(그림 없음 35, 관계없는 그림 3), 개념 카드 6개에도 그림이 없다. "기출문제와 그에 따른 시각적인 해설"이라는 요구와 설계 문서 성공 기준 2(단계별 풀이를 도해와 함께 본다)를 채우기 위해 도해를 추가한다.
 
-공통 제약은 `00-overview.md`의 Global Constraints를 따른다. 실행 순서: 19 → 20 → 21 → 22 → 23 (공통 부품을 19가 만들고, 23이 전체 검사를 켠다). 모두 Task 17·18보다 먼저 한다.
+공통 제약은 `00-overview.md`의 Global Constraints를 따른다. 실행 순서: 19 → 20 → 21 → 22 → 23 → 24 (공통 부품을 19가 만들고, 24가 전체 검사를 켠다). 모두 Task 17·18보다 먼저 한다.
 
 **도해 공통 규칙 (모든 새 도해)**
 - 파일 하나 = 도해 하나 = `VisualType` 하나. 위치는 `src/visuals/<과목>/이름.tsx`. 여러 화면이 한 도해 안에서 바뀌면 props로 고른다.
@@ -446,4 +446,1206 @@ Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
 ```bash
 git add src
 git commit -m "feat: 전기자기학 도해 7종과 도해 글자 배치 검사"
+```
+
+---
+
+### Task 20: 회로이론·제어공학 도해 5종 + 계단응답·보드선도 확장 + 페이저 글자 정리
+
+**Files:**
+- Create: `src/visuals/common/Frac.tsx`, `src/visuals/math/ac.ts`, `src/visuals/math/poly.ts`
+- Create: `src/visuals/cc/MaxPower.tsx`, `TwoWattmeter.tsx`, `SequenceNetwork.tsx`, `Feedback.tsx`, `PolePlane.tsx`
+- Create(Test): `src/visuals/__tests__/ac.test.ts`, `src/visuals/__tests__/poly.test.ts`
+- Modify: `src/visuals/math/control.ts`(+ `bodeIntegrator`), `src/visuals/__tests__/control.test.ts`, `src/visuals/StepResponse.tsx`, `src/visuals/Bode.tsx`, `src/visuals/Phasor.tsx`, `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/cc.ts`
+- Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-cc.test.ts`
+
+**Interfaces:**
+- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Produces: `<Frac x y num den color? fontSize? />`, `math/ac.ts`, `math/poly.ts`, `bodeIntegrator(K, w)`, `VisualType` 추가: `'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'`
+
+- [ ] **Step 1: 수학 헬퍼 (테스트 먼저)**
+
+`src/visuals/__tests__/ac.test.ts`
+```ts
+import { describe, it, expect } from 'vitest';
+import { bestLoadRatio, closedLoopGain, lineGroundFault, loadPowerRatio, twoWattmeter } from '../math/ac';
+
+describe('최대전력 전달', () => {
+  it('리액턴스가 0 이면 R_L = R 에서 1', () => {
+    expect(loadPowerRatio(1, 0)).toBe(1);
+    expect(loadPowerRatio(0.5, 0)).toBeLessThan(1);
+    expect(loadPowerRatio(2, 0)).toBeCloseTo(loadPowerRatio(0.5, 0), 12);
+  });
+  it('리액턴스가 남으면 최적 R_L 이 커지고 최대값은 1 보다 작다', () => {
+    const best = bestLoadRatio(2);
+    expect(best).toBeCloseTo(Math.sqrt(5), 12);
+    expect(loadPowerRatio(best, 2)).toBeCloseTo(0.618, 3);
+    for (const r of [best - 0.1, best + 0.1]) expect(loadPowerRatio(r, 2)).toBeLessThan(loadPowerRatio(best, 2));
+  });
+});
+
+describe('2전력계법', () => {
+  it('500 W, 300 W → P 800, Q 346, cosθ 0.918', () => {
+    const { P, Q, S, pf } = twoWattmeter(500, 300);
+    expect(P).toBe(800);
+    expect(Q).toBeCloseTo(346.41, 2);
+    expect(S).toBeCloseTo(Math.hypot(800, 346.41), 2);
+    expect(pf).toBeCloseTo(0.918, 3);
+  });
+  it('한쪽이 0 이면 cosθ = 0.5, 둘 다 0 이면 0', () => {
+    expect(twoWattmeter(400, 0).pf).toBeCloseTo(0.5, 12);
+    expect(twoWattmeter(0, 0).pf).toBe(0);
+  });
+});
+
+describe('1선 지락', () => {
+  it('I0 = E/(Z0+Z1+Z2), Ig = 3I0', () => {
+    const { i0, ig } = lineGroundFault(0.1, 0.2, 0.2);
+    expect(i0).toBeCloseTo(2, 12);
+    expect(ig).toBeCloseTo(6, 12);
+  });
+});
+
+describe('폐루프 이득', () => {
+  it('부궤환 G/(1+GH)', () => expect(closedLoopGain(10, 1)).toBeCloseTo(10 / 11, 12));
+  it('정궤환은 GH < 1 일 때만 값이 있다', () => {
+    expect(closedLoopGain(10, 0.05, true)).toBeCloseTo(20, 9);
+    expect(closedLoopGain(10, 0.1, true)).toBeNull();
+    expect(closedLoopGain(10, 1, true)).toBeNull();
+  });
+});
+```
+
+`src/visuals/math/ac.ts`
+```ts
+/** 전원 내부 임피던스 R + jX 에 부하 R_L + jX_L 을 달았을 때 P/P_max. r = R_L/R, xs = (X + X_L)/R */
+export const loadPowerRatio = (r: number, xs: number): number => (4 * r) / ((1 + r) ** 2 + xs * xs);
+
+/** 리액턴스가 xs 만큼 남아 있을 때 전력이 최대가 되는 r */
+export const bestLoadRatio = (xs: number): number => Math.hypot(1, xs);
+
+export function twoWattmeter(w1: number, w2: number): { P: number; Q: number; S: number; pf: number } {
+  const P = w1 + w2;
+  const Q = Math.sqrt(3) * (w1 - w2);
+  const S = Math.hypot(P, Q);
+  return { P, Q, S, pf: S === 0 ? 0 : P / S };
+}
+
+/** a상 1선 지락(고장 임피던스 0) */
+export function lineGroundFault(z0: number, z1: number, z2: number, E = 1): { i0: number; ig: number } {
+  const i0 = E / (z0 + z1 + z2);
+  return { i0, ig: 3 * i0 };
+}
+
+/** 상수 이득의 폐루프 값. 정궤환에서 GH ≥ 1 이면 발산하므로 null */
+export function closedLoopGain(G: number, H: number, positive = false): number | null {
+  if (!positive) return G / (1 + G * H);
+  return G * H >= 1 - 1e-9 ? null : G / (1 - G * H);
+}
+```
+
+`src/visuals/__tests__/poly.test.ts`
+```ts
+import { describe, it, expect } from 'vitest';
+import { cubicRoots, routhColumn, signChanges, type Complex } from '../math/poly';
+
+const at = (z: Complex, a: number, b: number, c: number) => {
+  const mul = (p: Complex, q: Complex): Complex => ({ re: p.re * q.re - p.im * q.im, im: p.re * q.im + p.im * q.re });
+  const z2 = mul(z, z);
+  const z3 = mul(z2, z);
+  return Math.hypot(z3.re + a * z2.re + b * z.re + c, z3.im + a * z2.im + b * z.im);
+};
+
+describe('s³ + 2s² + 3s + K 의 근', () => {
+  it.each([-2, 0, 3, 6, 8, 10])('K = %s: 세 근이 모두 방정식을 만족한다', (K) => {
+    for (const z of cubicRoots(2, 3, K)) expect(at(z, 2, 3, K)).toBeLessThan(1e-9);
+  });
+  it('K = 6 이면 −2, ±j√3', () => {
+    const [r, p, q] = cubicRoots(2, 3, 6);
+    expect(r.re).toBeCloseTo(-2, 9);
+    expect(p.re).toBeCloseTo(0, 9);
+    expect(Math.abs(p.im)).toBeCloseTo(Math.sqrt(3), 9);
+    expect(q.im).toBeCloseTo(-p.im, 12);
+  });
+  it('실근 세 개도 구한다: (s+1)(s+2)(s+3)', () => {
+    expect(cubicRoots(6, 11, 6).map((z) => z.re).sort((a, b) => a - b).map((v) => Number(v.toFixed(6)))).toEqual([-3, -2, -1]);
+  });
+});
+
+describe('루스표 1열', () => {
+  it('1, 2, (6−K)/2, K', () => {
+    expect(routhColumn(2, 3, 3)).toEqual([1, 2, 1.5, 3]);
+    expect(routhColumn(2, 3, 8)).toEqual([1, 2, -1, 8]);
+  });
+  it.each([[3, 0], [8, 2], [-2, 1]])('K = %s 이면 부호 변화 %s번 = 우반면 근의 수', (K, n) => {
+    expect(signChanges(routhColumn(2, 3, K))).toBe(n);
+    expect(cubicRoots(2, 3, K).filter((z) => z.re > 1e-9)).toHaveLength(n);
+  });
+});
+```
+
+`src/visuals/math/poly.ts`
+```ts
+export interface Complex { re: number; im: number }
+
+/** s³ + a·s² + b·s + c = 0 의 세 근. 실근 하나를 이분법으로 찾고 나머지는 2차식으로 푼다. */
+export function cubicRoots(a: number, b: number, c: number): [Complex, Complex, Complex] {
+  const f = (x: number) => ((x + a) * x + b) * x + c;
+  let hi = 1 + Math.max(Math.abs(a), Math.abs(b), Math.abs(c)); // 모든 근의 절댓값보다 크다
+  let lo = -hi;
+  for (let i = 0; i < 200; i++) {
+    const m = (lo + hi) / 2;
+    if (f(m) > 0) hi = m; else lo = m;
+  }
+  const r = (lo + hi) / 2;
+  const p = a + r;
+  const q = b + p * r;
+  const d = p * p - 4 * q;
+  if (d >= 0) {
+    const e = Math.sqrt(d);
+    return [{ re: r, im: 0 }, { re: (-p + e) / 2, im: 0 }, { re: (-p - e) / 2, im: 0 }];
+  }
+  const w = Math.sqrt(-d) / 2;
+  return [{ re: r, im: 0 }, { re: -p / 2, im: w }, { re: -p / 2, im: -w }];
+}
+
+/** s³ + a2·s² + a1·s + a0 의 루스표 1열 */
+export const routhColumn = (a2: number, a1: number, a0: number): [number, number, number, number] => [1, a2, (a2 * a1 - a0) / a2, a0];
+
+/** 0 을 빼고 이웃한 값의 부호가 바뀌는 횟수 */
+export const signChanges = (col: readonly number[]): number =>
+  col.filter((v) => Math.abs(v) > 1e-9).reduce((n, v, i, a) => n + (i > 0 && v * a[i - 1] < 0 ? 1 : 0), 0);
+```
+
+`src/visuals/math/control.ts`에 추가:
+```ts
+/** G(jω) = K / jω */
+export function bodeIntegrator(K: number, w: number) {
+  return { magDb: 20 * Math.log10(K / w), phaseDeg: -90 };
+}
+```
+`control.test.ts`의 `보드선도` 묶음에 추가:
+```ts
+  it('적분요소 10/jω: ω=10 에서 0 dB, 10배마다 −20 dB, 위상 −90°', () => {
+    expect(bodeIntegrator(10, 10).magDb).toBeCloseTo(0, 9);
+    expect(bodeIntegrator(10, 1).magDb).toBeCloseTo(20, 9);
+    expect(bodeIntegrator(10, 100).magDb).toBeCloseTo(-20, 9);
+    expect(bodeIntegrator(10, 3).phaseDeg).toBe(-90);
+  });
+```
+
+- [ ] **Step 2: 분수 글자**
+
+`src/visuals/common/Frac.tsx`
+```tsx
+/** 분수 글자. (x, y) 는 가로줄의 가운데 */
+export function Frac({ x, y, num, den, color = 'currentColor', fontSize = 14 }: {
+  x: number; y: number; num: string; den: string; color?: string; fontSize?: number;
+}) {
+  const half = (Math.max(num.length, den.length) * fontSize * 0.55) / 2 + 3;
+  return (
+    <g>
+      <text x={x} y={y - 5} fontSize={fontSize} textAnchor="middle" fill={color}>{num}</text>
+      <line x1={x - half} y1={y} x2={x + half} y2={y} stroke={color} strokeWidth={1.4} />
+      <text x={x} y={y + fontSize + 1} fontSize={fontSize} textAnchor="middle" fill={color}>{den}</text>
+    </g>
+  );
+}
+```
+
+- [ ] **Step 3: 새 도해 5종**
+
+**`maxPower`** (`cc/MaxPower.tsx`, 360×290) — props `xl=-1`(X_L/X), `x=1`(X/R), focus `reactance | peak`
+- 위(0~80): 간단한 회로. 전원(원, "V_g")과 직렬로 상자 "R + jX"(내부), 상자 "R_L + jX_L"(부하).
+- 아래: box {x0: 44, x1: 330, y0: 108, y1: 244}, 가로 R_L/R 0~4(눈금 0, 1, 2, 3, 4), 세로 P/P_max 0~1.1(눈금 0, 0.5, 1). 얇은 기준 곡선 세 개: X_L = −X, 0, +X(xs = x(1 + 배수)). 곡선 끝에 이름 "X_L = −X", "X_L = 0", "X_L = +X".
+- 지금 고른 X_L의 곡선은 굵게 겹쳐 그리고, 꼭짓점(r = `bestLoadRatio`)에 점과 아래로 내린 점선, "R_L = 1.00R". `reactance` 강조는 굵은 곡선과 회로의 두 리액턴스 상자, `peak` 강조는 꼭짓점·점선·글자.
+- 조작: 슬라이더 `X_L / X` −2~2 (0.25). 캡션: 합이 0이면 `X_L = −X → 리액턴스 합 0 · R_L = R 에서 최대 P = V²/4R`, 아니면 `리액턴스 합 2.00X 가 남는다 → 아무리 맞춰도 P_max 의 62%`
+
+**`twoWattmeter`** (`cc/TwoWattmeter.tsx`, 360×280) — props `w1=500, w2=300`, focus `P | Q | diff`
+- 위: 막대 세 줄. "W₁" 500 W, "W₂" 300 W, "P" = W₁과 W₂를 이어 붙인 막대 800 W. W₁ 막대에서 W₂보다 긴 부분(W₁−W₂)을 빗금이나 테두리로 구분하고 "W₁ − W₂ = 200"이라고 적는다(`diff`). W₂가 더 크면 W₂ 막대에 표시하고 절댓값을 쓴다. 축척은 P가 220px.
+- 아래: 전력 삼각형. 가로 P, 세로 Q = √3(W₁−W₂), 빗변 S. 글자 "P = 800 W", "Q = 346 var", "S = 872 VA", 각 "θ". 가로 200·세로 95 안에 들어가게 함께 줄인다. Q = 0이면 가로선만 그리고 Q 글자는 "Q = 0"으로 쓴다.
+- 조작: 슬라이더 `W₁` 100~600 (50), `W₂` 0~600 (50). 캡션: `P = 500 + 300 = 800 W · Q = √3 × (500 − 300) = 346 var · cosθ = 0.92`
+
+**`sequenceNetwork`** (`cc/SequenceNetwork.tsx`, 360×280) — props `z0=0.1, z1=0.2, z2=0.2`(pu), focus `series | I0 | Ig | Z0`
+- 왼쪽(20~210): 세 대칭분 회로를 위에서 아래로 놓고 직렬로 잇는다. 정상분: 전원 E(원)와 상자 "Z₁", 역상분: 상자 "Z₂", 영상분: 상자 "Z₀". 한 고리로 이어진 도선에 같은 전류 화살표 "I₁ = I₂ = I₀"(한 방향으로 돌게).
+- 오른쪽(240~340): 같은 길이의 화살표 세 개를 세로로 이어 붙인 "I₁", "I₂", "I₀"와, 옆에 전체 길이의 굵은 화살표 "I_g = 3I₀". 길이 = I₀ × 26px.
+- 조작: 슬라이더 `영상 Z₀` 0.05~0.5 (0.05). 캡션: `I₀ = E/(Z₀+Z₁+Z₂) = 1/0.50 = 2.00 → I_g = 3I₀ = 6.00 (E = 1 기준)`
+
+**`feedback`** (`cc/Feedback.tsx`, 360×270) — props `g?: [분자, 분모?]`, `h?: [분자, 분모?]`, `closed?`, `closedPos?`(모두 문자열 배열), `positive=false`, focus `G | H | loop | sum | result`
+- 블록선도: R → 가산점(원, +와 −) → 상자 G → 분기점 → C, 아래로 돌아 상자 H를 지나 가산점으로. 상자 안에 G·H를 적는다(분모가 있으면 `<Frac>`).
+- 아래 결과 줄: "C/R = G/(1 + GH) =" 다음에 결과 분수. 정궤환이면 가산점 부호가 +, 식이 "G/(1 − GH)", 결과는 `closedPos`.
+- `loop` 강조: H를 지나는 되먹임 길 전체. `sum`: 가산점과 되먹임 부호.
+- `g`가 없으면(개념 카드용) 숫자 모드: 슬라이더 `G` 1~50, `H` 0~2 (0.1). 결과는 `closedLoopGain`. null이면 "발산"이라고 쓴다.
+- 조작: `<Seg>` 부궤환/정궤환. 캡션(문항): `부궤환: C/R = G/(1 + GH) = 10/(s+11)`, 정궤환 `정궤환: C/R = G/(1 − GH) = 10/(s−9)`. 숫자 모드: `C/R = 10/(1 + 10 × 1) = 0.91 · GH 가 크면 1/H 에 가까워진다`(H = 0이면 뒤 문장 없음)
+
+**`polePlane`** (`cc/PolePlane.tsx`, 360×260) — props `a2=2, a1=3, K=3`, focus `routh | poles | axis`
+- 왼쪽: s 평면. box {x0: 24, x1: 214, y0: 24, y1: 214}, 실수 −3~1, 허수 −2.5~2.5. 오른쪽 반면(실수 > 0)은 `--bad`로 옅게(불투명도 0.12) 칠하고 "불안정", 왼쪽에 "안정". 허수축은 굵게(`axis` 강조). 근은 × 표시(`poles` 강조), 원점 "0".
+- 오른쪽: 루스표 1열을 상자 4개로 세로로: "s³ 1", "s² 2", "s¹ (6−K)/2 = 1.5", "s⁰ K = 3". 양수는 `--ok`, 0은 `--warn`, 음수는 `--bad` 글자. `routh` 강조는 상자 테두리.
+- 조작: 슬라이더 `K` −2~10 (0.5). 캡션: `K = 3 → 부호 변화 0번 · 세 근 모두 왼쪽 → 안정(0 < K < 6)`, K = 6 `K = 6 → s¹ 행이 0 · 허수축 근 ±j1.73 → 임계안정`, K = 0 `K = 0 → 원점에 근 → 임계안정`, 그 밖 `K = 8 → 부호 변화 2번 · 오른쪽 근 2개 → 불안정`
+
+- [ ] **Step 4: 계단응답·보드선도 확장**
+
+- `StepResponse`: `gain?: number`(기본 1). `order: 1`에서 `gain ≠ 1`이면 세로축을 0~2·gain으로 하고 눈금은 0, gain/2, gain, 1.5·gain, 2·gain. 곡선 = gain × `firstOrderStep`. 최종값 글자 "최종값 2.5". focus에 `curve`(곡선), `initial`(t = 0의 점과 "초기값 0") 추가. 캡션: `f(t) = 2.5(1 − e^(−t/0.50)) → t = ∞ 에서 2.5`. `gain`이 없을 때의 그림·캡션은 지금과 똑같아야 한다.
+- `Bode`: `model: 'integrator'`, `K=10`. ω 0.1~1000, 이득 60~−60 dB, 위상 0~−180°(눈금 0, −90, −180; `Layout`에 위상 눈금 배열을 넣어 처리). 이득 직선, 위상은 −90° 수평선. 표시: ① ω = 1에서 10 사이 기울기 삼각형과 "−20 dB/dec"(`slope`), ② ω = K, 0 dB 점과 "ω = K 에서 0 dB"(`crossover`), ③ ω = 1 점과 "ω = 1: 20 dB"(`w1`). 슬라이더 `이득 K` 1~50. 캡션: `이득 = 20log(K/ω) · ω = 10 에서 0 dB · 위상은 항상 −90°`
+
+- [ ] **Step 5: 페이저 도해의 글자 겹침 고치기**
+
+글자 배치 검사를 기존 `phasor`에 걸면 다음이 걸린다. 고치고 `CHECKED_TYPES`에 `'phasor'`를 넣는다. 기본 상태와 문항에서 쓰는 상태의 그림 뜻은 바꾸지 않는다.
+- `vi`: θ ≈ 0에서 "I"와 "Q"가 겹친다 → Q가 아주 짧을 때(세로 14px 미만)는 Q 글자를 숨긴다.
+- `power`: 개선각 슬라이더가 θ₁에 가까울 때 "θ1"과 "S′"가 겹친다 → S′ 글자 자리를 옮긴다.
+- `syncGen`: θ = 0에서 "V"와 "I", Xs가 작을 때 "V"와 "E"·"jXsI", θ ≈ −15°에서 "I"와 "jXsI"가 겹치고, θ = 60°에서 "I"가 화면 밖으로 나간다 → viewBox 높이를 280으로 늘리고, V 글자는 화살표 끝 위쪽, I 글자는 아래쪽에 두고, Xs = 0이면 jXsI 글자를 숨긴다. 그래도 겹치는 구간은 글자를 벡터의 반대쪽으로 옮긴다.
+
+- [ ] **Step 6: 콘텐츠 연결**
+
+`src/content/cc.ts`:
+
+| 문항 | visual | 단계별 highlight (1 → 끝) |
+|---|---|---|
+| cc-q03 | `{ type: 'maxPower', props: { xl: -1 } }` | `{ focus: ['reactance'] }`, `{ focus: ['peak'] }`, `{ xl: 1, focus: ['reactance'] }` |
+| cc-q07 | `{ type: 'twoWattmeter', props: { w1: 500, w2: 300 } }` | `{ focus: ['P'] }`, `{ focus: ['Q', 'diff'] }`, `{ focus: ['diff'] }` |
+| cc-q09 | `{ type: 'sequenceNetwork', props: { z0: 0.1, z1: 0.2, z2: 0.2 } }` | `{ focus: ['series'] }`, `{ focus: ['Ig', 'I0'] }`, `{ focus: ['Z0', 'I0'] }` |
+| cc-q13 | `{ type: 'feedback', props: { g: ['10', 's+1'], h: ['1'], closed: ['10', 's+11'], closedPos: ['10', 's−9'] } }` | `{ focus: ['loop'] }`, `{ focus: ['result'] }`, `{ focus: ['sum'] }` |
+| cc-q14 | `{ type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } }` | `{ focus: ['curve'] }`, `{ focus: ['final'] }`, `{ focus: ['initial', 'final'] }` |
+| cc-q17 | `{ type: 'polePlane', props: { K: 3 } }` | `{ focus: ['routh'] }`, `{ K: 6, focus: ['axis', 'poles'] }`, `{ K: 8, focus: ['poles', 'routh'] }` |
+| cc-q18 | `{ type: 'bode', props: { model: 'integrator', K: 10 } }` | `{ focus: ['slope'] }`, `{ focus: ['crossover'] }`, `{ focus: ['w1'] }` |
+
+- 개념 `cc-transfer`의 visual: `{ type: 'feedback' }` (지금 그림이 없다. 숫자 모드).
+- `src/content/__tests__/verify-cc.test.ts`에서 위 일곱 문항의 `visual`이 `toBeNull()`인지 보던 줄을 지우고, 대신 cc-q07(`w1: 500, w2: 300`), cc-q09(`z0: 0.1, z1: 0.2, z2: 0.2`), cc-q17(`K: 3`), cc-q18(`model: 'integrator', K: 10`)의 props를 `toEqual`로 확인한다.
+
+`SMOKE_CASES`에 추가:
+```ts
+  { type: 'maxPower' }, { type: 'maxPower', props: { xl: 1 } },
+  { type: 'twoWattmeter' }, { type: 'twoWattmeter', props: { w1: 300, w2: 300 } }, { type: 'twoWattmeter', props: { w1: 200, w2: 500 } },
+  { type: 'sequenceNetwork' },
+  { type: 'feedback' }, { type: 'feedback', props: { g: ['10', 's+1'], h: ['1'], closed: ['10', 's+11'], closedPos: ['10', 's−9'] } }, { type: 'feedback', props: { positive: true } },
+  { type: 'polePlane' }, { type: 'polePlane', props: { K: 6 } }, { type: 'polePlane', props: { K: -2 } },
+  { type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } },
+  { type: 'bode', props: { model: 'integrator', K: 10 } },
+```
+`CHECKED_TYPES`와 `NEW_TYPES`에 새 5종을, `CHECKED_TYPES`에 `phasor`를 더한다.
+
+- [ ] **Step 7: 확인과 커밋**
+
+Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
+새 도해와 바뀐 도해를 그림으로 뽑아 눈으로 본다(문항 7개의 기본·각 단계, 슬라이더 양 끝, 다크 1장).
+```bash
+git add src
+git commit -m "feat: 회로이론·제어공학 도해 5종과 계단응답·보드선도 확장"
+```
+
+---
+
+### Task 21: 전력공학 도해 10종
+
+**Files:**
+- Create: `src/visuals/math/pw.ts`
+- Create: `src/visuals/pw/ConductorSpacing.tsx`, `LineDrop.tsx`, `PowerAngle.tsx`, `LossBars.tsx`, `DemandCurve.tsx`, `Arrester.tsx`, `DifferentialRelay.tsx`, `LightningGuard.tsx`, `Hydro.tsx`, `Rankine.tsx`
+- Create(Test): `src/visuals/__tests__/pw.test.ts`
+- Modify: `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/pw.ts`
+- Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/review-fixes-pw.test.ts`
+
+**Interfaces:**
+- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Produces: `math/pw.ts`, `VisualType` 추가: `'conductorSpacing' | 'lineDrop' | 'powerAngle' | 'lossBars' | 'demandCurve' | 'arrester' | 'differentialRelay' | 'lightningGuard' | 'hydro' | 'rankine'`
+
+- [ ] **Step 1: 수학 헬퍼 (테스트 먼저)**
+
+`src/visuals/__tests__/pw.test.ts`
+```ts
+import { describe, it, expect } from 'vitest';
+import {
+  arresterVoltage, bellLoad, equivalentSpacing, hydroPower, spreadForTotal, spreadLoads, surgeWave, totalPeak, transferPower, voltageDrop,
+} from '../math/pw';
+
+describe('등가선간거리', () => {
+  it('수평 2, 2, 4 m → 2.52 m', () => expect(equivalentSpacing(2, 2, 4)).toBeCloseTo(2.52, 2));
+  it('정삼각형이면 간격 그대로', () => expect(equivalentSpacing(3, 3, 3)).toBeCloseTo(3, 12));
+});
+
+describe('전압강하', () => {
+  it('100 A, 10 + j20 Ω, 역률 0.8 → 한 상 2,000 V, 선간 3,464 V', () => {
+    const v = voltageDrop(100, 10, 20, 0.8);
+    expect(v.ir).toBeCloseTo(800, 9);
+    expect(v.ix).toBeCloseTo(1200, 9);
+    expect(v.perPhase).toBeCloseTo(2000, 9);
+    expect(Math.round(v.line)).toBe(3464);
+  });
+  it('역률 0.6 (cos 과 sin 을 바꾼 값) → 3,810 V', () => expect(Math.round(voltageDrop(100, 10, 20, 0.6).line)).toBe(3810));
+  it('역률 1 이면 X 항이 없다', () => expect(voltageDrop(100, 10, 20, 1).ix).toBe(0));
+});
+
+describe('송전전력', () => {
+  it.each([[30, 237.2], [60, 410.8], [90, 474.3]])('154 kV, 50 Ω, δ = %s° → %s MW', (d, mw) => {
+    expect(transferPower(154, 154, 50, d)).toBeCloseTo(mw, 1);
+  });
+});
+
+describe('하루 부하 곡선', () => {
+  const peaks = [50, 30, 20];
+  it('각 부하의 최대값은 자기 최대 시각에서 나온다', () => expect(bellLoad(9, { peak: 30, at: 9 })).toBe(30));
+  it('모두 같은 시각이면 합성 최대 = 100', () => {
+    const t = totalPeak(spreadLoads(peaks, 0));
+    expect(t.value).toBeCloseTo(100, 9);
+    expect(t.at).toBeCloseTo(14, 9);
+  });
+  it('시각 차를 벌리면 합성 최대가 80 이 되는 곳이 있다', () => {
+    const d = spreadForTotal(peaks, 80);
+    expect(d).toBeGreaterThan(2);
+    expect(d).toBeLessThan(4);
+    expect(totalPeak(spreadLoads(peaks, d)).value).toBeCloseTo(80, 3);
+  });
+});
+
+describe('피뢰기', () => {
+  it('서지 파형은 0 에서 시작하고 최대값이 1 이다', () => {
+    expect(surgeWave(0)).toBe(0);
+    expect(Math.max(...Array.from({ length: 601 }, (_, i) => surgeWave(i / 10)))).toBeCloseTo(1, 4);
+  });
+  it('방전개시전압을 넘지 않고, 방전한 뒤에는 제한전압 이하로 눌린다', () => {
+    const v = Array.from({ length: 601 }, (_, i) => arresterVoltage(i / 10, 1.8, 0.72, 0.6));
+    expect(Math.max(...v)).toBeLessThanOrEqual(0.72);
+    expect(v[30]).toBeCloseTo(0.6, 9);
+    expect(v[600]).toBeLessThan(0.6);
+  });
+  it('서지가 방전개시전압보다 낮으면 그대로 지나간다', () => {
+    expect(arresterVoltage(5, 0.5, 0.72, 0.6)).toBeCloseTo(0.5 * surgeWave(5), 12);
+  });
+});
+
+describe('수력 출력', () => {
+  it('9.8 × 20 × 50 × 0.8 = 7,840 kW', () => {
+    expect(hydroPower(20, 50)).toBeCloseTo(9800, 6);
+    expect(hydroPower(20, 50, 0.8)).toBeCloseTo(7840, 6);
+  });
+});
+```
+
+`src/visuals/math/pw.ts`
+```ts
+const RAD = Math.PI / 180;
+const ROOT3 = 1.732; // 시험 풀이에서 쓰는 값. 문항의 3,464 V·3,810 V 와 맞춘다.
+
+/** 등가선간거리 */
+export const equivalentSpacing = (d1: number, d2: number, d3: number): number => Math.cbrt(d1 * d2 * d3);
+
+/** 3상 선로 전압강하 [V]. ir·ix 는 한 상에서 전압 방향(가로) 성분, line 은 선간전압으로 본 강하 */
+export function voltageDrop(I: number, R: number, X: number, pf: number): { sin: number; ir: number; ix: number; perPhase: number; line: number } {
+  const sin = Math.sqrt(1 - pf * pf);
+  const ir = I * R * pf;
+  const ix = I * X * sin;
+  return { sin, ir, ix, perPhase: ir + ix, line: ROOT3 * (ir + ix) };
+}
+
+/** 송전전력 [MW] (선간전압 kV, 1선당 리액턴스 Ω, 상차각 도) */
+export const transferPower = (Vs: number, Vr: number, X: number, deltaDeg: number): number => ((Vs * Vr) / X) * Math.sin(deltaDeg * RAD);
+
+export interface DemandLoad { peak: number; at: number }
+
+/** 종 모양 하루 부하 [kW]. t 와 at 은 시각(h) */
+export const bellLoad = (t: number, { peak, at }: DemandLoad): number => peak * Math.exp(-(((t - at) / 4) ** 2));
+
+/** 첫 수용가는 14시, 둘째는 d 시간 늦게, 셋째는 d 시간 일찍 최대가 된다 */
+export const spreadLoads = (peaks: readonly number[], d: number): DemandLoad[] =>
+  peaks.map((peak, i) => ({ peak, at: 14 + (i === 0 ? 0 : i === 1 ? d : -d) }));
+
+/** 합성 최대전력과 그 시각 */
+export function totalPeak(loads: readonly DemandLoad[]): { value: number; at: number } {
+  let best = { value: 0, at: 0 };
+  for (let i = 0; i <= 2400; i++) {
+    const at = i / 100;
+    const value = loads.reduce((s, l) => s + bellLoad(at, l), 0);
+    if (value > best.value) best = { value, at };
+  }
+  return best;
+}
+
+/** 합성 최대가 target 이 되는 시각 차 d [h] (이분법). 시각 차를 벌릴수록 합성 최대는 줄어든다 */
+export function spreadForTotal(peaks: readonly number[], target: number): number {
+  let lo = 0;
+  let hi = 10;
+  for (let i = 0; i < 40; i++) {
+    const m = (lo + hi) / 2;
+    if (totalPeak(spreadLoads(peaks, m)).value > target) lo = m; else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+
+const surgeRaw = (t: number) => Math.exp(-t / 40) - Math.exp(-t / 1.5);
+const SURGE_PEAK_AT = Math.log(40 / 1.5) / (1 / 1.5 - 1 / 40);
+/** 뇌서지 파형. t 는 μs, 최대값 1 */
+export const surgeWave = (t: number): number => (t <= 0 ? 0 : surgeRaw(t) / surgeRaw(SURGE_PEAK_AT));
+
+/** 피뢰기를 단 기기의 단자전압. 서지가 spark 에 닿으면 방전하고, 그 뒤로는 limit 이하로 눌린다. */
+export function arresterVoltage(t: number, peak: number, spark: number, limit: number): number {
+  const v = peak * surgeWave(t);
+  if (peak < spark) return v;
+  let lo = 0;
+  let hi = SURGE_PEAK_AT;
+  for (let i = 0; i < 40; i++) {
+    const m = (lo + hi) / 2;
+    if (peak * surgeWave(m) < spark) lo = m; else hi = m;
+  }
+  return t < lo ? v : Math.min(v, limit);
+}
+
+/** 수력 출력 [kW] */
+export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H * eta;
+```
+
+- [ ] **Step 2: 도해 10종**
+
+**`conductorSpacing`** (360×260) — props `layout='flat'`(`'flat' | 'triangle'`), `d=2`, focus `near | far | De`
+- 위: `flat`이면 가로 완금(가로선)에 매달린 도체 세 개(간격 90px, 이름 a·b·c)와 치수선 "D₁ = 2 m", "D₂ = 2 m"(도체 바로 아래), "D₃ = 4 m"(더 아래, 양 끝 도체 사이). `triangle`이면 정삼각형 꼭짓점 세 도체와 세 변의 치수. 간격 값이 바뀌어도 그림 모양은 그대로다(모든 거리가 같은 비율로 커진다).
+- 아래: 막대 네 줄 D₁, D₂, D₃, Dₑ(가장 긴 값이 200px, 값 표시). Dₑ는 `--ok`.
+- 조작: `<Seg>` 수평 배치/정삼각형 배치, 슬라이더 `간격 D` 1~6 m (0.5). 캡션: `Dₑ = ∛(2 × 2 × 4) = 2.52 m = 1.26D` / `정삼각형 배치: Dₑ = D = 2 m`
+
+**`lineDrop`** (360×290) — props `I=100, R=10, X=20, pf=0.8`, focus `IR | IX | e | V`
+- 한 상의 페이저. 가로 기준은 수전단 전압 V_r. V_r은 길어서 중간을 끊어(`//`) 짧게 그린다: (20, 165) → (110, 165). 그 끝에서 IR 벡터(전류와 같은 방향, 아래로 θ 기울어짐), 이어서 jIX 벡터(IR에 수직, 90° 앞선 **오른쪽 위**), 원점에서 끝점까지 V_s 화살표. 축척은 0.07px/V로 고정한다(2,000 V = 140px. 역률 1이면 끝점이 위로 140px 올라가므로 이보다 크게 하면 화면을 벗어난다).
+- 전류 I는 원점에서 오른쪽 아래로 짧은 화살표, 각 θ 표시(θ = 0이면 생략).
+- 아래(y ≈ 195): 꺾인 곳마다 세로 안내 점선을 내려 가로 성분을 막대로 이어 붙인다. 첫 막대 아래에 오른쪽 맞춤으로 "IRcosθ = 800 V"(`IR`), 둘째 막대 아래에 왼쪽 맞춤으로 "IXsinθ = 1,200 V"(`IX`). 그 아래 전체 길이 치수선과 "한 상 2,000 V → 선간 √3 × 2,000 = 3,464 V"(`e`).
+- `V` 강조: V_s, V_r 화살표와 글자.
+- 조작: 슬라이더 `역률 cosθ` 0.5~1 (0.05). 캡션: `e = √3 × I(R cosθ + X sinθ) = √3 × 100 × (10×0.80 + 20×0.60) = 3,464 V`
+
+**`powerAngle`** (360×250) — props `vs=154, vr=154, x=50, delta=30`, focus `curve | pmax | point`
+- box {x0: 48, x1: 336, y0: 26, y1: 196}, 가로 δ 0~180°(눈금 0, 30, 60, 90, 120, 150, 180), 세로 P 0~600 MW(눈금 0, 200, 400, 600). 곡선 P = V_sV_r/X·sinδ.
+- `pmax`: δ = 90° 점선과 "최대 474 MW"(가로 점선과 함께). `point`: 지금 δ의 점, 두 축으로 내린 점선, "237 MW". 90° 오른쪽은 옅게 칠하고 "불안정 영역".
+- 조작: 슬라이더 `상차각 δ` 0~180°(5), `리액턴스 X` 40~100 Ω(5). 캡션: `P = 154 × 154/50 × sin30° = 237 MW · δ = 90° 에서 최대 474 MW`
+
+**`lossBars`** (360×230) — props `n=2`, focus `V | I | loss`
+- 세로 막대 세 묶음: "전압 V", "전류 I", "손실 3I²R". 묶음마다 처음(1, 회색)과 전압을 n배로 올린 뒤(n, 1/n, 1/n²) 막대 두 개, 막대 위에 값 "1", "2", "1/2" 대신 소수 "0.50"처럼 쓴다. 세로축 0~3.
+- 조작: 슬라이더 `전압 배율 n` 1~3 (0.5). 캡션: `전압 2배 → 전류 1/2 = 0.50배 → 손실 0.50² = 0.25배 (같은 전력·역률)`
+
+**`demandCurve`** (360×260) — props `peaks=[50, 30, 20], total=80`, focus `each | sum | peak`
+- box {x0: 40, x1: 340, y0: 30, y1: 200}, 가로 0~24시(눈금 0, 6, 12, 18, 24), 세로 0~110 kW(눈금 0, 50, 100). 세 수용가 곡선(얇게, 꼭짓점에 "50", "30", "20")과 합성 곡선(굵게). 처음 시각 차는 `spreadForTotal(peaks, total)`.
+- `each` 강조: 세 곡선과 꼭짓점 값. `sum`: 합성 곡선. `peak`: 합성 최대점과 "합성 최대 80 kW". 100 kW에 점선 "개별 최대의 합 100 kW".
+- 조작: 슬라이더 `시각 차` 0~6시간 (0.1) → 합성 최대와 부등률이 바뀐다. 캡션: `부등률 = (50 + 30 + 20)/80 = 1.25 · 최대가 되는 시각이 어긋날수록 커진다`
+
+**`arrester`** (360×260) — props `limit=0.6`(기준충격절연강도 BIL에 대한 비), focus `surge | spark | limit | bil`
+- box {x0: 44, x1: 340, y0: 26, y1: 204}, 가로 시간 0~60 μs(눈금 0, 20, 40, 60), 세로 전압 0~2(BIL = 1, 눈금 0, 1, 2). 서지(최대 1.8, 점선, "들어온 서지"), 피뢰기를 단 단자전압(굵은 실선, `arresterVoltage`, 방전개시 = 제한전압 + 0.12), BIL 가로선(`--bad`, "기기 절연강도(BIL)"), 제한전압 가로선("제한전압"). 방전개시점에 점과 "방전개시".
+- 제한전압 ≤ 1이면 제한전압과 BIL 사이를 `--ok`로 옅게 칠하고 "여유", > 1이면 BIL을 넘는 부분을 `--bad`로 옅게 칠하고 "절연 파괴".
+- 조작: 슬라이더 `제한전압` 0.3~1.2 (0.05). 캡션: `제한전압 0.60 × BIL → 기기 절연강도보다 낮아 안전 · 낮을수록 좋다` / `제한전압이 BIL 보다 높다 → 기기 절연이 먼저 깨진다`
+
+**`differentialRelay`** (360×260) — props `fault='internal'`(`'internal' | 'external'`), focus `ct | relay`
+- 위: 전원(왼쪽) – CT₁ – 변압기(겹친 원 두 개) – CT₂ – 부하(오른쪽) 한 줄. CT는 도선을 감싼 작은 원. 고장 표시(번개 모양 또는 ×)는 `internal`이면 변압기 안, `external`이면 CT₂ 오른쪽 바깥.
+- 아래: 두 CT의 2차 회로를 잇는 도선과 가운데 가지에 계전기 상자 "비율차동 계전기". 화살표와 값: 위쪽 도선 왼쪽 "i₁ = 5 A", 오른쪽 "i₂ = 5 A"(external) 또는 "i₂ = 1 A"(internal), 가운데 가지 "차전류 0 A" 또는 "차전류 4 A". 값은 같은 변압비로 환산한 것이라고 적는다("변압비로 환산한 값").
+- 동작하면 계전기 상자를 `--bad`로 채우고 "동작 → 차단", 아니면 테두리만 두고 "동작 안 함".
+- 조작: `<Seg>` 내부고장/외부고장. 캡션: `내부고장: i₁ 과 i₂ 가 달라 차전류 5 − 1 = 4 A → 동작` / `외부고장: 들어온 만큼 나가 차전류 5 − 5 = 0 → 동작하지 않는다`
+
+**`lightningGuard`** (360×290, 개념 카드용) — props `part='groundWire'`(`'groundWire' | 'counterpoise' | 'arrester'`), focus는 쓰지 않아도 받는다
+- 왼쪽: 철탑(가운데 x ≈ 110), 꼭대기에 가공지선, 완금에 전력선 두세 개, 꼭대기에서 아래로 벌어진 차폐각 점선(전력선이 그 안에 들어온다), 가공지선을 때리는 번개. 지표선 아래 철탑 밑동에서 좌우로 뻗은 매설지선.
+- 오른쪽(x ≈ 290): 전력선에 이어진 변압기와, 그 바로 앞에 병렬로 선 피뢰기(대지로 접지).
+- 고른 설비만 강조색과 굵은 선, 이름 글자는 셋 다 항상 보인다.
+- 조작: `<Seg>` 가공지선/매설지선/피뢰기. 캡션: `가공지선: 직격뢰를 대신 맞아 전력선을 차폐한다 · 차폐각이 작을수록 보호율이 높다` / `매설지선: 철탑 접지저항을 낮춰 철탑에서 전력선으로 튀는 역섬락을 막는다` / `피뢰기: 기기 가까이에 달아 서지를 제한전압 이하로 누르고 속류를 끊는다`
+
+**`hydro`** (360×270) — props `Q=20, H=50, eta=0.8`, focus `Q | H | theory | output`
+- 위: 왼쪽 위 저수지(물을 `--cc`로 채움), 비스듬히 내려가는 수압관, 오른쪽 아래 수차·발전기(원 두 개 "수차", "발전기"), 방수로. 수면과 방수면 사이 세로 치수 "H = 50 m"(길이는 H × 1.1px), 수압관 옆 흐름 화살표 "Q = 20 m³/s".
+- 아래: 막대 두 줄 "이론 출력 9.8QH" 9,800 kW(`theory`), "실제 출력 × η" 7,840 kW(`output`). 축척은 이론 출력이 190px.
+- 조작: 슬라이더 `유효낙차 H` 20~100 m (5), `효율 η` 0.5~1 (0.05). 캡션: `P = 9.8QHη = 9.8 × 20 × 50 × 0.80 = 7,840 kW`
+
+**`rankine`** (360×280, 개념 카드용) — props `cycle='basic'`(`'basic' | 'regen' | 'reheat'`)
+- 상자 다섯 개를 고리로: 왼쪽 아래 "보일러", 왼쪽 위 "과열기", 오른쪽 위 "터빈"(오른쪽으로 벌어지는 사다리꼴) 옆에 "발전기", 오른쪽 아래 "복수기", 가운데 아래 "급수펌프". 화살표 방향: 급수펌프 → 보일러 → 과열기 → 터빈 → 복수기 → 급수펌프. 증기 길은 `--pw`, 물 길은 `--cc`.
+- `regen`: 터빈 중간에서 뽑은 증기 길이 급수펌프와 보일러 사이의 "급수가열기" 상자로 간다(강조색). `reheat`: 터빈 중간에서 나온 증기가 "재열기" 상자를 거쳐 터빈 뒷부분으로 돌아간다(강조색).
+- 조작: `<Seg>` 랭킨(기본)/재생/재열. 캡션: `급수펌프 → 보일러 → 과열기 → 터빈 → 복수기 → 다시 급수펌프` / `재생: 터빈에서 뽑은 증기(추기)로 급수를 데운다 → 복수기에 버리는 열이 준다` / `재열: 터빈 중간의 증기를 다시 데워 뒷부분에 보낸다 → 효율이 오르고 습분이 준다`
+
+- [ ] **Step 3: 콘텐츠 연결**
+
+`src/content/pw.ts`:
+
+| 문항 | visual | 단계별 highlight (1 → 끝) |
+|---|---|---|
+| pw-q01 | `{ type: 'conductorSpacing', props: { layout: 'flat', d: 2 } }` | `{ focus: ['near', 'far'] }`, `{ focus: ['De'] }`, `{ focus: ['far', 'De'] }` |
+| pw-q03 | `{ type: 'lineDrop', props: { I: 100, R: 10, X: 20, pf: 0.8 } }` | `{ focus: ['IR', 'IX'] }`, `{ focus: ['e'] }`, `{ focus: ['V', 'e'] }`, `{ pf: 0.6, focus: ['IR', 'IX'] }` |
+| pw-q04 | `{ type: 'powerAngle', props: { vs: 154, vr: 154, x: 50, delta: 30 } }` | `{ focus: ['curve'] }`, `{ focus: ['pmax'] }`, `{ focus: ['point'] }`, `{ delta: 60, focus: ['point'] }` |
+| pw-q11 | `{ type: 'arrester', props: { limit: 0.6 } }` | `{ focus: ['surge', 'limit'] }`, `{ focus: ['spark', 'limit'] }`, `{ limit: 1.15, focus: ['limit', 'bil'] }` |
+| pw-q12 | `{ type: 'differentialRelay', props: { fault: 'internal' } }` | `{ focus: ['ct'] }`, `{ focus: ['relay'] }`, `{ fault: 'external', focus: ['ct', 'relay'] }` |
+| pw-q14 | `{ type: 'demandCurve', props: { peaks: [50, 30, 20], total: 80 } }` | `{ focus: ['each', 'peak'] }`, `{ focus: ['peak'] }`, `{ focus: ['each'] }` |
+| pw-q15 | `{ type: 'lossBars', props: { n: 2 } }` | `{ focus: ['V', 'I'] }`, `{ focus: ['loss'] }`, `{ focus: ['I', 'loss'] }` |
+| pw-q16 | `{ type: 'hydro', props: { Q: 20, H: 50, eta: 0.8 } }` | `{ focus: ['Q', 'H'] }`, `{ focus: ['theory'] }`, `{ focus: ['output'] }` |
+
+- 개념 `pw-protection`의 visual: `{ type: 'lightningGuard' }`, 개념 `pw-generation`의 visual: `{ type: 'rankine' }` (둘 다 지금 그림이 없다).
+- `src/content/__tests__/review-fixes-pw.test.ts`의 "관련 없는 도해는 visual: null 로 끈다"(pw-q01, pw-q14)를 지우고, 대신 pw-q03(`I: 100, R: 10, X: 20, pf: 0.8`), pw-q14(`peaks: [50, 30, 20], total: 80`), pw-q16(`Q: 20, H: 50, eta: 0.8`)의 props를 `toEqual`로 확인한다.
+- pw-q03의 풀이 4단계 문장과 그림이 맞는지 확인: 역률 0.6(sinθ 0.8)로 바꾸면 cos과 sin이 뒤바뀌어 3,810 V가 된다.
+
+`SMOKE_CASES`에 추가:
+```ts
+  { type: 'conductorSpacing' }, { type: 'conductorSpacing', props: { layout: 'triangle', d: 3 } },
+  { type: 'lineDrop' }, { type: 'lineDrop', props: { pf: 1 } },
+  { type: 'powerAngle' }, { type: 'powerAngle', props: { delta: 120 } },
+  { type: 'lossBars' }, { type: 'demandCurve' }, { type: 'demandCurve', props: { peaks: [40, 40, 40], total: 100 } },
+  { type: 'arrester' }, { type: 'arrester', props: { limit: 1.15 } },
+  { type: 'differentialRelay' }, { type: 'differentialRelay', props: { fault: 'external' } },
+  ...['groundWire', 'counterpoise', 'arrester', 'unknown'].map((part) => ({ type: 'lightningGuard' as const, props: { part } })),
+  { type: 'hydro' }, ...['basic', 'regen', 'reheat', 'unknown'].map((cycle) => ({ type: 'rankine' as const, props: { cycle } })),
+```
+`CHECKED_TYPES`에 10종 모두, `NEW_TYPES`에 문항에서 쓰는 8종(`lightningGuard`·`rankine` 제외)을 더한다.
+
+- [ ] **Step 4: 확인과 커밋**
+
+Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
+새 도해를 그림으로 뽑아 눈으로 본다(문항 8개의 기본·각 단계, 개념 카드 2개의 버튼별 모습, 슬라이더 양 끝, 다크 1장).
+```bash
+git add src
+git commit -m "feat: 전력공학 도해 10종"
+```
+
+---
+
+### Task 22: 전기기기 도해 8종 + 3상 정류의 점호각 + 토크 곡선 글자 정리
+
+**Files:**
+- Modify: `src/visuals/math/machine.ts`, `src/visuals/math/rectifier.ts`
+- Create: `src/visuals/mc/WindingPaths.tsx`, `TorqueSpeed.tsx`, `SpeedLoad.tsx`, `SyncPoles.tsx`, `ShortCircuitRatio.tsx`, `OpenDelta.tsx`, `InductionPower.tsx`, `ConverterMap.tsx`
+- Modify: `src/visuals/Waveform.tsx`(정류), `src/visuals/TorqueSlip.tsx`(글자), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/mc.ts`
+- Modify(Test): `src/visuals/__tests__/machine.test.ts`, `src/visuals/__tests__/rectifier.test.ts`, `src/visuals/__tests__/fixes.test.tsx`, `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-mc.test.ts`
+
+**Interfaces:**
+- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Produces: `machine.ts`·`rectifier.ts`의 아래 함수, `Waveform` 정류 모드의 props `E?: number`와 focus `alpha`, `VisualType` 추가: `'windingPaths' | 'torqueSpeed' | 'speedLoad' | 'syncPoles' | 'shortCircuitRatio' | 'openDelta' | 'inductionPower' | 'converterMap'`
+
+- [ ] **Step 1: 전기기기 수학 헬퍼 (테스트 먼저)**
+
+`src/visuals/__tests__/machine.test.ts`에 추가(import에 새 이름 추가):
+```ts
+describe('직류기', () => {
+  it('4극 500도체 0.01 Wb 1200 rpm: 중권 100 V, 파권 200 V', () => {
+    expect(dcEmf(4, 500, 0.01, 1200, 4)).toBeCloseTo(100, 9);
+    expect(dcEmf(4, 500, 0.01, 1200, 2)).toBeCloseTo(200, 9);
+  });
+  it('도체 1개의 기전력 × 한 회로의 도체 수 = 유기기전력', () => {
+    expect(conductorEmf(4, 0.01, 1200)).toBeCloseTo(0.8, 12);
+    expect(conductorEmf(4, 0.01, 1200) * (500 / 4)).toBeCloseTo(dcEmf(4, 500, 0.01, 1200, 4), 9);
+  });
+  it('10 kW, 1000 rpm → 95.5 N·m', () => expect(shaftTorque(10, 1000)).toBeCloseTo(95.5, 9));
+  it('정격에서 속도 1, 부하가 가벼우면 직권만 크게 빨라진다', () => {
+    expect(seriesSpeed(1)).toBeCloseTo(1, 12);
+    expect(shuntSpeed(1)).toBeCloseTo(1, 12);
+    expect(seriesSpeed(0.4)).toBeCloseTo(2.667, 3);
+    expect(shuntSpeed(0.4)).toBeCloseTo(1.067, 3);
+  });
+});
+
+describe('동기기', () => {
+  it('동기속도', () => expect([2, 4, 6, 8].map((p) => syncSpeed(60, p))).toEqual([3600, 1800, 1200, 900]));
+  it('단락비가 크면 변동률은 작고 최대출력은 크다', () => {
+    const small = syncMachine(0.5);
+    const large = syncMachine(2);
+    expect(large.xs).toBe(0.5);
+    expect(large.regulation).toBeCloseTo(0.36, 2);
+    expect(small.regulation).toBeCloseTo(1.72, 2);
+    expect(large.pmax).toBeCloseTo(2.72, 2);
+    expect(small.pmax).toBeCloseTo(1.36, 2);
+  });
+  it('단자전압: 무부하에서 E, 정격전류에서 1', () => {
+    for (const ks of [0.5, 1, 2]) {
+      expect(terminalVoltage(ks, 0)).toBeCloseTo(syncMachine(ks).e, 12);
+      expect(terminalVoltage(ks, 1)).toBeCloseTo(1, 9);
+    }
+  });
+});
+
+describe('변압기·유도기 출력', () => {
+  it('V결선 √3 × 100 = 173.2 kVA', () => expect(openDeltaPower(100)).toBeCloseTo(173.2, 1));
+  it('2차 입력 10 kW, 슬립 4 % → 동손 0.4, 출력 9.6', () => {
+    const { copper, output } = inductionSplit(10, 0.04);
+    expect(copper).toBeCloseTo(0.4, 12);
+    expect(output).toBeCloseTo(9.6, 12);
+  });
+});
+```
+
+`src/visuals/math/machine.ts`에 추가:
+```ts
+/** 직류기 유기기전력 [V]. a 는 병렬회로수(중권 p, 파권 2) */
+export const dcEmf = (p: number, Z: number, phi: number, N: number, a: number): number => (p * Z * phi * N) / (60 * a);
+/** 전기자 도체 하나의 평균 기전력 [V] */
+export const conductorEmf = (p: number, phi: number, N: number): number => (p * phi * N) / 60;
+/** 축 토크 [N·m] */
+export const shaftTorque = (kW: number, rpm: number): number => (9.55 * kW * 1000) / rpm;
+
+/** 정격 전류(i = 1)의 속도를 1 로 한 속도. ra: 정격 전류에서 전기자 저항 강하의 비율 */
+export const seriesSpeed = (i: number, ra = 0.1): number => (1 - ra * i) / ((1 - ra) * i);
+export const shuntSpeed = (i: number, ra = 0.1): number => (1 - ra * i) / (1 - ra);
+
+/** 동기속도 [rpm] */
+export const syncSpeed = (f: number, p: number): number => (120 * f) / p;
+
+/** 단락비 ks 인 비돌극 발전기(pu, 전기자 저항 무시)를 정격전류·지상 역률 pf 로 운전할 때 */
+export function syncMachine(ks: number, pf = 0.8): { xs: number; e: number; regulation: number; pmax: number } {
+  const xs = 1 / ks;
+  const e = Math.hypot(1 + xs * Math.sqrt(1 - pf * pf), xs * pf);
+  return { xs, e, regulation: e - 1, pmax: e / xs };
+}
+
+/** 여자를 그대로 두고 부하전류를 i(pu)로 했을 때의 단자전압(pu) */
+export function terminalVoltage(ks: number, i: number, pf = 0.8): number {
+  const { xs, e } = syncMachine(ks, pf);
+  const sin = Math.sqrt(1 - pf * pf);
+  return Math.sqrt(Math.max(0, e * e - (i * xs * pf) ** 2)) - i * xs * sin;
+}
+
+/** V결선 출력(단상 변압기 1대 용량 p1) */
+export const openDeltaPower = (p1: number): number => Math.sqrt(3) * p1;
+
+/** 유도전동기 2차 입력의 분배 */
+export const inductionSplit = (p2: number, s: number): { copper: number; output: number } => ({ copper: s * p2, output: (1 - s) * p2 });
+```
+
+- [ ] **Step 2: 3상 정류에 점호각 (테스트 먼저)**
+
+`src/visuals/__tests__/fixes.test.tsx`의 "정류 평균선 = 그려진 파형의 실제 평균"은 지금 3상에는 α 를 0 으로 넣어 본다. `single` 변수를 없애고 네 방식 모두 `alpha`를 그대로 넣게 바꾸고, 각도를 `[0, 20, 45, 60, 90, 110]`으로 늘린다.
+
+`src/visuals/__tests__/rectifier.test.ts`에 추가(import에 `MAX_ALPHA` 추가):
+```ts
+describe('점호각을 준 3상 정류', () => {
+  it('3상 전파 200 V: α = 0 → 270 V, 60° → 135 V, 120° → 0 V', () => {
+    expect(averageDc('threeFull', 200, 0)).toBeCloseTo(270, 9);
+    expect(averageDc('threeFull', 200, 60)).toBeCloseTo(135, 9);
+    expect(averageDc('threeFull', 200, MAX_ALPHA.threeFull)).toBeCloseTo(0, 9);
+  });
+  it('3상 반파: 30° 까지는 cosα, 그 뒤로는 (1 + cos(α+30°))/√3', () => {
+    expect(averageDc('threeHalf', 100, 30)).toBeCloseTo(117 * Math.cos(Math.PI / 6), 9);
+    expect(averageDc('threeHalf', 100, 60)).toBeCloseTo(117 / Math.sqrt(3), 9);
+    expect(averageDc('threeHalf', 100, MAX_ALPHA.threeHalf)).toBeCloseTo(0, 9);
+  });
+  it('α = 60° 인 3상 반파는 앞 상이 60° 에서 끝나고 90° 에 다음 상이 켜질 때까지 0', () => {
+    const at = (deg: number) => rectifiedSample('threeHalf', (deg * Math.PI) / 180, 60);
+    expect(at(59)).toBeGreaterThan(0);
+    expect(at(75)).toBe(0);
+    expect(at(91)).toBeCloseTo(Math.sin((91 * Math.PI) / 180), 9);
+  });
+});
+```
+
+`src/visuals/math/rectifier.ts` 바꿀 부분:
+```ts
+const RAD = Math.PI / 180;
+
+/** 저항 부하에서 출력이 0 이 되는 점호각(도) */
+export const MAX_ALPHA: Record<RectifierKind, number> = { half: 180, full: 180, threeHalf: 150, threeFull: 120 };
+
+/** 저항 부하의 직류 평균전압. 3상은 전류가 끊기기 시작하는 점호각(반파 30°, 전파 60°)부터 식이 바뀐다. */
+export function averageDc(kind: RectifierKind, E: number, alphaDeg = 0): number {
+  const c = Math.cos(alphaDeg * RAD);
+  switch (kind) {
+    case 'half': return (0.45 * E * (1 + c)) / 2;
+    case 'full': return (0.9 * E * (1 + c)) / 2;
+    case 'threeHalf': return alphaDeg <= 30 ? 1.17 * E * c : (1.17 / Math.sqrt(3)) * E * (1 + Math.cos((alphaDeg + 30) * RAD));
+    case 'threeFull': return alphaDeg <= 60 ? 1.35 * E * c : 1.35 * E * (1 + Math.cos((alphaDeg + 60) * RAD));
+  }
+}
+
+/** 상전압 최대값 1 기준 출력 순시값(저항 부하). 3상의 α 는 자연 전류(轉流)점 θ = 30° 부터 잰다. */
+export function rectifiedSample(kind: RectifierKind, theta: number, alphaDeg = 0): number {
+  const a = alphaDeg * RAD;
+  switch (kind) {
+    case 'half': { const ph = mod(theta, TAU); return ph >= a && ph <= Math.PI ? Math.sin(ph) : 0; }
+    case 'full': { const ph = mod(theta, Math.PI); return ph >= a ? Math.sin(ph) : 0; }
+    case 'threeHalf': return Math.max(0, Math.sin(Math.PI / 6 + a + mod(theta - Math.PI / 6 - a, TAU / 3)));
+    case 'threeFull': return Math.max(0, Math.sqrt(3) * Math.sin(Math.PI / 3 + a + mod(theta - Math.PI / 6 - a, Math.PI / 3)));
+  }
+}
+```
+`plottedAverage`는 3상에도 `alphaDeg`를 그대로 넘긴다.
+
+`Waveform`의 정류 모드:
+- 점호각 슬라이더를 네 방식 모두에 둔다. 최대는 단상 150, 3상 반파 150, 3상 전파 120. 방식을 바꾸면 지금 α를 새 최대로 자른다.
+- 점호각 표시(focus `alpha`): 시작점(단상 θ = 0, 3상 θ = 30°)과 시작점 + α에 세로 점선, 그 사이에 가로 화살표와 "α". α = 0이면 그리지 않는다(단, `alpha`를 강조하면 시작점 점선과 "α = 0"을 그린다).
+- `E?: number`를 주면 캡션이 전압 값이 된다: `Ed = 1.35 × 200 × cos60° = 135 V`(식이 바뀌는 구간은 `Ed = 1.35 × 200 × (1 + cos150°) = 36 V`처럼). 주지 않으면 지금처럼 E의 배수로 쓴다(3상에 α가 있으면 그 식으로).
+- 기존 테스트와 문항 mc-q15의 그림은 그대로여야 한다.
+
+- [ ] **Step 3: 새 도해 8종**
+
+**`windingPaths`** (360×260) — props `p=4, Z=500, phi=0.01, N=1200, winding='lap'`(`'lap' | 'wave'`), focus `paths | E`
+- 위쪽 가로선 "＋ 브러시", 아래쪽 가로선 "− 브러시". 그 사이에 병렬회로 a개(중권 a = p, 파권 a = 2)를 세로로 나란히. 회로마다 도체를 뜻하는 코일(작은 반원 줄) 또는 상자와 "125개", 아래에 "100 V". 회로가 4개든 2개든 전체 폭은 같다.
+- 오른쪽 끝에 두 브러시 사이 전압 치수선 "E = 100 V"(`E`).
+- 조작: `<Seg>` 중권 (a = p)/파권 (a = 2), 슬라이더 `회전수 N` 600~1800 rpm (100). 캡션: `도체 1개 pφN/60 = 0.80 V × 한 회로의 도체 500/4 = 125개 → E = 100 V`
+
+**`torqueSpeed`** (360×250) — props `kw=10, rpm=1000`, focus `curve | point | unit`
+- box {x0: 50, x1: 336, y0: 26, y1: 196}, 가로 회전수 400~2,000 rpm(눈금 500, 1000, 1500, 2000), 세로 토크 0~250 N·m(눈금 0, 100, 200). 출력이 일정할 때의 곡선 T = 9.55P/N(반비례), 지금 점과 두 축으로 내린 점선, "95.5 N·m"(`point`), 그 아래 "= 9.75 kg·m"(`unit`, 0.975P/N).
+- 조작: 슬라이더 `회전수 N` 400~2,000 rpm (100). 캡션: `T = 9.55P/N = 9.55 × 10,000/1,000 = 95.5 N·m · 같은 출력이면 느릴수록 토크가 크다`
+
+**`speedLoad`** (360×260) — props `load=1`, focus `series | shunt | danger`
+- box {x0: 44, x1: 336, y0: 24, y1: 204}, 가로 부하전류 0~1.5(정격 = 1, 눈금 0, 0.5, 1, 1.5), 세로 속도 0~4(정격 = 1, 눈금 0, 1, 2, 3, 4). 직권 곡선(`seriesSpeed`, 반비례), 분권 곡선(`shuntSpeed`, 거의 수평), 곡선 이름. 속도 2.5 위쪽을 `--bad`로 옅게 칠하고 "위험속도"(`danger`).
+- 지금 부하의 두 점. 직권 점이 세로 범위를 넘으면 위쪽 가장자리에 위로 향한 화살표로 그린다.
+- 조작: 슬라이더 `부하전류` 0.1~1.5 (0.1). 캡션: `부하 0.4배 → 직권 2.67배 · 분권 1.07배 속도 · 직권은 가벼울수록 폭주한다`
+
+**`syncPoles`** (360×270) — props `p=4, f=60`, focus `poles | cycles | speed`
+- 왼쪽 위: 회전자(원)에 자극 p개를 번갈아 N(`--bad`)·S(`--accent` 대신 `--cc`)로, 바깥에 고정자 고리와 회전 화살표. 오른쪽 위: 한 바퀴 동안의 유도전압 파형(p/2 주기)과 "한 바퀴 = 2주기".
+- 아래: 막대 네 줄 "2극 3,600", "4극 1,800", "6극 1,200", "8극 900"(rpm). 지금 극수의 막대만 진하게.
+- 조작: `<Seg>` 2극/4극/6극/8극, `<Seg>` 50 Hz/60 Hz. 캡션: `Nₛ = 120f/p = 120 × 60/4 = 1,800 rpm · 한 바퀴에 극쌍 수만큼(2주기) 전압이 생긴다`
+
+**`shortCircuitRatio`** (360×290) — props `ks=1`, focus `zs | regulation | pmax`
+- 위: box {x0: 44, x1: 336, y0: 24, y1: 134}, 가로 부하전류 0~1.2(정격 = 1), 세로 단자전압 0~3(정격 = 1). 여자를 그대로 둔 단자전압 곡선(`terminalVoltage`). 단락비 1의 곡선을 얇은 점선으로 함께 그린다. 모든 곡선은 정격점 (1, 1)을 지난다. 전류 0에서 정격전압 1부터 무부하 전압까지 세로 화살표 "변동률"(`regulation`).
+- 아래: 막대 세 줄. "동기임피던스" 1/ks pu(`zs`, 최대 2가 180px), "전압변동률" %(`regulation`, 최대 172%가 180px), "최대출력" 배(`pmax`, 최대 2.72가 180px). 막대마다 단락비 1일 때의 위치에 가는 세로 눈금을 둔다.
+- 조작: 슬라이더 `단락비 Kₛ` 0.5~2 (0.1). 캡션: `단락비 2.0 → Zₛ = 1/2.0 = 0.50 pu · 변동률 36% · 최대출력 2.72배 (역률 0.8 지상, 저항 무시)`
+
+**`openDelta`** (360×260) — props `p1=100, mode='V'`(`'V' | 'delta'`), focus `V | delta | sum2`
+- 위: 삼각형으로 이은 변압기 세 대(변마다 코일 기호와 "100 kVA"). `V`이면 한 변을 회색 점선으로 두고 "고장".
+- 아래: 막대 세 줄 "Δ결선(3대)" 300(`delta`), "2대 용량 합" 200(`sum2`), "V결선 출력" 173.2 kVA(`V`). 축척은 3P₁이 200px.
+- 조작: `<Seg>` V결선/Δ결선, 슬라이더 `1대 용량` 50~200 kVA (10). 캡션: `V결선 √3 × 100 = 173.2 kVA · 이용률 173.2/200 = 86.6% · 출력비 173.2/300 = 57.7%` / `Δ결선 3 × 100 = 300 kVA`
+
+**`inductionPower`** (360×230) — props `p2=10, s=0.04`, focus `P2 | Pc2 | Po`
+- 전력 흐름 띠(폭이 전력에 비례, P₂ = 100px). 왼쪽 "2차 입력 P₂ = 10 kW"가 오른쪽으로 가다가, 아래로 갈라지는 "2차 동손 sP₂ = 0.4 kW"(`--bad`, 폭은 최소 3px)와 오른쪽으로 계속 가는 "기계적 출력 (1−s)P₂ = 9.6 kW"(`--ok`)로 나뉜다. 끝은 화살촉 모양.
+- 조작: 슬라이더 `슬립 s` 0~0.3 (0.01). 캡션: `P₂ : P_c2 : P_o = 1 : 0.04 : 0.96 → 10 = 0.4 + 9.6 kW`
+
+**`converterMap`** (360×240) — props `pick='inverter'`(`'converter' | 'inverter' | 'chopper' | 'cyclo'`), focus 같은 네 이름
+- 왼쪽 원 "교류 AC"(안에 사인파), 오른쪽 원 "직류 DC"(안에 수평선). 화살표 네 개: AC→DC 위쪽 "컨버터(정류기)", DC→AC 아래쪽 "인버터", DC에서 자기에게 도는 고리 "초퍼", AC에서 자기에게 도는 고리 "사이클로컨버터". 강조할 것은 focus가 있으면 focus, 없으면 `pick`. 나머지는 `--muted`.
+- 조작: `<Seg>` 네 장치. 캡션: `인버터: 직류 → 교류 (전동기 속도 제어, 태양광)`, `컨버터: 교류 → 직류 (정류기)`, `초퍼: 직류 → 크기가 다른 직류`, `사이클로컨버터: 교류 → 주파수가 다른 교류`
+
+- [ ] **Step 4: 토크 곡선의 글자 겹침 고치기**
+
+글자 배치 검사를 기존 `torqueSlip`에 걸면 슬라이더 끝에서 다음이 걸린다. 고치고 `CHECKED_TYPES`에 넣는다. 기본 상태와 문항 상태의 그림 뜻은 바꾸지 않는다.
+- r₂ = 0.05: "sₘ = r₂/x = 0.05"가 오른쪽으로 나간다 → 글자를 그래프 안으로 끌어온다.
+- r₂ ≥ 0.88: "Tmax"와 "기동토크"가 겹친다 → 한쪽 글자를 점 위쪽으로.
+- 운전 슬립이 0, 0.5 부근, 0.9 이상일 때 "운전점"이 "s = 0 (동기)", "Tmax", "기동토크"와 겹친다 → 운전점 글자를 점 위쪽에 두거나 겹칠 때만 옮긴다.
+
+- [ ] **Step 5: 콘텐츠 연결**
+
+`src/content/mc.ts`:
+
+| 문항 | visual | 단계별 highlight (1 → 끝) |
+|---|---|---|
+| mc-q01 | `{ type: 'windingPaths', props: { p: 4, Z: 500, phi: 0.01, N: 1200 } }` | `{ focus: ['paths'] }`, `{ focus: ['E'] }`, `{ winding: 'wave', focus: ['paths', 'E'] }` |
+| mc-q02 | `{ type: 'torqueSpeed', props: { kw: 10, rpm: 1000 } }` | `{ focus: ['curve'] }`, `{ focus: ['point'] }`, `{ focus: ['unit'] }` |
+| mc-q03 | `{ type: 'speedLoad', props: { load: 1 } }` | `{ focus: ['series'] }`, `{ load: 0.4, focus: ['series', 'danger'] }`, `{ load: 1.5, focus: ['series'] }` |
+| mc-q04 | `{ type: 'syncPoles', props: { p: 4, f: 60 } }` | `{ focus: ['poles', 'cycles'] }`, `{ focus: ['speed'] }`, `{ p: 6, focus: ['poles', 'speed'] }` |
+| mc-q06 | `{ type: 'shortCircuitRatio', props: { ks: 1 } }` | `{ ks: 2, focus: ['zs'] }`, `{ ks: 2, focus: ['regulation', 'pmax'] }`, `{ ks: 2, focus: ['regulation'] }` |
+| mc-q10 | `{ type: 'openDelta', props: { p1: 100 } }` | `{ focus: ['V'] }`, `{ focus: ['V', 'delta'] }`, `{ focus: ['sum2', 'V'] }` |
+| mc-q13 | `{ type: 'inductionPower', props: { p2: 10, s: 0.04 } }` | `{ focus: ['P2', 'Pc2', 'Po'] }`, `{ focus: ['Po'] }`, `{ focus: ['Pc2'] }` |
+| mc-q16 | `{ type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeFull', alphaDeg: 60, E: 200 } }` | `{ focus: ['average'] }`, `{ focus: ['average', 'alpha'] }`, `{ alphaDeg: 0, focus: ['average', 'alpha'] }` |
+| mc-q17 | `{ type: 'converterMap' }` | `{ focus: ['inverter'] }`, `{ focus: ['converter', 'chopper', 'cyclo'] }` |
+
+- `src/content/__tests__/verify-mc.test.ts`에서 mc-q01·mc-q10의 `visual`이 `toBeNull()`인지 보던 두 줄(과 그 위 설명 줄)을 지우고, 대신 mc-q01(`p: 4, Z: 500, phi: 0.01, N: 1200`), mc-q10(`p1: 100`), mc-q13(`p2: 10, s: 0.04`), mc-q16(`rectifier: 'threeFull', alphaDeg: 60, E: 200`)의 props를 확인한다.
+- `converterMap`은 기본 그림이 이미 `pick`(인버터)을 강조하므로, 1단계 강조가 그림을 바꾸도록 mc-q17의 props를 `{ pick: 'none' }`으로 준다(모르는 값이면 아무것도 강조하지 않고 캡션은 `입력과 출력의 종류로 이름이 정해진다`).
+
+`SMOKE_CASES`에 추가:
+```ts
+  { type: 'windingPaths' }, { type: 'windingPaths', props: { winding: 'wave' } }, { type: 'torqueSpeed' },
+  ...[0.1, 1, 1.5].map((load) => ({ type: 'speedLoad' as const, props: { load } })),
+  ...[2, 8].map((p) => ({ type: 'syncPoles' as const, props: { p, f: 50 } })),
+  ...[0.5, 2].map((ks) => ({ type: 'shortCircuitRatio' as const, props: { ks } })),
+  { type: 'openDelta' }, { type: 'openDelta', props: { mode: 'delta', p1: 200 } },
+  { type: 'inductionPower' }, { type: 'inductionPower', props: { s: 0 } },
+  ...['converter', 'inverter', 'chopper', 'cyclo', 'none'].map((pick) => ({ type: 'converterMap' as const, props: { pick } })),
+  { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeFull', alphaDeg: 60, E: 200 } },
+  { type: 'waveform', props: { mode: 'rectifier', rectifier: 'threeHalf', alphaDeg: 90, E: 100 } },
+```
+`CHECKED_TYPES`와 `NEW_TYPES`에 새 8종을, `CHECKED_TYPES`에 `torqueSlip`을 더한다.
+
+- [ ] **Step 6: 확인과 커밋**
+
+Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
+새 도해와 바뀐 도해를 그림으로 뽑아 눈으로 본다(문항 9개의 기본·각 단계, 정류 네 방식의 α 0·30·60·90, 토크 곡선 슬라이더 양 끝, 다크 1장).
+```bash
+git add src
+git commit -m "feat: 전기기기 도해 8종과 3상 정류의 점호각"
+```
+
+---
+
+### Task 23: 전기설비기술기준 도해 8종
+
+**Files:**
+- Create: `src/visuals/math/kec.ts`
+- Create: `src/visuals/kec/VoltageClass.tsx`, `WireColors.tsx`, `ConductorSize.tsx`, `PeSize.tsx`, `InsulationTest.tsx`, `TestVoltage.tsx`, `GuyWire.tsx`, `PoleDepth.tsx`
+- Create(Test): `src/visuals/__tests__/kec.test.ts`
+- Modify: `src/theme.css`(전선·구리 색 토큰), `src/visuals/Grounding.tsx`(글자 자리), `src/content/types.ts`, `src/visuals/registry.ts`, `src/content/kec.ts`
+- Modify(Test): `src/visuals/__tests__/cases.ts`, `src/content/__tests__/figures.test.tsx`(`NEW_TYPES`), `src/content/__tests__/verify-kec.test.ts`
+
+**Interfaces:**
+- Consumes (Task 19): `makeScale`, `<Axes>`, `<Seg>`, `<HBar>`, `SMOKE_CASES`, `CHECKED_TYPES`, `NEW_TYPES`
+- Produces: `math/kec.ts`, `VisualType` 추가: `'voltageClass' | 'wireColors' | 'conductorSize' | 'peSize' | 'insulationTest' | 'testVoltage' | 'guyWire' | 'poleDepth'`
+
+수치는 `src/content/kec.ts`의 표·풀이와 한 글자도 다르면 안 된다. 다르게 보이는 값을 찾으면 고치지 말고 보고한다.
+
+- [ ] **Step 1: 규정 수치 헬퍼 (테스트 먼저)**
+
+`src/visuals/__tests__/kec.test.ts`
+```ts
+import { describe, it, expect } from 'vitest';
+import { nextStandardSize, peMinSize, poleDepth, voltageClassOf, WITHSTAND, withstandTest } from '../math/kec';
+
+describe('전압의 구분 (KEC 111.1)', () => {
+  it.each([
+    ['ac', 1000, '저압'], ['ac', 1001, '고압'], ['ac', 7000, '고압'], ['ac', 7001, '특고압'],
+    ['dc', 1500, '저압'], ['dc', 1501, '고압'], ['dc', 7000, '고압'], ['dc', 22900, '특고압'],
+  ] as const)('%s %s V → %s', (kind, v, cls) => {
+    expect(voltageClassOf(kind, v)).toBe(cls);
+  });
+});
+
+describe('보호도체 최소 단면적 (KEC 142.3.2)', () => {
+  it.each([[10, 10], [16, 16], [25, 16], [35, 16], [50, 25], [70, 35], [95, 47.5], [120, 60]])('선도체 %s → %s mm²', (s, pe) => {
+    expect(peMinSize(s)).toBe(pe);
+  });
+  it('계산값이 규격에 없으면 바로 위 규격', () => {
+    expect([25, 35, 47.5, 60].map(nextStandardSize)).toEqual([25, 35, 50, 70]);
+  });
+});
+
+describe('절연내력 시험전압 (KEC 132)', () => {
+  it.each([
+    [6.9, 'none', 'upTo7', 10.35], [22.9, 'multi', 'multi', 21.068], [22.9, 'none', 'upTo60', 28.625], [66, 'none', 'over60', 82.5],
+    [154, 'grounded', 'over60Grounded', 169.4], [154, 'direct', 'over60Direct', 110.88],
+    [345, 'directStation', 'station170', 220.8], [345, 'direct', 'over60Direct', 248.4],
+  ] as const)('%s kV %s → %s, %s kV', (kv, g, row, value) => {
+    const t = withstandTest(kv, g);
+    expect(t.row).toBe(row);
+    expect(t.value).toBeCloseTo(value, 9);
+    expect(t.byMin).toBe(false);
+  });
+  it('배수를 곱한 값이 최저 시험전압보다 작으면 최저값', () => {
+    expect(withstandTest(7.5, 'none')).toEqual({ row: 'upTo60', value: 10.5, byMin: true });
+    expect(withstandTest(66, 'grounded')).toEqual({ row: 'over60Grounded', value: 75, byMin: true });
+    expect(withstandTest(0.3, 'none')).toEqual({ row: 'upTo7', value: 0.5, byMin: true });
+  });
+  it('표는 배수가 큰 것부터 적혀 있다', () => {
+    const k = Object.values(WITHSTAND).map((r) => r.k);
+    expect(k).toEqual([...k].sort((a, b) => b - a));
+  });
+});
+
+describe('전주 매설 깊이 (KEC 331.7)', () => {
+  it.each([
+    [12, 'light', 2], [15, 'light', 2.5], [16, 'light', 2.5], [18, 'light', 2.8], [20, 'light', 2.8],
+    [15, 'heavy', 2.8], [16, 'heavy', 2.8], [20, 'heavy', 2.8],
+  ] as const)('전장 %s m, %s → %s m', (len, load, d) => {
+    expect(poleDepth(len, load)).toBeCloseTo(d, 9);
+  });
+  it('14 m, 6.8 kN 초과 → 14/6 + 0.3', () => expect(poleDepth(14, 'heavy')).toBeCloseTo(2.633, 3));
+  it('정해진 구간 밖은 null', () => {
+    expect(poleDepth(12, 'heavy')).toBeNull();
+    expect(poleDepth(21, 'light')).toBeNull();
+  });
+});
+```
+
+`src/visuals/math/kec.ts`
+```ts
+export type VoltageClass = '저압' | '고압' | '특고압';
+
+/** KEC 111.1 전압의 구분 */
+export function voltageClassOf(kind: 'ac' | 'dc', volts: number): VoltageClass {
+  if (volts <= (kind === 'ac' ? 1000 : 1500)) return '저압';
+  return volts <= 7000 ? '고압' : '특고압';
+}
+
+/** KEC 142.3.2 보호도체 최소 단면적 [mm²] (선도체와 같은 재질) */
+export const peMinSize = (s: number): number => (s <= 16 ? s : s <= 35 ? 16 : s / 2);
+
+const STANDARD_SIZES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+/** 계산값 이상인 가장 작은 공칭 단면적 [mm²] */
+export const nextStandardSize = (s: number): number => STANDARD_SIZES.find((v) => v >= s - 1e-9) ?? s;
+
+/** KEC 132 전로의 절연내력. k: 최대사용전압에 곱하는 배수, min: 최저 시험전압 [kV](없으면 0). 배수가 큰 것부터 */
+export const WITHSTAND = {
+  upTo7: { name: '7 kV 이하', k: 1.5, min: 0.5 },
+  upTo60: { name: '7 kV 초과 60 kV 이하', k: 1.25, min: 10.5 },
+  over60: { name: '60 kV 초과 비접지식', k: 1.25, min: 0 },
+  over60Grounded: { name: '60 kV 초과 접지식', k: 1.1, min: 75 },
+  multi: { name: '25 kV 이하 다중접지식', k: 0.92, min: 0.5 },
+  over60Direct: { name: '60 kV 초과 직접접지식', k: 0.72, min: 0 },
+  station170: { name: '170 kV 초과 발·변전소', k: 0.64, min: 0 },
+} as const;
+export type WithstandRow = keyof typeof WITHSTAND;
+/** none: 비접지 등, grounded: 접지식, multi: 다중접지식, direct: 직접접지식, directStation: 직접접지식 발·변전소 */
+export type NeutralGrounding = 'none' | 'grounded' | 'multi' | 'direct' | 'directStation';
+
+/** 절연내력 시험전압 [kV] */
+export function withstandTest(kv: number, g: NeutralGrounding): { row: WithstandRow; value: number; byMin: boolean } {
+  const row: WithstandRow =
+    kv <= 7 ? 'upTo7'
+    : kv <= 25 && g === 'multi' ? 'multi'
+    : kv <= 60 ? 'upTo60'
+    : kv > 170 && g === 'directStation' ? 'station170'
+    : g === 'direct' || g === 'directStation' ? 'over60Direct'
+    : g === 'none' ? 'over60'
+    : 'over60Grounded';
+  const { k, min } = WITHSTAND[row];
+  const raw = kv * k;
+  return { row, value: Math.max(raw, min), byMin: raw < min };
+}
+
+/** 설계하중. light: 6.8 kN 이하, heavy: 6.8 kN 초과 9.8 kN 이하(철근콘크리트주) */
+export type PoleLoad = 'light' | 'heavy';
+
+/** KEC 331.7 전주 매설 깊이 [m] (연약 지반이 아닌 곳). 정해진 구간 밖이면 null */
+export function poleDepth(len: number, load: PoleLoad): number | null {
+  if (load === 'light') return len <= 15 ? len / 6 : len <= 16 ? 2.5 : len <= 20 ? 2.8 : null;
+  if (len < 14 || len > 20) return null;
+  return (len <= 15 ? len / 6 : 2.5) + 0.3;
+}
+```
+
+- [ ] **Step 2: 색 토큰**
+
+`src/theme.css`의 `:root`에 추가(다크에서도 같은 값을 쓴다. 전선 색은 실제 피복 색이다):
+`--wire-black: #1d2330; --wire-blue: #1c7ed6; --wire-green: #2f9e44; --wire-yellow: #ffd43b; --copper: #c97b4a;`
+
+- [ ] **Step 3: 새 도해 8종**
+
+**`voltageClass`** (360×250) — props `volts=1000`, focus `low | high | special | limit7 | old`
+- 가로 로그축 100 V(x = 40) ~ 200 kV(x = 340). 아래에 눈금 "100 V", "1 kV", "10 kV", "100 kV"와 "한 칸에 10배".
+- 두 줄(높이 34): "교류"(y ≈ 60), "직류"(y ≈ 134). 줄마다 저압·고압·특고압 세 칸을 옅게 채우고(저압 `--ok`, 고압 `--warn`, 특고압 `--bad`) 안에 이름. 칸 경계 위에 "1 kV"·"7 kV"(교류), "1.5 kV"·"7 kV"(직류).
+- `old`: 교류 600 V, 직류 750 V 자리에 점선과 줄 아래 "구 기준 600 V"·"구 기준 750 V"(`--muted`, 강조하면 강조색). `limit7`: 두 줄의 7 kV 경계선과 글자. `low`·`high`·`special`: 두 줄의 그 칸(진하게 채우고 테두리).
+- 지금 전압: 두 줄을 지나는 세로선과 맨 위 "1 kV".
+- 조작: 슬라이더 `전압` — 목록 [220, 380, 600, 750, 1000, 1200, 1500, 3300, 6600, 7000, 22900, 154000]의 번호(0~11), 표시는 "380 V"·"1.2 kV"·"22.9 kV". props의 값이 목록에 없으면 가장 가까운 것. 캡션: `1.2 kV → 교류는 고압(1 kV 초과) · 직류는 저압(1.5 kV 이하)`
+
+**`wireColors`** (360×240) — props 없음, focus `L1 | L2 | L3 | N | PE`
+- 전선 다섯 가닥을 가로로 나란히. 왼쪽에 "L1", "L2", "L3", "N", "PE", 가운데에 피복(높이 14, 둥근 끝)과 오른쪽 끝에 드러난 구리(`--copper`, 높이 6), 오른쪽에 "갈색", "흑색", "회색", "청색", "녹색-노란색". 색은 `--wire-*` 토큰, PE는 녹색 바탕에 노란 줄무늬. 피복마다 `--line` 테두리(어두운 화면에서 흑색이 보이게).
+- 강조는 피복을 굵게(높이 20)하고 두 글자를 강조색·굵게. 전선 색 자체는 바꾸지 않는다.
+- 조작 없음. 캡션: `L1 갈색 · L2 흑색 · L3 회색 · 중성선 N 청색 · 보호도체 PE 녹색-노란색`
+
+**`conductorSize`** (360×230) — props `lightning=false`, focus `cu6 | cu16 | fe50`
+- 접지도체 단면 세 개를 실제 비율로: 구리 6, 구리 16, 철 50 mm²(반지름 = √(A/π) × 11px → 15.2, 24.8, 43.9). 바닥선을 맞춰 나란히 놓고 아래에 "구리 6 mm²", "구리 16 mm²", "철 50 mm²", 그 아래 조건 "일반", "피뢰시스템 접속", "두 경우 모두".
+- 지금 조건에서 써야 하는 두 가지(일반이면 구리 6·철 50, 피뢰이면 구리 16·철 50)는 채우고, 나머지는 테두리만 점선으로 둔다. 구리 `--copper`, 철 `--muted`. 강조는 굵은 강조색 테두리와 글자.
+- 조작: `<Seg>` 일반/피뢰시스템 접속. 캡션: `큰 고장전류가 흐르지 않는 접지도체: 구리 6 mm² · 철제 50 mm² 이상` / `피뢰시스템이 접속되는 접지도체: 구리 16 mm² · 철제 50 mm² 이상`
+
+**`peSize`** (360×260) — props `s=50`, focus `low | mid | high | point`
+- box {x0: 48, x1: 336, y0: 30, y1: 196}, 가로 선도체 S 0~125 mm²(눈금 0, 16, 35, 50, 70, 95, 120), 세로 보호도체 0~70 mm²(눈금 0, 16, 35, 70). 세 구간을 따로 그린다: S ≤ 16 "S"(`low`), 16 < S ≤ 35 "16"(`mid`), S > 35 "S/2"(`high`). 35에서 16 → 17.5로 뛴다.
+- 지금 S의 점과 두 축으로 내린 점선, "25 mm²"(`point`).
+- 조작: 슬라이더 `선도체 S` — 목록 [6, 10, 16, 25, 35, 50, 70, 95, 120]의 번호, 표시는 "50 mm²". 캡션: `S = 50 > 35 → S/2 = 25 mm² 이상 (선도체와 같은 재질)`, `S = 95 > 35 → S/2 = 47.5 → 규격으로 50 mm²`, `S = 10 ≤ 16 → 같은 굵기 10 mm² 이상`, `16 < 25 ≤ 35 → 16 mm² 이상`
+
+**`insulationTest`** (360×260) — props `cls='le500'`(`'selv' | 'le500' | 'gt500'`), focus `test | limit | row`
+- 위(20~95): 절연저항계 상자("절연저항계", "DC 500 V")에서 나온 선이 전로(가로 도선, "전로")로 가고, 전로와 대지 사이에 절연저항 기호와 "R ≥ 1.0 MΩ", 절연저항계의 다른 단자는 대지로. 전로와 대지 사이에 직류를 걸어 잰다는 것이 보여야 한다.
+- 아래: 표처럼 세 줄 "SELV·PELV", "FELV·500 V 이하", "500 V 초과". 줄마다 시험전압 막대(DC 250·500·1,000 V, 1,000 V = 80px)와 절연저항 막대(0.5·1.0·1.0 MΩ, 1.0 = 44px), 막대 끝에 값. 열 제목 "시험전압", "절연저항(이상)".
+- 지금 구분의 줄에 옅은 띠. `test`: 시험전압 막대들과 절연저항계의 전압 글자, `limit`: 절연저항 막대들과 R 글자, `row`: 지금 줄의 띠(진하게)와 이름.
+- 조작: `<Seg>` SELV·PELV/500 V 이하/500 V 초과. 캡션: `FELV, 500 V 이하 → DC 500 V 로 재서 1.0 MΩ 이상`(구분마다 값이 바뀐다)
+
+**`testVoltage`** (360×270) — props `kv=6.9, grounding='none'`, focus `bar | result | others`
+- `WITHSTAND`의 일곱 줄을 위에서 아래로(줄 높이 24): 왼쪽 이름(글자 11), 막대(x = 170부터, 1.0 = 100px), 막대 끝에 "1.5" "1.25" … "0.64". 1.0 자리에 세로 점선과 맨 위 "× 1 (최대사용전압)".
+- `withstandTest`가 고른 줄은 진하게(`bar`), 나머지는 옅게(`others` 강조면 나머지 줄의 막대·값에 강조색). 맨 아래 큰 글자 "6.9 × 1.5 = 10.35 kV"(`result`). 최저값이 걸리면 "최저 75 kV".
+- 조작: `<Seg>` 여섯 보기: "6.9 kV"(none), "22.9 kV 다중접지"(multi), "22.9 kV 그 밖"(none), "66 kV 비접지"(none), "154 kV 직접접지"(direct), "345 kV 발·변전소"(directStation). props가 보기에 없으면 눌린 버튼이 없다. 캡션: `최대사용전압 6.9 kV(7 kV 이하) × 1.5 = 10.35 kV 를 10분간`
+
+**`guyWire`** (360×290) — props 없음, focus `guy | strand | base | wire | road`
+- 지표선 y = 230. 왼쪽 전주(x = 80, 꼭대기 y = 50, 땅속까지)와 기초 블록(`base`), 꼭대기에서 왼쪽 밖으로 나가는 고압 가공전선(`wire`). 꼭대기 조금 아래에서 오른쪽으로 수평 지선이 도로(x 120~215)를 건너 지선주(x = 250, 꼭대기 y = 74)로 가고, 거기서 비스듬히 땅속 근가(앵커, x ≈ 325)로 내려간다(`guy`, 두 구간 모두). 장력 방향이 맞아야 한다: 전선이 왼쪽으로 당기고 지선이 오른쪽에서 버틴다.
+- 도로 위 세로 치수 "5 m 이상", 아래 작은 글자 "교통에 지장이 없으면 4.5 m"(`road`). 지선 옆 "안전율 2.5 이상", "인장하중 4.31 kN 이상"(`guy`). 오른쪽에 지선 단면 확대(원 안에 소선 세 가닥)와 "3가닥 이상", "지름 2.6 mm 이상"(`strand`). 기초 옆 "기초 안전율 2 이상"(`base`). 전선 위 "경동선 안전율 2.2 이상"(`wire`).
+- 조작 없음. 캡션: `지선 2.5 · 지지물 기초 2 · 고압 경동선 2.2 — 4.31 kN 이 따라붙는 쪽이 지선`
+
+**`poleDepth`** (360×290) — props `len=12, load='light'`, focus `len | depth`
+- 왼쪽: 지표선 y = 205, 전주를 비율대로(1 m = 9px). 땅 위 L − d, 땅속 d. 왼쪽 치수선 "전장 12 m"(`len`), 오른쪽 아래 치수선 "매설 2.0 m"(`depth`). 땅속은 옅게 칠한다.
+- 오른쪽: box {x0: 215, x1: 345, y0: 50, y1: 180}, 가로 전장 8~20 m(눈금 8, 12, 15, 20), 세로 깊이 0~3.5 m(눈금 0, 1, 2, 3). 지금 하중의 `poleDepth` 계단 그래프(15 m와 16 m에서 끊어 그린다)와 지금 전장의 점(`depth`).
+- 조작: 슬라이더 `전장 L` 8~20 m (1), `<Seg>` 6.8 kN 이하/6.8 초과 9.8 kN 이하. 뒤의 것을 고르면 슬라이더 최소가 14로 바뀌고 지금 값도 14 이상으로 맞춘다. 캡션: `전장 12 m → 12/6 = 2.0 m 이상 (설계하중 6.8 kN 이하, 연약 지반 제외)`, 16: `15 m 초과 16 m 이하 → 2.5 m 이상`, 18: `16 m 초과 20 m 이하 철근콘크리트주 → 2.8 m 이상`, 하중이 크면 `14/6 + 0.3 = 2.63 m 이상`·`2.5 + 0.3 = 2.8 m 이상`
+
+- [ ] **Step 4: 접지 도해의 "지표" 글자**
+
+`grounding`에 `showDepth`를 켜고 TN 계통을 보면 전원측 접지의 "지표" 글자가 왼쪽 밖으로 나간다. 전원측·설비측 모두 지표선의 오른쪽 끝에 쓴다. 고친 뒤 `CHECKED_TYPES`에 `grounding`을 넣어 다섯 계통이 모두 통과하는지 본다.
+
+- [ ] **Step 5: 콘텐츠 연결**
+
+`src/content/kec.ts`:
+
+| 문항 | visual | 단계별 highlight (1 → 끝) |
+|---|---|---|
+| kec-q01 | `{ type: 'voltageClass', props: { volts: 1000 } }` | `{ focus: ['low'] }`, `{ focus: ['old', 'limit7'] }` |
+| kec-q02 | `{ type: 'voltageClass', props: { volts: 7000 } }` | `{ focus: ['high', 'special'] }`, `{ volts: 22900, focus: ['special'] }` |
+| kec-q03 | `{ type: 'wireColors' }` | `{ focus: ['L2'] }`, `{ focus: ['L1', 'L3', 'N'] }` |
+| kec-q06 | `{ type: 'conductorSize', props: { lightning: false } }` | `{ focus: ['cu6'] }`, `{ focus: ['cu16', 'fe50'] }` |
+| kec-q07 | `{ type: 'conductorSize', props: { lightning: true } }` | `{ focus: ['cu16', 'fe50'] }`, `{ lightning: false, focus: ['cu6'] }` |
+| kec-q09 | `{ type: 'peSize', props: { s: 50 } }` | `{ focus: ['low', 'mid', 'high'] }`, `{ focus: ['high', 'point'] }`, `{ focus: ['mid'] }` |
+| kec-q10 | `{ type: 'insulationTest', props: { cls: 'le500' } }` | `{ focus: ['test', 'limit'] }`, `{ focus: ['row'] }`, `{ cls: 'selv', focus: ['row', 'limit'] }` |
+| kec-q11 | `{ type: 'testVoltage', props: { kv: 6.9, grounding: 'none' } }` | `{ focus: ['bar'] }`, `{ focus: ['result'] }`, `{ focus: ['others'] }` |
+| kec-q12 | `{ type: 'testVoltage', props: { kv: 22.9, grounding: 'multi' } }` | `{ focus: ['bar'] }`, `{ focus: ['result'] }`, `{ grounding: 'none', focus: ['bar', 'result'] }` |
+| kec-q16 | `{ type: 'guyWire' }` | `{ focus: ['guy', 'strand'] }`, `{ focus: ['base', 'wire'] }` |
+| kec-q17 | `{ type: 'poleDepth', props: { len: 12 } }` | `{ focus: ['len'] }`, `{ focus: ['depth'] }`, `{ len: 16, focus: ['depth'] }` |
+
+- 개념: `kec-voltage` → `{ type: 'voltageClass' }`, `kec-insulation` → `{ type: 'insulationTest' }`, `kec-support` → `{ type: 'guyWire' }` (셋 다 지금 그림이 없다).
+- `verify-kec.test.ts`의 "도해: 문제가 정한 값은 visual.props 에 있다"에서 열한 문항이 `toBeNull()`인지 보던 반복문을 지우고, 대신 kec-q09(`s: 50`), kec-q11(`kv: 6.9`), kec-q12(`kv: 22.9, grounding: 'multi'`), kec-q17(`len: 12`)의 props를 `toEqual`로 확인한다.
+
+`SMOKE_CASES`에 추가:
+```ts
+  ...[220, 1200, 154000].map((volts) => ({ type: 'voltageClass' as const, props: { volts } })),
+  { type: 'wireColors' }, { type: 'conductorSize' }, { type: 'conductorSize', props: { lightning: true } },
+  ...[10, 25, 95].map((s) => ({ type: 'peSize' as const, props: { s } })),
+  ...['selv', 'le500', 'gt500', 'unknown'].map((cls) => ({ type: 'insulationTest' as const, props: { cls } })),
+  { type: 'testVoltage' }, { type: 'testVoltage', props: { kv: 66, grounding: 'grounded' } }, { type: 'testVoltage', props: { kv: 345, grounding: 'directStation' } },
+  { type: 'guyWire' }, { type: 'poleDepth' }, { type: 'poleDepth', props: { len: 18 } }, { type: 'poleDepth', props: { len: 12, load: 'heavy' } },
+```
+`CHECKED_TYPES`에 새 8종과 `grounding`을, `NEW_TYPES`에 새 8종을 더한다.
+
+- [ ] **Step 6: 확인과 커밋**
+
+Run: `npm test`, `npx tsc --noEmit` → 모두 통과, 출력에 경고 없음
+새 도해와 접지 도해를 그림으로 뽑아 눈으로 본다(문항 11개의 기본·각 단계, 개념 카드 3개, 버튼별 모습과 슬라이더 양 끝, 다크 1장 — 전선 색은 다크에서도 구별되어야 한다).
+```bash
+git add src
+git commit -m "feat: 전기설비기술기준 도해 8종"
+```
+
+---
+
+### Task 24: 개념 카드의 그림 여러 장 + 모든 그림 검사
+
+**Files:**
+- Create: `src/features/concept/ConceptVisual.tsx`
+- Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`
+- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/theme.css`
+- Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `textBoxes.test.tsx`, `smoke.test.tsx`
+
+**Interfaces:**
+- Consumes: Task 19~23의 모든 도해
+- Produces: `Concept.visualLabel?: string`, `Concept.moreVisuals?: { label: string; spec: VisualSpec }[]`, `<ConceptVisual concept />`, `questionVisual(q: Question): VisualSpec | undefined`. `Question.visual`에서 `null`이 없어진다.
+
+문항에서만 볼 수 있던 새 그림을 개념 카드에서도 버튼으로 바꿔 볼 수 있게 한다. 그리고 "모든 개념과 문항에 맞는 그림이 있다"를 테스트로 굳힌다.
+
+- [ ] **Step 1: 타입과 고르기 함수**
+
+`src/content/types.ts`: `Concept`의 `visual`을 아래로, `Question`의 `visual`을 `visual?: VisualSpec;`(주석: `/** 없으면 개념의 첫 그림을 쓴다 */`)로 바꾼다.
+```ts
+  /** 개념 카드의 첫 그림. 그림이 따로 없는 문항의 해설에도 쓴다 */
+  visual?: VisualSpec;
+  /** 그림이 여러 장일 때 첫 그림의 버튼 이름과 나머지 그림 */
+  visualLabel?: string;
+  moreVisuals?: { label: string; spec: VisualSpec }[];
+```
+`src/content/index.ts`에 추가하고 `SolutionPanel`이 쓰게 한다(지금 그 안에 있는 `spec` 계산을 바꾼다):
+```ts
+/** 해설에 보일 그림: 문항의 그림, 없으면 첫 관련 개념의 그림 */
+export const questionVisual = (q: Question): VisualSpec | undefined => q.visual ?? getConcept(q.conceptIds[0])?.visual;
+```
+
+- [ ] **Step 2: 개념 카드 그림 (테스트 먼저)**
+
+`src/features/concept/__tests__/ConceptVisual.test.tsx`
+```tsx
+import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { getConcept } from '../../../content';
+import type { Concept } from '../../../content/types';
+import ConceptVisual from '../ConceptVisual';
+
+const one: Concept = { ...getConcept('em-gauss')!, visual: { type: 'torqueSlip' }, visualLabel: undefined, moreVisuals: undefined };
+const two: Concept = { ...one, visualLabel: '토크', moreVisuals: [{ label: '전계', spec: { type: 'electricField', props: { mode: 'parallelPlate' } } }] };
+const picture = () => screen.getByRole('img').getAttribute('aria-label');
+
+describe('개념 카드의 그림', () => {
+  it('한 장이면 고르는 버튼이 없다', () => {
+    render(<ConceptVisual concept={one} />);
+    expect(screen.queryByRole('group', { name: '그림 고르기' })).toBeNull();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+
+  it('버튼을 누르면 그림이 바뀌고 다시 돌아온다', () => {
+    render(<ConceptVisual concept={two} />);
+    const first = picture();
+    expect(screen.getByRole('button', { name: '토크' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '전계' }));
+    expect(picture()).not.toBe(first);
+    expect(screen.getByRole('button', { name: '전계' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '토크' }));
+    expect(picture()).toBe(first);
+  });
+
+  it('그림이 없는 개념이면 아무것도 그리지 않는다', () => {
+    const { container } = render(<ConceptVisual concept={{ ...one, visual: undefined }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+```
+
+`src/features/concept/ConceptVisual.tsx`
+```tsx
+import { useState } from 'react';
+import type { Concept } from '../../content/types';
+import { Seg } from '../../visuals/common/Seg';
+import { Visual } from '../../visuals/Visual';
+
+/** 개념 카드의 그림. 여러 장이면 위의 버튼으로 바꿔 본다. 다른 개념으로 넘어갈 때는 key 로 다시 마운트한다. */
+export default function ConceptVisual({ concept }: { concept: Concept }) {
+  const [index, setIndex] = useState(0);
+  if (!concept.visual) return null;
+  const items = [{ label: concept.visualLabel ?? concept.title, spec: concept.visual }, ...(concept.moreVisuals ?? [])];
+  return (
+    <div className="concept-visual">
+      {items.length > 1 && (
+        <Seg label="그림 고르기" options={items.map(({ label }, i) => ({ value: i, label }))} value={index} onChange={setIndex} />
+      )}
+      <Visual spec={items[index].spec} />
+    </div>
+  );
+}
+```
+`ConceptPage`의 `{concept.visual && <Visual spec={concept.visual} />}`를 `<ConceptVisual key={concept.id} concept={concept} />`로 바꾼다. `src/theme.css`에 `.concept-visual { margin: 12px 0; }`를 더하고, 고르는 버튼 줄과 도해의 조작 버튼 줄이 헷갈리지 않는지 휴대폰 폭에서 본다.
+
+- [ ] **Step 3: 개념마다 그림 연결**
+
+첫 그림(`visual`)은 그대로 두고 `visualLabel`과 `moreVisuals`를 더한다. 문항에 쓴 것과 같은 props를 쓴다.
+
+| 개념 | visualLabel | moreVisuals (버튼 이름: 그림) |
+|---|---|---|
+| em-image | 영상법 | 전계의 굴절: `refraction` θ₁ 30, ε 2 → 6 |
+| em-biot | 직선 도선 | 원형 코일: `currentLoop` |
+| em-inductance | 도선 사이의 힘 | 코일의 결합: `coupledCoils` L₁ 4, L₂ 9, k 0.5 |
+| em-induction | 움직이는 도체 | 표피효과: `skinDepth` |
+| em-wave | 평면파 | 매질 속 속도: `waveMedium` ε 4, μ 1 / 변위전류: `displacementCurrent` |
+| pw-line | π형 회로 | 등가선간거리: `conductorSpacing` |
+| pw-transmission | 페란티 현상 | 전압강하: `lineDrop` / 송전전력: `powerAngle` |
+| pw-protection | 뇌 방호 설비 | 피뢰기: `arrester` / 비율차동 계전기: `differentialRelay` |
+| pw-distribution | 역률 개선 | 부등률: `demandCurve` / 승압과 손실: `lossBars` |
+| pw-generation | 화력(랭킨) | 수력: `hydro` |
+| mc-dc | 분권 회로 | 중권·파권: `windingPaths` / 토크: `torqueSpeed` / 속도 특성: `speedLoad` |
+| mc-sync | 벡터도 | 극수와 속도: `syncPoles` / 단락비: `shortCircuitRatio` |
+| mc-connection | Y-Δ 결선 | V결선: `openDelta` |
+| mc-induction | 토크 곡선 | 2차 입력의 분배: `inductionPower` |
+| mc-rectifier | 정류 파형 | 변환장치: `converterMap` (props 없음) |
+| cc-phasor | 위상차 | 최대전력: `maxPower` |
+| cc-threephase | 3상 벡터 | 2전력계법: `twoWattmeter` |
+| cc-symmetric | 벡터 연산자 | 1선 지락: `sequenceNetwork` |
+| cc-transfer | 되먹임 | 최종값: `stepResponse` order 1, tau 0.5, gain 2.5 |
+| cc-stability | 보드선도 | 적분요소: `bode` integrator, K 10 / 극의 위치: `polePlane` |
+| kec-voltage | 전압의 구분 | 전선의 색: `wireColors` |
+| kec-earthing-conductor | 접지극 깊이 | 접지도체 굵기: `conductorSize` / 보호도체 굵기: `peSize` |
+| kec-insulation | 절연저항 | 절연내력: `testVoltage` |
+| kec-support | 지선 | 전주 매설 깊이: `poleDepth` |
+
+첫 그림의 이름이 실제 그림과 다르면(표를 쓴 뒤 그림이 바뀐 경우) 그림에 맞게 고치고 보고한다.
+
+- [ ] **Step 4: 모든 그림 검사**
+
+`src/visuals/__tests__/cases.ts`에서 `CHECKED_TYPES`를 지우고, `textBoxes.test.tsx`는 모든 도해를 본다: `checked`를 `(spec): spec is VisualSpec => !!spec`로 바꾸고 개념의 `moreVisuals`도 `cases`에 넣는다(`{ name: `${id} ${label}`, spec }`). 새로 걸리는 그림이 있으면 그림을 고친다(검사를 느슨하게 하지 않는다).
+
+`src/visuals/__tests__/smoke.test.tsx`에 추가:
+```tsx
+it('SMOKE_CASES 가 등록된 도해를 모두 덮는다', () => {
+  expect([...new Set(SMOKE_CASES.map((c) => c.type))].sort()).toEqual(Object.keys(visualRegistry).sort());
+});
+```
+
+`src/content/__tests__/figures.test.tsx`: 첫 테스트의 `q.visual`을 `questionVisual(q)`로 바꾸고 아래를 추가한다.
+```tsx
+describe('모든 개념과 문항에 그림이 있다', () => {
+  it('개념마다 그림이 있고, 여러 장이면 버튼 이름이 모두 있고 서로 다르다', () => {
+    for (const c of allConcepts) {
+      expect(c.visual, c.id).toBeDefined();
+      if (!c.moreVisuals) continue;
+      const labels = [c.visualLabel, ...c.moreVisuals.map((v) => v.label)];
+      expect(labels.every(Boolean), c.id).toBe(true);
+      expect(new Set(labels).size, c.id).toBe(labels.length);
+    }
+  });
+
+  it('문항마다 그림이 있고, 적어도 한 단계에서 그림이 바뀐다', () => {
+    const still = allQuestions.filter((q) => {
+      const spec = questionVisual(q);
+      if (!spec) return true;
+      const base = html({ spec });
+      return !q.steps.some((s) => s.highlight && html({ spec, override: s.highlight }) !== base);
+    });
+    expect(still.map((q) => q.id)).toEqual([]);
+  });
+
+  it('도해는 모두 어딘가에서 쓰인다', () => {
+    const used = new Set([...allConcepts.flatMap((c) => [c.visual, ...(c.moreVisuals ?? []).map((v) => v.spec)]), ...allQuestions.map(questionVisual)].map((v) => v?.type));
+    expect(Object.keys(visualRegistry).filter((t) => !used.has(t as VisualType))).toEqual([]);
+  });
+});
+```
+`integrity.test.ts`의 "도해 타입이 등록되어 있다"는 `moreVisuals`도 보게 한다.
+
+- [ ] **Step 5: 확인과 커밋**
+
+Run: `npm test`, `npx tsc --noEmit`, `npm run build` → 모두 통과, 출력에 경고 없음
+```bash
+git add src
+git commit -m "feat: 개념 카드에서 그림 여러 장 보기, 모든 그림 검사"
 ```
