@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   dampingKind, overshoot, firstOrderStep, secondOrderStep,
-  bodeType1, bodeFirstOrder, phaseCrossover, gainCrossover, gainMarginDb, phaseMarginDeg,
-} from '../math/control';
+  bodeType1, bodeFirstOrder, phaseCrossover, gainCrossover, gainMarginDb, phaseMarginDeg, bodeIntegrator } from '../math/control';
 
 describe('2차계', () => {
   it('감쇠 분류', () => {
@@ -47,5 +46,11 @@ describe('보드선도', () => {
     const r = bodeFirstOrder(1, 0.1, 10);
     expect(r.magDb).toBeCloseTo(-3.01, 2);
     expect(r.phaseDeg).toBeCloseTo(-45, 6);
+  });
+  it('적분요소 10/jω: ω=10 에서 0 dB, 10배마다 −20 dB, 위상 −90°', () => {
+    expect(bodeIntegrator(10, 10).magDb).toBeCloseTo(0, 9);
+    expect(bodeIntegrator(10, 1).magDb).toBeCloseTo(20, 9);
+    expect(bodeIntegrator(10, 100).magDb).toBeCloseTo(-20, 9);
+    expect(bodeIntegrator(10, 3).phaseDeg).toBe(-90);
   });
 });

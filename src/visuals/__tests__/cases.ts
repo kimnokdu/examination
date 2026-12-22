@@ -25,10 +25,18 @@ export const SMOKE_CASES: VisualSpec[] = [
   { type: 'waveMedium' }, { type: 'waveMedium', props: { eps: 1, mu: 4 } },
   { type: 'displacementCurrent' }, { type: 'displacementCurrent', props: { charging: false } },
   { type: 'planeWave' },
+  { type: 'maxPower' }, { type: 'maxPower', props: { xl: 1 } },
+  { type: 'twoWattmeter' }, { type: 'twoWattmeter', props: { w1: 300, w2: 300 } }, { type: 'twoWattmeter', props: { w1: 200, w2: 500 } },
+  { type: 'sequenceNetwork' },
+  { type: 'feedback' }, { type: 'feedback', props: { g: ['10', 's+1'], h: ['1'], closed: ['10', 's+11'], closedPos: ['10', 's−9'] } }, { type: 'feedback', props: { positive: true } },
+  { type: 'polePlane' }, { type: 'polePlane', props: { K: 6 } }, { type: 'polePlane', props: { K: -2 } },
+  { type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } },
+  { type: 'bode', props: { model: 'integrator', K: 10 } },
 ];
 
-/** 글자 배치까지 검사하는 도해. 나머지(phasor·torqueSlip·grounding)는 뒤 Task 에서 고치며 추가한다. */
+/** 글자 배치까지 검사하는 도해. 나머지(torqueSlip·grounding)는 뒤 Task 에서 고치며 추가한다. */
 export const CHECKED_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'circuit', 'waveform', 'stepResponse', 'bode', 'electricField', 'magneticField', 'transmissionLine', 'clearance',
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
+  'phasor', 'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
 ]);

@@ -7,6 +7,7 @@ import type { VisualType } from '../types';
 /** 07-figures 에서 만든 도해. 이 도해를 쓰는 문항은 모든 단계에 강조가 있어야 한다. */
 const NEW_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
   'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
+  'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
 ]);
 const html = (...args: Parameters<typeof Visual>) => renderToStaticMarkup(<Visual {...args[0]} />);
 

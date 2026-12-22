@@ -69,3 +69,8 @@ export function gainCrossover(K: number, T1: number, T2: number): number {
 export function phaseMarginDeg(K: number, T1: number, T2: number): number {
   return 180 + bodeType1(K, T1, T2, gainCrossover(K, T1, T2)).phaseDeg;
 }
+
+/** G(jω) = K / jω */
+export function bodeIntegrator(K: number, w: number) {
+  return { magDb: 20 * Math.log10(K / w), phaseDeg: -90 };
+}

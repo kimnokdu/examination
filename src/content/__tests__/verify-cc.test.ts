@@ -196,7 +196,10 @@ describe('회로이론·제어공학 검산', () => {
     expect(getQuestion('cc-q19')!.visual).toEqual({ type: 'bode', props: { model: 'type1third', K: 1, T1: 1, T2: 0.5 } });
     // 그림과 무관한 문항은 개념 도해로 대체되지 않는다
     expect(getQuestion('cc-q08')!.visual).toEqual({ type: 'circuit', props: { template: 'wyeDelta' } });
-    for (const id of ['cc-q03', 'cc-q07', 'cc-q09', 'cc-q13', 'cc-q14', 'cc-q17', 'cc-q18']) expect(getQuestion(id)!.visual, id).toBeNull();
+    expect(getQuestion('cc-q07')!.visual).toEqual({ type: 'twoWattmeter', props: { w1: 500, w2: 300 } });
+    expect(getQuestion('cc-q09')!.visual).toEqual({ type: 'sequenceNetwork', props: { z0: 0.1, z1: 0.2, z2: 0.2 } });
+    expect(getQuestion('cc-q17')!.visual).toEqual({ type: 'polePlane', props: { K: 3 } });
+    expect(getQuestion('cc-q18')!.visual).toEqual({ type: 'bode', props: { model: 'integrator', K: 10 } });
   });
   it('개수와 정답 위치', () => {
     expect(concepts).toHaveLength(8);
