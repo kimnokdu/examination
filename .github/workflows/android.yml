@@ -39,6 +39,7 @@ jobs:
           name: dohae-apk
           path: dohae.apk
           if-no-files-found: error
+          overwrite: true # 같은 실행을 다시 돌려도 이름이 부딪히지 않게
 
   smoke:
     needs: build
@@ -66,9 +67,11 @@ jobs:
         with:
           name: smoke
           path: smoke/
+          overwrite: true
 
   release:
     needs: smoke
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -80,8 +83,11 @@ jobs:
       - name: 릴리스에 APK 올리기
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: apk-${{ github.run_number }}
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "도해노트 $TAG" --notes "휴대폰에서 dohae.apk 를 내려받아 설치하세요. 이미 설치했다면 그대로 덮어쓰면 되고 기록은 유지됩니다."
-          gh release upload "$TAG" dohae.apk --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dohae.apk --clobber
+          else
+            gh release create "$TAG" dohae.apk --latest --target "$GITHUB_SHA" --title "도해노트 $TAG" --notes "휴대폰에서 dohae.apk 를 내려받아 설치하세요. 이미 설치했다면 그대로 덮어쓰면 되고 기록은 유지됩니다."
+          fi

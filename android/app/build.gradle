@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "io.github.kimnokdu.dohae"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+        // 분 단위 시각: 워크플로나 저장소를 새로 만들어도 줄지 않는다. 줄어들면 덮어 설치할 수 없고, 지우고 다시 깔면 기록이 사라진다.
+        versionCode = (System.currentTimeMillis() / 60000).toInteger()
+        versionName = new groovy.json.JsonSlurper().parse(file('../../package.json')).version + '.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
