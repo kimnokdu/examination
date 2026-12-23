@@ -24,6 +24,7 @@ export const concepts: Concept[] = [
     visualLabel: 'π형 회로',
     moreVisuals: [
       { label: '등가선간거리', spec: { type: 'conductorSpacing' } },
+      { label: '복도체', spec: { type: 'bundledConductor' } },
     ],
     points: [
       '복도체(다도체)는 등가 반지름이 커지는 효과가 있어 L 감소, C 증가, 코로나 임계전압 상승, 송전용량 증가.',
@@ -117,6 +118,10 @@ export const concepts: Concept[] = [
       { label: '비접지 1선 지락', tex: 'V_{\\text{건전상}}=\\sqrt3\\,V_p\\ (V_p:\\text{상전압})' },
     ],
     visual: { type: 'phasor', props: { mode: 'groundFault' } },
+    visualLabel: '건전상 전압',
+    moreVisuals: [
+      { label: '소호리액터', spec: { type: 'petersenCoil' } },
+    ],
     tables: [
       {
         title: '접지방식 비교',
@@ -304,11 +309,11 @@ export const questions: Question[] = [
     stem: '송전선로에서 단도체 대신 복도체를 사용했을 때 나타나는 효과로 옳지 않은 것은?',
     choices: ['인덕턴스 증가', '코로나 임계전압 상승', '정전용량 증가', '송전용량 증가'], answer: 0,
     steps: [
-      { text: '복도체는 한 상을 여러 도체로 나누어 등가 반지름 $r$ 을 키우는 효과가 있어 $\\log(D/r)$ 이 작아진다.' },
-      { text: '$L=0.05+0.4605\\log_{10}(D/r)$ 이므로 인덕턴스는 감소한다. 리액턴스가 줄어 송전용량이 커진다.', highlight: { focus: ['Z'] } },
-      { text: '$C=0.02413/\\log_{10}(D/r)$ 이므로 정전용량은 증가하고, 전선 표면 전계가 낮아져 코로나 임계전압은 올라간다. 따라서 옳지 않은 것은 인덕턴스 증가이다.', highlight: { focus: ['Y'] } },
+      { text: '복도체는 한 상을 여러 도체로 나누어 등가 반지름 $r$ 을 키우는 효과가 있어 $\\log(D/r)$ 이 작아진다.', highlight: { focus: ['re'] } },
+      { text: '$L=0.05+0.4605\\log_{10}(D/r)$ 이므로 인덕턴스는 감소한다. 리액턴스가 줄어 송전용량이 커진다.', highlight: { focus: ['L', 'power'] } },
+      { text: '$C=0.02413/\\log_{10}(D/r)$ 이므로 정전용량은 증가하고, 전선 표면 전계가 낮아져 코로나 임계전압은 올라간다. 따라서 옳지 않은 것은 인덕턴스 증가이다.', highlight: { focus: ['C', 'corona'] } },
     ],
-    visual: { type: 'transmissionLine', props: { mode: 'pi' } },
+    visual: { type: 'bundledConductor', props: { n: 2 } },
     tip: '복도체: L↓ C↑ 코로나↓(임계전압↑) 송전용량↑. 인덕턴스 "증가" 는 틀린 설명.',
   },
   {
@@ -414,10 +419,11 @@ export const questions: Question[] = [
     ],
     answer: 0,
     steps: [
-      { text: '소호리액터는 중성점과 대지 사이에 넣고, 3상의 대지 정전용량 합 $3C$ 와 병렬공진시킨다.', highlight: { focus: ['neutral'], fault: true } },
-      { text: '공진 조건은 $\\omega L=\\dfrac{1}{3\\omega C}$ 이므로 $L=\\dfrac{1}{3\\omega^2C}$ 이다.', highlight: { fault: true } },
-      { text: '함정: $\\dfrac{1}{3\\omega C}$ 는 리액턴스 $\\omega L$ 값이고, 3 을 빠뜨리거나 분자에 두면 각각 $\\dfrac{1}{\\omega^2C}$, $\\dfrac{3}{\\omega^2C}$ 가 된다.', highlight: { fault: true } },
+      { text: '소호리액터는 중성점과 대지 사이에 넣고, 3상의 대지 정전용량 합 $3C$ 와 병렬공진시킨다.', highlight: { focus: ['coil', 'cap'] } },
+      { text: '공진 조건은 $\\omega L=\\dfrac{1}{3\\omega C}$ 이므로 $L=\\dfrac{1}{3\\omega^2C}$ 이다. 이때 $I_L=I_C$ 가 되어 지락전류가 0 이 된다.', highlight: { focus: ['fault'] } },
+      { text: '함정: $\\dfrac{1}{3\\omega C}$ 는 리액턴스 $\\omega L$ 값이고, 3 을 빠뜨리거나 분자에 두면 각각 $\\dfrac{1}{\\omega^2C}$, $\\dfrac{3}{\\omega^2C}$ 가 된다. 3 을 빠뜨려 $L$ 이 공진값의 3배가 되면 그림처럼 지락전류가 $I_C$ 의 2/3 만큼 남는다.', highlight: { ratio: 3, focus: ['fault'] } },
     ],
+    visual: { type: 'petersenCoil', props: { ratio: 1 } },
     tip: '$\\omega L=1/(3\\omega C)$ 에서 양변을 $\\omega$ 로 나누면 $L=1/(3\\omega^2C)$.',
   },
   {

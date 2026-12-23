@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  loopAxisField, mutualInductance, refractedFieldRatio, refractionAngle, seriesInductance, skinDepthRatio, waveImpedancePi, waveSpeed,
+  capacitorCharge, capacitorEnergy, lineChargeField, loopAxisField, mutualInductance, refractedFieldRatio, refractionAngle, seriesInductance,
+  skinDepthRatio, sphereField, spherePotential, waveImpedancePi, waveSpeed,
 } from '../math/em';
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -18,6 +19,29 @@ describe('유전체 경계의 굴절', () => {
     expect(k * Math.sin(rad(t2))).toBeCloseTo(Math.sin(rad(t1)), 9);
     expect(e2 * k * Math.cos(rad(t2))).toBeCloseTo(e1 * Math.cos(rad(t1)), 9);
   });
+});
+
+describe('전하의 모양에 따른 전계', () => {
+  it('선전하 2×10⁻⁸ C/m 에서 1 m → 360 V/m, 거리가 2배면 절반', () => {
+    expect(lineChargeField(2, 1)).toBeCloseTo(360, 9);
+    expect(lineChargeField(2, 2)).toBeCloseTo(180, 9);
+  });
+  it('도체구 안: 전계 0, 전위는 표면과 같다', () => {
+    expect([0, 0.5, 0.99].map(sphereField)).toEqual([0, 0, 0]);
+    expect([0, 0.5, 1].map(spherePotential)).toEqual([1, 1, 1]);
+  });
+  it('도체구 밖: 전계는 1/r², 전위는 1/r', () => {
+    expect([1, 2, 4].map(sphereField)).toEqual([1, 0.25, 0.0625]);
+    expect([2, 4].map(spherePotential)).toEqual([0.5, 0.25]);
+  });
+});
+
+describe('콘덴서', () => {
+  it('2 μF, 100 V → 200 μC, 0.01 J', () => {
+    expect(capacitorCharge(2, 100)).toBe(200);
+    expect(capacitorEnergy(2, 100)).toBeCloseTo(0.01, 12);
+  });
+  it('전압이 2배면 에너지는 4배', () => expect(capacitorEnergy(2, 200) / capacitorEnergy(2, 100)).toBeCloseTo(4, 12));
 });
 
 describe('원형 코일', () => {

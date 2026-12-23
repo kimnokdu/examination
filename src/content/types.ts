@@ -6,10 +6,12 @@ export type VisualType =
   | 'phasor' | 'circuit' | 'waveform' | 'electricField' | 'magneticField'
   | 'stepResponse' | 'bode' | 'torqueSlip' | 'transmissionLine' | 'grounding' | 'clearance'
   | 'refraction' | 'currentLoop' | 'coupledCoils' | 'skinDepth' | 'waveMedium' | 'displacementCurrent' | 'planeWave'
+  | 'lineCharge' | 'chargedSphere' | 'capacitorEnergy'
   | 'maxPower' | 'twoWattmeter' | 'sequenceNetwork' | 'feedback' | 'polePlane'
   | 'conductorSpacing' | 'lineDrop' | 'powerAngle' | 'lossBars' | 'demandCurve' | 'arrester' | 'differentialRelay'
-  | 'lightningGuard' | 'hydro' | 'rankine'
+  | 'lightningGuard' | 'hydro' | 'rankine' | 'bundledConductor' | 'petersenCoil'
   | 'windingPaths' | 'torqueSpeed' | 'speedLoad' | 'syncPoles' | 'shortCircuitRatio' | 'openDelta' | 'inductionPower' | 'converterMap'
+  | 'saturationCurve' | 'voltageRegulation' | 'maxEfficiency' | 'parallelBank'
   | 'voltageClass' | 'wireColors' | 'conductorSize' | 'peSize' | 'insulationTest' | 'testVoltage' | 'guyWire' | 'poleDepth';
 
 export interface VisualSpec { type: VisualType; props?: Record<string, unknown> }

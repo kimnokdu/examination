@@ -40,3 +40,22 @@ export const openDeltaPower = (p1: number): number => Math.sqrt(3) * p1;
 
 /** 유도전동기 2차 입력의 분배 */
 export const inductionSplit = (p2: number, s: number): { copper: number; output: number } => ({ copper: s * p2, output: (1 - s) * p2 });
+
+/** 무부하 포화곡선(정격 = 1). 계자전류 If 는 3상 단락 정격전류를 내는 계자전류의 배수이고, If = 단락비 ks 에서 정격전압이 된다 */
+export const openCircuitVoltage = (If: number, ks: number): number => (2.5 * If) / (If + 1.5 * ks);
+
+/** 변압기 전압변동률 [%]: p cosθ 와 ±q sinθ(진상이면 −) */
+export function regulationParts(p: number, q: number, pf: number, lead = false): { sin: number; res: number; react: number; eps: number } {
+  const sin = Math.sqrt(1 - pf * pf);
+  const [res, react] = [p * pf, (lead ? -1 : 1) * q * sin];
+  return { sin, res, react, eps: res + react };
+}
+
+/** 최대효율이 되는 부하율 */
+export const bestLoad = (iron: number, copper: number): number => Math.sqrt(iron / copper);
+/** 부하율 m 에서의 효율 [%]. rated: 정격출력 [W] */
+export const efficiency = (m: number, rated: number, iron: number, copper: number): number =>
+  (100 * m * rated) / (m * rated + iron + m * m * copper);
+
+/** 같은 크기의 두 전압이 deg 만큼 어긋났을 때의 차전압(전압 = 1) */
+export const phaseGap = (deg: number): number => 2 * Math.sin((deg * Math.PI) / 360);

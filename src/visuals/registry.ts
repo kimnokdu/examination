@@ -26,6 +26,9 @@ import SkinDepth from './em/SkinDepth';
 import WaveMedium from './em/WaveMedium';
 import DisplacementCurrent from './em/DisplacementCurrent';
 import PlaneWave from './em/PlaneWave';
+import LineCharge from './em/LineCharge';
+import ChargedSphere from './em/ChargedSphere';
+import CapacitorEnergy from './em/CapacitorEnergy';
 import MaxPower from './cc/MaxPower';
 import TwoWattmeter from './cc/TwoWattmeter';
 import SequenceNetwork from './cc/SequenceNetwork';
@@ -41,6 +44,8 @@ import DifferentialRelay from './pw/DifferentialRelay';
 import LightningGuard from './pw/LightningGuard';
 import Hydro from './pw/Hydro';
 import Rankine from './pw/Rankine';
+import BundledConductor from './pw/BundledConductor';
+import PetersenCoil from './pw/PetersenCoil';
 import WindingPaths from './mc/WindingPaths';
 import TorqueSpeed from './mc/TorqueSpeed';
 import SpeedLoad from './mc/SpeedLoad';
@@ -49,6 +54,10 @@ import ShortCircuitRatio from './mc/ShortCircuitRatio';
 import OpenDelta from './mc/OpenDelta';
 import InductionPower from './mc/InductionPower';
 import ConverterMap from './mc/ConverterMap';
+import SaturationCurve from './mc/SaturationCurve';
+import VoltageRegulation from './mc/VoltageRegulation';
+import MaxEfficiency from './mc/MaxEfficiency';
+import ParallelBank from './mc/ParallelBank';
 
 export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   phasor: Phasor, circuit: Circuit, waveform: Waveform, stepResponse: StepResponse, bode: Bode,
@@ -56,9 +65,12 @@ export const visualRegistry: Record<VisualType, ComponentType<any>> = {
   transmissionLine: TransmissionLine, grounding: Grounding, clearance: Clearance,
   refraction: Refraction, currentLoop: CurrentLoop, coupledCoils: CoupledCoils, skinDepth: SkinDepth,
   waveMedium: WaveMedium, displacementCurrent: DisplacementCurrent, planeWave: PlaneWave,
+  lineCharge: LineCharge, chargedSphere: ChargedSphere, capacitorEnergy: CapacitorEnergy,
   maxPower: MaxPower, twoWattmeter: TwoWattmeter, sequenceNetwork: SequenceNetwork, feedback: Feedback, polePlane: PolePlane,
   conductorSpacing: ConductorSpacing, lineDrop: LineDrop, powerAngle: PowerAngle, lossBars: LossBars, demandCurve: DemandCurve,
   arrester: Arrester, differentialRelay: DifferentialRelay, lightningGuard: LightningGuard, hydro: Hydro, rankine: Rankine,
+  bundledConductor: BundledConductor, petersenCoil: PetersenCoil,
   windingPaths: WindingPaths, torqueSpeed: TorqueSpeed, speedLoad: SpeedLoad, syncPoles: SyncPoles, shortCircuitRatio: ShortCircuitRatio, openDelta: OpenDelta, inductionPower: InductionPower, converterMap: ConverterMap,
+  saturationCurve: SaturationCurve, voltageRegulation: VoltageRegulation, maxEfficiency: MaxEfficiency, parallelBank: ParallelBank,
   voltageClass: VoltageClass, wireColors: WireColors, conductorSize: ConductorSize, peSize: PeSize, insulationTest: InsulationTest, testVoltage: TestVoltage, guyWire: GuyWire, poleDepth: PoleDepth,
 };

@@ -59,7 +59,8 @@ export const concepts: Concept[] = [
     visualLabel: '벡터도',
     moreVisuals: [
       { label: '극수와 속도', spec: { type: 'syncPoles' } },
-      { label: '단락비', spec: { type: 'shortCircuitRatio' } },
+      { label: '단락비', spec: { type: 'saturationCurve' } },
+      { label: '단락비의 영향', spec: { type: 'shortCircuitRatio' } },
     ],
     points: [
       '단락비가 큰 기계(철기계): 동기임피던스 ↓, 전압변동률 ↓, 안정도 ↑, 단락전류 ↑, 공극 ↑, 무겁고 비쌈, 철손 ↑ 로 효율 ↓.',
@@ -91,6 +92,11 @@ export const concepts: Concept[] = [
       { label: '효율', tex: '\\eta=\\dfrac{mP\\cos\\theta}{mP\\cos\\theta+P_i+m^2P_c}' },
     ],
     visual: { type: 'circuit', props: { template: 'transformerEq' } },
+    visualLabel: '등가회로',
+    moreVisuals: [
+      { label: '전압변동률', spec: { type: 'voltageRegulation' } },
+      { label: '최대효율', spec: { type: 'maxEfficiency' } },
+    ],
     points: [
       '철손 $P_i$ 는 부하와 무관한 고정손, 동손은 부하율의 제곱에 비례하는 가변손이다. 최대효율 부하율은 $P_i=m^2P_c$ 에서 나온다.',
       '$p$ 는 전부하 동손을 정격용량으로 나눈 값(%저항강하, $p[\\%]=P_c/P_n\\times100$), $q$ 는 %리액턴스강하이다. 지상이면 $\\sin\\theta$ 항이 더해지고 진상이면 빼진다.',
@@ -122,6 +128,7 @@ export const concepts: Concept[] = [
     visualLabel: 'Y-Δ 결선',
     moreVisuals: [
       { label: 'V결선', spec: { type: 'openDelta' } },
+      { label: '병렬운전', spec: { type: 'parallelBank' } },
     ],
     points: [
       'V결선은 변압기 이용률이 86.6 % 로 낮고 출력비가 57.7 % 로 떨어지지만 비상 시 3상 공급이 가능하다는 장점이 있다.',
@@ -280,11 +287,11 @@ export const questions: Question[] = [
     stem: '퍼센트 동기임피던스가 80 % 인 동기발전기의 단락비는?',
     choices: ['0.8', '1.5', '0.0125', '1.25'], answer: 3,
     steps: [
-      { text: '단락비는 동기임피던스(pu)의 역수이다. $K_s=\\dfrac{1}{Z_s[\\text{pu}]}=\\dfrac{100}{\\%Z_s}$.', highlight: { focus: ['jXI'] } },
-      { text: '$K_s=\\dfrac{100}{80}=1.25$. 그림은 $X_s=0.8$ pu 일 때의 페이저이다.', highlight: { focus: ['E'] } },
-      { text: '함정: 0.8 은 $\\%Z_s/100$ 으로 단락비의 역수를 쓴 것, 0.0125 는 $1/\\%Z_s$ 를 계산한 것(100 누락)이다. 1.5 는 이 식에서 나오지 않는 값이므로 어림으로 고르지 않는다.' },
+      { text: '단락비는 동기임피던스(pu)의 역수이다. $K_s=\\dfrac{1}{Z_s[\\text{pu}]}=\\dfrac{100}{\\%Z_s}$.', highlight: { focus: ['zs'] } },
+      { text: '$K_s=\\dfrac{100}{80}=1.25$. 무부하 정격전압을 내는 계자전류 $I_{f0}$ 가 3상 단락 정격전류를 내는 $I_{fs}$ 의 1.25배라는 뜻이다.', highlight: { focus: ['ks'] } },
+      { text: '함정: 0.8 은 $\\%Z_s/100$ 으로 단락비의 역수를 쓴 것, 0.0125 는 $1/\\%Z_s$ 를 계산한 것(100 누락)이다. 1.5 는 이 식에서 나오지 않는 값이므로 어림으로 고르지 않는다.', highlight: { focus: ['zs', 'ks'] } },
     ],
-    visual: { type: 'phasor', props: { mode: 'syncGen', xs: 0.8 } },
+    visual: { type: 'saturationCurve', props: { ks: 1.25 } },
     tip: '$K_s=100/\\%Z_s$. 80 % → 1.25, 단락비는 1 근처가 일반적.',
   },
   {
@@ -316,11 +323,11 @@ export const questions: Question[] = [
     stem: '어떤 변압기의 %저항강하가 2 %, %리액턴스강하가 3 % 이다. 역률 0.8(지상)인 부하에서 전압변동률은?',
     choices: ['3.6 %', '3.4 %', '5.0 %', '4.2 %'], answer: 1,
     steps: [
-      { text: '전압변동률은 $\\varepsilon=p\\cos\\theta+q\\sin\\theta$. 저항강하 $p$ 는 $r_1$, $r_2\'$ 의 합에서, 리액턴스강하 $q$ 는 $x_1$, $x_2\'$ 의 합에서 나온다. 지상이면 두 항을 더한다.', highlight: { focus: ['r1', 'r2'] } },
-      { text: '$\\cos\\theta=0.8$ 이면 $\\sin\\theta=0.6$ 이다. 리액턴스 항을 계산하면 $q\\sin\\theta=3\\times0.6=1.8$.', highlight: { focus: ['x1', 'x2'] } },
-      { text: '$\\varepsilon=2\\times0.8+3\\times0.6=1.6+1.8=3.4\\ \\%$. 함정: 3.6 % 는 $\\cos$ 와 $\\sin$ 을 서로 바꾼 것($2\\times0.6+3\\times0.8$), 5.0 % 는 $p+q$, 4.2 % 는 $\\sin\\theta$ 를 $p$ 에만 붙이고 $q$ 에는 곱하지 않은 $2\\times0.6+3$ 이다.' },
+      { text: '전압변동률은 $\\varepsilon=p\\cos\\theta+q\\sin\\theta$. 저항강하 $p$ 는 $r_1$, $r_2\'$ 의 합에서, 리액턴스강하 $q$ 는 $x_1$, $x_2\'$ 의 합에서 나온다. 지상이면 두 항을 더한다.', highlight: { focus: ['p', 'q'] } },
+      { text: '$\\cos\\theta=0.8$ 이면 $\\sin\\theta=0.6$ 이다. 리액턴스 항을 계산하면 $q\\sin\\theta=3\\times0.6=1.8$.', highlight: { focus: ['q'] } },
+      { text: '$\\varepsilon=2\\times0.8+3\\times0.6=1.6+1.8=3.4\\ \\%$. 함정: 3.6 % 는 $\\cos$ 와 $\\sin$ 을 서로 바꾼 것($2\\times0.6+3\\times0.8$), 5.0 % 는 $p+q$, 4.2 % 는 $\\sin\\theta$ 를 $p$ 에만 붙이고 $q$ 에는 곱하지 않은 $2\\times0.6+3$ 이다.', highlight: { focus: ['eps'] } },
     ],
-    visual: { type: 'circuit', props: { template: 'transformerEq' } },
+    visual: { type: 'voltageRegulation', props: { p: 2, q: 3, pf: 0.8 } },
     tip: '$\\varepsilon=p\\cos\\theta+q\\sin\\theta$: 저항강하엔 cos, 리액턴스강하엔 sin.',
   },
   {
@@ -328,11 +335,11 @@ export const questions: Question[] = [
     stem: '철손이 500 W, 전부하 동손이 2,000 W 인 변압기가 최대효율로 운전되는 부하는?',
     choices: ['1/4 부하', '3/4 부하', '전부하', '1/2 부하'], answer: 3,
     steps: [
-      { text: '최대효율은 철손(고정손)과 동손(가변손)이 같을 때이다. 부하율 $m$ 에서 동손은 $m^2P_c$ 이므로 $P_i=m^2P_c$.', highlight: { focus: ['g0'] } },
-      { text: '$m=\\sqrt{\\dfrac{P_i}{P_c}}=\\sqrt{\\dfrac{500}{2000}}=\\sqrt{0.25}=0.5$. 즉 1/2 부하에서 동손도 $0.25\\times2000=500$ W 로 철손과 같아진다.', highlight: { focus: ['r1', 'r2'] } },
-      { text: '함정: 1/4 부하는 제곱근을 빠뜨리고 $P_i/P_c=0.25$ 를 부하율로 쓴 값, 3/4 부하는 $1-P_i/P_c=0.75$ 처럼 비를 뒤집어 쓴 값이다. 전부하는 동손이 철손의 4배라 최대효율점이 아니다.' },
+      { text: '최대효율은 철손(고정손)과 동손(가변손)이 같을 때이다. 부하율 $m$ 에서 동손은 $m^2P_c$ 이므로 $P_i=m^2P_c$.', highlight: { focus: ['iron', 'copper'] } },
+      { text: '$m=\\sqrt{\\dfrac{P_i}{P_c}}=\\sqrt{\\dfrac{500}{2000}}=\\sqrt{0.25}=0.5$. 즉 1/2 부하에서 동손도 $0.25\\times2000=500$ W 로 철손과 같아진다.', highlight: { focus: ['best'] } },
+      { text: '함정: 1/4 부하는 제곱근을 빠뜨리고 $P_i/P_c=0.25$ 를 부하율로 쓴 값, 3/4 부하는 $1-P_i/P_c=0.75$ 처럼 비를 뒤집어 쓴 값이다. 전부하는 동손이 철손의 4배라 최대효율점이 아니다. 그림은 1/4 부하로, 동손이 125 W 뿐이라 철손과 같지 않다.', highlight: { m: 0.25, focus: ['copper'] } },
     ],
-    visual: { type: 'circuit', props: { template: 'transformerEq' } },
+    visual: { type: 'maxEfficiency', props: { iron: 500, copper: 2000, m: 0.5 } },
     tip: '철손=동손 조건: $m=\\sqrt{P_i/P_c}$. 비가 1/4 이면 부하율은 1/2.',
   },
   {
@@ -352,11 +359,11 @@ export const questions: Question[] = [
     stem: '3상 변압기 두 대를 병렬운전하려 한다. 다음 중 병렬운전이 불가능한 결선 조합은?',
     choices: ['Δ-Δ와 Δ-Y', 'Δ-Δ와 Y-Y', 'Δ-Y와 Δ-Y', 'Y-Δ와 Y-Δ'], answer: 0,
     steps: [
-      { text: '병렬운전하려면 극성·권수비·%임피던스 외에 1·2차 사이의 위상변위가 같아야 한다.' },
-      { text: 'Δ-Y 결선은 1·2차 전압 사이에 $30^\\circ$ 위상차가 생기지만 Δ-Δ는 위상차가 없다. 위상변위가 다른 두 대를 병렬하면 순환전류가 흘러 병렬운전이 불가능하다.', highlight: { focus: ['D'] } },
-      { text: '함정: Δ-Δ와 Y-Y 는 둘 다 변위가 없어 가능, Δ-Y끼리·Y-Δ끼리도 변위가 같아 가능하다. 위상변위가 다른 조합 하나만 골라야 한다.' },
+      { text: '병렬운전하려면 극성·권수비·%임피던스 외에 1·2차 사이의 위상변위가 같아야 한다.', highlight: { focus: ['shift'] } },
+      { text: 'Δ-Y 결선은 1·2차 전압 사이에 $30^\\circ$ 위상차가 생기지만 Δ-Δ는 위상차가 없다. 위상변위가 다른 두 대를 병렬하면 순환전류가 흘러 병렬운전이 불가능하다.', highlight: { focus: ['gap'] } },
+      { text: '함정: Δ-Δ와 Y-Y 는 둘 다 변위가 없어 가능, Δ-Y끼리·Y-Δ끼리도 변위가 같아 가능하다. 위상변위가 다른 조합 하나만 골라야 한다.', highlight: { b: 'Y-Y', focus: ['grid'] } },
     ],
-    visual: { type: 'circuit', props: { template: 'wyeDelta' } },
+    visual: { type: 'parallelBank', props: { a: 'Δ-Δ', b: 'Δ-Y' } },
     tip: 'Δ-Y(30° 변위)가 한쪽에만 있으면 병렬 불가. 같은 결선끼리, 또는 Δ-Δ와 Y-Y 는 가능.',
   },
   {

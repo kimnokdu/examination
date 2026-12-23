@@ -71,3 +71,22 @@ export function arresterVoltage(t: number, peak: number, spark: number, limit: n
 
 /** 수력 출력 [kW] */
 export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H * eta;
+
+/** 소도체 n 개(반지름 r, 서로의 간격 s)를 묶은 복도체의 등가 반지름: ⁿ√(r·sⁿ⁻¹) */
+export const bundleRadius = (n: number, r: number, s: number): number => (r * s ** (n - 1)) ** (1 / n);
+
+/** 복도체 선로의 정수 [mH/km, μF/km]와, 단도체를 1 로 본 코로나 임계전압·송전용량. 길이는 모두 cm */
+export function bundledLine(n: number, r = 1.5, s = 40, D = 800): { re: number; L: number; C: number; corona: number; power: number } {
+  const line = (k: number) => {
+    const re = bundleRadius(k, r, s);
+    const log = Math.log10(D / re);
+    // 소도체 표면의 최대 전계(전압 1 일 때): 평균 V/(k·r·ln(D/re)) 에 소도체끼리의 영향을 더한다
+    const field = (1 + ((2 * r) / s) * (k - 1) * Math.sin(Math.PI / k)) / (k * r * log);
+    return { re, L: 0.05 / k + 0.4605 * log, C: 0.02413 / log, field };
+  };
+  const [one, now] = [line(1), line(n)];
+  return { re: now.re, L: now.L, C: now.C, corona: one.field / now.field, power: one.L / now.L };
+}
+
+/** 소호리액터의 L 이 공진값의 ratio 배일 때, 충전전류 I_C 를 1 로 본 리액터 전류와 지락전류(+ 는 진상, − 는 지상) */
+export const petersen = (ratio: number): { il: number; ig: number } => ({ il: 1 / ratio, ig: 1 - 1 / ratio });

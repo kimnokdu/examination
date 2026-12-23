@@ -60,7 +60,11 @@ it('기호의 아래첨자를 풀어 쓰지 않는다', () => {
   for (const spec of SMOKE_CASES) {
     const { container, unmount } = render(<Visual spec={spec} />);
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) if (FLAT.test(walker.currentNode.textContent ?? '')) flat.add(`${spec.type}: ${walker.currentNode.textContent}`);
+    while (walker.nextNode()) {
+      const { textContent, parentElement } = walker.currentNode;
+      if (parentElement?.matches('sub, tspan[font-size="0.75em"]')) continue; // 이미 아래첨자다(I_{f0} 의 f0)
+      if (FLAT.test(textContent ?? '')) flat.add(`${spec.type}: ${textContent}`);
+    }
     unmount();
   }
   expect([...flat]).toEqual([]);

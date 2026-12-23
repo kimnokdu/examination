@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { conductorEmf, dcEmf, inductionSplit, inductionTorque, maxTorqueSlip, maxTorque, openDeltaPower, seriesSpeed, shaftTorque, shuntSpeed, syncMachine, syncSpeed, terminalVoltage } from '../math/machine';
+import {
+  bestLoad, conductorEmf, dcEmf, efficiency, inductionSplit, inductionTorque, maxTorqueSlip, maxTorque, openCircuitVoltage, openDeltaPower, phaseGap,
+  regulationParts, seriesSpeed, shaftTorque, shuntSpeed, syncMachine, syncSpeed, terminalVoltage,
+} from '../math/machine';
 
 describe('토크-슬립', () => {
   it('최대토크는 s = r2/x 에서 k/(2x)', () => {
@@ -34,7 +37,34 @@ describe('직류기', () => {
   });
 });
 
+describe('변압기', () => {
+  it('p 2 %, q 3 %, 역률 0.8: 지상 3.4 %, 진상 −0.2 %', () => {
+    const lag = regulationParts(2, 3, 0.8);
+    expect(lag.res).toBeCloseTo(1.6, 12);
+    expect(lag.react).toBeCloseTo(1.8, 12);
+    expect(lag.eps).toBeCloseTo(3.4, 12);
+    expect(regulationParts(2, 3, 0.8, true).eps).toBeCloseTo(-0.2, 12);
+    expect(regulationParts(2, 3, 1).eps).toBeCloseTo(2, 12);
+  });
+  it('철손 500 W, 전부하 동손 2,000 W → 부하율 0.5 에서 최대효율', () => {
+    expect(bestLoad(500, 2000)).toBe(0.5);
+    const at = (m: number) => efficiency(m, 150000, 500, 2000);
+    expect(at(0.5)).toBeCloseTo(98.684, 3);
+    for (const m of [0.25, 0.45, 0.55, 1]) expect(at(m)).toBeLessThan(at(0.5));
+  });
+  it('30° 어긋난 두 전압의 차는 52 %, 60° 면 100 %', () => {
+    expect(phaseGap(30)).toBeCloseTo(0.5176, 4);
+    expect(phaseGap(60)).toBeCloseTo(1, 12);
+    expect(phaseGap(0)).toBe(0);
+  });
+});
+
 describe('동기기', () => {
+  it.each([0.5, 1.25, 1.6])('포화곡선: 계자전류가 단락비 %s 만큼이면 정격전압이고, 곡선은 점점 눕는다', (ks) => {
+    expect(openCircuitVoltage(0, ks)).toBe(0);
+    expect(openCircuitVoltage(ks, ks)).toBeCloseTo(1, 12);
+    expect(openCircuitVoltage(2 * ks, ks)).toBeLessThan(2);
+  });
   it('동기속도', () => expect([2, 4, 6, 8].map((p) => syncSpeed(60, p))).toEqual([3600, 1800, 1200, 900]));
   it('단락비가 크면 변동률은 작고 최대출력은 크다', () => {
     const small = syncMachine(0.5);

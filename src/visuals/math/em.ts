@@ -26,3 +26,14 @@ export const skinDepthRatio = (n: number): number => 1 / Math.sqrt(n);
 export const waveSpeed = (eps: number, mu: number): number => 3e8 / Math.sqrt(eps * mu);
 /** 무손실 매질의 고유임피던스를 π 로 나눈 값(120 이면 120π Ω) */
 export const waveImpedancePi = (eps: number, mu: number): number => 120 * Math.sqrt(mu / eps);
+
+/** 무한 직선 전하(λ [10⁻⁸ C/m])에서 r [m] 떨어진 점의 전계 [V/m]: 2 × 9×10⁹ × λ/r */
+export const lineChargeField = (lambda8: number, r: number): number => (180 * lambda8) / r;
+
+/** 대전된 도체구의 중심에서 r(반지름의 배수)만큼 떨어진 점의 전계와 전위. 표면의 값이 1 */
+export const sphereField = (r: number): number => (r < 1 ? 0 : 1 / (r * r));
+export const spherePotential = (r: number): number => 1 / Math.max(r, 1);
+
+/** 콘덴서(C [μF])를 V [V] 로 충전했을 때의 전하 [μC] 와 정전에너지 [J] */
+export const capacitorCharge = (C: number, V: number): number => C * V;
+export const capacitorEnergy = (C: number, V: number): number => (C * V * V) / 2 / 1e6;

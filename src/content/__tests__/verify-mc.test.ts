@@ -78,7 +78,10 @@ describe('전기기기 검산', () => {
   });
 
   it('도해: 문제가 정한 값은 visual.props 에 있다', () => {
-    expect(getQuestion('mc-q05')!.visual).toEqual({ type: 'phasor', props: { mode: 'syncGen', xs: 0.8 } });
+    expect(getQuestion('mc-q05')!.visual).toEqual({ type: 'saturationCurve', props: { ks: 1.25 } });
+    expect(getQuestion('mc-q08')!.visual).toEqual({ type: 'voltageRegulation', props: { p: 2, q: 3, pf: 0.8 } });
+    expect(getQuestion('mc-q09')!.visual).toEqual({ type: 'maxEfficiency', props: { iron: 500, copper: 2000, m: 0.5 } });
+    expect(getQuestion('mc-q11')!.visual).toEqual({ type: 'parallelBank', props: { a: 'Δ-Δ', b: 'Δ-Y' } });
     expect(getQuestion('mc-q12')!.visual).toMatchObject({ props: { slip: 0.05 } });
     expect(getQuestion('mc-q14')!.visual).toMatchObject({ props: { r2: 0.2 } });
     expect(getQuestion('mc-q15')!.visual).toMatchObject({ props: { rectifier: 'full', alphaDeg: 0 } });

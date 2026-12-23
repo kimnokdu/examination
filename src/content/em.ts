@@ -20,6 +20,11 @@ export const concepts: Concept[] = [
       { label: '도체 표면', tex: 'E = \\dfrac{\\sigma}{\\varepsilon_0}' },
     ],
     visual: { type: 'electricField', props: { mode: 'pointCharges' } },
+    visualLabel: '점전하',
+    moreVisuals: [
+      { label: '선전하', spec: { type: 'lineCharge' } },
+      { label: '도체구', spec: { type: 'chargedSphere' } },
+    ],
     points: ['$\\dfrac{1}{4\\pi\\varepsilon_0}=9\\times10^9$ 를 외워 두면 계산이 빨라진다.', '선전하는 $1/r$, 점전하는 $1/r^2$ 로 감소.'],
     traps: ['무한 평면 $\\sigma/2\\varepsilon_0$ 와 도체 표면 $\\sigma/\\varepsilon_0$ 를 혼동하기 쉽다.'],
   },
@@ -43,6 +48,10 @@ export const concepts: Concept[] = [
       { label: '정전흡인력', tex: 'f=\\dfrac{\\varepsilon E^2}{2}=\\dfrac{\\sigma^2}{2\\varepsilon}\\ [\\text{N/m}^2]' },
     ],
     visual: { type: 'electricField', props: { mode: 'parallelPlate' } },
+    visualLabel: '평행판',
+    moreVisuals: [
+      { label: '정전에너지', spec: { type: 'capacitorEnergy' } },
+    ],
     points: [
       '평행판에서 $S$ 와 $d$ 가 함께 바뀌면 $C\\propto S/d$ 로 비율을 곱해서 구한다.',
       '전압을 고정하면 $W\\propto C$, 전하를 고정하면 $W\\propto 1/C$ 이다.',
@@ -238,9 +247,10 @@ export const questions: Question[] = [
     choices: ['180 V/m', '720 V/m', '360 V/m', '36 V/m'], answer: 2,
     steps: [
       { text: '무한 직선 전하 둘레의 전계는 거리에 반비례한다: $E=\\dfrac{\\lambda}{2\\pi\\varepsilon_0 r}$', highlight: { focus: ['lines'] } },
-      { text: '$\\dfrac{1}{4\\pi\\varepsilon_0}=9\\times10^9$ 이므로 $\\dfrac{1}{2\\pi\\varepsilon_0}=2\\times9\\times10^9$ 로 바꿔 쓴다.', highlight: { focus: ['equip'] } },
-      { text: '$E=2\\times9\\times10^9\\times\\dfrac{2\\times10^{-8}}{1}=360$ V/m' },
+      { text: '$\\dfrac{1}{4\\pi\\varepsilon_0}=9\\times10^9$ 이므로 $\\dfrac{1}{2\\pi\\varepsilon_0}=2\\times9\\times10^9$ 로 바꿔 쓴다.', highlight: { focus: ['coef'] } },
+      { text: '$E=2\\times9\\times10^9\\times\\dfrac{2\\times10^{-8}}{1}=360$ V/m', highlight: { focus: ['point'] } },
     ],
+    visual: { type: 'lineCharge', props: { lambda: 2, r: 1 } },
     tip: '선전하는 $2\\times9\\times10^9\\times\\lambda/r$ 로 바로 계산한다. 2배 계수를 빠뜨리면 180 V/m 함정.',
   },
   {
@@ -254,10 +264,11 @@ export const questions: Question[] = [
     ],
     answer: 1,
     steps: [
-      { text: '도체 내부에는 전하가 없고 정전 평형 상태이므로 전계는 0 이다.', highlight: { focus: ['lines'] } },
-      { text: '전계가 0 이면 내부 어디서나 전위 차가 없으므로 내부 전위는 일정하다.', highlight: { focus: ['equip'] } },
-      { text: '그 값은 표면 전위와 같다: $V=\\dfrac{Q}{4\\pi\\varepsilon_0 a}$ (0 이 아니다).' },
+      { text: '도체 내부에는 전하가 없고 정전 평형 상태이므로 전계는 0 이다.', highlight: { focus: ['E'] } },
+      { text: '전계가 0 이면 내부 어디서나 전위 차가 없으므로 내부 전위는 일정하다.', highlight: { focus: ['V'] } },
+      { text: '그 값은 표면 전위와 같다: $V=\\dfrac{Q}{4\\pi\\varepsilon_0 a}$ (0 이 아니다).', highlight: { r: 1, focus: ['surface'] } },
     ],
+    visual: { type: 'chargedSphere', props: { r: 0.5 } },
     tip: '도체 내부: 전계는 0, 전위는 0 이 아니라 표면 전위와 같은 일정값.',
   },
   {
@@ -288,10 +299,11 @@ export const questions: Question[] = [
     ],
     answer: 2,
     steps: [
-      { text: '저장 에너지는 $W=\\dfrac12CV^2$ 이다.', highlight: { focus: ['plates'] } },
-      { text: '$W=\\dfrac12\\times2\\times10^{-6}\\times100^2=\\dfrac12\\times2\\times10^{-6}\\times10^4$', highlight: { focus: ['lines'] } },
-      { text: '$W=0.01$ J. $\\dfrac12$ 을 빠뜨리면 0.02 J 함정에 빠진다.', highlight: { focus: ['plates'] } },
+      { text: '저장 에너지는 $W=\\dfrac12CV^2$ 이다.', highlight: { focus: ['area'] } },
+      { text: '$W=\\dfrac12\\times2\\times10^{-6}\\times100^2=\\dfrac12\\times2\\times10^{-6}\\times10^4$', highlight: { focus: ['point'] } },
+      { text: '$W=0.01$ J. $\\dfrac12$ 을 빠뜨리면 0.02 J 함정에 빠진다.', highlight: { focus: ['rect'] } },
     ],
+    visual: { type: 'capacitorEnergy', props: { C: 2, V: 100 } },
     tip: '$\\dfrac12CV^2$ 에서 $\\mu$F·$V^2$ 이 $10^{-6}\\times10^4$ 로 정리된다. 1/2 를 잊지 말 것.',
   },
   {

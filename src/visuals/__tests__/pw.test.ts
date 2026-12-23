@@ -1,11 +1,41 @@
 import { describe, it, expect } from 'vitest';
 import {
-  arresterVoltage, bellLoad, equivalentSpacing, hydroPower, sparkTime, spreadForTotal, spreadLoads, surgeWave, totalPeak, transferPower, voltageDrop,
+  arresterVoltage, bellLoad, bundledLine, bundleRadius, equivalentSpacing, hydroPower, petersen, sparkTime, spreadForTotal, spreadLoads, surgeWave, totalPeak, transferPower, voltageDrop,
 } from '../math/pw';
 
 describe('등가선간거리', () => {
   it('수평 2, 2, 4 m → 2.52 m', () => expect(equivalentSpacing(2, 2, 4)).toBeCloseTo(2.52, 2));
   it('정삼각형이면 간격 그대로', () => expect(equivalentSpacing(3, 3, 3)).toBeCloseTo(3, 12));
+});
+
+describe('복도체', () => {
+  it('등가 반지름: 2도체 √(r·s), 4도체 ⁴√(r·s³)', () => {
+    expect(bundleRadius(1, 1.5, 40)).toBeCloseTo(1.5, 12);
+    expect(bundleRadius(2, 1.5, 40)).toBeCloseTo(Math.sqrt(60), 12);
+    expect(bundleRadius(4, 1.5, 40)).toBeCloseTo((1.5 * 40 ** 3) ** 0.25, 12);
+  });
+  it('단도체: L = 0.05 + 0.4605 log(D/r), C = 0.02413 / log(D/r)', () => {
+    const { L, C, corona, power } = bundledLine(1);
+    expect(L).toBeCloseTo(0.05 + 0.4605 * Math.log10(800 / 1.5), 12);
+    expect(C).toBeCloseTo(0.02413 / Math.log10(800 / 1.5), 12);
+    expect([corona, power]).toEqual([1, 1]);
+  });
+  it('소도체가 늘수록 L 은 줄고 C·코로나 임계전압·송전용량은 커진다', () => {
+    const lines = [1, 2, 3, 4].map((n) => bundledLine(n));
+    for (const key of ['C', 'corona', 'power'] as const) {
+      for (let i = 1; i < 4; i++) expect(lines[i][key]).toBeGreaterThan(lines[i - 1][key]);
+    }
+    for (let i = 1; i < 4; i++) expect(lines[i].L).toBeLessThan(lines[i - 1].L);
+  });
+});
+
+describe('소호리액터', () => {
+  it('공진값이면 I_L = I_C 이고 지락전류 0', () => expect(petersen(1)).toEqual({ il: 1, ig: 0 }));
+  it('L 이 작으면 과보상(−), 크면 부족보상(+)', () => {
+    expect(petersen(0.5)).toEqual({ il: 2, ig: -1 });
+    expect(petersen(3).il).toBeCloseTo(1 / 3, 12);
+    expect(petersen(3).ig).toBeCloseTo(2 / 3, 12);
+  });
 });
 
 describe('전압강하', () => {
