@@ -2,7 +2,7 @@ import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { Axes, makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph } from '../common/geom';
+import { emphKeep } from '../common/geom';
 import { capacitorCharge, capacitorEnergy } from '../math/em';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -10,14 +10,14 @@ import { isFocus, type VisualBaseProps } from '../types';
 type Props = VisualBaseProps & { C?: number; V?: number };
 
 const s = makeScale({ x0: 44, x1: 340, y0: 72, y1: 232 }, [0, 360], [0, 120]);
-const joule = (v: number) => `${Number(v.toFixed(5))} J`;
+const joule = (v: number) => `${Number(v.toFixed(6))} J`;
 
 export default function CapacitorEnergy({ C: cProp = 2, V: vProp = 100, focus }: Props) {
   const [C, setC] = useSyncedState(cProp);
   const [V, setV] = useSyncedState(vProp);
   const [Q, W] = [capacitorCharge(C, V), capacitorEnergy(C, V)];
-  const area = emph(focus, 'area', 'var(--ok)', 1.6);
-  const rect = emph(focus, 'rect', 'var(--bad)', 1.4);
+  const area = emphKeep(focus, 'area', 'var(--ok)', 1.6);
+  const rect = emphKeep(focus, 'rect', 'var(--bad)', 1.4);
   const [areaOn, rectOn, pointOn] = ['area', 'rect', 'point'].map((k) => isFocus(focus, k));
   const [x, y] = [s.x(Q), s.y(V)];
   return (
@@ -40,7 +40,9 @@ export default function CapacitorEnergy({ C: cProp = 2, V: vProp = 100, focus }:
       <Axes s={s} xTicks={[0, 100, 200, 300]} yTicks={[0, 50, 100]} xLabel="쌓인 전하 Q [μC]" yLabel="전압 V [V]" />
       <path d={`M${s.x(0)} ${s.y(0)} L${x} ${y} V${s.y(0)} Z`} fill={area.color} opacity={areaOn ? 0.6 : 0.35} stroke="none" />
       <path d={s.path((q) => q / C)} fill="none" stroke="var(--cc)" strokeWidth={2} />
-      <path d={`M${s.x(0)} ${y} H${x} V${s.y(0)}`} fill="none" stroke={pointOn ? 'var(--accent)' : rect.color} strokeWidth={pointOn ? 3 : rect.width} strokeDasharray="5 4" />
+      <path d={`M${s.x(0)} ${y} H${x} V${s.y(0)}`} fill="none" stroke={rect.color} strokeWidth={rect.width} strokeDasharray="5 4" />
+      {/* 식에 넣는 두 값: 전압 축의 V, 전하 축의 Q */}
+      {pointOn && [[s.x(0), y], [x, s.y(0)]].map(([cx, cy]) => <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={3.5} fill="var(--accent)" stroke="none" />)}
       <circle cx={x} cy={y} r={pointOn ? 7 : 4.5} fill={pointOn ? 'var(--accent)' : 'currentColor'} stroke="none" />
     </Figure>
   );

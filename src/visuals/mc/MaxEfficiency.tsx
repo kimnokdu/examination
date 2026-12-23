@@ -2,7 +2,7 @@ import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { Axes, makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f2 } from '../common/geom';
+import { emphKeep, f2 } from '../common/geom';
 import { bestLoad, efficiency } from '../math/machine';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -18,9 +18,9 @@ export default function MaxEfficiency({ iron = 500, copper = 2000, rated = 15000
   const eta = makeScale({ x0: 52, x1: 340, y0: 28, y1: 98 }, [0, 1.1], [top100 - 2, top100]);
   const loss = makeScale({ x0: 52, x1: 340, y0: 138, y1: 234 }, [0, 1.1], [0, copper * 1.1]);
   const cu = m * m * copper;
-  const fe = emph(focus, 'iron', 'var(--warn)', 2.2);
-  const c = emph(focus, 'copper', 'var(--pw)', 2.2);
-  const top = emph(focus, 'best', 'var(--ok)', 1.4);
+  const fe = emphKeep(focus, 'iron', 'var(--warn)', 2.2);
+  const c = emphKeep(focus, 'copper', 'var(--pw)', 2.2);
+  const top = emphKeep(focus, 'best', 'var(--ok)', 1.4);
   const [feOn, cOn, topOn] = ['iron', 'copper', 'best'].map((k) => isFocus(focus, k));
   const now = efficiency(m, rated, iron, copper);
   return (
@@ -30,7 +30,7 @@ export default function MaxEfficiency({ iron = 500, copper = 2000, rated = 15000
       caption={`부하율 ${f2(m)}: 동손 ${f2(m)}² × ${num(copper)} = ${num(cu)} W, 철손 ${num(iron)} W → 효율 ${f2(now)}%${Math.abs(m - best) < 0.005 ? ' (최대)' : ''}`}
       controls={<Slider label="부하율 m" min={0.15} max={1} step={0.05} value={m} onChange={setM} format={f2} />}
     >
-      <Axes s={eta} yTicks={[top100 - 2, top100 - 1, top100]} yLabel={`효율 [%] (정격 ${num(rated / 1000)} kVA, 역률 1)`} />
+      <Axes s={eta} yTicks={[top100 - 2, top100 - 1, top100]} yLabel={`효율 [%] (예: 정격 ${num(rated / 1000)} kVA, 역률 1)`} />
       <Axes s={loss} xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, iron, copper]} yLabel="손실 [W]" xLabel="부하율 m" fmtY={num} />
       <path d={`M${eta.x(best)} ${eta.y(efficiency(best, rated, iron, copper))} V${loss.box.y1}`} stroke={top.color} strokeWidth={top.width} strokeDasharray="5 3" />
       <path d={eta.path((x) => efficiency(x, rated, iron, copper), 0.02)} fill="none" stroke="var(--cc)" strokeWidth={2.4} />

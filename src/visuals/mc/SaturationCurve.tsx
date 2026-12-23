@@ -3,7 +3,7 @@ import { Slider } from '../common/Slider';
 import { makeScale } from '../common/plot';
 import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f2 } from '../common/geom';
+import { emphKeep, f2 } from '../common/geom';
 import { openCircuitVoltage } from '../math/machine';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -16,8 +16,8 @@ const i = makeScale(box, [0, 2.3], [0, 2.9]); // 전류: 정격 = 1
 
 export default function SaturationCurve({ ks: ksProp = 1.25, focus }: Props) {
   const [ks, setKs] = useSyncedState(ksProp);
-  const ratio = emph(focus, 'ks', 'var(--ok)', 0);
-  const zs = emph(focus, 'zs', 'var(--warn)', 1.6);
+  const ratio = emphKeep(focus, 'ks', 'var(--ok)', 0);
+  const zs = emphKeep(focus, 'zs', 'var(--warn)', 1.6);
   const [ksOn, zsOn] = [isFocus(focus, 'ks'), isFocus(focus, 'zs')];
   const x = v.x(ks);
   return (

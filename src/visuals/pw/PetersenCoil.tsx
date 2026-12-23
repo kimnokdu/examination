@@ -1,9 +1,9 @@
 import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
-import { Arrow } from '../common/Arrow';
+import { BarArrow } from '../common/Arrow';
 import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f1, f2 } from '../common/geom';
+import { emphKeep, f1, f2 } from '../common/geom';
 import { petersen } from '../math/pw';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -20,9 +20,9 @@ export default function PetersenCoil({ ratio: ratioProp = 1, focus }: Props) {
   const [ratio, setRatio] = useSyncedState(ratioProp);
   const { il, ig } = petersen(ratio);
   const zero = Math.abs(ig) < 0.005;
-  const coil = emph(focus, 'coil', 'var(--pw)', 2.2);
-  const cap = emph(focus, 'cap', 'var(--cc)', 2);
-  const fault = emph(focus, 'fault', zero ? 'var(--ok)' : 'var(--bad)', 2.4);
+  const coil = emphKeep(focus, 'coil', 'var(--pw)', 2.2);
+  const cap = emphKeep(focus, 'cap', 'var(--cc)', 2);
+  const fault = emphKeep(focus, 'fault', zero ? 'var(--ok)' : 'var(--bad)', 2.4);
   const [coilOn, capOn, faultOn] = ['coil', 'cap', 'fault'].map((k) => isFocus(focus, k));
   const rows = [
     { key: 'cap', name: 'I_C = 1 (진상)', from: 0, to: 1, y: 196, st: cap, on: capOn },
@@ -56,7 +56,8 @@ export default function PetersenCoil({ ratio: ratioProp = 1, focus }: Props) {
           <path d={`M${x} ${PHASE[i]} V116 M${x - 9} 116 H${x + 9} M${x - 9} 122 H${x + 9} M${x} 122 V${GROUND}`} fill="none" />
         </g>
       ))}
-      <text x={218} y={124} fontSize={capOn ? 17 : 14} fill={cap.color}>3C</text>
+      <text x={218} y={114} fontSize={capOn ? 14 : 12} fill={cap.color}>상마다 C</text>
+      <text x={218} y={132} fontSize={capOn ? 14 : 12} fill={cap.color}>합 3C</text>
 
       {/* 지락점과 대지 */}
       <path d={`M${NX - 14} ${GROUND} H${FAULT + 20}`} stroke="var(--muted)" strokeWidth={2.4} />
@@ -66,14 +67,17 @@ export default function PetersenCoil({ ratio: ratioProp = 1, focus }: Props) {
 
       {/* 지락점의 전류: I_C 에서 I_L 을 뺀 나머지 */}
       <path d={`M${ZX} 184 V262`} stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="3 3" />
-      {rows.map((row) => (
-        <g key={row.key}>
-          {Math.abs(row.to - row.from) > 0.005
-            ? <Arrow x1={ZX + UNIT * row.from} y1={row.y} x2={ZX + UNIT * row.to} y2={row.y} color={row.st.color} width={row.st.width + 2.5} head={13} />
-            : <circle cx={ZX} cy={row.y} r={5} fill={row.st.color} stroke="none" />}
-          <text x={ZX + UNIT + 12} y={row.y + 4} fontSize={row.on ? 14 : 12} fill={row.st.color}>{svgSub(row.name)}</text>
-        </g>
-      ))}
+      {rows.map((row) => {
+        const [x1, x2] = [ZX + UNIT * row.from, ZX + UNIT * row.to];
+        return (
+          <g key={row.key}>
+            {Math.abs(x2 - x1) < 0.5
+              ? <circle cx={ZX} cy={row.y} r={5} fill={row.st.color} stroke="none" />
+              : <BarArrow x1={x1} x2={x2} y={row.y} color={row.st.color} width={row.st.width + 2.5} head={13} />}
+            <text x={ZX + UNIT + 12} y={row.y + 4} fontSize={row.on ? 14 : 12} fill={row.st.color}>{svgSub(row.name)}</text>
+          </g>
+        );
+      })}
     </Figure>
   );
 }

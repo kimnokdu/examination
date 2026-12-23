@@ -336,7 +336,7 @@ export const questions: Question[] = [
     choices: ['1/4 부하', '3/4 부하', '전부하', '1/2 부하'], answer: 3,
     steps: [
       { text: '최대효율은 철손(고정손)과 동손(가변손)이 같을 때이다. 부하율 $m$ 에서 동손은 $m^2P_c$ 이므로 $P_i=m^2P_c$.', highlight: { focus: ['iron', 'copper'] } },
-      { text: '$m=\\sqrt{\\dfrac{P_i}{P_c}}=\\sqrt{\\dfrac{500}{2000}}=\\sqrt{0.25}=0.5$. 즉 1/2 부하에서 동손도 $0.25\\times2000=500$ W 로 철손과 같아진다.', highlight: { focus: ['best'] } },
+      { text: '$m=\\sqrt{\\dfrac{P_i}{P_c}}=\\sqrt{\\dfrac{500}{2000}}=\\sqrt{0.25}=0.5$. 즉 1/2 부하에서 동손도 $0.25\\times2000=500$ W 로 철손과 같아진다. 이 부하율은 정격용량이나 역률과 관계없다.', highlight: { focus: ['best'] } },
       { text: '함정: 1/4 부하는 제곱근을 빠뜨리고 $P_i/P_c=0.25$ 를 부하율로 쓴 값, 3/4 부하는 $1-P_i/P_c=0.75$ 처럼 비를 뒤집어 쓴 값이다. 전부하는 동손이 철손의 4배라 최대효율점이 아니다. 그림은 1/4 부하로, 동손이 125 W 뿐이라 철손과 같지 않다.', highlight: { m: 0.25, focus: ['copper'] } },
     ],
     visual: { type: 'maxEfficiency', props: { iron: 500, copper: 2000, m: 0.5 } },

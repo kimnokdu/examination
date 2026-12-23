@@ -9,10 +9,10 @@ describe('등가선간거리', () => {
 });
 
 describe('복도체', () => {
-  it('등가 반지름: 2도체 √(r·s), 4도체 ⁴√(r·s³)', () => {
+  it('등가 반지름: 2도체 √(r·s), 정사각형 4도체 ⁴√(r·s·s·√2s)', () => {
     expect(bundleRadius(1, 1.5, 40)).toBeCloseTo(1.5, 12);
     expect(bundleRadius(2, 1.5, 40)).toBeCloseTo(Math.sqrt(60), 12);
-    expect(bundleRadius(4, 1.5, 40)).toBeCloseTo((1.5 * 40 ** 3) ** 0.25, 12);
+    expect(bundleRadius(4, 1.5, 40)).toBeCloseTo((1.5 * 40 * 40 * Math.hypot(40, 40)) ** 0.25, 12);
   });
   it('단도체: L = 0.05 + 0.4605 log(D/r), C = 0.02413 / log(D/r)', () => {
     const { L, C, corona, power } = bundledLine(1);

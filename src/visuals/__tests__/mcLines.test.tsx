@@ -1,39 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { Visual } from '../Visual';
-import { dotProblems, lineProblems, textBoxes } from './textBoxes';
-import { stops } from './sweep';
-import type { VisualSpec, VisualType } from '../../content/types';
-
-/** 버튼을 누르지 않은 상태와 하나씩 누른 상태마다, 슬라이더 전체 범위를 옮기며 선이 지나가는 글자를 모은다.
- * 슬라이더가 둘이면 하나를 처음·가운데·끝에 두고 다른 하나를 움직인다. */
-function sweepAll(spec: VisualSpec): string[] {
-  const out = new Set<string>();
-  const first = render(<Visual spec={spec} />);
-  const buttons = first.container.querySelectorAll('button').length;
-  first.unmount();
-  for (let b = 0; b <= buttons; b++) {
-    const { container, unmount } = render(<Visual spec={spec} />);
-    if (b > 0) fireEvent.click(container.querySelectorAll('button')[b - 1]);
-    const look = (where: string) => {
-      const svg = container.querySelector('svg')!;
-      for (const p of [...lineProblems(svg), ...dotProblems(svg)]) out.add(`[버튼 ${b} ${where}] ${p}`);
-    };
-    const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type=range]')];
-    const set = (i: HTMLInputElement, v: number) => fireEvent.change(i, { target: { value: String(v) } });
-    look('');
-    for (const moving of inputs) {
-      const others = inputs.filter((i) => i !== moving);
-      const held = others.length ? [0, 0.5, 1] : [0];
-      for (const at of held) {
-        for (const o of others) { const v = stops(o); set(o, v[Math.round(at * (v.length - 1))]); }
-        for (const v of stops(moving)) { set(moving, v); look(`${moving.value}${others.length ? ` / ${others[0].value}` : ''}`); }
-      }
-    }
-    unmount();
-  }
-  return [...out];
-}
+import { textBoxes } from './textBoxes';
+import { sweepAll } from './sweep';
+import type { VisualType } from '../../content/types';
 
 const FIGURES: [VisualType, Record<string, unknown>, string[]][] = [
   ['windingPaths', {}, ['paths', 'E']],

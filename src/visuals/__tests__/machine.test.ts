@@ -60,10 +60,11 @@ describe('변압기', () => {
 });
 
 describe('동기기', () => {
-  it.each([0.5, 1.25, 1.6])('포화곡선: 계자전류가 단락비 %s 만큼이면 정격전압이고, 곡선은 점점 눕는다', (ks) => {
+  it.each([0.5, 1.25, 1.6])('포화곡선: 계자전류가 단락비 %s 만큼이면 정격전압이고, 절반까지는 직선이다가 눕는다', (ks) => {
     expect(openCircuitVoltage(0, ks)).toBe(0);
     expect(openCircuitVoltage(ks, ks)).toBeCloseTo(1, 12);
-    expect(openCircuitVoltage(2 * ks, ks)).toBeLessThan(2);
+    expect(openCircuitVoltage(ks / 2, ks) / openCircuitVoltage(ks / 4, ks)).toBeGreaterThan(1.95);
+    expect(openCircuitVoltage(2 * ks, ks)).toBeLessThan(1.3);
   });
   it('동기속도', () => expect([2, 4, 6, 8].map((p) => syncSpeed(60, p))).toEqual([3600, 1800, 1200, 900]));
   it('단락비가 크면 변동률은 작고 최대출력은 크다', () => {

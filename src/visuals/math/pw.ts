@@ -72,8 +72,8 @@ export function arresterVoltage(t: number, peak: number, spark: number, limit: n
 /** 수력 출력 [kW] */
 export const hydroPower = (Q: number, H: number, eta = 1): number => 9.8 * Q * H * eta;
 
-/** 소도체 n 개(반지름 r, 서로의 간격 s)를 묶은 복도체의 등가 반지름: ⁿ√(r·sⁿ⁻¹) */
-export const bundleRadius = (n: number, r: number, s: number): number => (r * s ** (n - 1)) ** (1 / n);
+/** 소도체 n 개(반지름 r, 이웃과의 간격 s)를 묶은 복도체의 등가 반지름: ⁿ√(r·sⁿ⁻¹). 4개는 정사각형이라 하나가 √2·s 떨어져 있다 */
+export const bundleRadius = (n: number, r: number, s: number): number => ((n === 4 ? Math.SQRT2 : 1) * r * s ** (n - 1)) ** (1 / n);
 
 /** 복도체 선로의 정수 [mH/km, μF/km]와, 단도체를 1 로 본 코로나 임계전압·송전용량. 길이는 모두 cm */
 export function bundledLine(n: number, r = 1.5, s = 40, D = 800): { re: number; L: number; C: number; corona: number; power: number } {

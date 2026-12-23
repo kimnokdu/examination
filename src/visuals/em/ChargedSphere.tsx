@@ -3,7 +3,7 @@ import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
 import { Axes, makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f1, f2, polar } from '../common/geom';
+import { emph, emphKeep, f1, f2, polar } from '../common/geom';
 import { sphereField, spherePotential } from '../math/em';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -16,8 +16,8 @@ const s = makeScale({ x0: CX, x1: CX + 5 * A, y0: 178, y1: 250 }, [0, 5], [0, 1.
 export default function ChargedSphere({ r: rProp = 0.5, focus }: Props) {
   const [r, setR] = useSyncedState(rProp);
   const [E, V] = [sphereField(r), spherePotential(r)];
-  const e = emph(focus, 'E', 'var(--cc)', 2.2);
-  const v = emph(focus, 'V', 'var(--warn)', 2.2);
+  const e = emphKeep(focus, 'E', 'var(--cc)', 2.2);
+  const v = emphKeep(focus, 'V', 'var(--warn)', 2.2);
   const surface = emph(focus, 'surface', 'var(--text)', 1.8);
   const [eOn, vOn, sOn] = ['E', 'V', 'surface'].map((k) => isFocus(focus, k));
   const mark = s.x(r);
@@ -30,6 +30,7 @@ export default function ChargedSphere({ r: rProp = 0.5, focus }: Props) {
         : `r = ${f1(r)}a (${r === 1 ? '표면' : '외부'}): E = 표면의 ${f2(E)}배 · V = 표면의 ${f2(V)}배`}
       controls={<Slider label="중심에서의 거리 r" min={0} max={5} step={0.1} value={r} onChange={setR} format={(x) => `${f1(x)}a`} />}
     >
+      <path d={`M${mark} ${CY} V${s.box.y1}`} stroke="var(--ok)" strokeWidth={1.4} strokeDasharray="5 3" />
       <circle cx={CX} cy={CY} r={A} fill="none" stroke={surface.color} strokeWidth={surface.width} />
       {Array.from({ length: 6 }, (_, i) => {
         const deg = 30 + 60 * i;
@@ -48,7 +49,6 @@ export default function ChargedSphere({ r: rProp = 0.5, focus }: Props) {
       <text x={CX - 21} y={CY + 15} fontSize={vOn ? 13 : 12} textAnchor="middle" fill={v.color}>V 일정</text>
 
       <path d={`M${s.x(1)} ${CY} V${s.box.y1}`} stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 4" />
-      <path d={`M${mark} ${CY} V${s.box.y1}`} stroke="var(--ok)" strokeWidth={1.4} strokeDasharray="5 3" />
       <Arrow x1={CX} y1={CY} x2={mark} y2={CY} color="var(--ok)" width={2} head={8} />
       <circle cx={CX} cy={CY} r={2.5} fill="currentColor" stroke="none" />
 

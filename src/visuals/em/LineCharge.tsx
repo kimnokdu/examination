@@ -3,7 +3,7 @@ import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
 import { Axes, makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f1, polar } from '../common/geom';
+import { emphKeep, f1, polar } from '../common/geom';
 import { lineChargeField } from '../math/em';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -18,8 +18,8 @@ export default function LineCharge({ lambda = 2, r: rProp = 1, focus }: Props) {
   const at = (x: number) => lineChargeField(lambda, x);
   const E = at(r);
   const s = makeScale({ x0: 212, x1: 346, y0: 40, y1: 180 }, [0, 4], [0, at(0.5) * 1.1]);
-  const lines = emph(focus, 'lines', 'var(--cc)', 1.6);
-  const point = emph(focus, 'point', 'var(--ok)', 1.2);
+  const lines = emphKeep(focus, 'lines', 'var(--cc)', 1.6);
+  const point = emphKeep(focus, 'point', 'var(--ok)', 1.2);
   const [coefOn, pointOn] = [isFocus(focus, 'coef'), isFocus(focus, 'point')];
   return (
     <Figure

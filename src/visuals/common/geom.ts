@@ -23,5 +23,10 @@ export function emph(focus: string[] | undefined, key: string, base = 'currentCo
     : { color: base, width: baseWidth };
 }
 
+/** emph 와 같지만 색은 그대로 둔다: 빨강(위험·틀린 값)과 초록(정상·맞는 값)처럼 색에 뜻이 있는 곳에 쓴다 */
+export function emphKeep(focus: string[] | undefined, key: string, base: string, baseWidth = 2) {
+  return { color: base, width: emph(focus, key, base, baseWidth).width };
+}
+
 export const f1 = (v: number) => v.toFixed(1);
 export const f2 = (v: number) => v.toFixed(2);

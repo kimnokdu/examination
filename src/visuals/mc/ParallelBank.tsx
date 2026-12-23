@@ -2,7 +2,7 @@ import { Figure } from '../common/Figure';
 import { Seg } from '../common/Seg';
 import { Arrow } from '../common/Arrow';
 import { useSyncedState } from '../common/useSyncedState';
-import { arcPath, emph, f2, polar } from '../common/geom';
+import { arcPath, emph, emphKeep, f2, polar } from '../common/geom';
 import { phaseGap } from '../math/machine';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -24,7 +24,7 @@ export default function ParallelBank({ a: aProp = 'Δ-Δ', b: bProp = 'Δ-Y', fo
   const gap = Math.abs(SHIFT[a] - SHIFT[b]);
   const ok = gap === 0;
   const shift = emph(focus, 'shift', 'currentColor', 1.6);
-  const dv = emph(focus, 'gap', 'var(--bad)', 2.6);
+  const dv = emphKeep(focus, 'gap', 'var(--bad)', 2.6);
   const [shiftOn, gapOn, gridOn] = ['shift', 'gap', 'grid'].map((k) => isFocus(focus, k));
   const [ax, ay] = polar(OX, OY, LEN, SHIFT[a]);
   const [bx, by] = polar(OX, OY, LEN, SHIFT[b]);
@@ -34,7 +34,7 @@ export default function ParallelBank({ a: aProp = 'Δ-Δ', b: bProp = 'Δ-Y', fo
       viewBox="0 0 360 232"
       title="두 변압기의 결선에 따른 위상차와 병렬운전"
       caption={ok
-        ? `${a} 와 ${b}: ${a !== b && SHIFT[a] ? '둘 다 30° 변위. 변위의 방향까지 같게 이으면' : '위상변위가 같다 →'} 병렬운전 가능 (극성·권수비·%임피던스도 같아야 한다)`
+        ? `${a} 와 ${b}: ${a !== b && SHIFT[a] ? '둘 다 30° 변위. 변위의 방향까지 같게 이으면' : '위상변위가 같다 →'} 병렬운전 가능 (극성·선간전압의 비·%임피던스도 같아야 한다)`
         : `${a} 와 ${b}: 위상차 30° → 차전압은 전압의 2 sin15° = ${f2(phaseGap(30))}배 → 순환전류 → 병렬운전 불가`}
       controls={
         <>
@@ -56,7 +56,7 @@ export default function ParallelBank({ a: aProp = 'Δ-Δ', b: bProp = 'Δ-Y', fo
           <text x={OX + LEN + 2} y={(ay + by) / 2} fontSize={gapOn ? 16 : 13} fill={dv.color}>ΔV</text>
         </>
       )}
-      <text x={12} y={184} fontSize={gapOn ? 14 : 12} fill={gapOn ? dv.color : verdict}>{ok ? '차전압 ΔV = 0' : `차전압 ΔV = 전압의 ${Math.round(100 * phaseGap(30))}%`}</text>
+      <text x={12} y={184} fontSize={gapOn ? 14 : 12} fill={verdict}>{ok ? '차전압 ΔV = 0' : `차전압 ΔV = 전압의 ${Math.round(100 * phaseGap(30))}%`}</text>
       <text x={12} y={206} fontSize="13" fill={verdict}>{ok ? '병렬운전 가능' : '순환전류가 흘러 병렬 불가'}</text>
 
       {/* 결선 조합표 */}

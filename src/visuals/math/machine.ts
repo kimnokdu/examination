@@ -41,8 +41,12 @@ export const openDeltaPower = (p1: number): number => Math.sqrt(3) * p1;
 /** 유도전동기 2차 입력의 분배 */
 export const inductionSplit = (p2: number, s: number): { copper: number; output: number } => ({ copper: s * p2, output: (1 - s) * p2 });
 
-/** 무부하 포화곡선(정격 = 1). 계자전류 If 는 3상 단락 정격전류를 내는 계자전류의 배수이고, If = 단락비 ks 에서 정격전압이 된다 */
-export const openCircuitVoltage = (If: number, ks: number): number => (2.5 * If) / (If + 1.5 * ks);
+/** 무부하 포화곡선(정격 = 1). 계자전류 If 는 3상 단락 정격전류를 내는 계자전류의 배수이고, If = 단락비 ks 에서 정격전압이 된다.
+ * 처음에는 직선(공극선)을 따라 오르다가 정격전압 가까이에서 휜다 */
+export const openCircuitVoltage = (If: number, ks: number): number => {
+  const u = If / ks;
+  return (1.12 * u) / (1 + (1.12 ** 4 - 1) * u ** 4) ** 0.25;
+};
 
 /** 변압기 전압변동률 [%]: p cosθ 와 ±q sinθ(진상이면 −) */
 export function regulationParts(p: number, q: number, pf: number, lead = false): { sin: number; res: number; react: number; eps: number } {
