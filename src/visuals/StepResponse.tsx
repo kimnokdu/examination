@@ -1,6 +1,7 @@
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { svgSub } from './common/sub';
+import { spotPicker, type Segment, type Spot } from './common/spots';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2 } from './common/geom';
 import { dampingKind, firstOrderStep, overshoot, secondOrderStep } from './math/control';
@@ -39,14 +40,9 @@ function Frame({ tMax, unit, yMax = 2, yTicks = [0, 0.5, 1, 1.5, 2], tTicks = qu
   );
 }
 
-function path(fn: (t: number) => number, tMax: number, max = 2, n = 300) {
-  let d = '';
-  for (let i = 0; i <= n; i++) {
-    const t = (i / n) * tMax;
-    d += `${i === 0 ? 'M' : 'L'}${(PX0 + (t / tMax) * (PX1 - PX0)).toFixed(1)} ${yOf(fn(t), max).toFixed(1)} `;
-  }
-  return d;
-}
+const points = (fn: (t: number) => number, tMax: number, max = 2, n = 300): [number, number][] =>
+  Array.from({ length: n + 1 }, (_, i) => [PX0 + (i / n) * (PX1 - PX0), yOf(fn((i / n) * tMax), max)]);
+const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
 
 function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
   const [tau, setTau] = useSyncedState(tauProp);
@@ -55,6 +51,7 @@ function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
   const fin = emph(focus, 'final', 'var(--muted)', 1.2);
   const tc = emph(focus, 'tau', 'var(--bad)', 1.4);
   const v = firstOrderStep(tau, tau);
+  const room = xOf(tau) < 320; // 오른쪽 끝에 가까우면 "63.2%" 를 점의 왼쪽 아래에 쓴다
   const yMax = 1.2 * gain;
   const y = (val: number) => yOf(val * gain, yMax); // val: 최종값을 1 로 한 값
   const yTicks = [0, 1, 2, 3, 4, 5, 6].map((i) => tick((i * gain) / 5));
@@ -73,7 +70,7 @@ function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
       <Frame tMax={tMax} unit="t" yMax={yMax} yTicks={yTicks} tTicks={tTicks} />
       <line x1={PX0} y1={y(1)} x2={PX1} y2={y(1)} stroke={fin.color} strokeWidth={fin.width} strokeDasharray="5 4" />
       <text x={PX1} y={y(1) - 4} fontSize="11" textAnchor="end" fill={isFocus(focus, 'final') ? fin.color : 'currentColor'}>{`최종값 ${gain}`}</text>
-      <path d={path((t) => gain * firstOrderStep(t, tau), tMax, yMax)} fill="none" stroke={line.color} strokeWidth={line.width} />
+      <path d={path(points((t) => gain * firstOrderStep(t, tau), tMax, yMax))} fill="none" stroke={line.color} strokeWidth={line.width} />
       {(gain !== 1 || isFocus(focus, 'initial')) && (
         <g>
           <circle cx={PX0} cy={PY0} r={3.5} fill={init.color} />
@@ -85,8 +82,8 @@ function First({ tau: tauProp = 1, gain = 1, focus }: Props) {
           <line x1={xOf(tau)} y1={PY0} x2={xOf(tau)} y2={y(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
           <line x1={PX0} y1={y(v)} x2={xOf(tau)} y2={y(v)} stroke={tc.color} strokeWidth={tc.width} strokeDasharray="4 3" />
           <circle cx={xOf(tau)} cy={y(v)} r={4} fill={tc.color} />
-          <text x={xOf(tau) + 6} y={y(v) + 16} fontSize="11" fill={tc.color}>63.2%</text>
-          <text x={xOf(tau)} y={PY0 - 4} fontSize="11" textAnchor="middle" fill={tc.color}>τ</text>
+          <text x={xOf(tau) + (room ? 6 : -6)} y={y(v) + (room ? 16 : 26)} fontSize="11" textAnchor={room ? 'start' : 'end'} fill={tc.color}>63.2%</text>
+          <text x={xOf(tau) + 5} y={PY0 - 4} fontSize="11" fill={tc.color}>τ</text>
         </g>
       )}
     </Figure>
@@ -105,6 +102,15 @@ function Second({ zeta: zetaProp = 0.5, wn: wnProp = 4, focus }: Props) {
   const os = emph(focus, 'overshoot', 'var(--bad)', 2.2);
   const tp = zeta < 1 ? Math.PI / (wn * Math.sqrt(1 - zeta * zeta)) : Infinity;
   const showPeak = zeta < 1 && tp <= tMax;
+  const mpAt: Spot = [Math.min(xOf(tp) + 8, PX1 - 70), yOf(1 + mp) - 9, 'start'];
+  const curve = points((t) => secondOrderStep(t, zeta, wn), tMax);
+  // "최종값 1" 은 점선 옆에서 응답 곡선이 비켜 가는 곳에. 촘촘히 진동해 빈 곳이 없으면 가로축 아래
+  const place = spotPicker(curve.slice(1).map(([x, y], i): Segment => [curve[i][0], curve[i][1], x, y]));
+  if (showPeak) place(66, [mpAt]);
+  const finAt = place(48, [...[1, 0.85, 0.7, 0.55, 0.4].flatMap((k): Spot[] => {
+    const x = PX0 + k * (PX1 - PX0);
+    return [[x, yOf(1) + 13, 'end'], [x, yOf(1) - 5, 'end']];
+  }), [PX0 + 48, PY0 + 28, 'end']]) ?? [PX0 + 48, PY0 + 28, 'end'];
   return (
     <Figure
       viewBox={VIEW}
@@ -119,13 +125,13 @@ function Second({ zeta: zetaProp = 0.5, wn: wnProp = 4, focus }: Props) {
     >
       <Frame tMax={tMax} unit="t" />
       <line x1={PX0} y1={yOf(1)} x2={PX1} y2={yOf(1)} stroke={fin.color} strokeWidth={fin.width} strokeDasharray="5 4" />
-      <text x={PX1} y={yOf(1) + 12} fontSize="11" textAnchor="end" fill={isFocus(focus, 'final') ? fin.color : 'currentColor'}>최종값 1</text>
-      <path d={path((t) => secondOrderStep(t, zeta, wn), tMax)} fill="none" stroke="var(--cc)" strokeWidth={2.6} />
+      <text x={finAt[0]} y={finAt[1]} fontSize="11" textAnchor={finAt[2]} fill={isFocus(focus, 'final') ? fin.color : 'currentColor'}>최종값 1</text>
+      <path d={path(curve)} fill="none" stroke="var(--cc)" strokeWidth={2.6} />
       {showPeak && (
         <g>
           <line x1={xOf(tp)} y1={yOf(1)} x2={xOf(tp)} y2={yOf(1 + mp)} stroke={os.color} strokeWidth={os.width} />
           <circle cx={xOf(tp)} cy={yOf(1 + mp)} r={4} fill={pk.color} />
-          <text x={Math.min(xOf(tp) + 8, PX1 - 70)} y={yOf(1 + mp) - 6} fontSize="11" fill={pk.color}>{svgSub(`M_p = ${f1(mp * 100)}%`)}</text>
+          <text x={mpAt[0]} y={mpAt[1]} fontSize="11" fill={pk.color}>{svgSub(`M_p = ${f1(mp * 100)}%`)}</text>
         </g>
       )}
     </Figure>

@@ -1,18 +1,17 @@
-/** SVG 글자가 차지하는 상자를 어림한다(브라우저에서 잰 글자 244개로 맞춘 폭). jsdom 은 글자 크기를 계산하지 못한다. */
-export interface TextBox { text: string; x0: number; x1: number; y0: number; y1: number }
+import { crosses, type Segment } from '../common/spots';
 
-const charWidth = (ch: string): number => {
-  if (/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/.test(ch)) return 0.92;
-  if (/[\u00B2\u00B3\u00B9\u2070-\u209F]/.test(ch)) return 0.4;
-  if (/[0-9]/.test(ch)) return 0.55;
-  if (/[A-Z\u0391-\u03A9]/.test(ch)) return 0.64;
-  if (/[mw]/.test(ch)) return 0.88;
-  if (/[a-z\u03B1-\u03C9]/.test(ch)) return 0.52;
-  if (/[ .,·:;'′|()[\]]/.test(ch)) return 0.3;
-  return 0.62;
-};
+/** SVG 글자가 차지하는 상자. jsdom 은 글자 크기를 계산하지 못해 글자 폭 표로 어림한다. onFill: 칠한 도형 위에 일부러 쓴 글자 */
+export interface TextBox { text: string; x0: number; x1: number; y0: number; y1: number; onFill: boolean }
 
-export const textWidth = (s: string, fontSize: number): number => [...s].reduce((w, ch) => w + charWidth(ch), 0) * fontSize;
+/** 글자 폭[em]. 앱이 쓰는 글꼴 가운데 가장 넓은 맑은 고딕(Windows)을 브라우저에서 쟀다. 휴대폰 글꼴은 이보다 좁다 */
+const WIDTHS: [number, string][] = [
+  [0.25, ".,·:;'′|ijl"], [0.31, 'I()[]'], [0.36, ' frtJ⌈⌉'], [0.41, '°/-⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉'], [0.5, 'cksvxyzFLετ'],
+  [0.57, '0123456789aeEPSTY∂'], [0.64, 'bdghnopquBCKRVXZαδηθμπσ'], [0.72, 'AGU−=+×÷~≤≥√∠Δφ'], [0.78, 'DHNOQwΦΩ'], [0.88, 'm%ω'], [0.95, 'MW→←↔'],
+];
+const EM = new Map(WIDTHS.flatMap(([em, chars]) => [...chars].map((ch): [string, number] => [ch, em])));
+
+/** 표에 없는 글자(한글)는 1em */
+export const textWidth = (s: string, fontSize: number): number => [...s].reduce((w, ch) => w + (EM.get(ch) ?? 1), 0) * fontSize;
 
 /** 아래첨자를 svgSub 로 쓰지 않고 그대로 남긴 글자 */
 export const RAW_SUB = /[_{}\u2090-\u209C\u1D62-\u1D6A]/;
@@ -29,7 +28,7 @@ export function textBoxes(svg: Element): TextBox[] {
     const y = Number(t.getAttribute('y') ?? 0);
     const anchor = t.getAttribute('text-anchor') ?? 'start';
     const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
-    return { text, x0, x1: x0 + w, y0: y - 0.78 * f, y1: y + drop * f };
+    return { text, x0, x1: x0 + w, y0: y - 0.78 * f, y1: y + drop * f, onFill: t.classList.contains('on-fill') };
   });
 }
 
@@ -55,22 +54,32 @@ export function textProblems(svg: Element, tol = 2): string[] {
   return out;
 }
 
-/** <line> 과 직선 명령(M·L·H·V)만 쓴 <path> 의 선분. 호가 섞인 path 와 눈금 격자(--line)는 뺀다 */
-function segments(svg: Element): [number, number, number, number][] {
-  const out: [number, number, number, number][] = [];
-  for (const el of svg.querySelectorAll('line, path')) {
+/** clipPath 로 잘려 보이지 않는 점인가 */
+function hidden(svg: Element, el: Element): (x: number, y: number) => boolean {
+  const id = /#([^)]+)/.exec(el.getAttribute('clip-path') ?? '')?.[1];
+  const rect = id && svg.querySelector(`[id="${id}"] rect`);
+  if (!rect) return () => false;
+  const [x0, y0, w, h] = ['x', 'y', 'width', 'height'].map((a) => Number(rect.getAttribute(a)));
+  return (x, y) => x < x0 || x > x0 + w || y < y0 || y > y0 + h;
+}
+
+/** <line>, <polyline>, 그리고 직선 명령(M·L·H·V)만 쓴 <path> 의 보이는 선분. 호가 섞인 path 와 눈금 격자(--line)는 뺀다 */
+function segments(svg: Element): Segment[] {
+  const out: Segment[] = [];
+  for (const el of svg.querySelectorAll('line, path, polyline')) {
     if (el.getAttribute('stroke') === 'var(--line)') continue;
     if (el.tagName === 'line') {
-      out.push(['x1', 'y1', 'x2', 'y2'].map((a) => Number(el.getAttribute(a))) as [number, number, number, number]);
+      out.push(['x1', 'y1', 'x2', 'y2'].map((a) => Number(el.getAttribute(a))) as Segment);
       continue;
     }
-    const d = el.getAttribute('d') ?? '';
+    const d = el.tagName === 'polyline' ? `M${el.getAttribute('points')!.trim().split(/\s+/).join('L')}` : el.getAttribute('d') ?? '';
     if (/[^MLHV\d\s.,-]/.test(d)) continue;
+    const off = hidden(svg, el);
     let [x, y] = [0, 0];
     for (const [, cmd, args] of d.matchAll(/([MLHV])([^MLHV]*)/g)) {
       const n = args.trim().split(/[\s,]+/).map(Number);
       const [nx, ny] = cmd === 'H' ? [n[0], y] : cmd === 'V' ? [x, n[0]] : [n[0], n[1]];
-      if (cmd !== 'M') out.push([x, y, nx, ny]);
+      if (cmd !== 'M' && !(off(x, y) && off(nx, ny))) out.push([x, y, nx, ny]);
       [x, y] = [nx, ny];
     }
   }
@@ -80,20 +89,15 @@ function segments(svg: Element): [number, number, number, number][] {
 /** 선이 지나가는 글자. tol: 글자 상자를 안쪽으로 줄이는 폭(px) */
 export function lineProblems(svg: Element, tol = 1): string[] {
   const segs = segments(svg);
-  return textBoxes(svg).filter((b) => segs.some(([ax, ay, bx, by]) => {
-    const n = Math.ceil(Math.hypot(bx - ax, by - ay)) * 2 + 1;
-    return Array.from({ length: n + 1 }, (_, i) => i / n).some((t) => {
-      const [x, y] = [ax + (bx - ax) * t, ay + (by - ay) * t];
-      return x > b.x0 + tol && x < b.x1 - tol && y > b.y0 + tol && y < b.y1 - tol;
-    });
-  })).map((b) => `선이 지나감: ${b.text}`);
+  return textBoxes(svg)
+    .filter((b) => segs.some((s) => crosses([b.x0 + tol, b.y0 + tol, b.x1 - tol, b.y1 - tol], s)))
+    .map((b) => `선이 지나감: ${b.text}`);
 }
 
 /** 채운 작은 원(반지름 9 이하의 점)이 덮은 글자. 도형 위 글자(on-fill)는 뺀다. tol: 눈감아 주는 겹침(px) */
 export function dotProblems(svg: Element, tol = 1.5): string[] {
   const dots = [...svg.querySelectorAll('circle')].filter((c) => Number(c.getAttribute('r')) <= 9 && c.closest('[fill]')?.getAttribute('fill') !== 'none');
-  const onFill = new Set([...svg.querySelectorAll('text.on-fill')].map((t) => t.textContent));
-  return textBoxes(svg).filter((b) => !onFill.has(b.text) && dots.some((c) => {
+  return textBoxes(svg).filter((b) => !b.onFill && dots.some((c) => {
     const [x, y, r] = ['cx', 'cy', 'r'].map((a) => Number(c.getAttribute(a)));
     return Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r - tol;
   })).map((b) => `점이 가림: ${b.text}`);

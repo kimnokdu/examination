@@ -21,6 +21,10 @@ export const concepts: Concept[] = [
       { label: '코로나 임계전압', tex: 'E_0=24.3\\,m_0m_1\\delta\\,d\\log_{10}\\dfrac{D}{r}\\ [\\text{kV}]' },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'pi' } },
+    visualLabel: 'π형 회로',
+    moreVisuals: [
+      { label: '등가선간거리', spec: { type: 'conductorSpacing' } },
+    ],
     points: [
       '복도체(다도체)는 등가 반지름이 커지는 효과가 있어 L 감소, C 증가, 코로나 임계전압 상승, 송전용량 증가.',
       '연가의 목적: 선로정수 평형, 통신선 유도장해 경감, 직렬공진 방지.',
@@ -50,6 +54,11 @@ export const concepts: Concept[] = [
       { label: '최대 송전전력', tex: 'P_{max}=\\dfrac{V_sV_r}{X}\\quad(\\delta=90^\\circ)' },
     ],
     visual: { type: 'transmissionLine', props: { mode: 'ferranti' } },
+    visualLabel: '페란티 현상',
+    moreVisuals: [
+      { label: '전압강하', spec: { type: 'lineDrop' } },
+      { label: '송전전력', spec: { type: 'powerAngle' } },
+    ],
     points: [
       '송전용량을 늘리려면 X 를 줄이고(복도체·직렬콘덴서) 전압을 높인다.',
       '페란티 현상의 원인은 선로 정전용량, 대책은 분로리액터(지상 전류로 충전전류 상쇄)이다.',
@@ -72,7 +81,7 @@ export const concepts: Concept[] = [
       '직렬로 연결된 기기의 %Z 는 같은 기준용량으로 환산한 뒤 더한다.',
     ],
     formulas: [
-      { label: '%임피던스', tex: '\\%Z=\\dfrac{I_nZ}{E}\\times100=\\dfrac{PZ}{10V^2}\\quad(P[\\text{kVA}],\\ V[\\text{kV}])' },
+      { label: '%임피던스', tex: '\\begin{gathered}\\%Z=\\dfrac{I_nZ}{E}\\times100=\\dfrac{PZ}{10V^2}\\\\[6pt](P[\\text{kVA}],\\ V[\\text{kV}])\\end{gathered}' },
       { label: '정격전류', tex: 'I_n=\\dfrac{P_n}{\\sqrt3\\,V}' },
       { label: '단락전류', tex: 'I_s=\\dfrac{100}{\\%Z}\\,I_n' },
       { label: '단락용량', tex: 'P_s=\\dfrac{100}{\\%Z}\\,P_n' },
@@ -175,6 +184,11 @@ export const concepts: Concept[] = [
       },
     ],
     visual: { type: 'lightningGuard' },
+    visualLabel: '뇌 방호 설비',
+    moreVisuals: [
+      { label: '피뢰기', spec: { type: 'arrester' } },
+      { label: '비율차동 계전기', spec: { type: 'differentialRelay' } },
+    ],
     points: [
       '피뢰기 제한전압은 방전 중 단자에 남는 전압이므로 낮을수록 기기 보호에 유리하다.',
       '변압기 내부고장은 전기량으로 비율차동계전기, 기계적 현상으로 부흐홀츠계전기가 검출한다.',
@@ -204,6 +218,11 @@ export const concepts: Concept[] = [
       { label: '3상 선로손실', tex: 'P_l=\\dfrac{P^2R}{V^2\\cos^2\\theta}\\ (V:\\text{선간전압})' },
     ],
     visual: { type: 'phasor', props: { mode: 'power', angleDeg: 53.13, improveDeg: 36.87 } },
+    visualLabel: '역률 개선',
+    moreVisuals: [
+      { label: '부등률', spec: { type: 'demandCurve' } },
+      { label: '승압과 손실', spec: { type: 'lossBars' } },
+    ],
     points: [
       '부등률은 1 이상이고 클수록 설비를 효율적으로 쓴다는 뜻이다. 수용률·부하율은 100 % 이하이다.',
       '전압을 n 배로 올리면 같은 전력·역률에서 선로손실은 $1/n^2$ 이 된다.',
@@ -252,6 +271,10 @@ export const concepts: Concept[] = [
       },
     ],
     visual: { type: 'rankine' },
+    visualLabel: '화력(랭킨)',
+    moreVisuals: [
+      { label: '수력', spec: { type: 'hydro' } },
+    ],
     points: [
       '수력 출력 식의 9.8 은 kW 단위에 맞춘 상수($\\rho g$ 에서 나온 값)이다.',
       '$\\eta=860W/(BH)$ 에서 W 는 kWh, B 는 연료량[kg], H 는 연료 발열량[kcal/kg]이다.',

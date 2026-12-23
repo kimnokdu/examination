@@ -15,7 +15,7 @@ const [X0, X1] = [44, 340];
 const [GY0, GY1] = [20, 140]; // 이득 그래프 위/아래
 const [PY0, PY1] = [175, 275]; // 위상 그래프 위/아래
 
-interface Layout { wMin: number; decades: number; dbMax: number; dbMin: number; phMin: number; phTicks: number[]; ticks: [number, string][]; titleRight?: boolean }
+interface Layout { wMin: number; decades: number; dbMax: number; dbMin: number; phMin: number; phTicks: number[]; ticks: [number, string][] }
 
 type Style = { color: string; width: number };
 
@@ -63,8 +63,9 @@ function Plots({ lay, gain, phase, gainStyle, phaseStyle, clipId }: {
       ))}
       <rect x={X0} y={GY0} width={X1 - X0} height={GY1 - GY0} fill="none" stroke="var(--line)" />
       <rect x={X0} y={PY0} width={X1 - X0} height={PY1 - PY0} fill="none" stroke="var(--line)" />
-      <text x={lay.titleRight ? X1 - 4 : X0 + 4} y={GY0 + 11} fontSize="11" textAnchor={lay.titleRight ? 'end' : 'start'} fill="var(--muted)">이득 (dB)</text>
-      <text x={X0 + 4} y={PY0 + 11} fontSize="11" fill="var(--muted)">위상 (°)</text>
+      {/* 세 모델 모두 곡선이 오른쪽 아래로 내려가므로 오른쪽 위가 비어 있다 */}
+      <text x={X1 - 4} y={GY0 + 11} fontSize="11" textAnchor="end" fill="var(--muted)">이득 (dB)</text>
+      <text x={X1 - 4} y={PY0 + 11} fontSize="11" textAnchor="end" fill="var(--muted)">위상 (°)</text>
       <text x={X1} y={PY1 + 32} fontSize="11" textAnchor="end" fill="var(--muted)">ω (rad/s, 로그)</text>
       <path d={curve(gain, yG)} clipPath={`url(#${clipId}g)`} fill="none" stroke={gainStyle.color} strokeWidth={gainStyle.width} />
       <path d={curve(phase, yP)} clipPath={`url(#${clipId}p)`} fill="none" stroke={phaseStyle.color} strokeWidth={phaseStyle.width} />
@@ -108,9 +109,10 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
       <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>{svgSub('ω_{gc}')}</text>
       <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>{svgSub('ω_{pc}')}</text>
       <Arrow x1={xOf(clampW(wpc))} y1={yG(Math.min(Math.max(gDot, -60), 60))} x2={xOf(clampW(wpc))} y2={yG(0)} color={gmE.color} width={gmE.width} head={7} />
-      <text x={xOf(clampW(wpc)) + 6} y={(yG(gDot) + yG(0)) / 2 + 4} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
+      {/* 두 교차 주파수 오른쪽의 0 dB 선 위, 왼쪽의 −180° 선 아래로는 곡선이 지나가지 않는다 */}
+      <text x={xOf(clampW(Math.max(wgc, wpc))) + 6} y={yG(0) - 6} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
       <Arrow x1={xOf(clampW(wgc))} y1={yP(-180)} x2={xOf(clampW(wgc))} y2={yP(pDot)} color={pmE.color} width={pmE.width} head={7} />
-      <text x={xOf(clampW(wgc)) - 6} y={(yP(-180) + yP(pDot)) / 2 + 4} fontSize="11" textAnchor="end" fill={pmE.color}>PM {Math.round(pm)}°</text>
+      <text x={xOf(clampW(Math.min(wgc, wpc))) - 6} y={yP(-180) + 14} fontSize="11" textAnchor="end" fill={pmE.color}>PM {Math.round(pm)}°</text>
     </Figure>
   );
 }
@@ -146,7 +148,7 @@ function FirstOrder({ K = 1, T: Tp = 0.1, focus }: Props) {
           <circle cx={xOf(wc)} cy={yG(at.magDb)} r={4} fill={corner.color} />
           <circle cx={xOf(wc)} cy={yP(at.phaseDeg)} r={4} fill={corner.color} />
           <text x={xOf(wc) + 5} y={GY1 + 13} fontSize="11" fill={corner.color}>ω=1/T</text>
-          <text x={xOf(wc) + 7} y={yG(at.magDb) - 6} fontSize="11" fill={corner.color}>−3 dB</text>
+          <text x={xOf(wc) + 7} y={yG(20 * Math.log10(K)) - 5} fontSize="11" fill={corner.color}>−3 dB</text>
           <text x={xOf(wc) + 7} y={yP(at.phaseDeg) - 6} fontSize="11" fill={corner.color}>−45°</text>
         </g>
       )}
@@ -160,7 +162,6 @@ function Integrator({ K: Kp = 10, focus }: Props) {
   const id = useId().replace(/:/g, '');
   const lay: Layout = {
     wMin: 0.1, decades: 4, dbMax: 60, dbMin: -60, phMin: -180, phTicks: [0, -90, -180],
-    titleRight: true, // K 가 크면 이득 직선이 왼쪽 위를 지난다
     ticks: [[0.1, '0.1'], [1, '1'], [10, '10'], [100, '100'], [1000, '1000']],
   };
   const xOf = (w: number) => X0 + ((Math.log10(w) - Math.log10(lay.wMin)) / lay.decades) * (X1 - X0);

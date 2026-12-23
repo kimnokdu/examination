@@ -16,3 +16,9 @@ export function sweep(spec: VisualSpec, values: number[]): string[] {
 }
 
 export const steps = (from: number, to: number, step: number) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => Number((from + i * step).toFixed(2)));
+
+/** 슬라이더가 설 수 있는 값. 13개보다 많으면 처음부터 끝까지 고르게 13개만 */
+export function stops({ min, max, step }: HTMLInputElement): number[] {
+  const all = steps(Number(min), Number(max), Number(step));
+  return all.length <= 13 ? all : Array.from({ length: 13 }, (_, k) => all[Math.round((k * (all.length - 1)) / 12)]);
+}

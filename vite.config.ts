@@ -7,7 +7,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 // embed: Claude 아티팩트와 안드로이드 앱에 넣는 빌드. 파일이 이미 함께 들어 있어 서비스 워커를 쓰지 않는다.
 export default defineConfig(({ mode }) => ({
   base: './',
-  build: { outDir: mode === 'embed' ? 'dist-embed' : 'dist' },
+  // 오프라인에서 쓰도록 처음에 통째로 받는 앱이라 묶음을 나누지 않는다
+  build: { outDir: mode === 'embed' ? 'dist-embed' : 'dist', chunkSizeWarningLimit: 1200 },
   plugins: [
     react(),
     VitePWA({
@@ -30,5 +31,10 @@ export default defineConfig(({ mode }) => ({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
     }),
   ],
-  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], css: false },
+  test: {
+    environment: 'jsdom',
+    pool: 'vmThreads', // jsdom 을 파일마다가 아니라 일꾼마다 한 번 만든다(전체 시험이 두 배쯤 빨라진다)
+    setupFiles: ['./src/test/setup.ts'],
+    css: { include: /\?raw$/ }, // 스타일시트는 글자로 읽는 시험(?raw)에만 내용을 준다
+  },
 }));

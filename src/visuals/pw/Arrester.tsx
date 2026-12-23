@@ -18,7 +18,7 @@ export default function Arrester({ limit: limitProp = 0.6, focus }: Props) {
   const safe = limit <= 1;
   const equal = Math.abs(limit - 1) < 1e-9;
   const thick = s.y(limit) - s.y(1) >= 16; // 여유 띠 안에 글자가 들어가는가
-  const sparkY = s.y(spark) - 4;
+  const sparkY = s.y(spark) - (safe ? 4 : 0); // BIL 을 넘으면 위쪽으로 서지 꼬리가 지나간다
   // "방전개시" 가 BIL 선에 걸리면 선 위로 올린다
   const sparkLabelY = sparkY > s.y(1) - 4 && sparkY < s.y(1) + 12 ? s.y(1) - 6 : sparkY;
   // 방전개시점에서 꺾이도록 그 시각을 끼워 넣는다

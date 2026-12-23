@@ -34,11 +34,13 @@ function Tri({ x, y, ang, color, s = 6 }: { x: number; y: number; ang: number; c
 function Wire({ r: rProp = 1, focus }: Props) {
   const [r, setR] = useSyncedState(rProp);
   const [out, setOut] = useState(true);
-  const [cx, cy, U] = [180, 110, 30];
+  const [cx, cy, U] = [180, 119, 36]; // U: r = 1 의 길이. 원도 U 마다 그려서 점이 r = 1, 2, 3 에서 원 위에 온다
   const F = emph(focus, 'field', 'var(--cc)', 1.6);
   const R = emph(focus, 'r', 'var(--pw)', 1.6);
   const s = out ? 1 : -1; // +1: 반시계(전류가 나올 때)
   const a = Math.PI / 4;
+  // r 글자는 원과 원 사이의 가운데에 둔다
+  const rx = cx + U * (Math.floor(r / 2) + 0.5);
   return (
     <Figure
       viewBox={VIEW}
@@ -54,8 +56,8 @@ function Wire({ r: rProp = 1, focus }: Props) {
         </>
       }
     >
-      {[1, 2, 3, 4].map((k) => {
-        const R0 = k * 25;
+      {[1, 2, 3].map((k) => {
+        const R0 = k * U;
         const x = cx + R0 * Math.cos(a);
         const y = cy - R0 * Math.sin(a);
         return (
@@ -68,8 +70,8 @@ function Wire({ r: rProp = 1, focus }: Props) {
       <Cur cx={cx} cy={cy} out={out} color="var(--pw)" />
       <line x1={cx} y1={cy} x2={cx + U * r} y2={cy} stroke={R.color} strokeWidth={R.width} strokeDasharray="4 3" />
       <circle cx={cx + U * r} cy={cy} r={4} fill={R.color} stroke="none" />
-      <text x={cx + (U * r) / 2} y={cy + 16} fontSize="12" textAnchor="middle" fill={R.color}>r</text>
-      <text x={cx + 8} y={cy - 14} fontSize="12" fill="var(--pw)">I</text>
+      <text x={rx} y={cy + 16} fontSize="13" textAnchor="middle" fill={R.color}>r</text>
+      <text x={cx} y={cy - 15} fontSize="13" textAnchor="middle" fill="var(--pw)">I</text>
     </Figure>
   );
 }
@@ -183,8 +185,8 @@ function MovingConductor({ focus }: Props) {
           <Arrow x1={bx + 6} y1={46} x2={bx + 6 + 4 * v} y2={46} color="var(--pw)" width={2.4} head={9} />
           <text x={bx + 6 + 4 * v + 6} y={50} fontSize="12" fill="var(--pw)">v</text>
           <Arrow x1={bx + 12} y1={bot - 14} x2={bx + 12} y2={top + 14} color={E.color} width={E.width} head={9} />
-          <Arrow x1={140} y1={top + 14} x2={100} y2={top + 14} color={E.color} width={E.width} head={9} />
-          <Arrow x1={100} y1={bot - 14} x2={140} y2={bot - 14} color={E.color} width={E.width} head={9} />
+          <Arrow x1={140} y1={top + 11} x2={100} y2={top + 11} color={E.color} width={E.width} head={9} />
+          <Arrow x1={100} y1={bot - 11} x2={140} y2={bot - 11} color={E.color} width={E.width} head={9} />
           <text x={bx + 20} y={top + 34} fontSize="12" fill={E.color}>유기전류 i</text>
         </g>
       )}

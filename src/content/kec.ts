@@ -14,6 +14,10 @@ export const concepts: Concept[] = [
       '교류 전선의 색상은 상(L1 갈색, L2 검은색, L3 회색)과 중성선 N(파란색)으로 정해져 있고, 보호도체는 녹색-노란색이다. 2023년 10월 개정 전 교재와 기출에는 흑색(검은색)·청색(파란색)으로 적혀 있다.',
     ],
     visual: { type: 'voltageClass' },
+    visualLabel: '전압의 구분',
+    moreVisuals: [
+      { label: '전선의 색', spec: { type: 'wireColors' } },
+    ],
     formulas: [],
     tables: [
       {
@@ -103,6 +107,11 @@ export const concepts: Concept[] = [
       { label: '보호도체 최소 단면적(선도체와 같은 재질)', tex: 'S_{PE}=\\begin{cases}S & (S\\le16)\\\\ 16 & (16<S\\le35)\\\\ S/2 & (S>35)\\end{cases}' },
     ],
     visual: { type: 'grounding', props: { system: 'TT', showDepth: true } },
+    visualLabel: '접지극 깊이',
+    moreVisuals: [
+      { label: '접지도체', spec: { type: 'conductorSize', props: { cond: 'low' } } },
+      { label: '보호도체', spec: { type: 'peSize', props: { s: 50 } } },
+    ],
     tables: [
       {
         title: '접지도체의 최소 단면적',
@@ -158,6 +167,10 @@ export const concepts: Concept[] = [
       '저압 전로에서 절연저항 측정이 곤란한 경우 저항성분의 누설전류를 1 mA 이하로 유지하면 된다.',
     ],
     visual: { type: 'insulationTest' },
+    visualLabel: '절연저항',
+    moreVisuals: [
+      { label: '절연내력', spec: { type: 'testVoltage', props: { kv: 6.9, grounding: 'none' } } },
+    ],
     formulas: [
       { label: '절연내력 시험전압', tex: 'V_t=k\\times V_{\\max}\\quad(\\text{10분 인가})' },
     ],
@@ -303,6 +316,10 @@ export const concepts: Concept[] = [
       '철근콘크리트주는 전장 16 m 초과 20 m 이하(6.8 kN 이하)이면 2.8 m 이상, 전장 14 m 이상 20 m 이하(6.8 kN 초과 9.8 kN 이하)이면 위의 1/6 또는 2.5 m 값에 0.3 m 를 더한다.',
     ],
     visual: { type: 'guyWire' },
+    visualLabel: '지지선',
+    moreVisuals: [
+      { label: '전주 매설 깊이', spec: { type: 'poleDepth', props: { len: 12 } } },
+    ],
     formulas: [
       { label: '전주 매설 깊이(전장 $L$ 15 m 이하, 설계하중 6.8 kN 이하)', tex: 'd\\ge\\dfrac{L}{6}' },
     ],

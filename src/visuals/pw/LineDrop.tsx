@@ -42,7 +42,7 @@ export default function LineDrop({ I = 100, R = 10, X = 20, pf: pfProp = 0.8, fo
       {[`I = ${I} A`, `R = ${R} Ω`, `X = ${X} Ω`].map((t, i) => <text key={t} x={12} y={22 + 18 * i} fontSize="12" fill="var(--muted)">{t}</text>)}
       <path d={`M${x1} ${y1} V240 M${x2} ${y2} V240 M${KX} ${OY} V240`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
       <Arrow x1={OX} y1={OY} x2={KX} y2={OY} color={v.color} width={v.width} />
-      <path d="M60 167 L66 153 M67 167 L73 153" fill="none" stroke={v.color} strokeWidth={1.4} />
+      <path d="M66 167 L72 153 M73 167 L79 153" fill="none" stroke={v.color} strokeWidth={1.4} />
       <text x={95} y={177} fontSize={vOn ? 15 : 13} textAnchor="middle" fill={v.color}>{svgSub('V_r')}</text>
       <Arrow x1={OX} y1={OY} x2={x2} y2={y2} color={v.color} width={v.width} />
       <text x={sx - 6} y={sy - 7} fontSize={vOn ? 15 : 13} textAnchor="end" fill={v.color}>{svgSub('V_s')}</text>

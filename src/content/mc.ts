@@ -14,7 +14,7 @@ export const concepts: Concept[] = [
       '전동기의 속도는 자속에 반비례한다. 자속이 사라지는 사고(분권 계자 단선, 직권 무부하)는 위험속도로 이어진다.',
     ],
     formulas: [
-      { label: '유기기전력', tex: 'E=\\dfrac{pZ\\phi N}{60a}\\ [\\text{V}]\\quad(\\text{중권 }a=p,\\ \\text{파권 }a=2)' },
+      { label: '유기기전력', tex: '\\begin{gathered}E=\\dfrac{pZ\\phi N}{60a}\\ [\\text{V}]\\\\[6pt](\\text{중권 }a=p,\\ \\text{파권 }a=2)\\end{gathered}' },
       { label: '토크', tex: 'T=\\dfrac{pZ\\phi I_a}{2\\pi a}\\ [\\text{N·m}]' },
       { label: '출력-토크(N·m)', tex: 'T=9.55\\dfrac{P}{N}\\ [\\text{N·m}]' },
       { label: '출력-토크(kg·m)', tex: 'T=0.975\\dfrac{P}{N}\\ [\\text{kg·m}]' },
@@ -22,6 +22,12 @@ export const concepts: Concept[] = [
       { label: '전동기 속도', tex: 'N=K\\dfrac{V-I_aR_a}{\\phi}' },
     ],
     visual: { type: 'circuit', props: { template: 'dcShunt' } },
+    visualLabel: '분권 회로',
+    moreVisuals: [
+      { label: '중권·파권', spec: { type: 'windingPaths' } },
+      { label: '토크', spec: { type: 'torqueSpeed' } },
+      { label: '속도 특성', spec: { type: 'speedLoad' } },
+    ],
     points: [
       '직권 전동기는 $\\phi\\propto I$ 이므로 기동토크가 크지만, 무부하(벨트 운전)에서는 전류가 줄어 자속이 거의 0 이 되고 속도가 위험속도까지 오른다. 벨트 대신 직결하거나 기어(치차)로 연결해 부하가 벗겨지지 않게 한다.',
       '분권 전동기는 운전 중 계자회로가 끊어지면 자속이 잔류자속 정도로 줄어 속도가 급상승한다. 계자회로에 퓨즈를 넣지 않는다.',
@@ -50,6 +56,11 @@ export const concepts: Concept[] = [
       { label: '1상 출력', tex: 'P=\\dfrac{EV}{X_s}\\sin\\delta' },
     ],
     visual: { type: 'phasor', props: { mode: 'syncGen' } },
+    visualLabel: '벡터도',
+    moreVisuals: [
+      { label: '극수와 속도', spec: { type: 'syncPoles' } },
+      { label: '단락비', spec: { type: 'shortCircuitRatio' } },
+    ],
     points: [
       '단락비가 큰 기계(철기계): 동기임피던스 ↓, 전압변동률 ↓, 안정도 ↑, 단락전류 ↑, 공극 ↑, 무겁고 비쌈, 철손 ↑ 로 효율 ↓.',
       '병렬운전 조건: 기전력의 크기·위상·주파수·파형이 같아야 한다. 크기가 다르면 무효순환전류, 위상이 다르면 유효순환전류(동기화전류)가 흐른다.',
@@ -108,6 +119,10 @@ export const concepts: Concept[] = [
       { label: '출력비', tex: '\\dfrac{P_V}{P_\\Delta}=\\dfrac{\\sqrt3P_1}{3P_1}=\\dfrac{\\sqrt3}{3}=57.7\\%' },
     ],
     visual: { type: 'circuit', props: { template: 'wyeDelta' } },
+    visualLabel: 'Y-Δ 결선',
+    moreVisuals: [
+      { label: 'V결선', spec: { type: 'openDelta' } },
+    ],
     points: [
       'V결선은 변압기 이용률이 86.6 % 로 낮고 출력비가 57.7 % 로 떨어지지만 비상 시 3상 공급이 가능하다는 장점이 있다.',
       '병렬운전 가능 조합은 위상변위가 같은 것끼리이다. Δ-Δ와 Y-Y, Δ-Y끼리, Y-Δ끼리는 가능하다.',
@@ -138,6 +153,10 @@ export const concepts: Concept[] = [
       { label: '비례추이', tex: '\\dfrac{r_2}{s}=\\text{일정}\\ \\Rightarrow\\ s_m\\propto r_2' },
     ],
     visual: { type: 'torqueSlip', props: { r2: 0.2 } },
+    visualLabel: '토크 곡선',
+    moreVisuals: [
+      { label: '2차 입력의 분배', spec: { type: 'inductionPower' } },
+    ],
     points: [
       '비례추이는 권선형 유도전동기에서 외부 저항을 넣어 기동토크를 키우고 기동전류를 줄이는 데 쓴다. 최대토크의 크기는 그대로이다.',
       '비례추이가 되는 것은 토크·전류·역률 등이고, 출력·2차 동손·2차 효율은 비례추이하지 않는다.',
@@ -169,6 +188,10 @@ export const concepts: Concept[] = [
       { label: '3상 전파, 저항 부하 α > 60°', tex: 'E_d=1.35E\\,[1+\\cos(\\alpha+60^\\circ)]' },
     ],
     visual: { type: 'waveform', props: { mode: 'rectifier', rectifier: 'full' } },
+    visualLabel: '정류 파형',
+    moreVisuals: [
+      { label: '변환장치', spec: { type: 'converterMap' } },
+    ],
     tables: [
       {
         title: '정류 방식별 직류 평균전압 (E 의 기준에 주의)',

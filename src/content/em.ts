@@ -72,6 +72,10 @@ export const concepts: Concept[] = [
       { label: '접지구 영상전하', tex: "Q'=-\\dfrac{a}{d}Q\\quad(\\text{위치 }a^2/d)" },
     ],
     visual: { type: 'electricField', props: { mode: 'image' } },
+    visualLabel: '영상법',
+    moreVisuals: [
+      { label: '전계의 굴절', spec: { type: 'refraction', props: { theta1: 30, eps1: 2, eps2: 6 } } },
+    ],
     points: [
       '각 $\\theta$ 는 경계면의 법선 기준 각이다.',
       '영상력은 항상 흡인력이고 분모는 $4\\pi\\varepsilon_0(2d)^2$ 에서 나온 16 이다.',
@@ -101,6 +105,10 @@ export const concepts: Concept[] = [
       { label: '환상 솔레노이드', tex: 'H=\\dfrac{NI}{2\\pi r}' },
     ],
     visual: { type: 'magneticField', props: { mode: 'wire' } },
+    visualLabel: '직선 도선',
+    moreVisuals: [
+      { label: '원형 코일', spec: { type: 'currentLoop' } },
+    ],
     points: [
       '자계 방향은 오른나사 법칙으로 정한다.',
       '원형코일은 분모가 $2a$ (반지름), 직선은 $2\\pi r$ 이다.',
@@ -131,6 +139,10 @@ export const concepts: Concept[] = [
       { label: '도체가 받는 힘', tex: 'F=BIl\\sin\\theta' },
     ],
     visual: { type: 'magneticField', props: { mode: 'parallelWires' } },
+    visualLabel: '도선 사이의 힘',
+    moreVisuals: [
+      { label: '코일의 결합', spec: { type: 'coupledCoils', props: { L1: 4, L2: 9, k: 0.5 } } },
+    ],
     points: [
       '같은 방향 전류는 흡인, 반대 방향 전류는 반발이다.',
       '$L\\propto N^2$ : 권수가 2배면 인덕턴스는 4배.',
@@ -158,6 +170,10 @@ export const concepts: Concept[] = [
       { label: '표피 두께', tex: '\\delta=\\sqrt{\\dfrac{2}{\\omega\\mu\\sigma}}=\\dfrac{1}{\\sqrt{\\pi f\\mu\\sigma}}' },
     ],
     visual: { type: 'magneticField', props: { mode: 'movingConductor' } },
+    visualLabel: '움직이는 도체',
+    moreVisuals: [
+      { label: '표피효과', spec: { type: 'skinDepth' } },
+    ],
     points: [
       '$\\theta$ 는 도체 운동 방향과 자계 방향 사이의 각이며 직각이면 $\\sin\\theta=1$.',
       '주파수·도전율·투자율이 클수록 표피 두께는 작아져 전류가 표면으로 몰린다.',
@@ -188,6 +204,11 @@ export const concepts: Concept[] = [
       { label: '포인팅 벡터', tex: '\\mathbf P=\\mathbf E\\times\\mathbf H\\ [\\text{W/m}^2]' },
     ],
     visual: { type: 'planeWave' },
+    visualLabel: '평면파',
+    moreVisuals: [
+      { label: '매질 속 속도', spec: { type: 'waveMedium', props: { eps: 4, mu: 1 } } },
+      { label: '변위전류', spec: { type: 'displacementCurrent' } },
+    ],
     points: [
       '자유공간에서 $\\eta_0=120\\pi\\approx377\\ \\Omega$, $v=c=3\\times10^8$ m/s.',
       '$v$ 는 항상 $1/\\sqrt{\\varepsilon_s\\mu_s}$ 배로 줄고, $\\eta$ 는 $\\varepsilon_s>\\mu_s$ 일 때만 줄어든다.',

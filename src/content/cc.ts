@@ -23,6 +23,10 @@ export const concepts: Concept[] = [
       { label: '최대전력 전달', tex: 'Z_L=\\overline{Z_g}' },
     ],
     visual: { type: 'phasor', props: { mode: 'vi' } },
+    visualLabel: '위상차',
+    moreVisuals: [
+      { label: '최대전력', spec: { type: 'maxPower' } },
+    ],
     points: [
       '위상차는 항상 (전압 위상) − (전류 위상). $v$ 가 $+30^\\circ$, $i$ 가 $-30^\\circ$ 이면 $\\theta=60^\\circ$ 이다.',
       '저항에서 소비되는 전력이 유효전력이므로 $P=I^2R$ 로도 구한다. 리액턴스는 $Q=I^2X$ 를 만든다.',
@@ -83,6 +87,10 @@ export const concepts: Concept[] = [
       { label: '2전력계법 무효전력', tex: 'Q=\\sqrt3(W_1-W_2)' },
     ],
     visual: { type: 'phasor', props: { mode: 'threePhase' } },
+    visualLabel: '3상 벡터',
+    moreVisuals: [
+      { label: '2전력계법', spec: { type: 'twoWattmeter' } },
+    ],
     points: [
       '평형 3상은 한 상만 계산해서 3배 한다: $P=3I_p^2R$. 선간전압이 주어진 Y 부하는 먼저 $V_p=V_L/\\sqrt3$ 로 환산한다.',
       '2전력계법의 역률은 $\\cos\\theta=\\dfrac{W_1+W_2}{2\\sqrt{W_1^2+W_2^2-W_1W_2}}$ 이다.',
@@ -100,13 +108,13 @@ export const concepts: Concept[] = [
     title: '대칭좌표법',
     frequency: 2,
     summary: [
-      '불평형 3상을 영상분·정상분·역상분으로 나누어 푸는 방법이다. 벡터 연산자 $a=1\\angle120^\\circ$ 를 곱하면 $120^\\circ$ 앞서고, $a^2=1\\angle240^\\circ=1\\angle-120^\\circ$ 이다.',
+      '불평형 3상을 영상분·정상분·역상분으로 나누어 푸는 방법이다. 벡터 연산자 $a=1\\angle120^\\circ$ 를 곱하면 $120^\\circ$ 앞서고, $a^2=1\\angle240^\\circ=1\\angle{-}120^\\circ$ 이다.',
       '$1+a+a^2=0$ 이므로 평형 3상의 영상분은 0 이다. 영상분 $V_0$ 는 3상의 단순 평균이다.',
       '정상분 $V_1$ 은 정상 순서(a-b-c) 회전, 역상분 $V_2$ 는 반대 순서 회전 성분이다.',
       '1선 지락 사고(a상, 고장 임피던스 0)에서는 세 대칭분이 직렬로 이어져 $I_g=\\dfrac{3E}{Z_0+Z_1+Z_2}$ 이다.',
     ],
     formulas: [
-      { label: '연산자', tex: 'a=1\\angle120^\\circ=-\\dfrac12+j\\dfrac{\\sqrt3}{2},\\quad a^2=-\\dfrac12-j\\dfrac{\\sqrt3}{2}' },
+      { label: '연산자', tex: '\\begin{gathered}a=1\\angle120^\\circ=-\\dfrac12+j\\dfrac{\\sqrt3}{2}\\\\[6pt]a^2=1\\angle240^\\circ=-\\dfrac12-j\\dfrac{\\sqrt3}{2}\\end{gathered}' },
       { label: '항등식', tex: '1+a+a^2=0' },
       { label: '영상분', tex: 'V_0=\\dfrac13(V_a+V_b+V_c)' },
       { label: '정상분', tex: 'V_1=\\dfrac13(V_a+aV_b+a^2V_c)' },
@@ -114,6 +122,10 @@ export const concepts: Concept[] = [
       { label: '1선 지락전류', tex: 'I_g=\\dfrac{3E}{Z_0+Z_1+Z_2}' },
     ],
     visual: { type: 'phasor', props: { mode: 'threePhase', showOperator: true } },
+    visualLabel: '벡터 연산자',
+    moreVisuals: [
+      { label: '1선 지락', spec: { type: 'sequenceNetwork' } },
+    ],
     points: [
       '지락전류 $I_g=I_a=I_0+I_1+I_2=3I_0$ 이고 $I_0=\\dfrac{E}{Z_0+Z_1+Z_2}$ 이다. 분자의 3 은 $I_g=3I_0$ 에서 나온다.',
       '평형 3상 전압에는 정상분만 있다. 영상분과 역상분은 불평형(지락·선간단락 등)에서 생긴다.',
@@ -185,6 +197,10 @@ export const concepts: Concept[] = [
       },
     ],
     visual: { type: 'feedback' },
+    visualLabel: '피드백 접속',
+    moreVisuals: [
+      { label: '최종값', spec: { type: 'stepResponse', props: { order: 1, tau: 0.5, gain: 2.5 } } },
+    ],
     points: [
       '부궤환에서 분모는 $1+GH$ 이다. $G$ 가 클수록 폐루프는 $\\dfrac1H$ 에 가까워진다.',
       '루프 전달함수 $GH$ 와 폐루프 $\\dfrac{G}{1+GH}$ 를 구분한다. 특성방정식은 $1+GH=0$ 이다.',
@@ -242,6 +258,11 @@ export const concepts: Concept[] = [
       { label: '적분요소 기울기', tex: '\\dfrac1s:\\ -20\\ \\text{dB/dec}' },
     ],
     visual: { type: 'bode', props: { model: 'type1third' } },
+    visualLabel: '보드선도',
+    moreVisuals: [
+      { label: '적분요소', spec: { type: 'bode', props: { model: 'integrator', K: 10 } } },
+      { label: '극의 위치', spec: { type: 'polePlane' } },
+    ],
     points: [
       '$s^3+a_2s^2+a_1s+a_0=0$ 의 루스표 1열은 $1,\\ a_2,\\ \\dfrac{a_2a_1-a_0}{a_2},\\ a_0$ 이다. 이득 $K$ 가 들어 있으면 각 항을 $>0$ 으로 놓아 $K$ 범위를 구한다.',
       '이득 $K$ 를 키우면 $\\omega_{gc}$ 는 오른쪽으로 이동하고 GM·PM 이 줄어든다. 임계 $K$ 에서 GM $=0$ dB 이다.',
@@ -370,8 +391,8 @@ export const questions: Question[] = [
     choices: ['$-\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$-\\dfrac12+j\\dfrac{\\sqrt3}{2}$', '$\\dfrac12-j\\dfrac{\\sqrt3}{2}$', '$1$'], answer: 0,
     steps: [
       { text: '연산자 $a$ 는 크기 1, 위상 $120^\\circ$ 이므로 $a=-\\dfrac12+j\\dfrac{\\sqrt3}{2}$.', highlight: { focus: ['operator'] } },
-      { text: '$a^2=1\\angle240^\\circ=1\\angle-120^\\circ=\\cos240^\\circ+j\\sin240^\\circ=-\\dfrac12-j\\dfrac{\\sqrt3}{2}$. 그림에서 $a^2$ 는 $V_b$ 방향이다.', highlight: { focus: ['phase'] } },
-      { text: '함정: $-\\dfrac12+j\\dfrac{\\sqrt3}{2}$ 는 $a$ 자신, $\\dfrac12-j\\dfrac{\\sqrt3}{2}$ 는 $1\\angle-60^\\circ$ 로 실수부 부호를 틀린 값, $1$ 은 $a^3$ 의 값이다.' },
+      { text: '$a^2=1\\angle240^\\circ=1\\angle{-}120^\\circ=\\cos240^\\circ+j\\sin240^\\circ=-\\dfrac12-j\\dfrac{\\sqrt3}{2}$. 그림에서 $a^2$ 는 $V_b$ 방향이다.', highlight: { focus: ['phase'] } },
+      { text: '함정: $-\\dfrac12+j\\dfrac{\\sqrt3}{2}$ 는 $a$ 자신, $\\dfrac12-j\\dfrac{\\sqrt3}{2}$ 는 $1\\angle{-}60^\\circ$ 로 실수부 부호를 틀린 값, $1$ 은 $a^3$ 의 값이다.' },
     ],
     visual: { type: 'phasor', props: { mode: 'threePhase', showOperator: true } },
     tip: '$a=1\\angle120^\\circ,\\ a^2=1\\angle240^\\circ,\\ a^3=1,\\ 1+a+a^2=0$.',

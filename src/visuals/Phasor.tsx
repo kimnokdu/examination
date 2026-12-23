@@ -3,7 +3,7 @@ import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
 import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
-import { spotPicker, type Spot } from './common/spots';
+import { spotPicker, type Segment, type Spot } from './common/spots';
 import { arcPath, emph, f1, f2, polar, rad } from './common/geom';
 import type { VisualBaseProps } from './types';
 import { isFocus } from './types';
@@ -39,8 +39,17 @@ function VI({ angleDeg = 30, focus }: Props) {
   const P = emph(focus, 'P', 'var(--ok)');
   const Q = emph(focus, 'Q', 'var(--warn)');
   const T = emph(focus, 'theta');
-  const [lx, ly] = polar(ox, oy, 36, -th / 2);
   const qLen = Math.abs(iy - oy);
+  const place = spotPicker([[ox, oy, ox + U, oy], [ox, oy, ix, iy], [footX, oy, ix, iy]]);
+  const vAt = place(9, [[ox + U + 8, oy + 4, 'start']]);
+  const pAt = place(8, [[(ox + footX) / 2, oy + (th >= 0 ? -10 : 18), 'middle']]);
+  const iAt = place(5, around(ix, iy));
+  // Q 가 아주 짧으면 숨긴다
+  const qAt = qLen < 14 ? undefined : place(10, [[footX + 6, (oy + iy) / 2 + 4, 'start'], [footX - 5, (oy + iy) / 2 + 4, 'end'], [footX + 14, (oy + iy) / 2 + 4, 'start']]);
+  // θ: 각의 이등분선 위, Q 점선이 가까우면 그 오른쪽의 V 축 옆, 각이 좁으면 V 축 건너편의 호 옆, 끝으로 원점 왼쪽
+  const inside = [36, 46].map((r): Spot => { const [x, y] = polar(ox, oy, r, -th / 2); return [x, y + 4, 'middle']; });
+  const [same, other] = th > 0 ? [oy + 16, oy - 7] : [oy - 7, oy + 16];
+  const tAt = th === 0 ? undefined : place(8, [...inside, [footX + 5, same, 'start'], [ox + 16, other, 'middle'], [ox - 6, same, 'end']]);
   return (
     <Figure
       viewBox={VIEW}
@@ -51,13 +60,14 @@ function VI({ angleDeg = 30, focus }: Props) {
       <Axis ox={ox} oy={oy} />
       <line x1={ox} y1={oy} x2={footX} y2={oy} stroke={P.color} strokeWidth={7} opacity={0.35} />
       <line x1={footX} y1={oy} x2={ix} y2={iy} stroke={Q.color} strokeWidth={Q.width} strokeDasharray="4 3" />
-      <Arrow x1={ox} y1={oy} x2={ox + U} y2={oy} color={V.color} width={V.width} label="V" />
-      <Arrow x1={ox} y1={oy} x2={ix} y2={iy} color={I.color} width={I.width} label="I" />
+      <Arrow x1={ox} y1={oy} x2={ox + U} y2={oy} color={V.color} width={V.width} />
+      <Arrow x1={ox} y1={oy} x2={ix} y2={iy} color={I.color} width={I.width} />
       <path d={arcPath(ox, oy, 24, 0, -th)} stroke={T.color} strokeWidth={T.width} fill="none" />
-      <text x={lx} y={ly + 4} fontSize="13" stroke="none" fill={T.color} textAnchor="middle">θ</text>
-      <text x={(ox + footX) / 2} y={oy + (th >= 0 ? -10 : 18)} fontSize="12" fill={P.color} textAnchor="middle">P</text>
-      {/* Q 가 아주 짧으면 숨기고, 짧으면 I 글자를 피해 점선 왼쪽에 둔다 */}
-      {qLen >= 14 && <text x={qLen < 20 ? footX - 5 : footX + 6} y={(oy + iy) / 2 + 4} fontSize="12" fill={Q.color} textAnchor={qLen < 20 ? 'end' : 'start'}>Q</text>}
+      <Label at={vAt} color={V.color}>V</Label>
+      <Label at={iAt} color={I.color}>I</Label>
+      <Label at={tAt} color={T.color}>θ</Label>
+      <Label at={pAt} color={P.color}>P</Label>
+      <Label at={qAt} color={Q.color}>Q</Label>
     </Figure>
   );
 }
@@ -75,9 +85,17 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
   const Q = emph(focus, 'Q', 'var(--warn)');
   const S = emph(focus, 'S', 'var(--cc)');
   const Qc = emph(focus, 'Qc', 'var(--bad)');
-  // S′ 는 점선 아래에 두되, θ1 글자 자리까지 내려오면 점선 끝의 오른쪽(Q·Qc 글자 바깥)으로 옮긴다
-  const under: [number, number] = [ox + pLen * 0.6, oy - q2 * 0.6 + 14];
-  const [sx, sy] = under[0] < ox + 52 && under[1] > oy - 20 ? [xr + 34, oy - q2 + 4] : under;
+  const sides: Segment[] = [[ox, oy, xr, oy], [xr, oy, xr, oy - q1], [ox, oy, xr, oy - q1]];
+  if (t2 !== undefined) sides.push([ox, oy, xr, oy - q2], [xr + 6, oy - q2, xr + 6, oy - q1]);
+  const place = spotPicker(sides);
+  const pAt = place(9, [[ox + pLen / 2, oy + 16, 'middle']]);
+  const sAt = place(9, [[ox + pLen / 2 - 14, oy - q1 / 2 - 8, 'end']]);
+  const qcAt = t2 === undefined ? undefined : place(16, [[xr + 14, oy - (q1 + q2) / 2 + 4, 'start']], 4.6);
+  const qAt = place(10, [[xr + 8, oy - q1 / 2, 'start'], [xr + 14, oy - q2 / 2 + 4, 'start'], [xr + 34, oy - q1 / 2 + 4, 'start']]);
+  // S′: 점선 아래, 자리가 좁으면 점선 끝의 오른쪽(Q·Q_c 글자 바깥)
+  const s2At = t2 === undefined ? undefined : place(12, [[ox + pLen * 0.6, oy - q2 * 0.6 + 14, 'start'], [xr + 14, oy - q2 + 4, 'start'], [xr + 34, oy - q2 + 4, 'start'], [xr + 34, oy - q2 + 14, 'start']]);
+  // θ₁: 호 옆, 각이 좁거나 S′ 가 지나가면 P 아래, 끝으로 원점 왼쪽
+  const t1At = t1 === 0 ? undefined : place(13, [[ox + 36, oy - 6, 'start'], [ox + 14, oy + 16, 'start'], [ox - 4, oy - 8, 'end']]);
   const caption =
     t2 === undefined
       ? `cosθ = ${f2(Math.cos(rad(t1)))} · Q = P·tanθ = ${f2(tan(t1))}P`
@@ -99,17 +117,17 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
       <Arrow x1={ox} y1={oy} x2={xr} y2={oy} color={P.color} width={P.width} />
       <Arrow x1={xr} y1={oy} x2={xr} y2={oy - q1} color={Q.color} width={Q.width} />
       <Arrow x1={ox} y1={oy} x2={xr} y2={oy - q1} color={S.color} width={S.width} />
-      <text x={ox + pLen / 2} y={oy + 16} textAnchor="middle" fill={P.color}>P</text>
-      <text x={xr + 8} y={oy - q1 / 2} fill={Q.color}>Q</text>
-      <text x={ox + pLen / 2 - 14} y={oy - q1 / 2 - 8} textAnchor="end" fill={S.color}>S</text>
+      <Label at={pAt} color={P.color}>P</Label>
+      <Label at={qAt} color={Q.color}>Q</Label>
+      <Label at={sAt} color={S.color}>S</Label>
       <path d={arcPath(ox, oy, 28, 0, t1)} fill="none" stroke="currentColor" strokeWidth={1.5} />
-      <text x={ox + 36} y={oy - 6} fontSize="11">θ₁</text>
+      <Label at={t1At}>θ₁</Label>
       {t2 !== undefined && (
         <>
           <Arrow x1={ox} y1={oy} x2={xr} y2={oy - q2} color="var(--accent)" width={2} dashed />
-          <text x={sx} y={sy} fontSize="12" fill="var(--accent)">S′</text>
+          <Label at={s2At} color="var(--accent)">S′</Label>
           <line x1={xr + 6} y1={oy - q2} x2={xr + 6} y2={oy - q1} stroke={Qc.color} strokeWidth={Qc.width + 3} />
-          <text x={xr + 14} y={oy - (q1 + q2) / 2 + 4} fill={Qc.color}>{svgSub('Q_c')}</text>
+          <Label at={qcAt} color={Qc.color}>Q_c</Label>
         </>
       )}
     </Figure>
@@ -173,6 +191,7 @@ function Rlc({ xl = 1.5, xc = 0.5, focus }: Props) {
   const x1 = ox + rLen;
   const y2 = oy - L * u;
   const y3 = y2 + C * u;
+  const down = y3 > oy; // V 가 아래로 기울면 V_R 글자는 축 위로
   const kind = Math.abs(L - C) < 0.05 ? '공진: 순저항' : L > C ? 'X_L>X_C: 유도성(지상)' : 'X_L<X_C: 용량성(진상)';
   return (
     <Figure
@@ -188,15 +207,15 @@ function Rlc({ xl = 1.5, xc = 0.5, focus }: Props) {
     >
       <Axis ox={ox} oy={oy} />
       <Arrow x1={ox} y1={oy} x2={x1} y2={oy} color={R.color} width={R.width} />
-      <text x={ox + rLen / 2} y={oy + 16} textAnchor="middle" fill={R.color}>{svgSub('V_R')}</text>
+      <text x={ox + rLen / 2} y={down ? oy - 8 : oy + 16} textAnchor="middle" fill={R.color}>{svgSub('V_R')}</text>
       <Arrow x1={x1} y1={oy} x2={x1} y2={y2} color={VL.color} width={VL.width} />
-      <text x={x1 + 8} y={(oy + y2) / 2 + 4} fill={VL.color}>{svgSub('V_L')}</text>
-      <Arrow x1={x1 + 22} y1={y2} x2={x1 + 22} y2={y3} color={VC.color} width={VC.width} />
-      <text x={x1 + 30} y={(y2 + y3) / 2 + 4} fill={VC.color}>{svgSub('V_C')}</text>
-      <line x1={x1} y1={y2} x2={x1 + 22} y2={y2} stroke="var(--line)" strokeWidth={1} strokeDasharray="3 3" />
+      {L > 0 && <text x={x1 + 8} y={(oy + y2) / 2 + 4} fill={VL.color}>{svgSub('V_L')}</text>}
+      <Arrow x1={x1 + 30} y1={y2} x2={x1 + 30} y2={y3} color={VC.color} width={VC.width} />
+      {C > 0 && <text x={x1 + 38} y={(y2 + y3) / 2 + 4} fill={VC.color}>{svgSub('V_C')}</text>}
+      <line x1={x1} y1={y2} x2={x1 + 30} y2={y2} stroke="var(--line)" strokeWidth={1} strokeDasharray="3 3" />
       <Arrow x1={ox} y1={oy} x2={x1} y2={y3} color={V.color} width={V.width} dashed />
-      <text x={ox + 8} y={oy - 6} fontSize="11" fill="var(--muted)">I →</text>
-      <text x={(ox + x1) / 2 - 10} y={(oy + y3) / 2 - 8} fill={V.color} textAnchor="end">V</text>
+      <text x={ox + 230} y={oy + 16} fontSize="11" textAnchor="end" fill="var(--muted)">I →</text>
+      <text x={(ox + x1) / 2 - 10} y={(oy + y3) / 2 + (down ? 18 : -8)} fill={V.color} textAnchor="end">V</text>
     </Figure>
   );
 }
@@ -313,7 +332,7 @@ function GroundFault({ focus, fault: faultProp = false }: Props) {
       <text x={bx - 4} y={by + 16} textAnchor="end">b</text>
       <text x={cx - 4} y={cy - 8} textAnchor="end">c</text>
       <circle cx={ox} cy={oy} r={4} fill={N.color} />
-      <text x={ox - 8} y={oy + 16} textAnchor="end" fill={N.color}>N</text>
+      <text x={ox - 14} y={oy + 5} textAnchor="end" fill={N.color}>N</text>
       <circle cx={gx} cy={gy} r={fault ? 5 : 8} fill="none" stroke="var(--ok)" strokeWidth={2.5} />
       <text x={gx + 10} y={gy - 10} fill="var(--ok)">G(대지)</text>
     </Figure>

@@ -88,7 +88,7 @@ function Ferranti({ charging: icProp = 0.6, focus }: Props) {
       <Arrow x1={ox} y1={oy} x2={ox + vr} y2={oy} color={Vr.color} width={Vr.width} />
       <text x={ox + vr + 6} y={oy + 4} fontSize="12" fill={Vr.color}>{svgSub('V_r')}</text>
       <Arrow x1={ox} y1={oy} x2={ox} y2={oy - 70 * ic} color={C.color} width={C.width} />
-      <text x={ox - 8} y={oy - 70 * ic - 4} fontSize="12" textAnchor="end" fill={C.color}>{svgSub('I_c (+90°)')}</text>
+      <text x={ox + 8} y={Math.min(oy - 70 * ic + 5, oy - 10)} fontSize="12" fill={C.color}>{svgSub('I_c (+90°)')}</text>
       <Arrow x1={ox + vr} y1={oy + 24} x2={ox + vr - k} y2={oy + 24} color="var(--muted)" width={2} />
       <text x={ox + vr + 6} y={oy + 28} fontSize="11" fill="var(--muted)">{svgSub('jX·I_c')}</text>
       <Arrow x1={ox} y1={oy + 48} x2={ox + vsLen} y2={oy + 48} color={Vs.color} width={Vs.width} />

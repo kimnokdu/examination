@@ -21,7 +21,7 @@ describe('콘텐츠 무결성', () => {
   });
 
   it('도해 타입이 등록되어 있다', () => {
-    const specs = [...allConcepts.map((c) => [c.id, c.visual] as const), ...allQuestions.map((q) => [q.id, q.visual] as const)];
+    const specs = [...allConcepts.flatMap((c) => [c.visual, ...(c.moreVisuals ?? []).map((v) => v.spec)].map((v) => [c.id, v] as const)), ...allQuestions.map((q) => [q.id, q.visual] as const)];
     for (const [id, v] of specs) if (v) expect(visualRegistry[v.type], `${id}: ${v.type}`).toBeDefined();
   });
 

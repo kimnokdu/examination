@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
-import { getConcept } from '../../content';
+import { getConcept, questionVisual } from '../../content';
 import type { Question } from '../../content/types';
 import { progressStore, useProgress } from '../../store/progressStore';
 import { Visual } from '../../visuals/Visual';
@@ -13,7 +13,7 @@ export default function SolutionPanel({ question }: { question: Question; chosen
   const steps = question.steps;
   const total = steps.length;
   const current = Math.min(shown, total);
-  const spec = question.visual === null ? undefined : (question.visual ?? getConcept(question.conceptIds[0])?.visual);
+  const spec = questionVisual(question);
 
   return (
     <div className="solution">

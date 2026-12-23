@@ -1,4 +1,4 @@
-import type { VisualSpec, VisualType } from '../../content/types';
+import type { VisualSpec } from '../../content/types';
 
 export const SMOKE_CASES: VisualSpec[] = [
   ...['vi', 'power', 'threePhase', 'rlc', 'syncGen', 'groundFault', 'unknown'].map((mode) => ({ type: 'phasor' as const, props: { mode, improveDeg: 20 } })),
@@ -56,13 +56,3 @@ export const SMOKE_CASES: VisualSpec[] = [
   { type: 'testVoltage' }, { type: 'testVoltage', props: { kv: 66, grounding: 'grounded' } }, { type: 'testVoltage', props: { kv: 345, grounding: 'directStation' } },
   { type: 'guyWire' }, { type: 'poleDepth' }, { type: 'poleDepth', props: { len: 18 } }, { type: 'poleDepth', props: { len: 12, load: 'heavy' } },
 ];
-
-/** 글자 배치까지 검사하는 도해 */
-export const CHECKED_TYPES: ReadonlySet<VisualType> = new Set<VisualType>([
-  'circuit', 'waveform', 'stepResponse', 'bode', 'electricField', 'magneticField', 'transmissionLine', 'clearance',
-  'refraction', 'currentLoop', 'coupledCoils', 'skinDepth', 'waveMedium', 'displacementCurrent', 'planeWave',
-  'phasor', 'maxPower', 'twoWattmeter', 'sequenceNetwork', 'feedback', 'polePlane',
-  'conductorSpacing', 'lineDrop', 'powerAngle', 'lossBars', 'demandCurve', 'arrester', 'differentialRelay', 'lightningGuard', 'hydro', 'rankine',
-  'torqueSlip', 'windingPaths', 'torqueSpeed', 'speedLoad', 'syncPoles', 'shortCircuitRatio', 'openDelta', 'inductionPower', 'converterMap',
-  'grounding', 'voltageClass', 'wireColors', 'conductorSize', 'peSize', 'insulationTest', 'testVoltage', 'guyWire', 'poleDepth',
-]);

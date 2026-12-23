@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { Visual } from '../Visual';
+import { visualRegistry } from '../registry';
 import { SMOKE_CASES } from './cases';
 
 describe('도해 스모크', () => {
@@ -46,4 +47,21 @@ describe('1선 지락 도해 fault 속성', () => {
     const off = render(<Visual spec={{ type: 'phasor', props: { mode: 'groundFault' } }} />);
     expect(off.container.textContent).toContain('정상: 중성점 N = 대지 G');
   });
+});
+
+it('SMOKE_CASES 가 등록된 도해를 모두 덮는다', () => {
+  expect([...new Set(SMOKE_CASES.map((c) => c.type))].sort()).toEqual(Object.keys(visualRegistry).sort());
+});
+
+/** 아래첨자를 풀어 쓴 기호. svgSub·htmlSub 로 쓰면 글자 조각이 나뉘어 걸리지 않는다 */
+const FLAT = /(?<![A-Za-z])(V[sLrpmabcgRC]|V(ab|bc|ca)|I[acfLnpsg]|E[ads]|R[afL]|X[sLC]|Qc|Ps|Mp|Tmax|Imax|f0|jXsI)(?![A-Za-z0-9])|ω(n|gc|pc)|θ[12]/;
+it('기호의 아래첨자를 풀어 쓰지 않는다', () => {
+  const flat = new Set<string>();
+  for (const spec of SMOKE_CASES) {
+    const { container, unmount } = render(<Visual spec={spec} />);
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (FLAT.test(walker.currentNode.textContent ?? '')) flat.add(`${spec.type}: ${walker.currentNode.textContent}`);
+    unmount();
+  }
+  expect([...flat]).toEqual([]);
 });

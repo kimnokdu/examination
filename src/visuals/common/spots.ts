@@ -2,7 +2,7 @@ export type Spot = [x: number, y: number, anchor: 'start' | 'middle' | 'end'];
 export type Segment = [x1: number, y1: number, x2: number, y2: number];
 
 /** 선분이 상자를 지나는가 */
-function crosses([x0, y0, x1, y1]: [number, number, number, number], [ax, ay, bx, by]: Segment) {
+export function crosses([x0, y0, x1, y1]: [number, number, number, number], [ax, ay, bx, by]: Segment) {
   let [lo, hi] = [0, 1];
   for (const [p, q] of [[ax - bx, ax - x0], [bx - ax, x1 - ax], [ay - by, ay - y0], [by - ay, y1 - ay]]) {
     if (p === 0) { if (q < 0) return false; } else if (p < 0) lo = Math.max(lo, q / p); else hi = Math.min(hi, q / p);

@@ -25,7 +25,9 @@ export default function PowerAngle({ vs = 154, vr = 154, x: xProp = 50, delta: d
   const peakX = s.x(90);
   const lowRight = { x: px + 8, y: Math.min(py + 15, s.box.y1 - 6), anchor: 'start' as const };
   const spot = (() => {
-    if (delta > 150) return { x: px - 8, y: py - 7, anchor: 'end' as const };
+    // 양 끝: 점은 가로축 가까이에 있고, 조금 안쪽은 곡선 아래가 비어 있다
+    if (delta < 10) return { x: px + 34, y: py - 6, anchor: 'start' as const };
+    if (delta > 150) return { x: px - 34, y: py - 6, anchor: 'end' as const };
     // 꼭대기 부근과 그 너머: 오른쪽 위. 위의 "불안정 영역" 아래에 둔다
     if (delta >= 85) return { x: Math.max(px + 8, peakX + 44), y: Math.max(py - 7, s.box.y0 + 11), anchor: 'start' as const };
     if (px + 60 <= peakX) return lowRight; // 90° 점선에 닿지 않는다
@@ -52,10 +54,11 @@ export default function PowerAngle({ vs = 154, vr = 154, x: xProp = 50, delta: d
       <text x={s.box.x1} y={s.box.y0 - 7} fontSize="12" textAnchor="end" fill="var(--bad)">불안정 영역</text>
       <path d={s.path((d) => transferPower(vs, vr, x, d))} fill="none" stroke={curve.color} strokeWidth={curve.width} />
       <path d={`M${s.x(90)} ${s.box.y1} V${s.y(pmax)} H${s.box.x0}`} fill="none" stroke={max.color} strokeWidth={maxOn ? 3 : max.width} strokeDasharray="5 4" />
-      <text x={s.x(90)} y={s.y(pmax) - 7} fontSize={maxOn ? 14 : 12} textAnchor="middle" fill={max.color}>{`최대 ${Math.round(pmax)} MW`}</text>
+      <text x={s.x(90)} y={s.y(pmax) - (pointOn ? 11 : 7)} fontSize={maxOn ? 14 : 12} textAnchor="middle" fill={max.color}>{`최대 ${Math.round(pmax)} MW`}</text>
       <path d={`M${px} ${s.box.y1} V${py} H${s.box.x0}`} fill="none" stroke={point.color} strokeWidth={pointOn ? 3 : point.width} strokeDasharray="3 3" />
-      <circle cx={px} cy={py} r={pointOn ? 7 : 4.5} fill={point.color} stroke="none" />
-      <text x={spot.x} y={spot.y} fontSize={pointOn ? 14 : 12} textAnchor={spot.anchor} fill={point.color}>{`${Math.round(p)} MW`}</text>
+      <circle cx={px} cy={py} r={pointOn ? 6.5 : 4.5} fill={point.color} stroke="none" />
+      {/* 90°에서는 "최대" 글자가 이 점의 값이다 */}
+      {delta !== 90 && <text x={spot.x} y={spot.y} fontSize={pointOn ? 14 : 12} textAnchor={spot.anchor} fill={point.color}>{`${Math.round(p)} MW`}</text>}
     </Figure>
   );
 }

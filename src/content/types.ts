@@ -24,7 +24,11 @@ export interface Concept {
   frequency: 1 | 2 | 3;
   summary: string[];
   formulas: { label: string; tex: string }[];
+  /** 개념 카드의 첫 그림. 그림이 따로 없는 문항의 해설에도 쓴다 */
   visual?: VisualSpec;
+  /** 그림이 여러 장일 때 첫 그림의 버튼 이름과 나머지 그림 */
+  visualLabel?: string;
+  moreVisuals?: { label: string; spec: VisualSpec }[];
   tables?: ConceptTable[];
   points: string[];
   traps: string[];
@@ -42,7 +46,7 @@ export interface Question {
   answer: 0 | 1 | 2 | 3;
   steps: SolutionStep[];
   tip?: string;
-  /** undefined: 개념의 도해로 대체, null: 도해 없음 */
-  visual?: VisualSpec | null;
+  /** 없으면 개념의 첫 그림을 쓴다 */
+  visual?: VisualSpec;
   frequency: 1 | 2 | 3;
 }

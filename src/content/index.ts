@@ -1,4 +1,4 @@
-import type { Concept, Question, SubjectId } from './types';
+import type { Concept, Question, SubjectId, VisualSpec } from './types';
 import * as em from './em';
 import * as pw from './pw';
 import * as mc from './mc';
@@ -18,6 +18,8 @@ export const getQuestion = (id: string) => questionMap.get(id);
 export const conceptsBySubject = (s: SubjectId) => allConcepts.filter((c) => c.subject === s);
 export const questionsBySubject = (s: SubjectId) => allQuestions.filter((q) => q.subject === s);
 export const questionsByConcept = (conceptId: string) => allQuestions.filter((q) => q.conceptIds.includes(conceptId));
+/** 해설에 보일 그림: 문항의 그림, 없으면 첫 관련 개념의 그림 */
+export const questionVisual = (q: Question): VisualSpec | undefined => q.visual ?? getConcept(q.conceptIds[0])?.visual;
 export const unitOfQuestion = (q: Question) => conceptMap.get(q.conceptIds[0])?.unit ?? '';
 
 export function unitsOfSubject(s: SubjectId): { unit: string; concepts: Concept[] }[] {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { allQuestions } from '..';
+import { allConcepts, allQuestions, questionVisual } from '..';
+import { visualRegistry } from '../../visuals/registry';
 import { Visual } from '../../visuals/Visual';
 import type { VisualSpec, VisualType } from '../types';
 
@@ -18,9 +19,10 @@ describe('해설 단계와 도해', () => {
   it('강조가 적힌 단계는 그림이 실제로 바뀐다', () => {
     const still: string[] = [];
     for (const q of allQuestions) {
-      if (!q.visual) continue;
-      const base = html({ spec: q.visual });
-      q.steps.forEach((s, i) => { if (s.highlight && html({ spec: q.visual!, override: s.highlight }) === base) still.push(`${q.id} 단계 ${i + 1}`); });
+      const spec = questionVisual(q);
+      if (!spec) continue;
+      const base = html({ spec });
+      q.steps.forEach((s, i) => { if (s.highlight && html({ spec, override: s.highlight }) === base) still.push(`${q.id} 단계 ${i + 1}`); });
     }
     expect(still).toEqual([]);
   });
@@ -57,5 +59,32 @@ describe('해설 단계와 도해', () => {
       .filter((q) => q.visual && NEW_TYPES.has(q.visual.type))
       .flatMap((q) => q.steps.flatMap((s, i) => (s.highlight ? [] : [`${q.id} 단계 ${i + 1}`])));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('모든 개념과 문항에 그림이 있다', () => {
+  it('개념마다 그림이 있고, 여러 장이면 버튼 이름이 모두 있고 서로 다르다', () => {
+    for (const c of allConcepts) {
+      expect(c.visual, c.id).toBeDefined();
+      if (!c.moreVisuals) continue;
+      const labels = [c.visualLabel, ...c.moreVisuals.map((v) => v.label)];
+      expect(labels.every(Boolean), c.id).toBe(true);
+      expect(new Set(labels).size, c.id).toBe(labels.length);
+    }
+  });
+
+  it('문항마다 그림이 있고, 적어도 한 단계에서 그림이 바뀐다', () => {
+    const still = allQuestions.filter((q) => {
+      const spec = questionVisual(q);
+      if (!spec) return true;
+      const base = html({ spec });
+      return !q.steps.some((s) => s.highlight && html({ spec, override: s.highlight }) !== base);
+    });
+    expect(still.map((q) => q.id)).toEqual([]);
+  });
+
+  it('도해는 모두 어딘가에서 쓰인다', () => {
+    const used = new Set([...allConcepts.flatMap((c) => [c.visual, ...(c.moreVisuals ?? []).map((v) => v.spec)]), ...allQuestions.map(questionVisual)].map((v) => v?.type));
+    expect(Object.keys(visualRegistry).filter((t) => !used.has(t as VisualType))).toEqual([]);
   });
 });

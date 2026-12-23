@@ -6,7 +6,7 @@ import SubjectBadge from '../../components/SubjectBadge';
 import { Tex } from '../../components/Tex';
 import { getConcept, questionsByConcept } from '../../content';
 import { progressStore } from '../../store/progressStore';
-import { Visual } from '../../visuals/Visual';
+import ConceptVisual from './ConceptVisual';
 import NotFound from '../NotFound';
 
 /** 수식이 없는 짧은 칸은 낱말이 끊기지 않게 한 줄로 둔다. */
@@ -48,7 +48,7 @@ export default function ConceptPage() {
         </div>
       )}
 
-      {concept.visual && <Visual spec={concept.visual} />}
+      <ConceptVisual key={concept.id} concept={concept} />
 
       {concept.tables?.map((t, i) => (
         <div className="table-wrap" key={i}>

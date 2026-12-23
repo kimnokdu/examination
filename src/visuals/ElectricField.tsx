@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Figure } from './common/Figure';
 import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
+import { spotPicker, type Segment, type Spot } from './common/spots';
 import { useSyncedState } from './common/useSyncedState';
 import { emph, f1, f2 } from './common/geom';
 import { seedPoints, traceFieldLine, type Charge, type Point } from './math/field';
@@ -14,6 +15,7 @@ const [OX, OY, S] = [180, 120, 60];
 const px = (x: number) => OX + S * x;
 const py = (y: number) => OY - S * y;
 const BOUNDS = { minX: -3, maxX: 3, minY: -2, maxY: 2 };
+const R = 12; // 전하 원의 반지름(px). 전기력선은 원 둘레에서 시작하고 끝난다
 
 /** 선 위 중간 지점에 방향 화살촉(삼각형) */
 function Head({ pts, color }: { pts: Point[]; color: string }) {
@@ -28,28 +30,37 @@ function Head({ pts, color }: { pts: Point[]; color: string }) {
   return <polygon points={`${p(0, s)} ${p(2.5, s)} ${p(-2.5, s)}`} fill={color} stroke="none" />;
 }
 
+/** 화면 좌표로 바꾼 전기력선. 점은 네 개마다 하나만 쓴다 */
+const onScreen = (pts: Point[]): [number, number][] => pts.filter((_, k) => k % 4 === 0 || k === pts.length - 1).map((p) => [px(p.x), py(p.y)]);
+
+/** 전기력선 사이의 빈 곳 가운데 (x, y) 에서 가장 가까운 자리. w: 글자 폭 */
+function gapNear(lines: Point[][], x: number, y: number, w: number, blocked: [number, number, number, number][]): Spot {
+  const segments = lines.flatMap((pts) => { const s = onScreen(pts); return s.slice(1).map(([bx, by], i): Segment => [s[i][0], s[i][1], bx, by]); });
+  const spots = Array.from({ length: 41 * 41 }, (_, i): Spot => [x + ((i % 41) - 20) * 2, y + (Math.floor(i / 41) - 20) * 2, 'middle'])
+    .sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y));
+  return spotPicker(segments, blocked)(w, spots) ?? [x, y, 'middle'];
+}
+
 function FieldLines({ lines, color, width }: { lines: Point[][]; color: string; width: number }) {
   return (
     <g fill="none" stroke={color} strokeWidth={width}>
-      {lines.map((pts, i) => {
-        const thin = pts.filter((_, k) => k % 4 === 0 || k === pts.length - 1);
-        return (
-          <g key={i}>
-            <polyline points={thin.map((p) => `${px(p.x).toFixed(1)},${py(p.y).toFixed(1)}`).join(' ')} />
-            <Head pts={pts} color={color} />
-          </g>
-        );
-      })}
+      {lines.map((pts, i) => (
+        <g key={i}>
+          <polyline points={onScreen(pts).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} />
+          <Head pts={pts} color={color} />
+        </g>
+      ))}
     </g>
   );
 }
 
+/** 전하. 둘레에는 전기력선이 모이므로 이름을 원 안에 쓴다 */
 function Charged({ c }: { c: Charge }) {
   const pos = c.q > 0;
   return (
     <g>
-      <circle cx={px(c.x)} cy={py(c.y)} r={10} fill={pos ? 'var(--bad)' : 'var(--accent)'} stroke="none" />
-      <text className="on-fill" x={px(c.x)} y={py(c.y) + 5} fontSize="14" textAnchor="middle" fill="var(--bg)" stroke="none">{pos ? '+' : '−'}</text>
+      <circle cx={px(c.x)} cy={py(c.y)} r={R} fill={pos ? 'var(--bad)' : 'var(--accent)'} stroke="none" />
+      <text className="on-fill" x={px(c.x)} y={py(c.y) + 4} fontSize="12" textAnchor="middle" fill="var(--bg)" stroke="none">{pos ? '+Q' : '−Q'}</text>
     </g>
   );
 }
@@ -58,7 +69,7 @@ function traceAll(charges: Charge[], n: number, bounds = BOUNDS): Point[][] {
   const pos = charges.filter((c) => c.q > 0);
   const sources = pos.length > 0 ? pos : charges;
   const dir = pos.length > 0 ? 1 : -1;
-  return sources.flatMap((c) => seedPoints(c, n, 0.1).map((s) => traceFieldLine(charges, s, { bounds }, dir)));
+  return sources.flatMap((c) => seedPoints(c, n, R / S).map((s) => traceFieldLine(charges, s, { bounds, stopRadius: R / S }, dir)));
 }
 
 function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
@@ -70,6 +81,7 @@ function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
   const F = emph(focus, 'force', 'var(--ok)', 2.5);
   const showForce = isFocus(focus, 'force');
   const attract = sign2 < 0;
+  const [fx, fy] = useMemo(() => gapNear(lines, OX, py(0) - 12, 8, []), [lines]);
   return (
     <Figure
       viewBox={VIEW}
@@ -98,10 +110,8 @@ function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
           <Arrow x1={253} y1={py(0)} x2={282} y2={py(0)} color={F.color} width={F.width} />
         </g>
       ))}
-      {showForce && <text x={OX} y={py(0) - 12} fontSize="12" textAnchor="middle" fill={F.color}>F</text>}
+      {showForce && <text x={fx} y={fy} fontSize="12" textAnchor="middle" fill={F.color}>F</text>}
       {charges.map((c) => <Charged key={c.x} c={c} />)}
-      <text x={px(-1)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill="var(--muted)">+Q</text>
-      <text x={px(1)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill="var(--muted)">{sign2 > 0 ? '+Q' : '−Q'}</text>
     </Figure>
   );
 }
@@ -141,7 +151,7 @@ function ImagePlane({ distance = 1, focus }: Props) {
   const [d, setD] = useSyncedState(distance);
   const charges: Charge[] = useMemo(() => [{ q: 1, x: d, y: 0 }, { q: -1, x: -d, y: 0 }], [d]);
   const lines = useMemo(() => {
-    const seeds = seedPoints(charges[0], 14, 0.1);
+    const seeds = seedPoints(charges[0], 14, R / S);
     return seeds
       .map((s) => traceFieldLine(charges, s, { bounds: { ...BOUNDS, minX: 0 } }, 1))
       .map((pts) => pts.map((p) => ({ x: Math.max(0, p.x), y: p.y })));
@@ -149,6 +159,12 @@ function ImagePlane({ distance = 1, focus }: Props) {
   const L = emph(focus, 'lines', 'var(--text)', 1.1);
   const I = emph(focus, 'image', 'var(--accent)', 1.6);
   const F = emph(focus, 'force', 'var(--ok)', 2.5);
+  const tip = px(d) - 14 - Math.min(40, 8 + 22 / (d * d));
+  const [fx, fy] = useMemo(() => {
+    const y = py(0) - 22;
+    // 힘 화살표, 전하, 도체판(왼쪽)을 비켜 화살표 위에서 찾는다
+    return gapNear(lines, (px(d) - 14 + tip) / 2, y - 10, 8, [[tip - 2, y - 6, px(d) - 12, y + 6], [px(d) - 14, py(0) - 14, px(d) + 14, py(0) + 14], [0, 0, OX + 2, 240]]);
+  }, [lines, d, tip]);
   const hatch = Array.from({ length: 13 }, (_, i) => 10 + i * 18);
   return (
     <Figure
@@ -162,13 +178,12 @@ function ImagePlane({ distance = 1, focus }: Props) {
       <line x1={OX} y1={0} x2={OX} y2={240} stroke="var(--text)" strokeWidth={2.5} />
       <text className="on-fill" x={OX - 8} y={232} fontSize="11" textAnchor="end" fill="var(--muted)">접지 무한평면</text>
       <FieldLines lines={lines} color={L.color} width={L.width} />
-      <circle cx={px(-d)} cy={py(0)} r={10} fill="none" stroke={I.color} strokeWidth={I.width} strokeDasharray="4 3" />
-      <text className="on-fill" x={px(-d)} y={py(0) + 5} fontSize="14" textAnchor="middle" fill={I.color}>−</text>
-      <text className="on-fill" x={px(-d)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill={I.color}>영상전하 −Q</text>
+      <circle cx={px(-d)} cy={py(0)} r={R} fill="none" stroke={I.color} strokeWidth={I.width} strokeDasharray="4 3" />
+      <text className="on-fill" x={px(-d)} y={py(0) + 4} fontSize="12" textAnchor="middle" fill={I.color}>−Q</text>
+      <text className="on-fill" x={Math.min(px(-d), OX - 40)} y={py(0) + 30} fontSize="12" textAnchor="middle" fill={I.color}>영상전하</text>
       <Charged c={charges[0]} />
-      <text x={px(d)} y={py(0) + 28} fontSize="11" textAnchor="middle" fill="var(--muted)">+Q</text>
-      <Arrow x1={px(d) - 14} y1={py(0) - 22} x2={px(d) - 14 - Math.min(40, 8 + 22 / (d * d))} y2={py(0) - 22} color={F.color} width={F.width} />
-      <text x={px(d) - 14} y={py(0) - 30} fontSize="12" fill={F.color}>F</text>
+      <Arrow x1={px(d) - 14} y1={py(0) - 22} x2={tip} y2={py(0) - 22} color={F.color} width={F.width} />
+      <text x={fx} y={fy} fontSize="12" textAnchor="middle" fill={F.color}>F</text>
     </Figure>
   );
 }

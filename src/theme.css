@@ -7,6 +7,8 @@
   --em: #7048e8; --pw: #e8590c; --mc: #2f9e44; --cc: #0b7285; --kec: #c2255c;
   --on-accent: #fff; --wire-brown: #a9744f; --wire-gray: #868e96;
   --wire-black: #1d2330; --wire-blue: #1c7ed6; --wire-green: #2f9e44; --wire-yellow: #ffd43b; --copper: #c97b4a;
+  /* 글자에만 쓰는 진한 색: 선·면과 같은 계열이지만 바탕과 4.5:1 이상 (textColors.test.tsx) */
+  --ok-ink: #257c35; --bad-ink: #d42020; --warn-ink: #9e5c00; --pw-ink: #ba470a; --wire-brown-ink: #8f6243; --wire-gray-ink: #666d75;
   --radius: 14px; --tabbar-h: 60px; --header-h: 46px;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   color: var(--text); background: var(--bg);
@@ -16,11 +18,13 @@
 :root[data-theme=dark] {
   --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
   --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+  --ok-ink: #32a949; --bad-ink: #e96c6c; --warn-ink: #f08c00; --pw-ink: #f3691e; --wire-brown-ink: #c8956d; --wire-gray-ink: #adb5bd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
     --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
     --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+    --ok-ink: #32a949; --bad-ink: #e96c6c; --warn-ink: #f08c00; --pw-ink: #f3691e; --wire-brown-ink: #c8956d; --wire-gray-ink: #adb5bd;
   }
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -47,8 +51,8 @@ input, select, textarea, button { font-size: 16px; }
 .muted { color: var(--muted); }
 
 .sync-badge { font-size: .8rem; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-.sync-synced { color: var(--ok); }
-.sync-unsaved { color: var(--bad); }
+.sync-synced { color: var(--ok-ink); }
+.sync-unsaved { color: var(--bad-ink); }
 
 .viz { margin: 8px 0 12px; }
 .viz-svg { width: 100%; height: auto; max-height: 340px; display: block; color: var(--text); fill: currentColor; font-size: 12px; }
@@ -71,9 +75,9 @@ input, select, textarea, button { font-size: 16px; }
 .acc-fill.ok { background: var(--ok); }
 .acc-fill.warn { background: var(--warn); }
 .acc-fill.bad { background: var(--bad); }
-.acc-val.ok { color: var(--ok); }
-.acc-val.warn { color: var(--warn); }
-.acc-val.bad { color: var(--bad); }
+.acc-val.ok { color: var(--ok-ink); }
+.acc-val.warn { color: var(--warn-ink); }
+.acc-val.bad { color: var(--bad-ink); }
 .acc-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .35; }
 .formulas { display: grid; gap: 8px; }
 .formula { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; overflow-x: auto; }
@@ -130,10 +134,20 @@ a.continue-link { display: flex; align-items: center; min-height: 44px; }
 .mock-subject { display: inline-flex; align-items: center; gap: 4px; }
 .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 
+/* 도해 글자는 같은 계열의 진한 색으로. 도해 코드는 선·면과 똑같이 var(--ok) 등을 쓴다 */
+.viz-svg text { --ok: var(--ok-ink); --bad: var(--bad-ink); --warn: var(--warn-ink); --pw: var(--pw-ink); --wire-brown: var(--wire-brown-ink); --wire-gray: var(--wire-gray-ink); }
 /* 도해 글자: 선이 지나가도 읽히게 배경색 테두리. 색을 채운 도형 위 글자는 on-fill 로 뺀다. */
 .viz-svg text:not(.on-fill) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .steps .katex .base { margin-block: 3px; }
 .table-wrap th, .table-wrap td { word-break: keep-all; overflow-wrap: break-word; }
 .table-wrap .nowrap { white-space: nowrap; }
+/* 폭 360px 휴대폰에서 네 칸 표가 옆으로 넘치지 않게 */
+@media (max-width: 374px) { .table-wrap th, .table-wrap td { padding-inline: 5px; } }
 .seg + .concept-list, .seg + .muted { margin-top: 10px; }
 .concept-list > li > .btn { margin-top: 6px; }
+
+/* 개념 카드의 그림 고르기: 도해 안의 조작 버튼과 헷갈리지 않게 밑줄 탭으로 */
+.concept-visual { margin: 16px 0 12px; }
+.concept-visual > .seg { display: flex; gap: 0 4px; border-bottom: 1px solid var(--line); }
+.concept-visual > .seg button { margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+.concept-visual > .seg button[aria-pressed='true'] { background: none; border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
