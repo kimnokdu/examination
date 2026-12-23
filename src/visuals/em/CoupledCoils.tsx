@@ -12,7 +12,7 @@ type Props = VisualBaseProps & { L1?: number; L2?: number; k?: number; aiding?: 
 
 const [Y, C1, C2, W] = [54, 50, 220, 90]; // 코일 높이, 두 코일의 왼쪽 끝, 코일 길이
 const X0 = 64;
-const FULL = 250;
+const FULL = 246; // 결합계수 1 의 막대 끝에 값 글자가 들어갈 자리를 남긴다
 const num = (v: number) => String(Number(v.toFixed(2)));
 /** 반원 5개로 그린 코일 */
 const coilPath = (x: number) => `M${x} ${Y} ${'a9 13 0 0 1 18 0 '.repeat(5)}`;

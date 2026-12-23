@@ -159,12 +159,15 @@ function ImagePlane({ distance = 1, focus }: Props) {
   const L = emph(focus, 'lines', 'var(--text)', 1.1);
   const I = emph(focus, 'image', 'var(--accent)', 1.6);
   const F = emph(focus, 'force', 'var(--ok)', 2.5);
-  const tip = px(d) - 14 - Math.min(40, 8 + 22 / (d * d));
+  // 힘 화살표: 전하의 왼쪽 위에서 시작한다. 전하가 가까워 도체판을 넘으면 통째로 오른쪽으로 옮긴다
+  const len = Math.min(40, 8 + 22 / (d * d));
+  const tail = Math.max(px(d) - 14, OX + 5 + len);
+  const tip = tail - len;
   const [fx, fy] = useMemo(() => {
     const y = py(0) - 22;
     // 힘 화살표, 전하, 도체판(왼쪽)을 비켜 화살표 위에서 찾는다
-    return gapNear(lines, (px(d) - 14 + tip) / 2, y - 10, 8, [[tip - 2, y - 6, px(d) - 12, y + 6], [px(d) - 14, py(0) - 14, px(d) + 14, py(0) + 14], [0, 0, OX + 2, 240]]);
-  }, [lines, d, tip]);
+    return gapNear(lines, (tail + tip) / 2, y - 10, 8, [[tip - 2, y - 6, tail + 2, y + 6], [px(d) - 14, py(0) - 14, px(d) + 14, py(0) + 14], [0, 0, OX + 2, 240]]);
+  }, [lines, d, tail, tip]);
   const hatch = Array.from({ length: 13 }, (_, i) => 10 + i * 18);
   return (
     <Figure
@@ -182,7 +185,7 @@ function ImagePlane({ distance = 1, focus }: Props) {
       <text className="on-fill" x={px(-d)} y={py(0) + 4} fontSize="12" textAnchor="middle" fill={I.color}>−Q</text>
       <text className="on-fill" x={Math.min(px(-d), OX - 40)} y={py(0) + 30} fontSize="12" textAnchor="middle" fill={I.color}>영상전하</text>
       <Charged c={charges[0]} />
-      <Arrow x1={px(d) - 14} y1={py(0) - 22} x2={tip} y2={py(0) - 22} color={F.color} width={F.width} />
+      <Arrow x1={tail} y1={py(0) - 22} x2={tip} y2={py(0) - 22} color={F.color} width={F.width} />
       <text x={fx} y={fy} fontSize="12" textAnchor="middle" fill={F.color}>F</text>
     </Figure>
   );

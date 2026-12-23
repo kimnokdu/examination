@@ -19,8 +19,8 @@ interface Layout { wMin: number; decades: number; dbMax: number; dbMin: number; 
 
 type Style = { color: string; width: number };
 
-function Plots({ lay, gain, phase, gainStyle, phaseStyle, clipId }: {
-  lay: Layout; gain: (w: number) => number; phase: (w: number) => number; gainStyle: Style; phaseStyle: Style; clipId: string;
+function Plots({ lay, tf, gain, phase, gainStyle, phaseStyle, clipId }: {
+  lay: Layout; tf: string; gain: (w: number) => number; phase: (w: number) => number; gainStyle: Style; phaseStyle: Style; clipId: string;
 }) {
   const xOf = (w: number) => X0 + ((Math.log10(w) - Math.log10(lay.wMin)) / lay.decades) * (X1 - X0);
   const yG = (db: number) => GY0 + ((lay.dbMax - db) / (lay.dbMax - lay.dbMin)) * (GY1 - GY0);
@@ -67,6 +67,7 @@ function Plots({ lay, gain, phase, gainStyle, phaseStyle, clipId }: {
       <text x={X1 - 4} y={GY0 + 11} fontSize="11" textAnchor="end" fill="var(--muted)">이득 (dB)</text>
       <text x={X1 - 4} y={PY0 + 11} fontSize="11" textAnchor="end" fill="var(--muted)">위상 (°)</text>
       <text x={X1} y={PY1 + 32} fontSize="11" textAnchor="end" fill="var(--muted)">ω (rad/s, 로그)</text>
+      <text x={X0} y={PY1 + 32} fontSize="11">{tf}</text>
       <path d={curve(gain, yG)} clipPath={`url(#${clipId}g)`} fill="none" stroke={gainStyle.color} strokeWidth={gainStyle.width} />
       <path d={curve(phase, yP)} clipPath={`url(#${clipId}p)`} fill="none" stroke={phaseStyle.color} strokeWidth={phaseStyle.width} />
     </g>
@@ -87,9 +88,9 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
   const wpc = phaseCrossover(T1, T2);
   const wgc = gainCrossover(K, T1, T2);
   const gcLeft = wgc <= wpc; // 가까우면 겹치므로 왼쪽 글자는 왼쪽으로, 오른쪽 글자는 오른쪽으로 뻗는다
-  const gm = gainMarginDb(K, T1, T2);
-  const pm = phaseMarginDeg(K, T1, T2);
-  const stable = gm > 0 && pm > 0;
+  const gm = Number(gainMarginDb(K, T1, T2).toFixed(1)) || 0; // || 0: −0 을 0 으로
+  const pm = Math.round(phaseMarginDeg(K, T1, T2)) || 0;
+  const state = Math.abs(gm) < 0.05 ? '임계안정' : gm > 0 ? '안정' : '불안정';
   const gmE = emph(focus, 'gm', 'var(--ok)');
   const pmE = emph(focus, 'pm', 'var(--ok)');
   const gainE = emph(focus, 'gain', 'var(--cc)', 2.4);
@@ -100,19 +101,19 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="보드선도 (적분 + 2차 지연)"
-      caption={`GM = ${f1(gm)} dB · PM = ${Math.round(pm)}° → ${stable ? '안정' : '불안정'}`}
+      caption={`GM = ${f1(gm)} dB · PM = ${pm}° → ${state}`}
       controls={<Slider label="이득 K" min={0.1} max={10} step={0.1} value={K} onChange={setK} format={f1} />}
     >
-      <Plots lay={lay} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeType1(K, T1, T2, w).magDb} phase={(w) => bodeType1(K, T1, T2, w).phaseDeg} />
+      <Plots lay={lay} tf={`GH(s) = K / [s(1 + ${T1 === 1 ? '' : T1}s)(1 + ${T2 === 1 ? '' : T2}s)]`} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeType1(K, T1, T2, w).magDb} phase={(w) => bodeType1(K, T1, T2, w).phaseDeg} />
       <line x1={xOf(clampW(wgc))} y1={GY0} x2={xOf(clampW(wgc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
       <line x1={xOf(clampW(wpc))} y1={GY0} x2={xOf(clampW(wpc))} y2={PY1} stroke="var(--muted)" strokeDasharray="4 3" />
-      <text x={xOf(clampW(wgc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>{svgSub('ω_{gc}')}</text>
-      <text x={xOf(clampW(wpc))} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>{svgSub('ω_{pc}')}</text>
+      <text x={xOf(clampW(wgc)) + (gcLeft ? -2 : 2)} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'end' : 'start'}>{svgSub('ω_{gc}')}</text>
+      <text x={xOf(clampW(wpc)) + (gcLeft ? 2 : -2)} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>{svgSub('ω_{pc}')}</text>
       <Arrow x1={xOf(clampW(wpc))} y1={yG(Math.min(Math.max(gDot, -60), 60))} x2={xOf(clampW(wpc))} y2={yG(0)} color={gmE.color} width={gmE.width} head={7} />
       {/* 두 교차 주파수 오른쪽의 0 dB 선 위, 왼쪽의 −180° 선 아래로는 곡선이 지나가지 않는다 */}
       <text x={xOf(clampW(Math.max(wgc, wpc))) + 6} y={yG(0) - 6} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
       <Arrow x1={xOf(clampW(wgc))} y1={yP(-180)} x2={xOf(clampW(wgc))} y2={yP(pDot)} color={pmE.color} width={pmE.width} head={7} />
-      <text x={xOf(clampW(Math.min(wgc, wpc))) - 6} y={yP(-180) + 14} fontSize="11" textAnchor="end" fill={pmE.color}>PM {Math.round(pm)}°</text>
+      <text x={xOf(clampW(Math.min(wgc, wpc))) - 6} y={yP(-180) + 14} fontSize="11" textAnchor="end" fill={pmE.color}>PM {pm}°</text>
     </Figure>
   );
 }
@@ -141,7 +142,7 @@ function FirstOrder({ K = 1, T: Tp = 0.1, focus }: Props) {
       caption={`절점 ω = 1/T = ${f1(wc)} rad/s · 절점에서 −3 dB, −45° · 이후 −20 dB/dec`}
       controls={<Slider label="시정수 T" min={0.02} max={1} step={0.01} value={T} onChange={setT} format={f2} />}
     >
-      <Plots lay={lay} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeFirstOrder(K, T, w).magDb} phase={(w) => bodeFirstOrder(K, T, w).phaseDeg} />
+      <Plots lay={lay} tf={`G(s) = ${K} / (1 + Ts)`} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeFirstOrder(K, T, w).magDb} phase={(w) => bodeFirstOrder(K, T, w).phaseDeg} />
       {inRange && (
         <g>
           <line x1={xOf(wc)} y1={GY0} x2={xOf(wc)} y2={PY1} stroke={corner.color} strokeWidth={corner.width} strokeDasharray="4 3" />
@@ -181,9 +182,10 @@ function Integrator({ K: Kp = 10, focus }: Props) {
       caption={`이득 = 20log(K/ω) · ω = ${K} 에서 0 dB · 위상은 항상 −90°`}
       controls={<Slider label="이득 K" min={1} max={50} step={1} value={K} onChange={setK} />}
     >
-      <Plots lay={lay} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeIntegrator(K, w).magDb} phase={(w) => bodeIntegrator(K, w).phaseDeg} />
+      <Plots lay={lay} tf="G(s) = K / s" clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeIntegrator(K, w).magDb} phase={(w) => bodeIntegrator(K, w).phaseDeg} />
       <path d={`M${xOf(1)} ${yG(g1)} H${xOf(10)} V${yG(g10)}`} fill="none" stroke={slope.color} strokeWidth={slope.width} strokeDasharray="4 3" />
-      <text x={xOf(10) + 6} y={yG(g1) + 10} fontSize="11" fill={slope.color}>−20 dB/dec</text>
+      {/* K 가 작으면 0 dB 선에 걸리므로 선 위로 올린다 */}
+      <text x={xOf(10) + 6} y={K > 1 ? Math.min(yG(g1) + 10, yG(0) - 5) : yG(0) + 13} fontSize="11" fill={slope.color}>−20 dB/dec</text>
       <circle cx={xOf(1)} cy={yG(g1)} r={r('w1')} fill={one.color} />
       <text x={xOf(1) + 10} y={yG(g1) - 6} fontSize="11" fill={one.color}>{`ω = 1: ${Number(g1.toFixed(1))} dB`}</text>
       <circle cx={xOf(K)} cy={yG(0)} r={r('crossover')} fill={cross.color} />

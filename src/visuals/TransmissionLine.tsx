@@ -69,7 +69,7 @@ function Ferranti({ charging: icProp = 0.6, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="페란티 현상"
-      caption={`무부하·경부하: V_r > V_s → 분로리액터로 억제 · |V_s|/|V_r| = ${f2(vsLen / vr)}`}
+      caption={ic > 0 ? `무부하·경부하: V_r > V_s → 분로리액터로 억제 · |V_s|/|V_r| = ${f2(vsLen / vr)}` : '충전전류가 없으면 V_r = V_s'}
       controls={<Slider label="충전전류" min={0} max={1} step={0.05} value={ic} onChange={setIc} format={f2} />}
     >
       <circle cx={20} cy={50} r={4} fill={Vs.color} stroke="none" />

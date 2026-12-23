@@ -21,7 +21,8 @@ export default function LineDrop({ I = 100, R = 10, X = 20, pf: pfProp = 0.8, fo
   const [x2, y2] = polar(x1, y1, I * X * PX, 90 - theta);
   const iy = theta < 8 ? OY + 6 : OY; // 역률이 1에 가까우면 V_r 과 겹치지 않게 내린다
   const [ax, ay] = polar(OX, iy, 60, -theta);
-  const [lx, ly] = polar(OX, OY, 38, -theta / 2);
+  // θ: 각의 이등분선 위. 좁은 각에는 들어가지 않으므로 꼭짓점 왼쪽
+  const [lx, ly] = theta < 20 ? [OX - 9, OY] : polar(OX, OY, 38, -theta / 2);
   const v = emph(focus, 'V', 'var(--cc)', 2);
   const vir = emph(focus, 'IR', 'var(--warn)', 2.4);
   const vix = emph(focus, 'IX', 'var(--warn)', 2.4);
@@ -52,7 +53,7 @@ export default function LineDrop({ I = 100, R = 10, X = 20, pf: pfProp = 0.8, fo
       {theta > 0.5 && (
         <>
           <path d={arcPath(OX, OY, 27, -theta, 0)} fill="none" stroke="currentColor" strokeWidth={1.2} />
-          {theta >= 15 && <text x={lx} y={ly + 4} fontSize="12" textAnchor="middle">θ</text>}
+          <text x={lx} y={ly + 4} fontSize="12" textAnchor="middle">θ</text>
         </>
       )}
 

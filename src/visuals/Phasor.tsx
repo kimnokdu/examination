@@ -87,6 +87,7 @@ function PowerTriangle({ angleDeg = 30, improveDeg, focus }: Props) {
   const Qc = emph(focus, 'Qc', 'var(--bad)');
   const sides: Segment[] = [[ox, oy, xr, oy], [xr, oy, xr, oy - q1], [ox, oy, xr, oy - q1]];
   if (t2 !== undefined) sides.push([ox, oy, xr, oy - q2], [xr + 6, oy - q2, xr + 6, oy - q1]);
+  for (let i = 0; i < 8; i++) sides.push([...polar(ox, oy, 28, (t1 * i) / 8), ...polar(ox, oy, 28, (t1 * (i + 1)) / 8)]); // θ₁ 의 호
   const place = spotPicker(sides);
   const pAt = place(9, [[ox + pLen / 2, oy + 16, 'middle']]);
   const sAt = place(9, [[ox + pLen / 2 - 14, oy - q1 / 2 - 8, 'end']]);
@@ -163,7 +164,7 @@ function ThreePhase({ focus, showOperator }: Props) {
       {showLine && (
         <>
           <Arrow x1={bx} y1={by} x2={ax} y2={ay} color={ln.color} width={ln.width} />
-          <text x={(ax + bx) / 2 + 10} y={(ay + by) / 2 + 4} fontSize="12" fill="var(--accent)">{svgSub('√3·V_p ∠30°')}</text>
+          <text x={(ax + bx) / 2 + 14} y={(ay + by) / 2 + 4} fontSize="12" fill="var(--accent)">{svgSub('√3·V_p ∠30°')}</text>
         </>
       )}
       {opOn && (

@@ -62,15 +62,17 @@ export default function PolePlane({ a2 = 2, a1 = 3, K: kProp = 3, focus }: Props
         return <path key={i} d={`M${x - r} ${y - r} L${x + r} ${y + r} M${x - r} ${y + r} L${x + r} ${y - r}`} fill="none" stroke={color} strokeWidth={poles.width} />;
       })}
 
-      <text x={290} y={20} fontSize="12" textAnchor="middle">루스표 1열</text>
+      <text x={s.box.x0} y={253} fontSize="12">{`특성방정식 s³ + ${num(a2)}s² + ${num(a1)}s + K = 0`}</text>
+
+      <text x={291} y={20} fontSize="12" textAnchor="middle">루스표 1열</text>
       {rows.map(([power, text, v], i) => {
         const y = 30 + i * 52;
         const color = Math.abs(v) < 1e-9 ? 'var(--warn)' : v > 0 ? 'var(--ok)' : 'var(--bad)';
         return (
           <g key={power}>
-            <rect x={228} y={y} width={126} height={42} rx={5} fill="none" stroke={routh.color} strokeWidth={routh.width} />
-            <text x={235} y={y + 26} fontSize="13" fill="var(--muted)">{power}</text>
-            <text x={255} y={y + 26} fontSize="13" fill={color}>{text}</text>
+            <rect x={226} y={y} width={130} height={42} rx={5} fill="none" stroke={routh.color} strokeWidth={routh.width} />
+            <text x={232} y={y + 26} fontSize="13" fill="var(--muted)">{power}</text>
+            <text x={250} y={y + 26} fontSize="13" fill={color}>{text}</text>
           </g>
         );
       })}

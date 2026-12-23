@@ -66,7 +66,7 @@ export default function VoltageClass({ volts = 1000, focus }: Props) {
         );
       })}
       {/* 지금 전압: 글자가 있는 띠는 비우고 긋는다 */}
-      <path d={`M${now} 22 V34 M${now} 71 V88 M${now} 105 V110 M${now} 145 V164`} fill="none" stroke="currentColor" strokeWidth={2.4} />
+      <path d={`M${now} 22 V34 M${now} 71 V88 M${now} 105 V109 M${now} 145 V164`} fill="none" stroke="currentColor" strokeWidth={2.4} />
       {ROWS.map((r) => <circle key={r.kind} cx={now} cy={r.y + 26} r={4.5} fill="currentColor" stroke="none" />)}
       <text x={Math.min(now, 334)} y={16} fontSize="14" fontWeight={700} textAnchor="middle">{label(v)}</text>
       <line x1={X0} y1={186} x2={X1} y2={186} stroke="var(--muted)" strokeWidth={1.2} />

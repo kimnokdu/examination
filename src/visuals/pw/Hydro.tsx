@@ -24,7 +24,7 @@ export default function Hydro({ Q = 20, H: hProp = 50, eta: etaProp = 0.8, focus
   const qOn = isFocus(focus, 'Q');
   const hOn = isFocus(focus, 'H');
   // 수압관: 취수구 → 수차
-  const [ax, ay, bx, by] = [80, surf + 3, 187, CY];
+  const [ax, ay, bx, by] = [80, surf + 3, 186, CY];
   const len = Math.hypot(bx - ax, by - ay);
   const [nx, ny] = [-(by - ay) / len, (bx - ax) / len]; // 관에 수직, 아래쪽 (위쪽은 Q 글자 자리)
   const at = (t: number, off: number): [number, number] => [ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off];

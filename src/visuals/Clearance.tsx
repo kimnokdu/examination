@@ -42,7 +42,7 @@ function Overhead({ focus }: Props) {
             {c.key === 'road' && <g><rect x={c.cx - 36} y={base} width={72} height={5} fill="var(--muted)" stroke="none" opacity={0.5} /><line x1={c.cx - 30} y1={base + 2.5} x2={c.cx + 30} y2={base + 2.5} stroke="var(--bg)" strokeWidth={1} strokeDasharray="6 4" /></g>}
             {c.key === 'rail' && <g stroke="var(--muted)" strokeWidth={1.6}><line x1={c.cx - 34} y1={base - 3} x2={c.cx + 34} y2={base - 3} /><line x1={c.cx - 34} y1={base + 3} x2={c.cx + 34} y2={base + 3} />{[-28, -14, 0, 14, 28].map((d) => <line key={d} x1={c.cx + d} y1={base - 5} x2={c.cx + d} y2={base + 5} strokeWidth={1} />)}</g>}
             {c.key === 'bridge' && <g stroke="var(--muted)" strokeWidth={1.6}><line x1={c.cx - 34} y1={base} x2={c.cx + 34} y2={base} strokeWidth={4} /><line x1={c.cx - 28} y1={base} x2={c.cx - 28} y2={base + 12} /><line x1={c.cx + 28} y1={base} x2={c.cx + 28} y2={base + 12} /></g>}
-            {c.key === 'other' && <path d={`M${c.cx - 30} ${base + 4} h60`} stroke="var(--ok)" strokeWidth={3} opacity={0.6} fill="none" />}
+            {c.key === 'other' && <path d={`M${c.cx - 30} ${base + 4} H${c.cx + 30}`} stroke="var(--ok)" strokeWidth={3} opacity={0.6} fill="none" />}
             <line x1={c.cx - 34} y1={y} x2={c.cx + 34} y2={y} stroke={E.color} strokeWidth={E.width} />
             <circle cx={c.cx - 34} cy={y} r={2.5} fill={E.color} stroke="none" />
             <circle cx={c.cx + 34} cy={y} r={2.5} fill={E.color} stroke="none" />

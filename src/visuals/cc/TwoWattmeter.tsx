@@ -32,7 +32,9 @@ export default function TwoWattmeter({ w1: w1Prop = 500, w2: w2Prop = 300, focus
   const flat = Math.abs(h) < 0.5;
   const base = flat ? 175 : h > 0 ? 225 : 130;
   const theta = (Math.atan2(h, dx) * 180) / Math.PI;
-  const thetaX = OX + Math.max(36, (15 * dx) / Math.abs(h)); // P 선과 S 선이 15px 벌어지는 곳
+  // θ: P 선과 S 선이 18px 벌어지는 곳. 각이 좁아 그런 곳이 없으면 꼭짓점 왼쪽
+  const wide = OX + Math.max(36, (18 * dx) / Math.abs(h));
+  const [thetaX, thetaY] = wide + 8 > OX + dx ? [OX - 14, base + 4] : [wide, h > 0 ? base - 4 : base + 13];
   return (
     <Figure
       viewBox="0 0 360 280"
@@ -66,7 +68,7 @@ export default function TwoWattmeter({ w1: w1Prop = 500, w2: w2Prop = 300, focus
           <Arrow x1={OX + dx} y1={base} x2={OX + dx} y2={base - h} color={q.color} width={q.width} />
           <Arrow x1={OX} y1={base} x2={OX + dx} y2={base - h} color="var(--cc)" width={2.4} />
           <path d={arcPath(OX, base, 24, 0, theta)} fill="none" stroke="currentColor" strokeWidth={1.4} />
-          {thetaX + 8 <= OX + dx && <text x={thetaX} y={h > 0 ? base - 4 : base + 13} fontSize="12">θ</text>}
+          <text x={thetaX} y={thetaY} fontSize="12">θ</text>
           <text x={OX + dx / 2 - 8} y={base - h / 2 + (h > 0 ? -6 : 14)} fontSize="12" textAnchor="end" fill="var(--cc)">{`S = ${num(S)} VA`}</text>
         </>
       )}

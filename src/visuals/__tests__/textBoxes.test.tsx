@@ -3,10 +3,10 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { dotProblems, lineProblems, textProblems, textWidth } from './textBoxes';
 
-/** "전압" 글자가 하나 있는 그림에 body 를 더한 것 */
-const draw = (body: ReactNode) => render(<svg viewBox="0 0 100 50"><text x={10} y={20}>전압</text>{body}</svg>).container.querySelector('svg')!;
-/** 왼쪽 절반만 보이는(또는 오른쪽 절반만) 가로선 */
-const clipped = (x: number) => <><clipPath id="half"><rect x={x} y={0} width={50} height={50} /></clipPath><path clipPath="url(#half)" d="M10 16 H40" /></>;
+/** "전압" 글자(x 10–34, y 11–22)가 하나 있는 그림에 body 를 더한 것. 선은 따로 정하지 않으면 1px */
+const draw = (body: ReactNode) => render(<svg viewBox="0 0 100 50"><text x={10} y={20}>전압</text><g stroke="red">{body}</g></svg>).container.querySelector('svg')!;
+/** x 부터 너비 50 만 보이는 가로선. 양 끝은 그 밖에 있다 */
+const clipped = (x: number) => <><clipPath id="half"><rect x={x} y={0} width={50} height={50} /></clipPath><path clipPath="url(#half)" d="M-5 16 H95" /></>;
 
 describe('글자 자리 검사가 잡는 것', () => {
   it('겹친 글자와 화면 밖 글자', () => {
@@ -19,9 +19,22 @@ describe('글자 자리 검사가 잡는 것', () => {
     ['path', <path d="M0 30 H20 V0" />, <path d="M0 30 H60 V0" />],
     ['꺾은선', <polyline points="0,0 20,16 40,50" />, <polyline points="0,40 20,30 60,30" />],
     ['잘린 path', clipped(0), clipped(50)],
+    ['원', <circle cx={40} cy={16} r={12} />, <circle cx={22} cy={16} r={20} />],
+    ['호', <path d="M40 4 A12 12 0 0 0 40 28" />, <path d="M40 4 A12 12 0 0 1 40 28" />],
+    ['잇달아 그린 상대 호', <path d="M10 30 a10 14 0 0 1 20 0" />, <path d="M10 30 a10 14 0 0 0 20 0" />],
+    ['굽은 선', <path d="M0 40 Q22 -10 44 40" />, <path d="M0 40 Q22 20 44 40" />],
+    ['상자', <rect x={20} y={0} width={30} height={40} />, <rect x={5} y={5} width={40} height={25} />],
+    ['다각형', <polygon points="0,40 20,14 50,40" />, <polygon points="0,40 20,26 50,40" />],
+    ['돌려서 옮긴 선', <g transform="translate(20 0) rotate(90)"><path d="M0 0 L40 0" /></g>, <g transform="translate(40 0) rotate(90)"><path d="M0 0 L40 0" /></g>],
+    ['굵은 선', <path d="M0 25 H60" strokeWidth={9} />, <path d="M0 25 H60" />],
+    ['선 색', <path d="M0 16 H60" stroke="blue" />, <path d="M0 16 H60" stroke="none" />],
   ])('%s: 글자를 지나면 잡고, 비켜 있거나 보이지 않으면 넘어간다', (_, hit, clear) => {
     expect(lineProblems(draw(hit))).toEqual(['선이 지나감: 전압']);
     expect(lineProblems(draw(clear))).toEqual([]);
+  });
+
+  it('모르는 path 명령은 넘어가지 않고 알린다', () => {
+    expect(() => lineProblems(draw(<path d="M0 0 S10 10 20 20" />))).toThrow('모르는 path 명령');
   });
 
   it('글자를 덮은 점은 잡고, 비켜 있거나 속이 빈 원은 넘어간다', () => {
