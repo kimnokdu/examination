@@ -43,6 +43,18 @@ describe('문제 풀이 보완', () => {
     expect(screen.getByRole('button', { name: '확인' })).toBeDisabled();
   });
 
+  it('한 문제만 푼 결과 화면에서도 다시 풀기가 듣는다', async () => {
+    const q = qs[0];
+    renderApp(`/quiz/run?src=question&id=${q.id}`);
+    for (let round = 0; round < 2; round++) {
+      await userEvent.click(choiceButtons()[(q.answer + 1) % 4]);
+      await userEvent.click(screen.getByRole('button', { name: '확인' }));
+      await userEvent.click(screen.getByRole('button', { name: '결과 보기' }));
+      await userEvent.click(screen.getByRole('link', { name: '다시 풀기' }));
+      expect(screen.getByText('1 / 1')).toBeInTheDocument();
+    }
+  });
+
   it('단계를 넘기면 도해에 전달되는 override 가 바뀐다', async () => {
     const q = qs.find((x) => x.steps.length > 1 && JSON.stringify(x.steps[0].highlight) !== JSON.stringify(x.steps[1].highlight))!;
     expect(q).toBeDefined();

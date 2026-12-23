@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderApp } from '../../test/renderApp';
 import { progressStore } from '../../store/progressStore';
 import { allQuestions } from '../../content';
 
 describe('홈', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
   it('첫 실행: 빈 상태 안내, NaN 없음, 시험일 설정 유도', () => {
     const { container } = renderApp('/');
     expect(screen.getByText(/아직 푼 문제가 없어요/)).toBeInTheDocument();
@@ -26,6 +28,18 @@ describe('홈', () => {
     expect(screen.getByText('오늘 복습할 문제 1개')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '복습 시작' })).toHaveAttribute('href', '/quiz/run?src=review');
     expect(screen.getAllByText('0%').length).toBeGreaterThan(0);
+  });
+
+  it('앱을 켜 둔 채 날이 바뀌면, 다시 볼 때 복습 목록과 D-day 를 새로 센다', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 22) });
+    const dueAt = new Date(2027, 0, 2, 9).getTime();
+    renderApp('/', { examDate: '2027-01-10', examDateAt: 1, records: { [allQuestions[0].id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt } } } });
+    expect(screen.getByText('D-9')).toBeInTheDocument();
+    expect(screen.getByText('오늘 복습할 문제가 없어요')).toBeInTheDocument();
+    vi.setSystemTime(new Date(2027, 0, 2, 10));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByText('D-8')).toBeInTheDocument();
+    expect(screen.getByText('오늘 복습할 문제 1개')).toBeInTheDocument();
   });
 
   it('이어서 학습 링크', () => {

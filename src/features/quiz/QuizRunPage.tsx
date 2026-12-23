@@ -8,10 +8,10 @@ import SolutionPanel from './SolutionPanel';
 
 const MARKS = ['①', '②', '③', '④'];
 
-/** 쿼리가 바뀌면(예: 다시 풀기) 세션을 새로 시작하도록 key 로 분리한다. */
+/** 링크를 누를 때마다(같은 주소의 다시 풀기도) 세션을 새로 시작하도록 key 로 분리한다. */
 export default function QuizRunPage() {
-  const { search } = useLocation();
-  return <QuizRun key={search} />;
+  const { key } = useLocation();
+  return <QuizRun key={key} />;
 }
 
 function QuizRun() {

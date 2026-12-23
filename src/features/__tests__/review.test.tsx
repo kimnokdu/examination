@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
 import { allQuestions } from '../../content';
@@ -9,6 +9,8 @@ const [a, b, c] = allQuestions;
 const now = Date.now();
 
 describe('오답노트', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
   it('빈 상태', () => {
     const { container } = renderApp('/review');
     expect(screen.getByText('오늘 복습할 문제가 없어요')).toBeInTheDocument();
@@ -33,6 +35,15 @@ describe('오답노트', () => {
     expect(screen.getByRole('link', { name: '모두 풀기' })).toHaveAttribute('href', '/quiz/run?src=wrong');
     await userEvent.click(screen.getByRole('button', { name: '북마크 (1)' }));
     expect(screen.getAllByRole('link', { name: '풀기' })[0]).toHaveAttribute('href', `/quiz/run?src=question&id=${c.id}`);
+  });
+
+  it('앱을 켜 둔 채 복습할 때가 되면, 다시 볼 때 목록에 나온다', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now });
+    renderApp('/review', { records: { [a.id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastAt: 0, review: { stage: 0, dueAt: now + DAY } } } });
+    expect(screen.getByRole('button', { name: '오늘 복습 (0)' })).toBeInTheDocument();
+    vi.setSystemTime(now + DAY);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByRole('button', { name: '오늘 복습 (1)' })).toBeInTheDocument();
   });
 
   it('빈 탭 안내: 오답·북마크가 없을 때', async () => {

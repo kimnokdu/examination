@@ -5,14 +5,16 @@ import { allQuestions, getConcept, getQuestion, subjects } from '../../content';
 import { daysUntil, formatDday } from '../../lib/date';
 import { dueQuestionIds } from '../../lib/spacedRepetition';
 import { accuracyFor, subjectAccuracy } from '../../lib/stats';
+import { useNow } from '../../lib/useNow';
 import { progressStore, useProgress } from '../../store/progressStore';
 
 export default function HomePage() {
   const progress = useProgress((s) => s.progress);
   const { records, examDate, lastConceptId } = progress;
-  const dday = examDate ? daysUntil(examDate, Date.now()) : null;
+  const now = useNow();
+  const dday = examDate ? daysUntil(examDate, now) : null;
 
-  const due = useMemo(() => dueQuestionIds(records, Date.now()).filter((id) => getQuestion(id)), [records]);
+  const due = useMemo(() => dueQuestionIds(records, now).filter((id) => getQuestion(id)), [records, now]);
   const perSubject = useMemo(
     () => subjects.map((s) => ({ subject: s, acc: subjectAccuracy(s.id, allQuestions, records) })),
     [records],

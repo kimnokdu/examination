@@ -5,6 +5,7 @@ import SubjectBadge from '../../components/SubjectBadge';
 import { getQuestion, unitOfQuestion } from '../../content';
 import { formatDue } from '../../lib/date';
 import { bookmarkedQuestionIds, dueQuestionIds, wrongQuestionIds } from '../../lib/spacedRepetition';
+import { useNow } from '../../lib/useNow';
 import { useProgress } from '../../store/progressStore';
 
 type Tab = 'review' | 'wrong' | 'bookmark';
@@ -17,7 +18,7 @@ const EMPTY: Record<Tab, string> = {
 
 export default function ReviewPage() {
   const records = useProgress((s) => s.progress.records);
-  const [now] = useState(() => Date.now());
+  const now = useNow();
   const [tab, setTab] = useState<Tab>('review');
 
   const lists = useMemo(() => {
