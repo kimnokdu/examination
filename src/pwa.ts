@@ -8,6 +8,12 @@ export function canReloadNow(hash: string): boolean {
   return !/^#\/(quiz\/run|mock)(?=[/?]|$)/.test(hash);
 }
 
+/** 홈 화면에 설치한 앱이면, 저장 공간이 모자랄 때도 학습 기록을 지우지 말아 달라고 브라우저에 부탁한다. */
+export function keepRecords(win: Window): void {
+  if (!win.matchMedia?.('(display-mode: standalone)').matches) return;
+  win.navigator.storage?.persist?.().catch(() => {});
+}
+
 /** registerSW 에 넘길 처리. 문제를 푸는 중이면 적용도 새로고침도 미루고, 다음에 앱을 열 때 적용한다. */
 export function updateHandlers(env: { hash(): string; reload(): void; apply(): void }) {
   return {

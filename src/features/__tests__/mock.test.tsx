@@ -188,6 +188,33 @@ describe('모의고사 이어 풀기', () => {
     expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
   });
 
+  it('다른 창에서 이미 제출한 시험은 이어 풀 수 없다', async () => {
+    const first = renderApp('/mock?n=1&seed=7');
+    await press('시작');
+    first.unmount();
+    renderApp('/mock?n=1&seed=7');
+    localStorage.removeItem(MOCK_RUN_KEY); // 다른 창이 제출하면서 지웠다
+    await press('이어서 풀기');
+    expect(screen.getByText('다른 창에서 이미 끝난 시험이에요')).toHaveAttribute('role', 'status');
+    expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
+    expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
+  });
+
+  it('두 창에서 같은 시험을 제출해도 기록은 한 번만 남는다', async () => {
+    const startedAt = Date.now() - 1000;
+    localStorage.setItem(MOCK_RUN_KEY, JSON.stringify({ v: 1, ids: exam.map((q) => q.id), startedAt, index: 0, answers: { [exam[0].id]: exam[0].answer } }));
+    renderApp('/mock?n=1&seed=7');
+    await press('이어서 풀기');
+    // 그사이 다른 창이 제출한 결과가 이 창에 합쳐졌다
+    act(() => progressStore.getState().addMockResult({ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average: 20, passed: false, durationSec: 1 }));
+    await press('제출');
+    await press('제출하기');
+    expect(screen.getByRole('heading', { name: '미니 모의고사 결과' })).toBeInTheDocument();
+    const p = progressStore.getState().progress;
+    expect(p.mockHistory.map((m) => m.average)).toEqual([20]);
+    expect(p.records[exam[0].id]).toBeUndefined();
+  });
+
   it('새로 시작하면 풀던 시험을 바꾼다', async () => {
     const first = renderApp('/mock?n=1&seed=7');
     await press('시작');

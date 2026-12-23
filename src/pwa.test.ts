@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { canReloadNow, canUseServiceWorker, updateHandlers } from './pwa';
+import { canReloadNow, canUseServiceWorker, keepRecords, updateHandlers } from './pwa';
 
 describe('canUseServiceWorker', () => {
   it('Claude 아티팩트 안에서는 쓰지 않는다', () => {
@@ -19,6 +19,23 @@ describe('canReloadNow', () => {
   });
   it.each(['', '#/', '#/quiz', '#/review', '#/stats', '#/concepts/em-gauss'])('%s: 바로 적용한다', (h) => {
     expect(canReloadNow(h)).toBe(true);
+  });
+});
+
+describe('keepRecords', () => {
+  const open = (installed: boolean, storage?: object) =>
+    ({ matchMedia: () => ({ matches: installed }), navigator: { storage } }) as unknown as Window;
+  it('홈 화면에 설치한 앱에서만 기록 보존을 부탁한다', () => {
+    const persist = vi.fn(() => Promise.resolve(true));
+    keepRecords(open(false, { persist }));
+    expect(persist).not.toHaveBeenCalled();
+    keepRecords(open(true, { persist }));
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+  it('지원하지 않거나 거절해도 앱은 그대로 돈다', async () => {
+    expect(() => keepRecords(open(true))).not.toThrow();
+    keepRecords(open(true, { persist: () => Promise.reject(new TypeError('거절')) }));
+    await Promise.resolve();
   });
 });
 

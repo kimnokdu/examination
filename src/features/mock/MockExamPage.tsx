@@ -12,6 +12,7 @@ import SolutionPanel from '../quiz/SolutionPanel';
 
 type Phase = 'ready' | 'running' | 'result';
 
+const known = (id: string) => getQuestion(id) !== undefined;
 const clampN = (raw: string | null) => {
   const n = Number(raw);
   if (raw === null || raw.trim() === '' || !Number.isFinite(n)) return 5;
@@ -36,7 +37,8 @@ function MockExam() {
 
   const [exam, setExam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
   const [storage] = useState(getStorage);
-  const [saved] = useState(() => loadMockRun(storage, (id) => getQuestion(id) !== undefined));
+  const [saved, setSaved] = useState(() => loadMockRun(storage, known));
+  const [gone, setGone] = useState(false);
   const limit = timeLimitSec(exam.length);
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -62,10 +64,13 @@ function MockExam() {
       const durationSec = Math.min(limit, Math.max(0, Math.round((now - startedAt) / 1000)));
       const r = scoreMock(exam, current, { id: `mock-${startedAt}`, at: now, durationSec });
       const store = progressStore.getState();
-      store.addMockResult(r);
-      for (const q of exam) {
-        const a = current[q.id];
-        if (a !== undefined) store.answer(q.id, a === q.answer);
+      // 다른 창에서 이미 제출한 시험이면 결과만 보여 주고 다시 기록하지 않는다.
+      if (!store.progress.mockHistory.some((m) => m.id === r.id)) {
+        store.addMockResult(r);
+        for (const q of exam) {
+          const a = current[q.id];
+          if (a !== undefined) store.answer(q.id, a === q.answer);
+        }
       }
       setResult(r);
       setTimeUp(byTimer);
@@ -102,7 +107,11 @@ function MockExam() {
     );
   }
 
-  const resume = (run: MockRun) => {
+  /** 그사이 다른 창에서 더 풀었거나 제출했을 수 있으니 누를 때 다시 읽는다. */
+  const resume = () => {
+    const run = loadMockRun(storage, known);
+    setSaved(run);
+    if (!run) { setGone(true); return; }
     const questions = run.ids.map((id) => getQuestion(id)!);
     setExam(questions);
     setStartedAt(run.startedAt);
@@ -119,11 +128,12 @@ function MockExam() {
         <h1>미니 모의고사</h1>
         <p>{exam.length}문항 · 제한시간 {Math.ceil(limit / 60)}분</p>
         <p>과목별 40점 미만 과락 · 평균 60점 이상 합격 · 제출 전까지 정답은 보이지 않아요</p>
+        {gone && <p role="status">다른 창에서 이미 끝난 시험이에요</p>}
         {saved && (
           <div className="card">
             <h2>풀던 모의고사가 있어요</h2>
             <p>{Object.keys(saved.answers).length} / {saved.ids.length}문항 · {left > 0 ? `남은 시간 ${mmss(left)}` : '제한시간이 끝났어요'}</p>
-            <button key="resume" type="button" className="btn primary" onClick={() => resume(saved)}>
+            <button key="resume" type="button" className="btn primary" onClick={resume}>
               {left > 0 ? '이어서 풀기' : '채점하기'}
             </button>
           </div>

@@ -6,9 +6,12 @@ import './theme.css';
 import App from './App';
 import { progressStore } from './store/progressStore';
 import { startClaudeSync, type ClaudeLike } from './store/claudeSync';
-import { canUseServiceWorker, updateHandlers } from './pwa';
+import { getStorage } from './store/localBackend';
+import { followOtherWindows } from './store/otherWindows';
+import { canUseServiceWorker, keepRecords, updateHandlers } from './pwa';
 
 startClaudeSync(progressStore, { claude: (window as unknown as { claude?: ClaudeLike }).claude });
+followOtherWindows(progressStore, getStorage());
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -18,6 +21,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 // 웹사이트 빌드에서만 서비스 워커를 등록한다(embed 빌드에는 이 코드가 남지 않는다).
 if (import.meta.env.MODE === 'production' && canUseServiceWorker(window, navigator)) {
+  keepRecords(window);
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const applyUpdate = registerSW({
       immediate: true,
