@@ -174,6 +174,16 @@ describe('리뷰 반영: 조건·단서', () => {
     expect(all().match(gloss)).toHaveLength(9);
     expect(all().replace(gloss, '')).not.toMatch(/(?<!지)지선|이격|흑색|청색/);
   });
+  it('현행 조문으로 바꾼 표와 문장', () => {
+    const rows = (id: string, title: string) => table(id, title).rows.map((r) => r.join(' | '));
+    expect(rows('kec-earthing-system', '접지계통 비교').at(-1)).toBe('IT | 비접지 또는 임피던스 접지 | 단독 또는 일괄로 PE 에 접속해 접지 | 중성선은 둘 수도, 두지 않을 수도 있다');
+    expect(rows('kec-insulation', '저압 전로의 절연저항')).toEqual(['SELV·PELV | DC 250 V | 0.5 MΩ 이상', 'FELV를 포함한 500 V 이하 | DC 500 V | 1.0 MΩ 이상', '500 V 초과 | DC 1,000 V | 1.0 MΩ 이상']);
+    expect(rows('kec-insulation', '전로의 절연내력').map((r) => /× ([\d.]+)/.exec(r)![1])).toEqual(['1.5', '0.92', '1.25', '1.25', '1.1', '0.72', '0.64']);
+    expect(rows('kec-support', '안전율')).toContain('지지선 | 안전율 2.5 이상(목주·A종주에 의무로 두는 것은 1.5), 허용 인장하중 최저 4.31 kN');
+    const earthing = concept('kec-earthing-conductor').summary.join(' ');
+    expect(earthing).toContain('고압 이상 전기설비와 변압기 중성점 접지에 쓰는 접지극은 지하 0.75 m 이상');
+    expect(earthing).toContain('알루미늄은 접지도체로 쓰지 못한다');
+  });
   it('문항 조건과 함정 설명', () => {
     expect(getQuestion('kec-q13')!.stem).toContain('교통이 번잡한 일반 도로');
     expect(getQuestion('kec-q14')!.stem).toContain('일반 장소(산지·철도 횡단이 아닌 곳)');

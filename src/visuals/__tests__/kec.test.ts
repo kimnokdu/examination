@@ -39,6 +39,9 @@ describe('절연내력 시험전압 (KEC 132)', () => {
     expect(t.value).toBeCloseTo(0.45, 9);
     expect(t.byMin).toBe(false);
   });
+  it.each([
+    [7, 'none', 'upTo7'], [25, 'multi', 'multi'], [25.8, 'multi', 'upTo60'], [60, 'none', 'upTo60'], [154, 'directStation', 'over60Direct'], [170, 'directStation', 'over60Direct'],
+  ] as const)('경계 %s kV %s → %s', (kv, g, row) => expect(withstandTest(kv, g).row).toBe(row));
   it('표는 배수가 큰 것부터 적혀 있다', () => {
     const k = Object.values(WITHSTAND).map((r) => r.k);
     expect(k).toEqual([...k].sort((a, b) => b - a));
@@ -55,6 +58,7 @@ describe('전주 매설 깊이 (KEC 331.7)', () => {
   it('14 m, 6.8 kN 초과 → 14/6 + 0.3', () => expect(poleDepth(14, 'heavy')).toBeCloseTo(2.633, 3));
   it('정해진 구간 밖은 null', () => {
     expect(poleDepth(12, 'heavy')).toBeNull();
+    expect(poleDepth(13, 'heavy')).toBeNull();
     expect(poleDepth(21, 'light')).toBeNull();
   });
 });

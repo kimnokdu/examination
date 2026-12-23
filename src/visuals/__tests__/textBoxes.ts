@@ -6,6 +6,7 @@ const charWidth = (ch: string): number => {
   if (/[\u00B2\u00B3\u00B9\u2070-\u209F]/.test(ch)) return 0.4;
   if (/[0-9]/.test(ch)) return 0.55;
   if (/[A-Z\u0391-\u03A9]/.test(ch)) return 0.64;
+  if (/[mw]/.test(ch)) return 0.88;
   if (/[a-z\u03B1-\u03C9]/.test(ch)) return 0.52;
   if (/[ .,·:;'′|()[\]]/.test(ch)) return 0.3;
   return 0.62;

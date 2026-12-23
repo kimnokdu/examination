@@ -48,7 +48,7 @@ export default function InsulationTest({ cls: clsProp = 'le500', focus }: Props)
         const y = 132 + i * 40;
         const here = c === cur;
         const strong = here && row;
-        const vw = (c.volts / 1000) * 80;
+        const vw = (c.volts / 1000) * 72;
         const rw = Number(c.mohm) * 44;
         const name = { fontSize: strong ? 12 : 11, fontWeight: here ? 700 : 400, fill: strong ? 'var(--accent)' : 'currentColor' };
         return (

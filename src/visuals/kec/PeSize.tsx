@@ -22,9 +22,9 @@ export default function PeSize({ s: sProp = 50, focus }: Props) {
     : std === pe ? `S = ${S} > 35 → S/2 = ${pe} mm² 이상 (선도체와 같은 재질)`
     : `S = ${S} > 35 → S/2 = ${pe} → 규격으로 ${std} mm²`;
   const parts = [
-    { key: 'low', d: `M${sc.x(0)} ${sc.y(0)} L${sc.x(16)} ${sc.y(16)}`, name: 'S', nx: sc.x(13), ny: sc.y(16) - 8, anchor: 'end' as const },
-    { key: 'mid', d: `M${sc.x(16)} ${sc.y(16)} L${sc.x(35)} ${sc.y(16)}`, name: '16', nx: sc.x(30), ny: sc.y(16) + 19, anchor: 'middle' as const },
-    { key: 'high', d: `M${sc.x(35)} ${sc.y(17.5)} L${sc.x(125)} ${sc.y(62.5)}`, name: 'S/2', nx: sc.x(73), ny: sc.y(42), anchor: 'end' as const },
+    { key: 'low', d: sc.path(peMinSize, 0, 16, 1), name: 'S', nx: sc.x(13), ny: sc.y(16) - 8, anchor: 'end' as const },
+    { key: 'mid', d: sc.path((s) => peMinSize(Math.max(s, 16 + 1e-6)), 16, 35, 1), name: '16', nx: sc.x(30), ny: sc.y(16) + 19, anchor: 'middle' as const },
+    { key: 'high', d: sc.path((s) => peMinSize(Math.max(s, 35 + 1e-6)), 35, 125, 1), name: 'S/2', nx: sc.x(73), ny: sc.y(42), anchor: 'end' as const },
   ];
   const onPoint = isFocus(focus, 'point');
   const [px, py] = [sc.x(S), sc.y(pe)];

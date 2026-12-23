@@ -47,7 +47,7 @@ function Earth({ x, top, depth = false, label, color, width, dim, dashed }: {
             <line x1={dx - 4} y1={surface} x2={dx + 4} y2={surface} />
             <line x1={dx - 4} y1={end} x2={dx + 4} y2={end} />
           </g>
-          <text x={dx + 8} y={(surface + end) / 2 + 4} fontSize="11" fill={dim.color} stroke="none">지하 0.75 m 이상</text>
+          <text x={dx + 8} y={(surface + end) / 2 + 4} fontSize="11" fill={dim.color} stroke="none">{dashed ? 'Z 로 접지할 때 지하 0.75 m 이상' : '지하 0.75 m 이상'}</text>
         </g>
       )}
     </g>

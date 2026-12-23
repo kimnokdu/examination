@@ -16,11 +16,8 @@ const LOADS = [
   { value: 'light', label: '6.8 kN 이하' },
   { value: 'heavy', label: '6.8 초과 9.8 kN 이하' },
 ] as const;
-/** [시작 전장, 끝 전장] 마다 끊어 그린다 */
-const PIECES: Record<PoleLoad, [number, number, (l: number) => number][]> = {
-  light: [[8, 15, (l) => l / 6], [15, 16, () => 2.5], [16, 20, () => 2.8]],
-  heavy: [[14, 15, (l) => l / 6 + 0.3], [15, 20, () => 2.8]],
-};
+/** [시작 전장, 끝 전장] 마다 끊어 그린다. 경계값은 앞 구간의 값이라 시작점만 살짝 안쪽에서 잰다 */
+const PIECES: Record<PoleLoad, [number, number][]> = { light: [[8, 15], [15, 16], [16, 20]], heavy: [[14, 15], [15, 20]] };
 const depthText = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) < 1e-6 ? d.toFixed(1) : d.toFixed(2));
 
 export default function PoleDepth({ len: lenProp = 12, load: loadProp = 'light', focus }: Props) {
@@ -30,11 +27,12 @@ export default function PoleDepth({ len: lenProp = 12, load: loadProp = 'light',
   const min = load === 'heavy' ? 14 : 8;
   const len = Math.min(20, Math.max(min, rawLen));
   const d = poleDepth(len, load)!;
-  const caption = load === 'heavy'
-    ? `${len <= 15 ? `${len}/6` : '2.5'} + 0.3 = ${depthText(d)} m 이상`
-    : len <= 15 ? `전장 ${len} m → ${len}/6 = ${depthText(d)} m 이상 (설계하중 6.8 kN 이하, 연약 지반 제외)`
+  const eq = Math.abs(d * 100 - Math.round(d * 100)) < 1e-6 ? '=' : '≈';
+  const rule = load === 'heavy' ? `전장 ${len} m 철근콘크리트주 → ${len <= 15 ? `${len}/6` : '2.5'} + 0.3 ${eq} ${depthText(d)} m 이상`
+    : len <= 15 ? `전장 ${len} m → ${len}/6 ${eq} ${depthText(d)} m 이상`
     : len <= 16 ? '15 m 초과 16 m 이하 → 2.5 m 이상'
     : '16 m 초과 20 m 이하 철근콘크리트주 → 2.8 m 이상';
+  const caption = `${rule} (설계하중 ${load === 'heavy' ? '6.8 kN 초과 9.8 kN 이하' : '6.8 kN 이하'}, 연약 지반 제외)`;
   const L = emph(focus, 'len', 'currentColor', 1.4);
   const D = emph(focus, 'depth', 'var(--warn)', 1.6);
   const onL = isFocus(focus, 'len');
@@ -63,7 +61,7 @@ export default function PoleDepth({ len: lenProp = 12, load: loadProp = 'light',
       <text x={112} y={bottom + 17} fontSize={onD ? 14 : 12} fontWeight={onD ? 700 : 400} fill="var(--warn)">{`매설 ${depthText(d)} m`}</text>
 
       <Axes s={sc} xTicks={[8, 12, 15, 20]} yTicks={[0, 1, 2, 3]} xLabel="전장 [m]" yLabel="매설 깊이 [m]" />
-      {PIECES[load].map(([a, b, fn]) => <path key={a} d={sc.path(fn, a, b, 2)} fill="none" stroke="var(--cc)" strokeWidth={2.4} />)}
+      {PIECES[load].map(([a, b]) => <path key={a} d={sc.path((l) => poleDepth(Math.max(l, a + 1e-6), load)!, a, b, 2)} fill="none" stroke="var(--cc)" strokeWidth={2.4} />)}
       <circle cx={sc.x(len)} cy={sc.y(d)} r={onD ? 7 : 4.5} fill="var(--warn)" stroke={onD ? 'var(--accent)' : 'none'} strokeWidth={2.5} />
     </Figure>
   );

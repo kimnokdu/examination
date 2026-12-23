@@ -24,7 +24,7 @@ describe('과목·개념', () => {
     expect(screen.getByText('2026년 1월 5일 시행 KEC 원문과 대조한 값이에요. 시험 전에 이후 개정이 있는지 확인하세요.')).toBeInTheDocument();
     unmount();
     renderApp('/subjects/em');
-    expect(screen.queryByText(/개정까지 대조한 값/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/KEC 원문과 대조한 값/)).not.toBeInTheDocument();
   });
 
   it('없는 과목은 찾을 수 없음', () => {

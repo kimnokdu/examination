@@ -21,7 +21,7 @@ export const WITHSTAND = {
   over60Grounded: { name: '60 kV 초과 접지식', k: 1.1, min: 75 },
   multi: { name: '25 kV 이하 다중접지식', k: 0.92, min: 0 },
   over60Direct: { name: '60 kV 초과 직접접지식', k: 0.72, min: 0 },
-  station170: { name: '170 kV 초과 발·변전소', k: 0.64, min: 0 },
+  station170: { name: '170 kV 초과 직접접지 발·변전소', k: 0.64, min: 0 },
 } as const;
 export type WithstandRow = keyof typeof WITHSTAND;
 /** none: 비접지 등, grounded: 접지식, multi: 다중접지식, direct: 직접접지식, directStation: 직접접지식 발·변전소 */

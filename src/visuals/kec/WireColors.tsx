@@ -31,7 +31,7 @@ export default function WireColors({ focus }: VisualBaseProps) {
               const a = X0 + 14 + k * 25;
               return <polygon key={k} points={`${a},${y + h / 2} ${a + 9},${y - h / 2} ${a + 19},${y - h / 2} ${a + 10},${y + h / 2}`} fill="var(--wire-yellow)" />;
             })}
-            <rect x={X0} y={y - h / 2} width={X1 - X0} height={h} rx={h / 2} fill="none" stroke="var(--line)" strokeWidth={1.5} />
+            <rect x={X0} y={y - h / 2} width={X1 - X0} height={h} rx={h / 2} fill="none" stroke={w.key === 'L2' ? 'var(--muted)' : 'var(--line)'} strokeWidth={1.5} />
             <text x={X1 + 52} y={y + 5} {...text}>{w.name}</text>
           </g>
         );
