@@ -383,7 +383,7 @@ jobs:
 
 - [ ] **Step 5: README**
 
-`README.md`(한국어, 한 화면 분량): 무엇인지 한 문단 / 휴대폰에 설치하는 법 두 가지(① Chrome 에서 Pages 주소를 열고 메뉴 → "홈 화면에 추가" 또는 "앱 설치", ② APK 고정 주소에서 내려받아 설치, 처음 한 번 "출처를 알 수 없는 앱" 허용) / 기록이 저장되는 곳(그 기기 안에만 저장되고 PWA·APK·Claude 아티팩트의 기록은 서로 따로 쌓임, 앱을 지우거나 앱 데이터를 삭제하면 사라짐) / 개발 명령(`npm install`, `npm run dev`, `npm test`, `npm run build`) / 문제 추가하는 법(`src/content/<과목>.ts`에 항목을 추가하고 `npm test`) / 문제는 기출 유형을 참고해 새로 쓴 것이고 기술기준은 2026년 1월 5일 시행 한국전기설비규정(산업통상부 공고 제2025-227호)과 대조했다는 안내.
+`README.md`(한국어, 한 화면 분량): 무엇인지 한 문단 / 휴대폰에 설치하는 법 두 가지(① Chrome 에서 Pages 주소를 열고 메뉴 → "홈 화면에 추가" 또는 "앱 설치", ② APK 고정 주소에서 내려받아 설치, 처음 한 번 "출처를 알 수 없는 앱" 허용) / 기록이 저장되는 곳(그 기기 안에만 저장되고 PWA·APK·Claude 아티팩트의 기록은 서로 따로 쌓임, 앱을 지우거나 앱 데이터를 삭제하면 사라짐) / 개발 명령(`npm install`, `npm run dev`, `npm test`, `npm run build`) / 문제 추가하는 법(`src/content/<과목>.ts`에 항목을 추가하고 `npm test`) / 문제는 기출 유형을 참고해 새로 쓴 것이고 기술기준은 2026년 1월 5일 시행 한국전기설비규정(기후에너지환경부 공고 제2025-227호)과 대조했다는 안내.
 
 - [ ] **Step 6: Commit**
 
@@ -398,6 +398,12 @@ git commit -m "feat: 홈 화면 앱 아이콘과 GitHub Pages 배포"
 `npx vite preview --base /jeongi-gisa-dohae/`로 열어 매니페스트·아이콘·서비스 워커 등록·오프라인 새로고침을 확인한다.
 
 ### Task 18: 안드로이드 앱(Capacitor)과 APK 자동 빌드
+
+> 2026-12-23: 구현한 뒤 검토에서 나온 지적으로 아래 Step 3~5의 코드가 네 군데 바뀌었다(커밋 6ccaf63).
+> ① 안드로이드 아이콘은 PNG 여러 장 대신 `res/drawable/ic_launcher_foreground.xml` 하나로 그린다. 번개의 가운데는 x = 34가 아니라 32이다. `make-icons.mjs`는 웹 아이콘만 만든다.
+> ② `versionCode`는 1970년부터 센 분, `versionName`은 `package.json`의 버전 뒤에 실행 번호를 붙인 것이다. 실행 번호는 워크플로를 새로 만들면 1로 돌아가서, 덮어 설치할 수 없게 된다.
+> ③ 에뮬레이터 점검은 아래 메뉴의 "과목"을 눌렀다가 뒤로 가기로 홈에 돌아오는 것까지 본다.
+> ④ 릴리스는 `main`에서만, APK를 붙여서 만든다. 다시 돌려도 이름이 부딪히지 않도록 결과 파일은 덮어쓴다.
 
 **Files:**
 - Create: `capacitor.config.json`, `android/`(생성물 커밋), `android/app/dohae.p12`(이 앱 전용 서명 키), `src/native.ts`, `src/native.test.ts`, `scripts/smoke-apk.sh`, `.github/workflows/android.yml`
