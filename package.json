@@ -12,7 +12,8 @@
     "build:embed": "tsc --noEmit && vite build --mode embed",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "katex": "^0.19.1",
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
