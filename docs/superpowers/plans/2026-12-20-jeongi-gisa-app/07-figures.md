@@ -1603,7 +1603,7 @@ git commit -m "feat: 전기설비기술기준 도해 8종"
 **Files:**
 - Create: `src/features/concept/ConceptVisual.tsx`
 - Create(Test): `src/features/concept/__tests__/ConceptVisual.test.tsx`, `src/visuals/__tests__/layout.tsx`, `layout.smoke.test.tsx`, `layout.em.test.tsx`, `layout.pw.test.tsx`, `layout.mc.test.tsx`, `layout.cc.test.tsx`, `layout.kec.test.tsx`, `textColors.test.tsx`
-- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/theme.css`, `vite.config.ts`, 글자 자리를 고칠 그림(`src/visuals/ElectricField.tsx`, `MagneticField.tsx`, `Phasor.tsx`, `Bode.tsx`, `StepResponse.tsx`, `TransmissionLine.tsx`, `pw/PowerAngle.tsx`, `common/spots.ts`)
+- Modify: `src/content/types.ts`, `src/content/index.ts`, `src/content/em.ts`, `pw.ts`, `mc.ts`, `cc.ts`, `kec.ts`, `src/features/concept/ConceptPage.tsx`, `src/features/quiz/SolutionPanel.tsx`, `src/theme.css`, `vite.config.ts`, 글자 자리를 고칠 그림(`src/visuals/ElectricField.tsx`, `MagneticField.tsx`, `Phasor.tsx`, `Bode.tsx`, `StepResponse.tsx`, `TransmissionLine.tsx`, `pw/PowerAngle.tsx`, `pw/LineDrop.tsx`, `pw/Arrester.tsx`, `common/spots.ts`)
 - Modify(Test): `src/content/__tests__/figures.test.tsx`, `src/content/__tests__/integrity.test.ts`, `src/visuals/__tests__/cases.ts`, `sweep.tsx`, `textBoxes.ts`, `textBoxes.test.tsx`, `mcLines.test.tsx`, `smoke.test.tsx`, `phasor.test.tsx`
 - Rename(Test): `src/features/__tests__/quiz.visualNull.test.tsx` → `quiz.visualFallback.test.tsx`
 
@@ -1820,6 +1820,18 @@ export function lineProblems(svg: Element, tol = 1): string[] {
     .map((b) => `선이 지나감: ${b.text}`);
 }
 ```
+글자 폭은 브라우저에서 잰 값으로 바꾼다. 지금 어림값(한글 0.92em)은 PC의 맑은 고딕(1em)보다 좁아서, PC에서 실제로 겹치는 글자를 놓친다. `charWidth`를 지우고 아래로 바꾼다.
+```ts
+/** 글자 폭[em]. 앱이 쓰는 글꼴 가운데 가장 넓은 맑은 고딕(Windows)을 브라우저에서 쟀다. 휴대폰 글꼴은 이보다 좁다 */
+const WIDTHS: [number, string][] = [
+  [0.25, ".,·:;'′|ijl"], [0.31, 'I()[]'], [0.36, ' frtJ⌈⌉'], [0.41, '°/-⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉'], [0.5, 'cksvxyzFLετ'],
+  [0.57, '0123456789aeEPSTY∂'], [0.64, 'bdghnopquBCKRVXZαδηθμπσ'], [0.72, 'AGU−=+×÷~≤≥√∠Δφ'], [0.78, 'DHNOQwΦΩ'], [0.88, 'm%ω'], [0.95, 'MW→←↔'],
+];
+const EM = new Map(WIDTHS.flatMap(([em, chars]) => [...chars].map((ch): [string, number] => [ch, em])));
+
+/** 표에 없는 글자(한글)는 1em */
+export const textWidth = (s: string, fontSize: number): number => [...s].reduce((w, ch) => w + (EM.get(ch) ?? 1), 0) * fontSize;
+```
 
 `src/visuals/__tests__/layout.tsx`
 ```tsx
@@ -1901,7 +1913,7 @@ describe('여러 props 로 그린 그림의 글자가 다른 글자, 선, 점에
 import type { ReactNode } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { dotProblems, lineProblems, textProblems } from './textBoxes';
+import { dotProblems, lineProblems, textProblems, textWidth } from './textBoxes';
 
 /** "전압" 글자가 하나 있는 그림에 body 를 더한 것 */
 const draw = (body: ReactNode) => render(<svg viewBox="0 0 100 50"><text x={10} y={20}>전압</text>{body}</svg>).container.querySelector('svg')!;
@@ -1928,6 +1940,13 @@ describe('글자 자리 검사가 잡는 것', () => {
     // 칠한 도형 위에 일부러 쓴 같은 글자가 있어도, 가려진 쪽은 잡는다
     expect(dotProblems(draw(<><circle cx={20} cy={16} r={5} fill="red" /><text className="on-fill" x={60} y={40}>전압</text></>))).toEqual(['점이 가림: 전압']);
     expect(dotProblems(draw(<><circle cx={60} cy={16} r={5} fill="red" /><circle cx={20} cy={16} r={5} fill="none" /></>))).toEqual([]);
+  });
+
+  it.each([
+    ['지름 2.6 mm 이상', 8.13], ['60 kV 초과 접지식', 8.3], ['한 상 2,000 V → 선간 √3 × 2,000 = 3,464 V', 19.97], ['GM = 20 dB', 5.66],
+  ])('"%s" 의 폭은 브라우저에서 잰 %sem 보다 조금 넓게 잡는다', (text, em) => {
+    expect(textWidth(text, 1)).toBeGreaterThanOrEqual(em);
+    expect(textWidth(text, 1)).toBeLessThan(em * 1.06);
   });
 });
 ```
@@ -1997,6 +2016,8 @@ Task 19~21에서 만든 그림과 처음 그림에, 슬라이더를 옮기거나
 | `stepResponse` 2차계 | "최종값 1"을 응답 곡선이, "M_p"를 점이 가린다 | 최종값은 `spotPicker`, M_p는 3px 위 |
 | `transmissionLine` 페란티 | "I_c (+90°)"가 V_r 점에 닿는다 | 화살표 끝의 오른쪽 |
 | `powerAngle` | 강조한 점이 "최대 … MW"와 눈금 0을 덮고, 90°에서 같은 값이 두 번 나온다 | 점을 조금 작게, "최대"를 4px 위로, 90°에서는 점의 값을 쓰지 않는다 |
+| `lineDrop` | 역률 0.95에서 "θ"가 V_r의 생략 표시(//)에 닿는다 | 생략 표시를 오른쪽으로 6px |
+| `arrester` | 제한전압 1.2에서 강조한 "방전개시"의 끝이 서지 꼬리에 닿는다 | BIL을 넘을 때만 4px 아래로 |
 
 `phasor.test.tsx`: 파일 안의 `crosses`를 지우고 `common/spots.ts`의 것을 쓴다(글자 상자는 `[x0, y0, x1, y1]`로 넘긴다). 그리고 아래를 추가한다.
 ```tsx
