@@ -5,11 +5,11 @@ import App from '../../App';
 import { emptyProgress } from '../../lib/progress';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
-import { progressStore } from '../../store/progressStore';
 import { allQuestions } from '../../content';
 import { buildMockExam, timeLimitSec } from '../../lib/mockExam';
 import { mulberry32 } from '../../lib/shuffle';
-import { MOCK_RUN_KEY } from '../../lib/mockRun';
+import { clearMockRun, MOCK_RUN_KEY, saveMockRun } from '../../lib/mockRun';
+import { createProgressStore, progressStore } from '../../store/progressStore';
 
 const exam = buildMockExam(allQuestions, 1, mulberry32(7));
 const choice = (i: number) => within(screen.getByRole('group', { name: '보기' })).getAllByRole('button')[i];
@@ -141,6 +141,134 @@ describe('모의고사', () => {
   });
 });
 
+describe('같은 모의고사를 두 창에서 열었을 때', () => {
+  const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
+  const saved = () => JSON.parse(localStorage.getItem(MOCK_RUN_KEY) ?? 'null');
+  const history = () => progressStore.getState().progress.mockHistory.map((m) => m.average);
+  const allCorrect = Object.fromEntries(exam.map((q) => [q.id, q.answer]));
+  let startedAt = 0;
+  /** 다른 창이 시험을 저장한다 */
+  const saveRun = (answers: Record<string, number>, over: { startedAt?: number; index?: number } = {}) =>
+    saveMockRun(localStorage, { v: 1, ids: exam.map((q) => q.id), startedAt, index: 0, answers, ...over });
+  /** 다른 창이 제출한다: 기록을 남기고 풀던 시험을 지운다 */
+  const submitElsewhere = (average: number) => {
+    createProgressStore({ storage: localStorage }).getState().addMockResult({ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average, passed: true, durationSec: 1 });
+    clearMockRun(localStorage);
+  };
+  const notify = () => act(() => { window.dispatchEvent(new StorageEvent('storage', { key: MOCK_RUN_KEY })); });
+  const show = (state: DocumentVisibilityState) => act(() => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  /** 이 창에서 답 하나(오답)를 고른 시험을 이어 푼다 */
+  const openHere = async () => {
+    startedAt = Date.now() - 1000;
+    saveRun({ [exam[0].id]: (exam[0].answer + 1) % 4 });
+    renderApp('/mock?n=1&seed=7');
+    await press('이어서 풀기');
+  };
+  const finishedElsewhere = () => expect(screen.getByText('다른 창에서 이미 끝난 시험이에요')).toHaveAttribute('role', 'status');
+
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it('다른 창에서 더 푼 답까지 합쳐서 채점한다', async () => {
+    await openHere();
+    saveRun(allCorrect); // 이 창은 숨어 있어서 알림을 받지 못했다
+    await press('제출');
+    await press('제출하기');
+    expect(screen.getByText('평균 100점')).toBeInTheDocument();
+    expect(history()).toEqual([100]);
+    expect(Object.values(progressStore.getState().progress.records).map((r) => r.lastResult)).toEqual(exam.map(() => 'correct'));
+    expect(saved()).toBeNull();
+  });
+
+  it('시간이 끝나 자동으로 제출할 때도 다른 창의 답을 잃지 않는다', () => {
+    vi.useFakeTimers();
+    startedAt = Date.now();
+    saveRun({});
+    renderApp('/mock?n=1&seed=7');
+    fireEvent.click(screen.getByRole('button', { name: '이어서 풀기' }));
+    saveRun(allCorrect);
+    act(() => { vi.advanceTimersByTime((timeLimitSec(exam.length) + 1) * 1000); });
+    expect(screen.getByText('시간 종료로 자동 제출되었어요')).toBeInTheDocument();
+    expect(history()).toEqual([100]);
+  });
+
+  it('다른 창이 답하면 이 창에도 보이고, 이 창의 위치와 답은 그대로다', async () => {
+    await openHere();
+    await press('다음');
+    await userEvent.click(choice(2));
+    saveRun({ [exam[0].id]: exam[0].answer });
+    notify();
+    expect(screen.getByText(`2 / ${exam.length}`)).toBeInTheDocument();
+    expect(choice(2)).toHaveAttribute('aria-pressed', 'true');
+    expect(saved().answers).toEqual({ [exam[0].id]: exam[0].answer, [exam[1].id]: 2 });
+  });
+
+  it('새로운 답이 없으면 다시 저장하지 않는다(두 창이 서로를 끝없이 깨우지 않게)', async () => {
+    await openHere();
+    saveRun({ [exam[0].id]: (exam[0].answer + 1) % 4 }, { index: 3 });
+    notify();
+    expect(saved().index).toBe(3);
+  });
+
+  it('다른 창이 제출하면 이 창은 시작 화면으로 돌아가고, 끝난 시험을 되살리지 않는다', async () => {
+    await openHere();
+    await press('제출');
+    submitElsewhere(80);
+    notify();
+    finishedElsewhere();
+    expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
+    expect(saved()).toBeNull();
+    expect(history()).toEqual([80]);
+    await press('시작');
+    expect(screen.getByText(`문항 목록 · 0/${exam.length} 답함`)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '제출 확인' })).toBeNull();
+  });
+
+  it('알림을 받지 못한 채 제출해도 기록은 한 번만 남는다', async () => {
+    await openHere();
+    await press('제출');
+    submitElsewhere(80);
+    await press('제출하기');
+    finishedElsewhere();
+    expect(history()).toEqual([80]);
+    expect(progressStore.getState().progress.records[exam[0].id]).toBeUndefined();
+  });
+
+  it('기록까지 끝난 시험이 저장소에 남아 있어도 이어 풀기로 나오지 않는다', () => {
+    startedAt = Date.now() - 1000;
+    saveRun({});
+    renderApp('/mock?n=1&seed=7', { mockHistory: [{ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average: 80, passed: true, durationSec: 1 }] });
+    expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
+  });
+
+  it('다른 창에서 새 시험을 시작했으면 이 창의 시험은 접고, 새 시험을 지우지 않는다', async () => {
+    await openHere();
+    saveRun({}, { startedAt: startedAt + 500 });
+    show('visible');
+    finishedElsewhere();
+    expect(screen.getByText('풀던 모의고사가 있어요')).toBeInTheDocument();
+    expect(saved().startedAt).toBe(startedAt + 500);
+    expect(history()).toEqual([]);
+  });
+
+  it('숨은 창은 시간이 끝나도 제출하지 않고, 다시 보일 때 제출한다', () => {
+    vi.useFakeTimers();
+    startedAt = Date.now();
+    saveRun({});
+    renderApp('/mock?n=1&seed=7');
+    fireEvent.click(screen.getByRole('button', { name: '이어서 풀기' }));
+    show('hidden');
+    act(() => { vi.advanceTimersByTime((timeLimitSec(exam.length) + 5) * 1000); });
+    expect(history()).toEqual([]);
+    show('visible');
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText('시간 종료로 자동 제출되었어요')).toBeInTheDocument();
+    expect(history()).toEqual([0]);
+  });
+});
+
 describe('모의고사 이어 풀기', () => {
   afterEach(() => vi.useRealTimers());
 
@@ -200,20 +328,6 @@ describe('모의고사 이어 풀기', () => {
     expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
   });
 
-  it('두 창에서 같은 시험을 제출해도 기록은 한 번만 남는다', async () => {
-    const startedAt = Date.now() - 1000;
-    localStorage.setItem(MOCK_RUN_KEY, JSON.stringify({ v: 1, ids: exam.map((q) => q.id), startedAt, index: 0, answers: { [exam[0].id]: exam[0].answer } }));
-    renderApp('/mock?n=1&seed=7');
-    await press('이어서 풀기');
-    // 그사이 다른 창이 제출한 결과가 이 창에 합쳐졌다
-    act(() => progressStore.getState().addMockResult({ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average: 20, passed: false, durationSec: 1 }));
-    await press('제출');
-    await press('제출하기');
-    expect(screen.getByRole('heading', { name: '미니 모의고사 결과' })).toBeInTheDocument();
-    const p = progressStore.getState().progress;
-    expect(p.mockHistory.map((m) => m.average)).toEqual([20]);
-    expect(p.records[exam[0].id]).toBeUndefined();
-  });
 
   it('새로 시작하면 풀던 시험을 바꾼다', async () => {
     const first = renderApp('/mock?n=1&seed=7');

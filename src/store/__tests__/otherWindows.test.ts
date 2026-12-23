@@ -57,6 +57,7 @@ describe('같은 기기의 다른 창', () => {
     localStorage.setItem(STORAGE_KEY, '{');
     notify(STORAGE_KEY);
     expect(app.getState().progress).toBe(before);
+    expect(savedIds()).toEqual(['q1']); // 깨진 저장본 대신 이 창의 기록을 다시 저장한다
     expect(() => followOtherWindows(app, null)()).not.toThrow();
   });
 });

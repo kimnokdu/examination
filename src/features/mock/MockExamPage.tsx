@@ -1,18 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { allQuestions, getQuestion, getSubject } from '../../content';
 import { buildMockExam, failedSubjects, scoreMock, timeLimitSec } from '../../lib/mockExam';
-import { clearMockRun, loadMockRun, saveMockRun, type MockRun } from '../../lib/mockRun';
+import { clearMockRun, loadMockRun, MOCK_RUN_KEY, saveMockRun, type MockRun } from '../../lib/mockRun';
 import type { MockResult } from '../../lib/progress';
 import { mulberry32 } from '../../lib/shuffle';
 import { getStorage } from '../../store/localBackend';
+import { pullSaved, watchOtherWindows } from '../../store/otherWindows';
 import { progressStore } from '../../store/progressStore';
 import QuestionView from '../quiz/QuestionView';
 import SolutionPanel from '../quiz/SolutionPanel';
 
 type Phase = 'ready' | 'running' | 'result';
 
-const known = (id: string) => getQuestion(id) !== undefined;
+const examId = (startedAt: number) => `mock-${startedAt}`;
+/** 이미 채점해서 기록에 있는 시험인가 */
+const recorded = (startedAt: number) => progressStore.getState().progress.mockHistory.some((m) => m.id === examId(startedAt));
+/** 이 기기에서 풀던 시험. 채점까지 끝난 시험은 저장소에 남아 있어도 없는 것으로 본다. */
+const openRun = (storage: Storage | null) => {
+  const run = loadMockRun(storage, (id) => getQuestion(id) !== undefined);
+  return run && !recorded(run.startedAt) ? run : null;
+};
 const clampN = (raw: string | null) => {
   const n = Number(raw);
   if (raw === null || raw.trim() === '' || !Number.isFinite(n)) return 5;
@@ -23,13 +31,14 @@ const mmss = (sec: number) => {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** 쿼리(n, seed)가 바뀌면 새 시험으로 시작하도록 key 로 분리한다. */
+/** 쿼리(n, seed)가 바뀌거나 풀던 시험이 다른 창에서 끝나면 처음 화면부터 시작하도록 key 로 분리한다. */
 export default function MockExamPage() {
   const { search } = useLocation();
-  return <MockExam key={search} />;
+  const [gone, onGone] = useReducer((n: number) => n + 1, 0);
+  return <MockExam key={`${search} ${gone}`} gone={gone > 0} onGone={onGone} />;
 }
 
-function MockExam() {
+function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
   const [params] = useSearchParams();
   const n = clampN(params.get('n'));
   const seedRaw = params.get('seed');
@@ -37,8 +46,7 @@ function MockExam() {
 
   const [exam, setExam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
   const [storage] = useState(getStorage);
-  const [saved, setSaved] = useState(() => loadMockRun(storage, known));
-  const [gone, setGone] = useState(false);
+  const [saved] = useState(() => openRun(storage));
   const limit = timeLimitSec(exam.length);
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -54,29 +62,42 @@ function MockExam() {
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
+  /**
+   * 같은 시험을 다른 창에서도 열어 두었을 수 있다. 그 창에서 더 푼 답을 합쳐서 돌려준다.
+   * 그 창에서 이미 제출했거나 새 시험을 시작했으면 이 창의 시험은 접고 undefined 를 돌려준다.
+   */
+  const catchUp = useCallback(() => {
+    pullSaved(progressStore, storage);
+    const run = openRun(storage);
+    if (recorded(startedAt) || (run && run.startedAt > startedAt)) { onGone(); return undefined; }
+    const mine = answersRef.current;
+    if (run?.startedAt !== startedAt || Object.entries(run.answers).every(([id, a]) => mine[id] === a)) return mine;
+    const latest = { ...mine, ...run.answers };
+    setAnswers(latest);
+    return latest;
+  }, [onGone, startedAt, storage]);
+
   const submit = useCallback(
     (byTimer: boolean) => {
       if (submitted.current) return;
+      const current = catchUp();
+      if (!current) return;
       submitted.current = true;
-      clearMockRun(storage);
       const now = Date.now();
-      const current = answersRef.current;
       const durationSec = Math.min(limit, Math.max(0, Math.round((now - startedAt) / 1000)));
-      const r = scoreMock(exam, current, { id: `mock-${startedAt}`, at: now, durationSec });
+      const r = scoreMock(exam, current, { id: examId(startedAt), at: now, durationSec });
       const store = progressStore.getState();
-      // 다른 창에서 이미 제출한 시험이면 결과만 보여 주고 다시 기록하지 않는다.
-      if (!store.progress.mockHistory.some((m) => m.id === r.id)) {
-        store.addMockResult(r);
-        for (const q of exam) {
-          const a = current[q.id];
-          if (a !== undefined) store.answer(q.id, a === q.answer);
-        }
+      store.addMockResult(r);
+      for (const q of exam) {
+        const a = current[q.id];
+        if (a !== undefined) store.answer(q.id, a === q.answer);
       }
+      clearMockRun(storage); // 기록한 다음에 지운다. 다른 창은 이것을 보고 기록을 읽는다
       setResult(r);
       setTimeUp(byTimer);
       setPhase('result');
     },
-    [exam, limit, startedAt, storage],
+    [catchUp, exam, limit, startedAt, storage],
   );
 
   // 풀던 시험은 시작할 때와 답·위치가 바뀔 때마다 이 기기에 남긴다.
@@ -85,12 +106,14 @@ function MockExam() {
     saveMockRun(storage, { v: 1, ids: exam.map((q) => q.id), startedAt, index, answers: answers as MockRun['answers'] });
   }, [phase, exam, startedAt, index, answers, storage]);
 
+  useEffect(() => (phase === 'running' ? watchOtherWindows(MOCK_RUN_KEY, catchUp) : undefined), [phase, catchUp]);
+
   useEffect(() => {
     if (phase !== 'running') return;
     const tick = () => {
       const left = limit - Math.floor((Date.now() - startedAt) / 1000);
       setRemaining(left);
-      if (left <= 0) submit(true);
+      if (left <= 0 && document.visibilityState !== 'hidden') submit(true); // 숨은 창은 다시 보일 때 제출한다
     };
     const id = setInterval(tick, 1000);
     tick();
@@ -109,9 +132,9 @@ function MockExam() {
 
   /** 그사이 다른 창에서 더 풀었거나 제출했을 수 있으니 누를 때 다시 읽는다. */
   const resume = () => {
-    const run = loadMockRun(storage, known);
-    setSaved(run);
-    if (!run) { setGone(true); return; }
+    pullSaved(progressStore, storage);
+    const run = openRun(storage);
+    if (!run) { onGone(); return; }
     const questions = run.ids.map((id) => getQuestion(id)!);
     setExam(questions);
     setStartedAt(run.startedAt);

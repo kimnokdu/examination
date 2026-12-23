@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HashRouter } from 'react-router-dom';
+import App from '../../App';
 import { renderApp } from '../../test/renderApp';
 import { questionsByConcept } from '../../content';
 
@@ -53,6 +55,15 @@ describe('문제 풀이 보완', () => {
       await userEvent.click(screen.getByRole('link', { name: '다시 풀기' }));
       expect(screen.getByText('1 / 1')).toBeInTheDocument();
     }
+  });
+
+  it('주소를 직접 고쳐 다른 문제로 가도 새로 시작한다', async () => {
+    window.location.hash = `#/quiz/run?src=question&id=${qs[0].id}`;
+    render(<HashRouter><App /></HashRouter>);
+    await userEvent.click(choiceButtons()[qs[0].answer]);
+    window.location.hash = `#/quiz/run?src=question&id=${qs[1].id}`;
+    await waitFor(() => expect(choiceButtons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false']));
+    window.location.hash = '';
   });
 
   it('단계를 넘기면 도해에 전달되는 override 가 바뀐다', async () => {
