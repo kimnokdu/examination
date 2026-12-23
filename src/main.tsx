@@ -33,3 +33,6 @@ if (import.meta.env.MODE === 'production' && canUseServiceWorker(window, navigat
     });
   });
 }
+
+// 안드로이드 앱에서만 동작한다(웹사이트 빌드에는 이 코드가 남지 않는다).
+if (import.meta.env.MODE === 'embed') void import('./native').then((m) => m.setupNativeBack());
