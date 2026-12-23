@@ -152,7 +152,7 @@ describe('keepRecords', () => {
 });
 ```
 
-`src/features/mock/MockExamPage.tsx`: 두 창에서 같은 모의고사를 두 번 제출하지 않게 한다.
+`src/features/mock/MockExamPage.tsx`: 두 창에서 같은 모의고사를 두 번 제출하지 않게 한다. **(검토 뒤 바뀜: 아래 `submit`·`resume`과 테스트 "두 창에서 같은 시험을 제출해도 …"는 커밋 e5e856a의 코드로 바꿨다. 오래된 창의 타이머가 먼저 끝나면 옛 답이 결과로 남았기 때문이다. 이제 창은 제출하기 전, 다른 창이 저장했을 때, 다시 보일 때 저장된 시험의 답을 합치고, 다른 창에서 끝났으면 처음 화면으로 돌아간다. 숨은 창은 시간이 끝나도 제출하지 않는다.)**
 - 파일 위쪽에 `const known = (id: string) => getQuestion(id) !== undefined;`를 두고 저장된 시험을 읽는 두 곳에서 쓴다. `saved`는 바꿀 수 있는 상태로(`const [saved, setSaved] = useState(() => loadMockRun(storage, known));`), 그 아래에 `const [gone, setGone] = useState(false);`.
 - `resume`은 인자를 받지 않고, 누를 때 다시 읽는다:
 ```tsx

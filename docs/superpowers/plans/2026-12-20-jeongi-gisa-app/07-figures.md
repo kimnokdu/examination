@@ -2167,3 +2167,209 @@ Step 5의 그림과, 개념 카드에 새로 붙은 그림을 그려 본다. 어
 git add src vite.config.ts
 git commit -m "feat: 개념 카드에서 그림 여러 장 보기, 모든 그림의 글자 자리와 색 검사"
 ```
+
+### Task 25: 풀이와 맞지 않는 그림이 나오던 9문항의 새 도해
+
+**Files:**
+- Create: `src/visuals/em/LineCharge.tsx`, `ChargedSphere.tsx`, `CapacitorEnergy.tsx`, `src/visuals/pw/BundledConductor.tsx`, `PetersenCoil.tsx`, `src/visuals/mc/SaturationCurve.tsx`, `VoltageRegulation.tsx`, `MaxEfficiency.tsx`, `ParallelBank.tsx`
+- Create(Test): `src/visuals/__tests__/answers.test.tsx`
+- Modify: `src/visuals/math/em.ts`, `math/pw.ts`, `math/machine.ts`, `src/visuals/registry.ts`, `src/content/types.ts`(`VisualType`), `src/content/em.ts`, `pw.ts`, `mc.ts`
+- Modify(Test): `src/visuals/__tests__/em.test.ts`, `pw.test.ts`, `machine.test.ts`, `cases.ts`, `smoke.test.tsx`, `src/content/__tests__/figures.test.tsx`, `verify-mc.test.ts`
+
+**Interfaces:**
+- Consumes: Task 19의 공통 부품과 그림 규칙, Task 24의 `visualLabel`·`moreVisuals`와 모든 그림 검사
+- Produces: `VisualType` 9개(아래 표). 뒤에 오는 Task는 없다.
+
+84문항의 해설 단계를 그림과 하나씩 견주어 보니, 9문항은 가까운 다른 그림을 빌려 써서 풀이의 식과 답이 그림에 나오지 않는다(선전하 문제에 점전하, 도체구 문제에 점전하, 정전에너지 문제에 평행판 전기력선, 복도체·소호리액터 문제에 π형 회로와 지락 벡터도, 단락비·전압변동률·최대효율·병렬운전 문제에 벡터도와 등가회로). 풀이의 숫자가 그대로 보이는 그림으로 바꾸고, 관련 개념 카드에도 붙인다.
+
+이 Task의 코드는 복사본에서 모두 돌려 보았다(전체 시험, 타입 검사, 브라우저에서 슬라이더와 버튼을 1,100여 번 움직여 글자 자리 확인). 같은 코드가 작업 폴더의 `task-25.patch`에 있다. 저장소 루트에서 시험 파일만 먼저 적용해 실패를 보고, 나머지를 적용해 통과를 본다.
+```bash
+PATCH=.superpowers/sdd/00-overview/task-25.patch
+git apply --check $PATCH                              # 걸리면 여기서 멈추고 보고한다
+git apply --include='*__tests__*' $PATCH && npx vitest run src/visuals src/content   # 실패를 확인
+git apply --exclude='*__tests__*' $PATCH
+```
+적용한 뒤 `git diff`를 처음부터 끝까지 읽으며 아래 Step과 견준다. 아래와 다른 곳이나 물리·숫자가 틀린 곳이 있으면 고치지 말고 보고한다.
+
+- [ ] **Step 1: 식**
+
+`src/visuals/math/em.ts`에 추가:
+```ts
+/** 무한 직선 전하(λ [10⁻⁸ C/m])에서 r [m] 떨어진 점의 전계 [V/m]: 2 × 9×10⁹ × λ/r */
+export const lineChargeField = (lambda8: number, r: number): number => (180 * lambda8) / r;
+
+/** 대전된 도체구의 중심에서 r(반지름의 배수)만큼 떨어진 점의 전계와 전위. 표면의 값이 1 */
+export const sphereField = (r: number): number => (r < 1 ? 0 : 1 / (r * r));
+export const spherePotential = (r: number): number => 1 / Math.max(r, 1);
+
+/** 콘덴서(C [μF])를 V [V] 로 충전했을 때의 전하 [μC] 와 정전에너지 [J] */
+export const capacitorCharge = (C: number, V: number): number => C * V;
+export const capacitorEnergy = (C: number, V: number): number => (C * V * V) / 2 / 1e6;
+```
+`src/visuals/math/pw.ts`에 추가:
+```ts
+/** 소도체 n 개(반지름 r, 서로의 간격 s)를 묶은 복도체의 등가 반지름: ⁿ√(r·sⁿ⁻¹) */
+export const bundleRadius = (n: number, r: number, s: number): number => (r * s ** (n - 1)) ** (1 / n);
+
+/** 복도체 선로의 정수 [mH/km, μF/km]와, 단도체를 1 로 본 코로나 임계전압·송전용량. 길이는 모두 cm */
+export function bundledLine(n: number, r = 1.5, s = 40, D = 800): { re: number; L: number; C: number; corona: number; power: number } {
+  const line = (k: number) => {
+    const re = bundleRadius(k, r, s);
+    const log = Math.log10(D / re);
+    // 소도체 표면의 최대 전계(전압 1 일 때): 평균 V/(k·r·ln(D/re)) 에 소도체끼리의 영향을 더한다
+    const field = (1 + ((2 * r) / s) * (k - 1) * Math.sin(Math.PI / k)) / (k * r * log);
+    return { re, L: 0.05 / k + 0.4605 * log, C: 0.02413 / log, field };
+  };
+  const [one, now] = [line(1), line(n)];
+  return { re: now.re, L: now.L, C: now.C, corona: one.field / now.field, power: one.L / now.L };
+}
+
+/** 소호리액터의 L 이 공진값의 ratio 배일 때, 충전전류 I_C 를 1 로 본 리액터 전류와 지락전류(+ 는 진상, − 는 지상) */
+export const petersen = (ratio: number): { il: number; ig: number } => ({ il: 1 / ratio, ig: 1 - 1 / ratio });
+```
+`src/visuals/math/machine.ts`에 추가:
+```ts
+/** 무부하 포화곡선(정격 = 1). 계자전류 If 는 3상 단락 정격전류를 내는 계자전류의 배수이고, If = 단락비 ks 에서 정격전압이 된다 */
+export const openCircuitVoltage = (If: number, ks: number): number => (2.5 * If) / (If + 1.5 * ks);
+
+/** 변압기 전압변동률 [%]: p cosθ 와 ±q sinθ(진상이면 −) */
+export function regulationParts(p: number, q: number, pf: number, lead = false): { sin: number; res: number; react: number; eps: number } {
+  const sin = Math.sqrt(1 - pf * pf);
+  const [res, react] = [p * pf, (lead ? -1 : 1) * q * sin];
+  return { sin, res, react, eps: res + react };
+}
+
+/** 최대효율이 되는 부하율 */
+export const bestLoad = (iron: number, copper: number): number => Math.sqrt(iron / copper);
+/** 부하율 m 에서의 효율 [%]. rated: 정격출력 [W] */
+export const efficiency = (m: number, rated: number, iron: number, copper: number): number =>
+  (100 * m * rated) / (m * rated + iron + m * m * copper);
+
+/** 같은 크기의 두 전압이 deg 만큼 어긋났을 때의 차전압(전압 = 1) */
+export const phaseGap = (deg: number): number => 2 * Math.sin((deg * Math.PI) / 360);
+```
+검산(각 `*.test.ts`에 추가한 값): 선전하 2×10⁻⁸ C/m, 1 m → 360 V/m · 콘덴서 2 μF, 100 V → 200 μC, 0.01 J · 2도체 등가 반지름 √(1.5×40) = 7.75 cm · 소호리액터 공진값 → 지락전류 0, 공진값의 3배 → 2/3 · 포화곡선은 계자전류가 단락비만큼일 때 정격전압 · p 2 %, q 3 %, 역률 0.8 → 지상 3.4 %, 진상 −0.2 % · 철손 500 W, 동손 2,000 W → 부하율 0.5 · 30° 어긋난 두 전압의 차 = 2 sin 15° = 0.518.
+
+- [ ] **Step 2: 그림 9종**
+
+모두 이 문서 앞쪽의 그림 규칙(폭 360, 글자 11 이상, 테마 색, 조작 2개 이하, 켜지지 않은 상태에서도 빈 절반이 없을 것)을 따른다.
+
+| 타입 (파일) | 조작 | 보여 줄 것 | `focus` |
+|---|---|---|---|
+| `lineCharge` (`em/LineCharge`) | 거리 r | 왼쪽: 끝에서 본 전선과 12방향 전기력선, 반지름 r 의 점선 원. 오른쪽: E–r 곡선과 현재 점의 값. `coef`를 켜면 2를 빠뜨린 곡선과 값도 보인다 | `lines` 전기력선, `coef` 2 × 9×10⁹, `point` 현재 점 |
+| `chargedSphere` (`em/ChargedSphere`) | 거리 r | 위: 도체구와 표면 전하, r 화살표. 아래: 같은 축척의 E·V 그래프(표면 값 = 1). 안에서 E = 0, V 는 표면과 같다 | `E`, `V`, `surface` 표면 전위 |
+| `capacitorEnergy` (`em/CapacitorEnergy`) | C, V | V–Q 직선 아래의 넓이 = ½QV, 점선 사각형 = QV(½ 을 빠뜨린 값) | `area`, `point`, `rect` |
+| `bundledConductor` (`pw/BundledConductor`) | 소도체 수 1~4 | 위: 소도체 배치와 등가 반지름의 원(같은 축척). 아래: 단도체를 1로 본 L, C, 코로나 임계전압, 송전용량 막대 | `re`, `L`, `C`, `corona`, `power` |
+| `petersenCoil` (`pw/PetersenCoil`) | L(공진값의 배수) | 위: 중성점의 리액터, 3상의 대지 정전용량, 1선 지락. 아래: I_C, I_L, 남는 지락전류의 화살표. 공진값이면 0, 작으면 과보상, 크면 부족보상 | `coil`, `cap`, `fault` |
+| `saturationCurve` (`mc/SaturationCurve`) | 단락비 | 무부하 포화곡선과 3상 단락곡선, 두 계자전류 I_f0·I_fs 의 길이 비 = K_s, Z_s = 1/K_s | `zs`, `ks` |
+| `voltageRegulation` (`mc/VoltageRegulation`) | 지상/진상, 역률 | V₂ 끝에 p, q 를 차례로 더한 벡터와, 그것을 V₂ 방향으로 내린 p cosθ, q sinθ, ε 화살표. 진상이면 q sinθ 가 거꾸로 간다 | `p`, `q`, `eps` |
+| `maxEfficiency` (`mc/MaxEfficiency`) | 부하율 m | 위: 효율 곡선. 아래: 철손(일정)과 동손 m²P_c. 두 손실이 만나는 부하율에서 효율이 가장 크다 | `iron`, `copper`, `best` |
+| `parallelBank` (`mc/ParallelBank`) | 두 변압기의 결선 | 왼쪽: 두 2차 전압의 위상차와 차전압. 오른쪽: 결선 조합 4×4 표 | `shift`, `gap`, `grid` |
+
+Δ-Y 와 Y-Δ 의 조합은 시험에서 쓰는 대로 "가능"으로 두고, 설명 줄에 변위의 방향까지 같아야 한다고 적는다.
+
+- [ ] **Step 3: 문항과 개념 카드에 연결**
+
+문제의 지문, 보기, 정답, 요령(`tip`)은 바꾸지 않는다. 해설 문장은 그림을 가리키는 말만 고친다(mc-q05 단계 2, mc-q09 단계 3, pw-q10 단계 2·3).
+
+| 문항 | 새 그림 | 단계별 강조 |
+|---|---|---|
+| em-q02 | `{"type":"lineCharge","props":{"lambda":2,"r":1}}` | 1: `{"focus":["lines"]}` · 2: `{"focus":["coef"]}` · 3: `{"focus":["point"]}` |
+| em-q03 | `{"type":"chargedSphere","props":{"r":0.5}}` | 1: `{"focus":["E"]}` · 2: `{"focus":["V"]}` · 3: `{"r":1,"focus":["surface"]}` |
+| em-q05 | `{"type":"capacitorEnergy","props":{"C":2,"V":100}}` | 1: `{"focus":["area"]}` · 2: `{"focus":["point"]}` · 3: `{"focus":["rect"]}` |
+| pw-q02 | `{"type":"bundledConductor","props":{"n":2}}` | 1: `{"focus":["re"]}` · 2: `{"focus":["L","power"]}` · 3: `{"focus":["C","corona"]}` |
+| pw-q10 | `{"type":"petersenCoil","props":{"ratio":1}}` | 1: `{"focus":["coil","cap"]}` · 2: `{"focus":["fault"]}` · 3: `{"ratio":3,"focus":["fault"]}` |
+| mc-q05 | `{"type":"saturationCurve","props":{"ks":1.25}}` | 1: `{"focus":["zs"]}` · 2: `{"focus":["ks"]}` · 3: `{"focus":["zs","ks"]}` |
+| mc-q08 | `{"type":"voltageRegulation","props":{"p":2,"q":3,"pf":0.8}}` | 1: `{"focus":["p","q"]}` · 2: `{"focus":["q"]}` · 3: `{"focus":["eps"]}` |
+| mc-q09 | `{"type":"maxEfficiency","props":{"iron":500,"copper":2000,"m":0.5}}` | 1: `{"focus":["iron","copper"]}` · 2: `{"focus":["best"]}` · 3: `{"m":0.25,"focus":["copper"]}` |
+| mc-q11 | `{"type":"parallelBank","props":{"a":"Δ-Δ","b":"Δ-Y"}}` | 1: `{"focus":["shift"]}` · 2: `{"focus":["gap"]}` · 3: `{"b":"Y-Y","focus":["grid"]}` |
+
+| 개념 | 더하는 탭 |
+|---|---|
+| em-gauss | 점전하, **선전하** (`lineCharge`), **도체구** (`chargedSphere`) |
+| em-capacitance | 평행판, **정전에너지** (`capacitorEnergy`) |
+| pw-line | π형 회로, 등가선간거리, **복도체** (`bundledConductor`) |
+| pw-neutral | 건전상 전압, **소호리액터** (`petersenCoil`) |
+| mc-sync | 벡터도, 극수와 속도, **단락비** (`saturationCurve`), 단락비의 영향 |
+| mc-transformer | 등가회로, **전압변동률** (`voltageRegulation`), **최대효율** (`maxEfficiency`) |
+| mc-connection | Y-Δ 결선, V결선, **병렬운전** (`parallelBank`) |
+
+- [ ] **Step 4: 시험**
+
+`src/visuals/__tests__/answers.test.tsx`: 그림에 문제의 답이 그대로 나오는지, 조작하면 맞는 쪽으로 바뀌는지 본다.
+```tsx
+import { describe, it, expect } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { getQuestion } from '../../content';
+import { Visual } from '../Visual';
+import type { VisualSpec } from '../../content/types';
+
+/** 그림에 쓰인 글(설명 줄 포함)과, 단계의 바꿀 값을 얹은 그림의 글 */
+const read = (spec: VisualSpec, override?: Record<string, unknown>) => {
+  const { container, unmount } = render(<Visual spec={spec} override={override} />);
+  const text = container.textContent!;
+  unmount();
+  return text;
+};
+const stepText = (id: string, step: number) => {
+  const q = getQuestion(id)!;
+  return read(q.visual!, q.steps[step].highlight);
+};
+
+describe('그림이 문제의 답을 그대로 보여 준다', () => {
+  it.each<[string, number, RegExp]>([
+    ['em-q02', 1, /360 V\/m/],
+    ['em-q03', 2, /V 일정/],
+    ['em-q05', 1, /½QV = 0\.01 J/],
+    ['pw-q02', 0, /등가 반지름/],
+    ['pw-q10', 1, /지락전류 = 0/],
+    ['mc-q05', 1, /= 0\.80 pu/],
+    ['mc-q08', 2, /ε = 3\.4%/],
+    ['mc-q09', 1, /= 0\.50/],
+    ['mc-q11', 1, /병렬 불가/],
+  ])('%s 단계 %i', (id, step, shown) => expect(stepText(id, step)).toMatch(shown));
+});
+
+describe('조작에 따라 바뀌는 그림', () => {
+  it('복도체: 소도체를 늘리면 L 은 1배 아래로, 나머지는 1배 위로 간다', () => {
+    const text = read({ type: 'bundledConductor', props: { n: 4 } });
+    const [L, C, corona, power] = [...text.matchAll(/(\d\.\d\d)배/g)].map((m) => Number(m[1]));
+    expect(L).toBeLessThan(1);
+    for (const v of [C, corona, power]) expect(v).toBeGreaterThan(1);
+  });
+
+  it('소호리액터: L 이 공진값보다 작으면 과보상, 크면 부족보상', () => {
+    expect(read({ type: 'petersenCoil', props: { ratio: 0.5 } })).toMatch(/지락전류 1\.00·IC 가 남는다 \(과보상\)/);
+    expect(read({ type: 'petersenCoil', props: { ratio: 3 } })).toMatch(/지락전류 0\.67·IC 가 남는다 \(부족보상\)/);
+  });
+
+  it('전압변동률: 진상으로 바꾸면 q sinθ 의 부호가 뒤집힌다', () => {
+    const { container, getByRole } = render(<Visual spec={{ type: 'voltageRegulation', props: { p: 2, q: 3, pf: 0.8 } }} />);
+    expect(container.textContent).toContain('q sinθ = 1.8%');
+    fireEvent.click(getByRole('button', { name: '진상(용량성)' }));
+    expect(container.textContent).toContain('q sinθ = −1.8%');
+    expect(container.textContent).toContain('ε = −0.2%');
+  });
+
+  it('최대효율: 축과 정격은 변압기마다 다르고, 최대가 되는 부하율에만 (최대)를 붙인다', () => {
+    const other = { type: 'maxEfficiency' as const, props: { iron: 400, copper: 1600, rated: 30000, m: 0.5 } };
+    expect(read(other)).toMatch(/정격 30 kVA.*효율 94\.94% \(최대\)/s);
+    expect(read(other, { m: 1 })).not.toContain('(최대)');
+  });
+
+  it('병렬운전: 표의 ○ 와 판정이 같다', () => {
+    const verdict = (a: string, b: string) => read({ type: 'parallelBank', props: { a, b } });
+    for (const [a, b] of [['Δ-Δ', 'Y-Y'], ['Δ-Y', 'Y-Δ'], ['Y-Y', 'Y-Y']]) expect(verdict(a, b)).toContain('차전압 ΔV = 0병렬운전 가능');
+    for (const [a, b] of [['Δ-Δ', 'Δ-Y'], ['Y-Y', 'Y-Δ']]) expect(verdict(a, b)).toContain('전압의 52%순환전류가 흘러 병렬 불가');
+  });
+});
+```
+`cases.ts`에 9종의 처음 상태와 끝값, 모르는 값을 더한다(모든 그림 검사가 이 목록을 돈다). `smoke.test.tsx`의 아래첨자 검사는 이미 아래첨자로 그린 글자(`I_{f0}`의 "f0")를 건너뛴다. `figures.test.tsx`의 `NEW_TYPES`에 9종을 더하고, `verify-mc.test.ts`에서 mc-q05·q08·q09·q11의 그림 값을 문제의 숫자로 고정한다.
+
+`npx vitest run`, `npx tsc --noEmit -p .`, `npm run build` 통과를 확인한다.
+
+- [ ] **Step 5: Commit**
+```bash
+git add src
+git commit -m "feat: 9문항의 해설에 풀이를 그대로 보여 주는 새 도해"
+```
