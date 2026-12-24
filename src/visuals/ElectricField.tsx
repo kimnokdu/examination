@@ -70,6 +70,7 @@ function Charged({ c, name = 'Q' }: { c: Charge; name?: string }) {
 /**
  * 전하량에 비례하는 수만큼 그은 전기력선(전하 하나에 평균 n 개쯤). 양전하에서 나와 음전하로 들어간다.
  * 부호가 다른 두 전하를 잇는 선은 양쪽에서 그으면 겹치므로 전하량이 큰 쪽에서 그은 것만 둔다.
+ * 평면 그림이라 비가 늘 정확하지는 않다. 1 : −4 는 큰 쪽의 24 가닥을 모두 그리는데 그 가운데 8 가닥이 작은 쪽에 닿는다.
  */
 function traceAll(charges: Charge[], n: number): Point[][] {
   const size = (c: Charge) => Math.abs(c.q);

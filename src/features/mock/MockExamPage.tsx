@@ -196,7 +196,7 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
   if (phase === 'result' && result) {
     const failed = failedSubjects(result);
     return (
-      <section className="page two result">
+      <section className="page two result settle">
         <div className="pane">
           <h1>미니 모의고사 결과</h1>
           {timeUp && <p role="status">시간 종료로 자동 제출되었어요</p>}

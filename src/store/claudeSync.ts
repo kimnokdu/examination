@@ -74,14 +74,14 @@ export function startClaudeSync(
     writing = true;
     setStatus('syncing');
     try {
+      const before = remote;
       const server = confirmed(await ref.get());
       if (stopped || !remote) return;
       if (!server) throw new Error('확인된 서버 기록을 읽지 못했다');
       const merged = absorb(server);
-      const before = remote;
       if (!sameProgress(merged, server)) await ref.set(plain(merged));
       if (!remote) return; // 그사이 구독이 끊겼다
-      if (remote === before) remote = merged; // 쓰는 동안 들은 문서가 있으면 그것이 더 새롭다
+      if (remote === before) remote = merged; // 읽거나 쓰는 동안 들은 문서가 있으면 그것이 더 새롭다
       if (unsent()) again = true;
       else setStatus('synced');
     } catch {

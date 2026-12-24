@@ -50,7 +50,7 @@ describe('점전하 도해 sign2 속성', () => {
     expect(count({ sign2: 1 })).toEqual({ from1: 16, from2: 16, into2: 0 });
     expect(count({ sign2: 1, ratio: 4 })).toEqual({ from1: 6, from2: 24, into2: 0 });
     expect(count({ sign2: -1 })).toEqual({ from1: 16, from2: 0, into2: 16 }); // 화면 밖으로 나간 선이 반대쪽에서 돌아온다
-    expect(count({ sign2: -1, ratio: 4 })).toMatchObject({ from2: 0, into2: 24 });
+    expect(count({ sign2: -1, ratio: 4 })).toEqual({ from1: 8, from2: 0, into2: 24 });
   });
 });
 

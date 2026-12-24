@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgressStore } from '../progressStore';
 import { startClaudeSync, type DocRefLike, type SnapLike } from '../claudeSync';
-import type { Progress } from '../../lib/progress';
+import { emptyProgress, type Progress } from '../../lib/progress';
 
 /** 문서 하나를 여러 기기가 함께 쓰는 서버 */
 function server() {
@@ -201,6 +201,23 @@ describe('여러 기기의 동기화', () => {
       const older = structuredClone(doc as Progress);
       older.records.q.lastAt -= 1; // 같은 문항을 조금 먼저 푼 PC 가, 이 기록을 모른 채 통째로 덮어쓴다
       await pc.set(older);
+    });
+    phone.answer('q', false);
+    const mine = phone.store.getState().progress.records.q;
+    await later(2000);
+    expect(srv.doc!.records.q).toEqual(mine);
+    expect(phone.status()).toBe('synced');
+  });
+
+  it('저장 전에 다시 읽는 사이에 들은 문서가 읽어 온 것보다 새로우면, 빠진 내 기록을 다시 보낸다', async () => {
+    const srv = server();
+    const phone = open(srv);
+    await later(10);
+    const pc = srv.device();
+    vi.mocked(phone.ref.get).mockImplementationOnce(async () => {
+      const older = structuredClone(phone.store.getState().progress); // 읽어 온 문서에는 아직 내 기록이 있다
+      await pc.set(emptyProgress()); // 답이 오기 전에, 그 기록을 모르는 PC 가 덮어쓰고 그 소식이 먼저 온다
+      return { exists: true, data: () => older, metadata: { fromCache: false, hasPendingWrites: false } };
     });
     phone.answer('q', false);
     const mine = phone.store.getState().progress.records.q;
