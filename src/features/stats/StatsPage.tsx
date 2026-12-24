@@ -48,7 +48,7 @@ export default function StatsPage() {
       <div className="card">
         <h2>취약 단원 Top 3</h2>
         {weak.length === 0 ? (
-          <p className="muted">2문제 이상 푼 단원이 생기면 취약 단원을 보여드려요</p>
+          <p className="muted">2문제 이상 푼 단원 중에 틀린 문제가 있으면 보여드려요</p>
         ) : (
           <ul className="plain-list">
             {weak.map((u) => (

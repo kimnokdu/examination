@@ -3,14 +3,26 @@ import { emptyProgress, parseProgress, type Progress } from '../lib/progress';
 export const STORAGE_KEY = 'jg-progress-v1';
 export type LoadStatus = 'ok' | 'empty' | 'corrupt' | 'unavailable';
 
+/** 읽을 수 있으면 돌려준다. 가득 차서 더 저장하지 못하더라도 이미 있는 기록은 보여야 한다. */
 export function getStorage(): Storage | null {
   try {
     const s = window.localStorage;
-    s.setItem('__jg_probe', '1');
-    s.removeItem('__jg_probe');
+    s.getItem(STORAGE_KEY);
     return s;
   } catch {
     return null;
+  }
+}
+
+/** 지금 저장할 수 있는가 */
+export function canSave(storage: Storage | null): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem('__jg_probe', '1');
+    storage.removeItem('__jg_probe');
+    return true;
+  } catch {
+    return false;
   }
 }
 

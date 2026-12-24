@@ -1,11 +1,11 @@
-import { DAY, type QuestionRecord } from './progress';
+import { DAY, stampAfter, type QuestionRecord } from './progress';
 
 export function applyAnswer(prev: QuestionRecord | undefined, correct: boolean, now: number): QuestionRecord {
   const next: QuestionRecord = prev ? { ...prev } : { attempts: 0, correct: 0, lastResult: 'wrong', lastAt: now };
   next.attempts += 1;
   if (correct) next.correct += 1;
   next.lastResult = correct ? 'correct' : 'wrong';
-  next.lastAt = now;
+  next.lastAt = stampAfter(now, prev?.lastAt);
   if (!correct) {
     next.review = { stage: 0, dueAt: now + DAY };
   } else if (prev?.review) {

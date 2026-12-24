@@ -9,7 +9,7 @@ describe('parseProgress 방어', () => {
   it('유효하지 않은 모의고사 항목은 버린다', () => {
     const parsed = parseProgress({
       ...emptyProgress(1),
-      mockHistory: [null, 'x', { id: 1, at: 1 }, { id: 'n', at: Number.NaN }, mock],
+      mockHistory: [null, 'x', { id: 1, at: 1 }, { id: 'n', at: Number.NaN }, { id: 'p', at: 1 }, { ...mock, id: 's', perSubject: [null] }, mock],
     })!;
     expect(parsed.mockHistory).toEqual([mock]);
     expect(() => mergeProgress(emptyProgress(), parsed)).not.toThrow();

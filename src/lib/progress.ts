@@ -26,6 +26,9 @@ export interface Progress {
   updatedAt: number;
 }
 
+/** 새 기록에 적을 시각. 기기 시계가 뒤로 가도 앞 기록보다는 늦게 적어서, 합칠 때 새 기록이 지지 않게 한다. */
+export const stampAfter = (now: number, prev = 0) => Math.max(now, prev + 1);
+
 export function emptyProgress(now = 0): Progress {
   return { version: 1, records: {}, mockHistory: [], updatedAt: now };
 }
@@ -44,7 +47,9 @@ export function parseProgress(raw: unknown): Progress | null {
     records[id] = r as unknown as QuestionRecord;
   }
   const mockHistory = (p.mockHistory as unknown[]).filter(
-    (m): m is MockResult => isObj(m) && typeof m.id === 'string' && typeof m.at === 'number' && Number.isFinite(m.at),
+    (m): m is MockResult =>
+      isObj(m) && typeof m.id === 'string' && typeof m.at === 'number' && Number.isFinite(m.at) &&
+      Array.isArray(m.perSubject) && m.perSubject.every((s) => isObj(s) && typeof s.score === 'number'),
   );
   return { ...(p as Progress), records, mockHistory, updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : 0 };
 }

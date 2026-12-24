@@ -34,9 +34,10 @@ export function unitAccuracies(concepts: readonly Concept[], questions: readonly
   return out;
 }
 
+/** 두 문항 이상 풀었고 틀린 것이 있는 단원을 정답률이 낮은 순으로 */
 export function weakUnits(concepts: readonly Concept[], questions: readonly Question[], records: Records, limit = 3): UnitAccuracy[] {
   return unitAccuracies(concepts, questions, records)
-    .filter((u) => u.acc.attempted >= 2)
+    .filter((u) => u.acc.attempted >= 2 && u.acc.correct < u.acc.attempted)
     .sort((a, b) => a.acc.rate! - b.acc.rate! || b.acc.attempted - a.acc.attempted)
     .slice(0, limit);
 }

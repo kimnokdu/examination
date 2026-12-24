@@ -3,17 +3,21 @@ import { createProgressStore } from '../progressStore';
 import { startClaudeSync, type SnapLike, type DocRefLike } from '../claudeSync';
 import { emptyProgress } from '../../lib/progress';
 
+/** 서버에 있는 문서는 emit 이 알려 준 것이거나 마지막에 쓴 것이다. */
 function fakeDb() {
   const listeners: ((s: SnapLike) => void)[] = [];
   const writes: any[] = [];
+  let stored: unknown;
   const ref: DocRefLike = {
-    async set(d) { writes.push(d); },
+    async get() { const d = stored; return { exists: d !== undefined, data: () => d, metadata: { fromCache: false } }; },
+    async set(d) { writes.push(d); stored = d; },
     onSnapshot(next) { listeners.push(next); return () => {}; },
   };
   const doc = vi.fn(() => ref);
   return {
-    db: { doc }, doc, writes,
+    db: { doc }, doc, ref, writes,
     emit(data: unknown | undefined, fromCache = false) {
+      if (!fromCache) stored = data;
       listeners.forEach((l) => l({ exists: data !== undefined, data: () => data, metadata: { fromCache } }));
     },
     emitSnap(snap: SnapLike) { listeners.forEach((l) => l(snap)); },
@@ -87,6 +91,41 @@ describe('startClaudeSync', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(f.writes).toHaveLength(1);
     expect(Object.keys(f.writes[0].records).sort()).toEqual(['q', 'r']);
+  });
+
+  it('쓰는 동안 들어온 변경은 끝난 뒤 한 번 더 쓴다', async () => {
+    const f = fakeDb();
+    const waiting: (() => void)[] = [];
+    f.ref.set = (d) => { f.writes.push(d); return new Promise<void>((done) => waiting.push(done)); };
+    const s = createProgressStore({ storage: localStorage, now: () => 100 });
+    s.getState().answer('q', true);
+    startClaudeSync(s, { claude: claudeWith(f.db), debounceMs: 2000 });
+    await flush();
+    f.emit(undefined);
+    await flush();
+    s.getState().answer('r', true);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(f.writes).toHaveLength(1);
+    waiting[0]();
+    await flush();
+    expect(f.writes.map((w) => Object.keys(w.records).sort())).toEqual([['q'], ['q', 'r']]);
+    waiting[1]();
+    await flush();
+    expect(s.getState().syncStatus).toBe('synced');
+  });
+
+  it('멈춘 뒤에는 쓰지도, 상태를 바꾸지도 않는다', async () => {
+    const f = fakeDb();
+    const s = createProgressStore({ storage: localStorage, now: () => 100 });
+    const stop = startClaudeSync(s, { claude: claudeWith(f.db), debounceMs: 2000 });
+    await flush();
+    f.emit(undefined);
+    s.getState().answer('q', true);
+    stop();
+    s.getState().setSyncStatus('local');
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(f.writes).toHaveLength(0);
+    expect(s.getState().syncStatus).toBe('local');
   });
 
   it('캐시 스냅샷은 무시한다', async () => {

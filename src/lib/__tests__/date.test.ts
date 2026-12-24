@@ -24,6 +24,11 @@ describe('date', () => {
   it('formatDue', () => {
     expect(formatDue(now - 1, now)).toBe('오늘 복습');
     expect(formatDue(now + 3 * DAY, now)).toBe('3일 후');
-    expect(formatDue(now + 2 * 3600_000, now)).toBe('1일 후');
+    expect(formatDue(new Date(2026, 11, 21, 0, 5).getTime(), now)).toBe('1일 후');
+    expect(formatDue(new Date(2026, 11, 22, 23, 50).getTime(), now)).toBe('2일 후');
+  });
+  it('오늘 안에 때가 되는 복습은 시각을 알려 준다', () => {
+    expect(formatDue(now + 2 * 3600_000, now)).toBe('오늘 17:30부터');
+    expect(formatDue(new Date(2026, 11, 20, 9, 5).getTime(), new Date(2026, 11, 20, 8, 0).getTime())).toBe('오늘 09:05부터');
   });
 });

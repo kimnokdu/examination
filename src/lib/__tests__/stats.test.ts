@@ -26,9 +26,9 @@ describe('stats', () => {
     expect(u.map((x) => x.unit)).toEqual(['정전계', '정자계', '송전']);
     expect(u[0]).toMatchObject({ subject: 'em', total: 2, acc: { attempted: 1, correct: 1, rate: 1 } });
   });
-  it('취약 단원: 2문항 이상 푼 단원 중 낮은 순', () => {
+  it('취약 단원: 2문항 이상 푼 단원 중 낮은 순. 모두 맞힌 단원은 뺀다', () => {
     const records = { q1: rec('correct'), q2: rec('correct'), q3: rec('wrong'), q4: rec('correct'), q5: rec('wrong'), q6: rec('wrong') };
-    expect(weakUnits(concepts, questions, records).map((x) => x.unit)).toEqual(['송전', '정자계', '정전계']);
+    expect(weakUnits(concepts, questions, records).map((x) => x.unit)).toEqual(['송전', '정자계']);
     expect(weakUnits(concepts, questions, { q1: rec('wrong') })).toEqual([]);
   });
   it('진도', () => {

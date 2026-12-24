@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createProgressStore } from '../progressStore';
-import { STORAGE_KEY } from '../localBackend';
+import { getStorage, STORAGE_KEY } from '../localBackend';
 import { DAY } from '../../lib/progress';
 
 const T = 1_700_000_000_000;
@@ -31,7 +31,23 @@ describe('progressStore', () => {
     expect(s.getState().progress).toMatchObject({ examDate: '2027-03-01', examDateAt: T });
     s.getState().setExamDate(undefined);
     expect(s.getState().progress.examDate).toBeUndefined();
-    expect(s.getState().progress.examDateAt).toBe(T);
+    expect(s.getState().progress.examDateAt).toBeGreaterThan(T);
+  });
+  it('기기 시계가 뒤로 가도 새로 바꾼 것이 앞선 것보다 늦은 시각을 갖는다', () => {
+    let t = T;
+    const s = createProgressStore({ storage: localStorage, now: () => t });
+    const all = () => {
+      s.getState().answer('q', false);
+      s.getState().toggleBookmark('q');
+      s.getState().setExamDate('2027-03-01');
+      s.getState().setLastConcept('c');
+      const { records: { q }, examDateAt, lastConceptAt } = s.getState().progress;
+      return [q.lastAt, q.bookmarkAt!, examDateAt!, lastConceptAt!];
+    };
+    expect(all()).toEqual([T, T, T, T]);
+    t = T - DAY;
+    expect(all()).toEqual([T + 1, T + 1, T + 1, T + 1]);
+    expect(s.getState().progress.records.q.review!.dueAt).toBe(T); // 복습할 때는 지금 시계로 하루 뒤
   });
   it('모의고사 기록은 최신순 20개', () => {
     const s = mk();
@@ -49,5 +65,34 @@ describe('progressStore', () => {
   });
   it('저장소가 없으면 unsaved 상태', () => {
     expect(createProgressStore({ storage: null }).getState().syncStatus).toBe('unsaved');
+  });
+
+  it('저장에 실패하면 unsaved, 다음 저장이 되면 local 로 돌아온다', () => {
+    const s = mk();
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('가득 참', 'QuotaExceededError'); });
+    s.getState().answer('q1', true);
+    expect(s.getState().syncStatus).toBe('unsaved');
+    s.getState().setSyncStatus('local'); // 동기화를 쓸 수 없다고 알려 와도 저장 안 된 것은 그대로 보인다
+    expect(s.getState().syncStatus).toBe('unsaved');
+    full.mockRestore();
+    s.getState().answer('q2', true);
+    expect(s.getState().syncStatus).toBe('local');
+    expect(Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY)!).records)).toEqual(['q1', 'q2']);
+  });
+
+  it('저장 공간이 가득 차도 저장해 둔 기록은 보이고, 저장 안 됨을 알린다', () => {
+    mk().getState().answer('q1', true);
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('가득 참', 'QuotaExceededError'); });
+    const s = createProgressStore({ storage: getStorage(), now: () => T });
+    expect(Object.keys(s.getState().progress.records)).toEqual(['q1']);
+    expect(s.getState().syncStatus).toBe('unsaved');
+    full.mockRestore();
+  });
+
+  it('동기화가 되고 있으면 기기 저장에 실패해도 synced 를 유지한다', () => {
+    const s = createProgressStore({ storage: null, now: () => T });
+    s.getState().setSyncStatus('synced');
+    s.getState().answer('q1', true);
+    expect(s.getState().syncStatus).toBe('synced');
   });
 });
