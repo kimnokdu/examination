@@ -7,6 +7,7 @@ import { keepState, keptState } from '../../lib/keepState';
 import { clearMockRun, MOCK_RUN_KEY, saveMockRun, type MockRun } from '../../lib/mockRun';
 import type { MockResult } from '../../lib/progress';
 import { mulberry32 } from '../../lib/shuffle';
+import { useWide } from '../../lib/useWide';
 import { getStorage } from '../../store/localBackend';
 import { pullSaved, watchOtherWindows } from '../../store/otherWindows';
 import { progressStore } from '../../store/progressStore';
@@ -58,6 +59,7 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
   const [result, setResult] = useState<MockResult | null>(back?.result ?? null);
   const [open, setOpen] = useState<number | null>(back?.open ?? null);
   const [shown, setShown] = useState(back?.shown ?? 1);
+  const wide = useWide();
   const submitted = useRef(false);
   const answersRef = useRef(answers);
   answersRef.current = answers;
@@ -194,12 +196,14 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
   if (phase === 'result' && result) {
     const failed = failedSubjects(result);
     return (
-      <section className="page">
-        <h1>미니 모의고사 결과</h1>
-        {timeUp && <p role="status">시간 종료로 자동 제출되었어요</p>}
-        <div className={'verdict ' + (result.passed ? 'pass' : 'fail')}>{result.passed ? '합격' : '불합격'}</div>
-        <p>평균 {result.average}점</p>
-        {failed.length > 0 && <p>과락: {failed.map((s) => getSubject(s)?.name ?? s).join(', ')}</p>}
+      <section className="page two result">
+        <div className="pane">
+          <h1>미니 모의고사 결과</h1>
+          {timeUp && <p role="status">시간 종료로 자동 제출되었어요</p>}
+          <div className={'verdict ' + (result.passed ? 'pass' : 'fail')}>{result.passed ? '합격' : '불합격'}</div>
+          <p>평균 {result.average}점</p>
+          {failed.length > 0 && <p>과락: {failed.map((s) => getSubject(s)?.name ?? s).join(', ')}</p>}
+        </div>
         <div className="card">
           <table className="score-table">
             <tbody>
@@ -229,16 +233,18 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
                   {`${i + 1}번 ${ok ? '✓' : '✗'} ${getSubject(q.subject)?.short ?? q.subject}`}
                 </button>
                 {isOpen && (
-                  <>
-                    <QuestionView
-                      question={q}
-                      selected={answers[q.id] ?? null}
-                      checked
-                      onSelect={() => {}}
-                      numberLabel={`${i + 1} / ${exam.length}`}
-                    />
+                  <div className="two">
+                    <div className="pane ask">
+                      <QuestionView
+                        question={q}
+                        selected={answers[q.id] ?? null}
+                        checked
+                        onSelect={() => {}}
+                        numberLabel={`${i + 1} / ${exam.length}`}
+                      />
+                    </div>
                     <SolutionPanel question={q} shown={shown} onShow={setShown} />
-                  </>
+                  </div>
                 )}
               </li>
             );
@@ -257,32 +263,34 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
   const go = (i: number) => { setIndex(i); setConfirming(false); window.scrollTo(0, 0); };
 
   return (
-    <section className="page">
-      <div role="timer" aria-live="off" className="timer">남은 시간 {mmss(remaining)}</div>
-      <QuestionView
-        question={q}
-        selected={answers[q.id] ?? null}
-        checked={false}
-        onSelect={(c) => setAnswers((a) => ({ ...a, [q.id]: c }))}
-        numberLabel={`${index + 1} / ${exam.length}`}
-      />
-      {/* 같은 자리에서 바뀌는 버튼은 key 를 달리해 연타가 다음 버튼에 전달되지 않게 한다 */}
-      <div className="row">
-        {index > 0 && <button key="prev" type="button" className="btn" onClick={() => go(index - 1)}>이전</button>}
-        {index < exam.length - 1 && <button key="next" type="button" className="btn primary" onClick={() => go(index + 1)}>다음</button>}
-        <button key="submit" type="button" className={index < exam.length - 1 ? 'btn' : 'btn primary'} onClick={() => setConfirming(true)}>제출</button>
-      </div>
-      {confirming && (
-        <div ref={confirmCard} className="card confirm" role="group" aria-label="제출 확인">
-          <p>{unanswered > 0 ? `안 푼 문제 ${unanswered}개` : '모든 문제를 풀었어요'}</p>
-          <div className="row">
-            <button key="confirm" type="button" className="btn primary" onClick={() => submit(false)}>제출하기</button>
-            <button key="cancel" type="button" className="btn" onClick={() => setConfirming(false)}>계속 풀기</button>
-          </div>
+    <section className="page two exam">
+      <div className="pane">
+        <div role="timer" aria-live="off" className="timer">남은 시간 {mmss(remaining)}</div>
+        <QuestionView
+          question={q}
+          selected={answers[q.id] ?? null}
+          checked={false}
+          onSelect={(c) => setAnswers((a) => ({ ...a, [q.id]: c }))}
+          numberLabel={`${index + 1} / ${exam.length}`}
+        />
+        {/* 같은 자리에서 바뀌는 버튼은 key 를 달리해 연타가 다음 버튼에 전달되지 않게 한다 */}
+        <div className="row">
+          {index > 0 && <button key="prev" type="button" className="btn" onClick={() => go(index - 1)}>이전</button>}
+          {index < exam.length - 1 && <button key="next" type="button" className="btn primary" onClick={() => go(index + 1)}>다음</button>}
+          <button key="submit" type="button" className={index < exam.length - 1 ? 'btn' : 'btn primary'} onClick={() => setConfirming(true)}>제출</button>
         </div>
-      )}
-      {/* 번호판은 문제 아래에 접어 둔다. key 가 바뀌어 이동하면 다시 닫힌다. */}
-      <details className="card" key={index}>
+        {confirming && (
+          <div ref={confirmCard} className="card confirm" role="group" aria-label="제출 확인">
+            <p>{unanswered > 0 ? `안 푼 문제 ${unanswered}개` : '모든 문제를 풀었어요'}</p>
+            <div className="row">
+              <button key="confirm" type="button" className="btn primary" onClick={() => submit(false)}>제출하기</button>
+              <button key="cancel" type="button" className="btn" onClick={() => setConfirming(false)}>계속 풀기</button>
+            </div>
+          </div>
+        )}
+      </div>
+      {/* 번호판은 문제 아래에 접어 두고(key 가 바뀌어 이동하면 다시 닫힌다), 넓은 화면에서는 옆에 펴 둔다. */}
+      <details className="card" key={index} open={wide}>
         <summary>문항 목록 · {exam.length - unanswered}/{exam.length} 답함</summary>
         <div className="qgrid">
           {exam.map((x, i) => (

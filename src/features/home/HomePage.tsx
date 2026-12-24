@@ -28,62 +28,66 @@ export default function HomePage() {
   const lastConcept = lastConceptId ? getConcept(lastConceptId) : undefined;
 
   return (
-    <section className="page">
+    <section className="page two">
       <h1>홈</h1>
 
-      <div className="card dday-card">
-        {examDate && dday !== null ? (
-          <>
-            <div className="dday">{formatDday(dday)}</div>
-            <div className="muted">시험일 {examDate}</div>
-          </>
-        ) : (
-          <p>시험일을 설정하면 D-day를 보여드려요</p>
-        )}
-        <label className="field">
-          <span className="muted">시험일</span>
-          <input
-            type="date"
-            aria-label="시험일"
-            value={examDate ?? ''}
-            onChange={(e) => progressStore.getState().setExamDate(e.target.value || undefined)}
-          />
-        </label>
-      </div>
-
-      <div className="card">
-        {due.length > 0 ? (
-          <>
-            <p><strong>오늘 복습할 문제 {due.length}개</strong></p>
-            <Link className="btn primary" to="/quiz/run?src=review">복습 시작</Link>
-          </>
-        ) : (
-          <p>오늘 복습할 문제가 없어요</p>
-        )}
-      </div>
-
-      {run && (
-        <div className="card">
-          <p><strong>{timeLeft ? '풀던 모의고사가 있어요' : '제한시간이 끝난 모의고사가 있어요'}</strong>{timeLeft && ' · 시간은 계속 가고 있어요'}</p>
-          <Link className="btn primary" to="/mock">{timeLeft ? '이어서 풀기' : '채점하기'}</Link>
+      <div className="pane">
+        <div className="card dday-card">
+          {examDate && dday !== null ? (
+            <>
+              <div className="dday">{formatDday(dday)}</div>
+              <div className="muted">시험일 {examDate}</div>
+            </>
+          ) : (
+            <p>시험일을 설정하면 D-day를 보여드려요</p>
+          )}
+          <label className="field">
+            <span className="muted">시험일</span>
+            <input
+              type="date"
+              aria-label="시험일"
+              value={examDate ?? ''}
+              onChange={(e) => progressStore.getState().setExamDate(e.target.value || undefined)}
+            />
+          </label>
         </div>
-      )}
 
-      {lastConcept && (
         <div className="card">
-          <Link className="continue-link" to={'/concepts/' + lastConcept.id}>이어서 학습: {lastConcept.title}</Link>
+          {due.length > 0 ? (
+            <>
+              <p><strong>오늘 복습할 문제 {due.length}개</strong></p>
+              <Link className="btn primary" to="/quiz/run?src=review">복습 시작</Link>
+            </>
+          ) : (
+            <p>오늘 복습할 문제가 없어요</p>
+          )}
         </div>
-      )}
 
-      {totalAttempted === 0 && (
-        <p className="card muted">아직 푼 문제가 없어요. 과목 탭에서 개념부터 시작해 보세요.</p>
-      )}
-      <div className="card">
-        <h2>과목별 정답률</h2>
-        {perSubject.map(({ subject, acc }) => (
-          <AccuracyBar key={subject.id} label={subject.name} rate={acc.rate} attempted={acc.attempted} />
-        ))}
-        <p className="muted legend">세로선: 과락 40 · 합격 60</p>
+        {run && (
+          <div className="card">
+            <p><strong>{timeLeft ? '풀던 모의고사가 있어요' : '제한시간이 끝난 모의고사가 있어요'}</strong>{timeLeft && ' · 시간은 계속 가고 있어요'}</p>
+            <Link className="btn primary" to="/mock">{timeLeft ? '이어서 풀기' : '채점하기'}</Link>
+          </div>
+        )}
+
+        {lastConcept && (
+          <div className="card">
+            <Link className="continue-link" to={'/concepts/' + lastConcept.id}>이어서 학습: {lastConcept.title}</Link>
+          </div>
+        )}
+
+        {totalAttempted === 0 && (
+          <p className="card muted">아직 푼 문제가 없어요. 과목 탭에서 개념부터 시작해 보세요.</p>
+        )}
+      </div>
+      <div className="pane">
+        <div className="card">
+          <h2>과목별 정답률</h2>
+          {perSubject.map(({ subject, acc }) => (
+            <AccuracyBar key={subject.id} label={subject.name} rate={acc.rate} attempted={acc.attempted} />
+          ))}
+          <p className="muted legend">세로선: 과락 40 · 합격 60</p>
+        </div>
       </div>
     </section>
   );

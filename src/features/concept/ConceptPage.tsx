@@ -25,49 +25,53 @@ export default function ConceptPage() {
   const n = questionsByConcept(concept.id).length;
 
   return (
-    <section className="page concept">
-      <div className="concept-meta">
-        <SubjectBadge subject={concept.subject} />
-        <span className="muted">{concept.unit}</span>
-        <Stars n={concept.frequency} />
-      </div>
-      <h1>{concept.title}</h1>
-
-      <ul className="summary">
-        {concept.summary.map((line, i) => <li key={i}><RichText text={line} /></li>)}
-      </ul>
-
-      {concept.formulas.length > 0 && (
-        <div className="formulas">
-          {concept.formulas.map((f, i) => (
-            <div className="formula" key={i}>
-              <span className="formula-label"><RichText text={f.label} /></span>
-              <Tex tex={f.tex} display />
-            </div>
-          ))}
+    <section className="page two concept">
+      <div className="pane">
+        <div className="concept-meta">
+          <SubjectBadge subject={concept.subject} />
+          <span className="muted">{concept.unit}</span>
+          <Stars n={concept.frequency} />
         </div>
-      )}
+        <h1>{concept.title}</h1>
+
+        <ul className="summary">
+          {concept.summary.map((line, i) => <li key={i}><RichText text={line} /></li>)}
+        </ul>
+
+        {concept.formulas.length > 0 && (
+          <div className="formulas">
+            {concept.formulas.map((f, i) => (
+              <div className="formula" key={i}>
+                <span className="formula-label"><RichText text={f.label} /></span>
+                <Tex tex={f.tex} display />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <ConceptVisual key={concept.id} concept={concept} />
 
-      {concept.tables?.map((t, i) => (
-        <div className="table-wrap" key={i}>
-          <table>
-            <caption><RichText text={t.title} /></caption>
-            <thead><tr>{t.headers.map((h, j) => <th key={j} className={cellClass(h)}><RichText text={h} /></th>)}</tr></thead>
-            <tbody>
-              {t.rows.map((r, j) => <tr key={j}>{r.map((cell, k) => <td key={k} className={cellClass(cell)}><RichText text={cell} /></td>)}</tr>)}
-            </tbody>
-          </table>
-        </div>
-      ))}
+      <div className="pane">
+        {concept.tables?.map((t, i) => (
+          <div className="table-wrap" key={i}>
+            <table>
+              <caption><RichText text={t.title} /></caption>
+              <thead><tr>{t.headers.map((h, j) => <th key={j} className={cellClass(h)}><RichText text={h} /></th>)}</tr></thead>
+              <tbody>
+                {t.rows.map((r, j) => <tr key={j}>{r.map((cell, k) => <td key={k} className={cellClass(cell)}><RichText text={cell} /></td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+        ))}
 
-      <h2>🎯 시험 포인트</h2>
-      <ul>{concept.points.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
-      <h2>⚠️ 함정</h2>
-      <ul>{concept.traps.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
+        <h2>🎯 시험 포인트</h2>
+        <ul>{concept.points.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
+        <h2>⚠️ 함정</h2>
+        <ul>{concept.traps.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
 
-      {concept.ref && <p className="muted small">근거: {concept.ref}</p>}
+        {concept.ref && <p className="muted small">근거: {concept.ref}</p>}
+      </div>
 
       <div className="sticky-cta">
         {n > 0 ? (

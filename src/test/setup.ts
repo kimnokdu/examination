@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { progressStore } from '../store/progressStore';
 import { forgetKeptStates } from '../lib/keepState';
@@ -13,4 +13,5 @@ afterEach(() => {
   progressStore.setState({ progress: emptyProgress(), syncStatus: 'local' });
   localStorage.clear();
   forgetKeptStates();
+  vi.unstubAllGlobals();
 });

@@ -54,7 +54,7 @@ export default function ReviewPage() {
           <div className="row">
             <Link className="btn primary" to={'/quiz/run?src=' + tab}>모두 풀기</Link>
           </div>
-          <div className="stack">
+          <div className="stack cards">
             {ids.map((id) => {
               const q = getQuestion(id)!;
               const review = records[id]?.review;

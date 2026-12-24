@@ -4,6 +4,7 @@ import { Link, MemoryRouter } from 'react-router-dom';
 import App from '../../App';
 import { emptyProgress } from '../../lib/progress';
 import userEvent from '@testing-library/user-event';
+import { fakeWide } from '../../test/fakeWide';
 import { renderApp } from '../../test/renderApp';
 import { allQuestions } from '../../content';
 import { buildMockExam, timeLimitSec } from '../../lib/mockExam';
@@ -352,7 +353,8 @@ describe('모의고사 이어 풀기', () => {
     expect(saved().answers).toEqual({});
   });
 
-  it('번호판은 버튼 아래 접힌 목록에 있고, 마지막 문항에서만 제출이 강조된다', async () => {
+  it('좁은 화면의 번호판은 버튼 아래 접힌 목록에 있고, 마지막 문항에서만 제출이 강조된다', async () => {
+    fakeWide(false);
     renderApp('/mock?n=1&seed=7');
     await press('시작');
     const summary = screen.getByText(`문항 목록 · 0/${exam.length} 답함`);

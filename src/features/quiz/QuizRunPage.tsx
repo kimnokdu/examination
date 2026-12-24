@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
 import { keepState, keptState } from '../../lib/keepState';
@@ -39,6 +40,7 @@ function QuizRun({ visit }: { visit: string }) {
   });
   useEffect(() => keepState(visit, session), [visit, session]);
   const change = (part: Partial<Session>) => setSession((s) => ({ ...s, ...part }));
+  const verdict = useRef<HTMLDivElement>(null);
   const { list, index, selected, checked, shown, results, finished } = session;
 
   const total = list.questions.length;
@@ -93,7 +95,8 @@ function QuizRun({ visit }: { visit: string }) {
     if (checked || selected === null) return;
     const correct = selected === q.answer;
     progressStore.getState().answer(q.id, correct);
-    change({ checked: true, results: [...results, correct] });
+    flushSync(() => change({ checked: true, results: [...results, correct] }));
+    verdict.current?.scrollIntoView?.({ block: 'nearest' }); // 낮은 화면에서는 보기 아래의 채점 결과가 가려져 있다
   };
   const next = () => {
     change({ ...ATTEMPT, index: index + 1 });
@@ -105,15 +108,19 @@ function QuizRun({ visit }: { visit: string }) {
   };
 
   return (
-    <section className="page">
-      <QuestionView question={q} selected={selected} checked={checked} onSelect={(i) => change({ selected: i })} numberLabel={`${index + 1} / ${total}`} />
-      {checked && (
-        <>
-          <div className={'result-banner ' + (selected === q.answer ? 'ok' : 'bad')} role="status">
+    <section className="page two quiz">
+      <div className="pane ask" key={q.id}>
+        <QuestionView question={q} selected={selected} checked={checked} onSelect={(i) => change({ selected: i })} numberLabel={`${index + 1} / ${total}`} />
+        {checked && (
+          <div ref={verdict} className={'result-banner ' + (selected === q.answer ? 'ok' : 'bad')} role="status">
             {selected === q.answer ? '정답입니다' : `오답입니다 · 정답 ${MARKS[q.answer]}`}
           </div>
-          <SolutionPanel question={q} shown={shown} onShow={(n) => change({ shown: n })} />
-        </>
+        )}
+      </div>
+      {checked ? (
+        <SolutionPanel question={q} shown={shown} onShow={(n) => change({ shown: n })} />
+      ) : (
+        <p className="pane-hint">답을 고르고 확인을 누르면<br />여기에 그림 해설이 나와요</p>
       )}
       <div className="sticky-cta">
         {!checked ? (
