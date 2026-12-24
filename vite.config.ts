@@ -17,7 +17,6 @@ export default defineConfig(({ mode }) => ({
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
       manifest: {
-        id: './',
         name: '전기기사 필기 도해노트',
         short_name: '도해노트',
         lang: 'ko',
