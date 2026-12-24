@@ -131,3 +131,91 @@ git commit -m "fix: 동기화 표시, 점전하 그림의 전기력선, 새 버�
 git add -A src
 git commit -m "fix: 두 번 누르면 새로 나타난 단추까지 눌리던 것"
 ```
+
+### Task 28: 쉬지 않고 두드리는 사람
+
+Task 27의 검토에서 남은 것이다. 버린 누름마다 0.5초를 다시 세므로, 답을 아는 사람이 다음 문제 자리를 0.2~0.45초마다 계속 두드리면 끝까지 아무 반응이 없다. 받아 준 누름에서 1초가 지나면 다시 받는다. 규칙 셋(키보드, 셋째 누름, 사이에 낀 글)은 지금 코드가 맞지만 지워도 시험이 통과하므로, 시험이 잡게 한다.
+
+**Files:**
+- Modify: `src/lib/secondPress.ts`
+- Test: `src/lib/__tests__/secondPress.test.tsx`
+
+**Interfaces:**
+- `ignoreSecondPress(target: Window): void` 그대로다.
+
+- [ ] **Step 1: 시험 먼저** — `src/lib/__tests__/secondPress.test.tsx`의 `describe('두 번 누르기', …)` 안에서 넷을 고친다.
+
+첫 시험의 가운데에 한 줄을 넣는다(셋째 누름도 같은 새 단추에 떨어질 수 있다).
+
+```tsx
+    expect(press(inner, 1300, [110, 95])).toBe(false);
+    expect(press(b, 1450)).toBe(false);
+    expect(press(link, 1600)).toBe(false); // 링크는 옮겨 가지도 않는다
+```
+
+`0.5초가 지났거나 30px 넘게 떨어졌으면 받는다` 다음에 새 시험을 넣는다.
+
+```tsx
+  it('쉬지 않고 두드려도 받아 준 누름에서 1초가 지나면 다시 받는다', () => {
+    const { a, b, got } = body();
+    press(a, 1000);
+    for (const at of [1300, 1600, 1900]) expect(press(b, at)).toBe(false);
+    expect(press(b, 2100)).toBe(true);
+    expect(got).toEqual(['가', '나']);
+  });
+```
+
+`단추를 살짝 비켜 누른 뒤 곧바로 다시 누른 것은 받는다`를 아래로 바꾼다(단추 사이에 글을 눌러야 규칙이 드러난다).
+
+```tsx
+  it('단추를 살짝 비켜 누른 뒤 곧바로 다시 누른 것은 받는다', () => {
+    const { p, a, b, got } = body();
+    press(p, 1000); press(a, 1200); press(p, 1300); press(b, 1400);
+    expect(got).toEqual(['가', '나']);
+  });
+```
+
+`키보드로 누른 것은 막지 않는다`를 아래로 바꾼다(키보드로 누르면 자리가 늘 0, 0이다).
+
+```tsx
+  it('키보드로 누른 것은 막지 않는다', () => {
+    const { a, b, got } = body();
+    press(a, 1000, [0, 0], 0); press(b, 1100, [0, 0], 0);
+    expect(got).toEqual(['가', '나']);
+  });
+```
+
+Run: `npx vitest run src/lib/__tests__/secondPress.test.tsx` — 새 시험 하나만 실패한다(2100에 누른 것이 버려진다). 나머지는 지금 코드로도 통과한다.
+
+- [ ] **Step 2: 구현** — `src/lib/secondPress.ts`를 아래로 바꾼다.
+
+```ts
+const SOON = 500; // ms, 바로 앞의 누름에서
+const LONG = 1000; // ms, 받아 준 누름에서
+const NEAR = 30; // px
+
+/**
+ * 한 자리를 빠르게 두 번 누르면 첫 누름만 받는다. 첫 누름으로 화면이 바뀌어 그 자리에 새 단추가 들어서면,
+ * 둘째 누름이 그것까지 눌러 해설을 건너뛰거나 고르지 않은 답을 적기 때문이다. 같은 단추를 잇따라 누르는 것은 모두 받는다.
+ * 쉬지 않고 두드리는 사람을 끝없이 막지 않도록, 받아 준 누름에서 1초가 지나면 다시 받는다.
+ * 시각은 손가락이 닿은 때(timeStamp)로 재서, 새 화면을 늦게 그리는 기기에서도 맞다.
+ */
+export function ignoreSecondPress(target: Window): void {
+  /** taken: 마지막으로 받아 준 때, at x y: 마지막으로 누른 때와 자리(버린 것도), on: 받아 준 단추 */
+  let last: { taken: number; at: number; x: number; y: number; on: Element } | undefined;
+  target.addEventListener('click', (e) => {
+    if (e.detail === 0) return; // 키보드로 누른 것
+    const on = (e.target as Element).closest('button, a, summary');
+    const { timeStamp: at, clientX: x, clientY: y } = e;
+    if (last && on && on !== last.on && at - last.at < SOON && at - last.taken < LONG && Math.hypot(x - last.x, y - last.y) < NEAR) {
+      e.preventDefault();
+      e.stopPropagation();
+      last = { ...last, at, x, y };
+    } else last = on ? { taken: at, at, x, y, on } : undefined;
+  }, { capture: true });
+}
+```
+
+- [ ] **Step 3: 규칙을 지워 본다** — 셋을 하나씩 지우고 시험이 잡는지 본 뒤 되돌린다: `if (e.detail === 0) return;`을 뺀다, `last = { ...last, at, x, y }`를 `last = { ...last, at, x, y, on }`으로 바꾼다, `else last = on ? … : undefined`를 `else if (on) last = …`로 바꾼다. 셋 다 이 파일의 시험이 하나 넘게 실패해야 한다.
+- [ ] **Step 4: 확인** — `npx vitest run`(`--shard=1/3`처럼 셋으로 나누어 함께), `npx tsc --noEmit -p .` 통과.
+- [ ] **Step 5: Commit** `fix: 쉬지 않고 두드리면 끝까지 반응이 없던 것`
