@@ -238,7 +238,7 @@ export const questions: Question[] = [
       { text: '쿨롱 법칙 $F=9\\times10^9\\dfrac{Q_1Q_2}{r^2}$ 를 쓴다.', highlight: { focus: ['force'] } },
       { text: '$F=9\\times10^9\\times\\dfrac{2\\times10^{-6}\\times8\\times10^{-6}}{3^2}=0.016$ N' },
     ],
-    visual: { type: 'electricField', props: { mode: 'pointCharges', sign2: 1 } },
+    visual: { type: 'electricField', props: { mode: 'pointCharges', sign2: 1, ratio: 4 } },
     tip: '$9\\times10^9$ 와 분모 $r^2=9$ 가 약분된다 → $16\\times10^{-12}\\times10^9$.',
   },
   {
@@ -284,7 +284,7 @@ export const questions: Question[] = [
     steps: [
       { text: '평행판 정전용량은 $C=\\dfrac{\\varepsilon S}{d}$ 이므로 $S$ 에 비례하고 $d$ 에 반비례한다.', highlight: { focus: ['plates'] } },
       { text: '$S\\to\\dfrac12S$, $d\\to2d$ 를 대입한다: $C^{\\prime}=\\dfrac{\\varepsilon(S/2)}{2d}$.', highlight: { focus: ['plates'], distance: 2 } },
-      { text: '$C^{\\prime}=\\dfrac12\\times\\dfrac12\\,C=\\dfrac14\\,C$ : 각 변화의 비율을 곱하면 된다.', highlight: { focus: ['plates'] } },
+      { text: '$C^{\\prime}=\\dfrac12\\times\\dfrac12\\,C=\\dfrac14\\,C$ : 각 변화의 비율을 곱하면 된다.', highlight: { focus: ['plates'], distance: 2 } },
     ],
     tip: '비율 문제는 $S$ 는 분자, $d$ 는 분모에 두고 변화율만 곱한다.',
   },
@@ -354,7 +354,7 @@ export const questions: Question[] = [
     steps: [
       { text: '무한 직선 전류의 자계는 앙페르 법칙으로 $H=\\dfrac{I}{2\\pi r}$ 이다.', highlight: { focus: ['field'] } },
       { text: '$H=\\dfrac{10}{2\\pi\\times0.5}=\\dfrac{10}{\\pi}$', highlight: { focus: ['r'], r: 0.5 } },
-      { text: '$H\\approx3.18$ AT/m. $2\\pi r$ 의 $2$ 를 빠뜨리면 6.37 AT/m 함정.', highlight: { focus: ['field'] } },
+      { text: '$H\\approx3.18$ AT/m. $2\\pi r$ 의 $2$ 를 빠뜨리면 6.37 AT/m 함정.', highlight: { focus: ['field'], r: 0.5 } },
     ],
     tip: '직선: $I/(2\\pi r)$. $r=0.5$ 이면 분모가 $\\pi$ 가 되어 $10/\\pi$.',
   },

@@ -16,7 +16,7 @@ const yOf = (v: number, max = 2) => PY0 + Math.min(Math.max(v / max, 0), 1) * (P
 const tick = (v: number) => Number(v.toFixed(2));
 const KO = { undamped: '무제동', under: '부족제동', critical: '임계제동', over: '과제동' } as const;
 
-const quarters = (tMax: number) => [0, 0.25, 0.5, 0.75, 1].map((k) => [k * tMax, f1(k * tMax)] as const);
+const quarters = (tMax: number) => [0, 0.25, 0.5, 0.75, 1].map((k) => [k * tMax, String(tick(k * tMax))] as const);
 
 function Frame({ tMax, unit, yMax = 2, yTicks = [0, 0.5, 1, 1.5, 2], tTicks = quarters(tMax) }: {
   tMax: number; unit: string; yMax?: number; yTicks?: number[]; tTicks?: readonly (readonly [number, string])[];

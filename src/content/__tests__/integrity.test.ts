@@ -1,3 +1,4 @@
+import indexHtml from '../../../index.html?raw';
 import { describe, it, expect } from 'vitest';
 import { allConcepts, allQuestions, conceptsBySubject, getConcept, questionsByConcept, questionsBySubject, subjects } from '../index';
 import { extractMath, parseRich } from '../../components/parseRich';
@@ -80,6 +81,18 @@ describe('콘텐츠 무결성', () => {
       const qs = questionsBySubject(s.id);
       for (const k of [0, 1, 2, 3]) expect(qs.filter((q) => q.answer === k).length / qs.length, `${s.id} ${k}`).toBeLessThanOrEqual(0.5);
     }
+  });
+
+  it('개념마다 첫 문항의 정답 번호도 한쪽으로 쏠리지 않는다', () => {
+    for (const s of subjects) {
+      const first = conceptsBySubject(s.id).map((c) => questionsBySubject(s.id).find((q) => q.conceptIds[0] === c.id)?.answer);
+      for (const k of [0, 1, 2, 3]) expect(first.filter((a) => a === k).length / first.length, `${s.id} ${k}`).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it('index.html 의 소개에 적힌 개수가 실제와 같다', () => {
+    expect(indexHtml).toContain(`개념 ${allConcepts.length}개`);
+    expect(indexHtml).toContain(`${allQuestions.length}문항`);
   });
 
   it('정답 번호가 주기적으로 반복되지 않는다', () => {

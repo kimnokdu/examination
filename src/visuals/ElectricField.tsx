@@ -4,11 +4,12 @@ import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
 import { spotPicker, type Segment, type Spot } from './common/spots';
 import { useSyncedState } from './common/useSyncedState';
-import { emph, f1, f2 } from './common/geom';
+import { emph, f1, f2, rad } from './common/geom';
+import { htmlSub, svgSub } from './common/sub';
 import { seedPoints, traceFieldLine, type Charge, type Point } from './math/field';
 import { isFocus, type VisualBaseProps } from './types';
 
-type Props = VisualBaseProps & { mode?: 'pointCharges' | 'parallelPlate' | 'image' | string; distance?: number; sign2?: 1 | -1 };
+type Props = VisualBaseProps & { mode?: 'pointCharges' | 'parallelPlate' | 'image' | string; distance?: number; sign2?: 1 | -1; ratio?: number };
 
 const VIEW = '0 0 360 240';
 const [OX, OY, S] = [180, 120, 60];
@@ -55,47 +56,61 @@ function FieldLines({ lines, color, width }: { lines: Point[][]; color: string; 
 }
 
 /** 전하. 둘레에는 전기력선이 모이므로 이름을 원 안에 쓴다 */
-function Charged({ c }: { c: Charge }) {
+function Charged({ c, name = 'Q' }: { c: Charge; name?: string }) {
   const pos = c.q > 0;
   return (
     <g>
       <circle cx={px(c.x)} cy={py(c.y)} r={R} fill={pos ? 'var(--bad)' : 'var(--accent)'} stroke="none" />
-      <text className="on-fill" x={px(c.x)} y={py(c.y) + 4} fontSize="12" textAnchor="middle" fill="var(--bg)" stroke="none">{pos ? '+Q' : '−Q'}</text>
+      <text className="on-fill" x={px(c.x)} y={py(c.y) + 4} fontSize={name === 'Q' ? 12 : 11} textAnchor="middle" fill="var(--bg)" stroke="none">{svgSub((pos ? '+' : '−') + name)}</text>
     </g>
   );
 }
 
-function traceAll(charges: Charge[], n: number, bounds = BOUNDS): Point[][] {
-  const pos = charges.filter((c) => c.q > 0);
-  const sources = pos.length > 0 ? pos : charges;
-  const dir = pos.length > 0 ? 1 : -1;
-  return sources.flatMap((c) => seedPoints(c, n, R / S).map((s) => traceFieldLine(charges, s, { bounds, stopRadius: R / S }, dir)));
+/**
+ * 전하량에 비례하는 수만큼 그은 전기력선(전하 하나에 평균 n 개). 양전하에서 나와 음전하로 들어간다.
+ * 부호가 다르면 전하량이 큰 쪽의 선만 그린다. 작은 쪽의 선은 모두 그 가운데 있다.
+ */
+function traceAll(charges: Charge[], n: number): Point[][] {
+  const size = (c: Charge) => Math.abs(c.q);
+  const mean = charges.reduce((s, c) => s + size(c), 0) / charges.length;
+  const opposite = new Set(charges.map((c) => Math.sign(c.q))).size > 1;
+  const sources = opposite ? [charges.reduce((a, b) => (size(b) > size(a) ? b : a))] : charges;
+  return sources.flatMap((c) => {
+    const dir = c.q > 0 ? 1 : -1;
+    const lines = seedPoints(c, Math.round((n * size(c)) / mean), R / S)
+      .map((s) => traceFieldLine(charges, s, { bounds: BOUNDS, stopRadius: R / S }, dir));
+    return dir > 0 ? lines : lines.map((pts) => pts.reverse());
+  });
 }
 
-function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
+/** 첫째 전하를 둘러싼 점선 원 */
+const RINGS = [0.4, 0.8, 1.2].map((r) => ({ r, pts: Array.from({ length: 145 }, (_, i): Point => ({ x: -1 + r * Math.cos(i * rad(2.5)), y: r * Math.sin(i * rad(2.5)) })) }));
+
+/** ratio: 첫째 전하에 견준 둘째 전하의 크기 */
+function PointCharges({ focus, sign2: sign2Prop = -1, ratio = 1 }: Props) {
   const [sign2, setSign2] = useSyncedState<1 | -1>(sign2Prop);
-  const charges: Charge[] = useMemo(() => [{ q: 1, x: -1, y: 0 }, { q: sign2, x: 1, y: 0 }], [sign2]);
+  const charges: Charge[] = useMemo(() => [{ q: 1, x: -1, y: 0 }, { q: sign2 * ratio, x: 1, y: 0 }], [sign2, ratio]);
   const lines = useMemo(() => traceAll(charges, 16), [charges]);
   const L = emph(focus, 'lines', 'var(--text)', 1.1);
   const E = emph(focus, 'equip', 'var(--muted)', 1);
   const F = emph(focus, 'force', 'var(--ok)', 2.5);
   const showForce = isFocus(focus, 'force');
   const attract = sign2 < 0;
-  const [fx, fy] = useMemo(() => gapNear(lines, OX, py(0) - 12, 8, []), [lines]);
+  const [fx, fy] = useMemo(() => gapNear([...lines, ...RINGS.map((c) => c.pts)], OX, py(0) - 12, 8, []), [lines]);
   return (
     <Figure
       viewBox={VIEW}
       title="점전하의 전기력선"
-      caption={`F = 9×10⁹·Q₁Q₂/r² · ${attract ? '다른 부호: 흡인력' : '같은 부호: 반발력'}`}
+      caption={`F = 9×10⁹·Q₁Q₂/r² · ${attract ? '다른 부호: 흡인력' : '같은 부호: 반발력'}${ratio === 1 ? '' : ' · 전하량이 달라도 두 전하가 받는 힘의 크기는 같다'}`}
       controls={
         <div className="seg">
           <span className="muted">두 번째 전하:</span>
-          <button type="button" aria-pressed={sign2 > 0} onClick={() => setSign2(1)}>+Q</button>
-          <button type="button" aria-pressed={sign2 < 0} onClick={() => setSign2(-1)}>−Q</button>
+          <button type="button" aria-pressed={sign2 > 0} onClick={() => setSign2(1)}>{htmlSub('+Q_2')}</button>
+          <button type="button" aria-pressed={sign2 < 0} onClick={() => setSign2(-1)}>{htmlSub('−Q_2')}</button>
         </div>
       }
     >
-      {[0.4, 0.8, 1.2].map((r) => (
+      {RINGS.map(({ r }) => (
         <circle key={r} cx={px(-1)} cy={py(0)} r={S * r} fill="none" stroke={E.color} strokeWidth={E.width} strokeDasharray="4 4" />
       ))}
       <FieldLines lines={lines} color={L.color} width={L.width} />
@@ -111,7 +126,7 @@ function PointCharges({ focus, sign2: sign2Prop = -1 }: Props) {
         </g>
       ))}
       {showForce && <text x={fx} y={fy} fontSize="12" textAnchor="middle" fill={F.color}>F</text>}
-      {charges.map((c) => <Charged key={c.x} c={c} />)}
+      {charges.map((c, i) => <Charged key={c.x} c={c} name={`Q_${i + 1}`} />)}
     </Figure>
   );
 }
@@ -120,8 +135,7 @@ function ParallelPlate({ distance = 1, focus }: Props) {
   const [d, setD] = useSyncedState(distance);
   const g = 56 * d;
   const [ty, by] = [OY - g / 2, OY + g / 2];
-  const P1 = emph(focus, 'plates', 'var(--bad)', 1);
-  const P2 = emph(focus, 'plates', 'var(--accent)', 1);
+  const plate = isFocus(focus, 'plates') ? 11 : 6; // 강조해도 +(빨강)와 −(파랑)의 색은 지킨다
   const L = emph(focus, 'lines', 'var(--text)', 1.8);
   const xs = Array.from({ length: 7 }, (_, i) => 100 + i * 26.7);
   return (
@@ -131,10 +145,10 @@ function ParallelPlate({ distance = 1, focus }: Props) {
       caption={`C = εS/d → d가 2배면 C는 1/2 · 현재 d = ${f2(d)} (d = 1일 때의 ${f2(1 / d)}배)`}
       controls={<Slider label="판 간격 d" min={0.5} max={2} step={0.1} value={d} onChange={setD} format={f1} />}
     >
-      <rect x={70} y={ty - 6} width={220} height={6} fill={P1.color} stroke="none" />
-      <rect x={70} y={by} width={220} height={6} fill={P2.color} stroke="none" />
-      <text x={62} y={ty} fontSize="12" textAnchor="end" fill={P1.color}>+σ</text>
-      <text x={62} y={by + 8} fontSize="12" textAnchor="end" fill={P2.color}>−σ</text>
+      <rect x={70} y={ty - plate} width={220} height={plate} fill="var(--bad)" stroke="none" />
+      <rect x={70} y={by} width={220} height={plate} fill="var(--accent)" stroke="none" />
+      <text x={62} y={ty} fontSize="12" textAnchor="end" fill="var(--bad)">+σ</text>
+      <text x={62} y={by + 8} fontSize="12" textAnchor="end" fill="var(--accent)">−σ</text>
       {xs.map((x) => (
         <Arrow key={x} x1={x} y1={ty + 3} x2={x} y2={by - 3} color={L.color} width={L.width} head={7} />
       ))}

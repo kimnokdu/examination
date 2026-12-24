@@ -4,7 +4,7 @@ import { Seg } from '../common/Seg';
 import { Arrow, BarArrow } from '../common/Arrow';
 import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
-import { arcPath, emphKeep, f2, polar } from '../common/geom';
+import { arcPath, emphKeep, f2, minus, polar } from '../common/geom';
 import { regulationParts } from '../math/machine';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -12,7 +12,7 @@ import { isFocus, type VisualBaseProps } from '../types';
 type Props = VisualBaseProps & { p?: number; q?: number; pf?: number; lead?: boolean };
 
 const [OX, KX, OY] = [14, 136, 142]; // 원점, V₂ 의 끝(강하가 시작하는 곳), V₂ 의 높이
-const num = (x: number) => String(Math.round(x * 100) / 100).replace('-', '−');
+const num = (x: number) => minus(Math.round(x * 100) / 100);
 
 export default function VoltageRegulation({ p = 2, q = 3, pf: pfProp = 0.8, lead: leadProp = false, focus }: Props) {
   const [pf, setPf] = useSyncedState(pfProp);

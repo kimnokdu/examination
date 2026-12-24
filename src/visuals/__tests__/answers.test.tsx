@@ -263,4 +263,8 @@ describe('모든 조작에서 선이나 점이 글자를 가리지 않는다', (
   ])('%s', (type, keys) => {
     for (const focus of [[], keys]) expect(sweepAll({ type, props: { focus } }), `focus ${focus}`).toEqual([]);
   });
+
+  it('병렬운전: 결선 16쌍 모두', () => {
+    expect(['Δ-Δ', 'Y-Y', 'Δ-Y', 'Y-Δ'].flatMap((a) => sweepAll({ type: 'parallelBank', props: { a } }))).toEqual([]);
+  });
 });

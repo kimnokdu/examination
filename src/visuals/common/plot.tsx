@@ -1,3 +1,4 @@
+import { minus } from './geom';
 import { svgSub } from './sub';
 
 /** 그래프 영역(픽셀). y0 이 위, y1 이 아래 */
@@ -30,7 +31,7 @@ export function makeScale(box: Box, [xa, xb]: readonly [number, number], [ya, yb
 }
 
 /** 축·눈금·격자. 세로축 이름은 그래프 위, 가로축 이름은 눈금 숫자 아래(그래프 아래로 32 를 비워 둔다) */
-export function Axes({ s, xTicks = [], yTicks = [], xLabel, yLabel, fmtX = String, fmtY = String }: {
+export function Axes({ s, xTicks = [], yTicks = [], xLabel, yLabel, fmtX = minus, fmtY = minus }: {
   s: Scale; xTicks?: readonly number[]; yTicks?: readonly number[]; xLabel?: string; yLabel?: string;
   fmtX?: (v: number) => string; fmtY?: (v: number) => string;
 }) {

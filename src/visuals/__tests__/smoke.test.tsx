@@ -38,6 +38,40 @@ describe('점전하 도해 sign2 속성', () => {
     const att = render(<Visual spec={{ type: 'electricField', props: { mode: 'pointCharges' } }} />);
     expect(att.container.textContent).toContain('다른 부호: 흡인력');
   });
+  it('전기력선 수는 전하량에 비례하고, 화살촉은 언제나 양전하에서 음전하로 향한다', () => {
+    const count = (props: object) => {
+      const { container, unmount } = render(<Visual spec={{ type: 'electricField', props: { mode: 'pointCharges', ...props } }} />);
+      const ends = [...container.querySelectorAll('polyline')].map((l) => l.getAttribute('points')!.split(' ').map((p) => p.split(',').map(Number)));
+      const near = (i: number, x: number) => ends.filter((pts) => { const [px, py] = pts.at(i)!; return Math.hypot(px - x, py - 120) < 14; }).length;
+      const out = { from1: near(0, 120), from2: near(0, 240), into2: near(-1, 240) };
+      unmount();
+      return out;
+    };
+    expect(count({ sign2: 1 })).toEqual({ from1: 16, from2: 16, into2: 0 });
+    expect(count({ sign2: 1, ratio: 4 })).toEqual({ from1: 6, from2: 26, into2: 0 });
+    expect(count({ sign2: -1, ratio: 4 })).toMatchObject({ from2: 0, into2: 26 });
+  });
+});
+
+describe('평행판 도해의 강조', () => {
+  it('강조해도 +(빨강)와 −(파랑) 판의 색은 그대로이고 두꺼워진다', () => {
+    const plates = (focus: string[]) => {
+      const { container, unmount } = render(<Visual spec={{ type: 'electricField', props: { mode: 'parallelPlate', focus } }} />);
+      const out = [...container.querySelectorAll('svg rect')].map((r) => ({ fill: r.getAttribute('fill'), height: Number(r.getAttribute('height')) }));
+      unmount();
+      return out;
+    };
+    const [plain, focused] = [plates([]), plates(['plates'])];
+    for (const p of [plain, focused]) expect(p.map((r) => r.fill)).toEqual(['var(--bad)', 'var(--accent)']);
+    focused.forEach((r, i) => expect(r.height).toBeGreaterThan(plain[i].height));
+  });
+});
+
+describe('최대전력 도해의 설명', () => {
+  it('리액턴스가 남을 때의 백분율이 어느 X 에서의 값인지 적는다', () => {
+    const { container } = render(<Visual spec={{ type: 'maxPower', props: { xl: 1 } }} />);
+    expect(container.querySelector('figcaption')!.textContent).toContain('(X = R일 때)');
+  });
 });
 
 describe('1선 지락 도해 fault 속성', () => {

@@ -4,7 +4,7 @@ import { Slider } from './common/Slider';
 import { Arrow } from './common/Arrow';
 import { svgSub } from './common/sub';
 import { useSyncedState } from './common/useSyncedState';
-import { emph, f1, f2 } from './common/geom';
+import { emph, f1, f2, minus } from './common/geom';
 import { bodeFirstOrder, bodeIntegrator, bodeType1, gainCrossover, gainMarginDb, phaseCrossover, phaseMarginDeg } from './math/control';
 import { isFocus, type VisualBaseProps } from './types';
 
@@ -52,13 +52,13 @@ function Plots({ lay, tf, gain, phase, gainStyle, phaseStyle, clipId }: {
       {dbLines.map((db) => (
         <g key={db}>
           <line x1={X0} y1={yG(db)} x2={X1} y2={yG(db)} stroke={Math.abs(db) < 1e-6 ? 'var(--text)' : 'var(--line)'} strokeWidth={Math.abs(db) < 1e-6 ? 1.2 : 0.6} />
-          <text x={X0 - 4} y={yG(db) + 3} fontSize="11" textAnchor="end" fill="var(--muted)">{Math.round(db)}</text>
+          <text x={X0 - 4} y={yG(db) + 3} fontSize="11" textAnchor="end" fill="var(--muted)">{minus(Math.round(db))}</text>
         </g>
       ))}
       {lay.phTicks.map((ph) => (
         <g key={ph}>
           <line x1={X0} y1={yP(ph)} x2={X1} y2={yP(ph)} stroke={ph === -180 ? 'var(--text)' : 'var(--line)'} strokeWidth={ph === -180 ? 1.2 : 0.6} />
-          <text x={X0 - 4} y={yP(ph) + 3} fontSize="11" textAnchor="end" fill="var(--muted)">{ph}</text>
+          <text x={X0 - 4} y={yP(ph) + 3} fontSize="11" textAnchor="end" fill="var(--muted)">{minus(ph)}</text>
         </g>
       ))}
       <rect x={X0} y={GY0} width={X1 - X0} height={GY1 - GY0} fill="none" stroke="var(--line)" />
@@ -101,7 +101,7 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
     <Figure
       viewBox={VIEW}
       title="보드선도 (적분 + 2차 지연)"
-      caption={`GM = ${f1(gm)} dB · PM = ${pm}° → ${state}`}
+      caption={`GM = ${minus(f1(gm))} dB · PM = ${minus(pm)}° → ${state}`}
       controls={<Slider label="이득 K" min={0.1} max={10} step={0.1} value={K} onChange={setK} format={f1} />}
     >
       <Plots lay={lay} tf={`GH(s) = K / [s(1 + ${T1 === 1 ? '' : T1}s)(1 + ${T2 === 1 ? '' : T2}s)]`} clipId={id} gainStyle={gainE} phaseStyle={phaseE} gain={(w) => bodeType1(K, T1, T2, w).magDb} phase={(w) => bodeType1(K, T1, T2, w).phaseDeg} />
@@ -111,9 +111,9 @@ function Type1Third({ K: Kp = 1, T1 = 1, T2 = 0.5, focus }: Props) {
       <text x={xOf(clampW(wpc)) + (gcLeft ? 2 : -2)} y={GY0 - 6} fontSize="11" textAnchor={gcLeft ? 'start' : 'end'}>{svgSub('ω_{pc}')}</text>
       <Arrow x1={xOf(clampW(wpc))} y1={yG(Math.min(Math.max(gDot, -60), 60))} x2={xOf(clampW(wpc))} y2={yG(0)} color={gmE.color} width={gmE.width} head={7} />
       {/* 두 교차 주파수 오른쪽의 0 dB 선 위, 왼쪽의 −180° 선 아래로는 곡선이 지나가지 않는다 */}
-      <text x={xOf(clampW(Math.max(wgc, wpc))) + 6} y={yG(0) - 6} fontSize="11" fill={gmE.color}>GM {f1(gm)} dB</text>
+      <text x={xOf(clampW(Math.max(wgc, wpc))) + 6} y={yG(0) - 6} fontSize="11" fill={gmE.color}>GM {minus(f1(gm))} dB</text>
       <Arrow x1={xOf(clampW(wgc))} y1={yP(-180)} x2={xOf(clampW(wgc))} y2={yP(pDot)} color={pmE.color} width={pmE.width} head={7} />
-      <text x={xOf(clampW(Math.min(wgc, wpc))) - 6} y={yP(-180) + 14} fontSize="11" textAnchor="end" fill={pmE.color}>PM {pm}°</text>
+      <text x={xOf(clampW(Math.min(wgc, wpc))) - 6} y={yP(-180) + 14} fontSize="11" textAnchor="end" fill={pmE.color}>PM {minus(pm)}°</text>
     </Figure>
   );
 }

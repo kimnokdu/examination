@@ -90,11 +90,4 @@ describe('전기기기 검산', () => {
     expect(getQuestion('mc-q13')!.visual).toMatchObject({ props: { p2: 10, s: 0.04 } });
     expect(getQuestion('mc-q16')!.visual).toMatchObject({ props: { rectifier: 'threeFull', alphaDeg: 60, E: 200 } });
   });
-  it('정답 위치가 한쪽으로 몰리지 않는다', () => {
-    const cnt = [0, 0, 0, 0];
-    questions.forEach((q) => cnt[q.answer]++);
-    expect(Math.max(...cnt)).toBeLessThanOrEqual(5);
-    const seq = questions.map((q) => q.answer);
-    expect(seq.join('')).not.toBe('10231023102310231'.slice(0, seq.length));
-  });
 });

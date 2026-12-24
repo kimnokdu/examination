@@ -115,25 +115,7 @@ describe('전기설비기술기준 검산', () => {
     expect(getQuestion('kec-q17')!.visual).toEqual({ type: 'poleDepth', props: { len: 12 } });
   });
   it('모든 개념에 조항(ref)이 있다', () => {
-    expect(concepts).toHaveLength(7);
     for (const c of concepts) expect(c.ref, c.id).toBeTruthy();
-  });
-  it('개수와 정답 위치', () => {
-    expect(questions).toHaveLength(17);
-    const cnt = [0, 0, 0, 0];
-    questions.forEach((q) => cnt[q.answer]++);
-    expect(Math.max(...cnt)).toBeLessThanOrEqual(8);
-    const seq = questions.map((q) => q.answer);
-    // 어떤 연속 6문항 창도 주기 2·3·4 로 반복되지 않는다
-    for (let i = 0; i + 6 <= seq.length; i++) {
-      for (const p of [2, 3, 4]) {
-        const w = seq.slice(i, i + 6);
-        expect(w.every((v, j) => j < p || v === w[j - p]), `q${i + 1}부터 주기 ${p}`).toBe(false);
-      }
-    }
-    // 개념별 첫 문항 정답 위치가 한 값에 몰리지 않는다
-    const starts = concepts.map((c) => questions.find((q) => q.conceptIds[0] === c.id)!.answer);
-    expect(Math.max(...[0, 1, 2, 3].map((k) => starts.filter((v) => v === k).length))).toBeLessThanOrEqual(2);
   });
 });
 

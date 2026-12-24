@@ -28,5 +28,7 @@ export function emphKeep(focus: string[] | undefined, key: string, base: string,
   return { color: base, width: emph(focus, key, base, baseWidth).width };
 }
 
+/** 숫자 앞의 하이픈을 빼기 부호로 */
+export const minus = (v: number | string) => String(v).replace('-', '−');
 export const f1 = (v: number) => v.toFixed(1);
 export const f2 = (v: number) => v.toFixed(2);

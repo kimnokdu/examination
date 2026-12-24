@@ -201,23 +201,4 @@ describe('회로이론·제어공학 검산', () => {
     expect(getQuestion('cc-q17')!.visual).toEqual({ type: 'polePlane', props: { K: 3 } });
     expect(getQuestion('cc-q18')!.visual).toEqual({ type: 'bode', props: { model: 'integrator', K: 10 } });
   });
-  it('개수와 정답 위치', () => {
-    expect(concepts).toHaveLength(8);
-    expect(questions).toHaveLength(19);
-    const cnt = [0, 0, 0, 0];
-    questions.forEach((q) => cnt[q.answer]++);
-    expect(Math.max(...cnt)).toBeLessThanOrEqual(6);
-    const seq = questions.map((q) => q.answer);
-    // 어떤 연속 6문항 창도 주기 2·3·4 로 반복되지 않는다
-    for (let i = 0; i + 6 <= seq.length; i++) {
-      for (const p of [2, 3, 4]) {
-        const w = seq.slice(i, i + 6);
-        expect(w.every((v, j) => j < p || v === w[j - p]), `q${i + 1}부터 주기 ${p}`).toBe(false);
-      }
-    }
-    // 개념별 첫 문항 정답 위치가 모두 같은 패턴이 되지 않는다
-    const starts = ['cc-phasor', 'cc-resonance', 'cc-threephase', 'cc-symmetric', 'cc-transient', 'cc-transfer', 'cc-second', 'cc-stability']
-      .map((c) => questions.find((q) => q.conceptIds[0] === c)!.answer);
-    expect(Math.max(...[0, 1, 2, 3].map((k) => starts.filter((v) => v === k).length))).toBeLessThanOrEqual(3);
-  });
 });

@@ -2,14 +2,14 @@ import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f2 } from '../common/geom';
+import { emph, f2, minus } from '../common/geom';
 import { cubicRoots, routhColumn, signChanges } from '../math/poly';
 import { isFocus, type VisualBaseProps } from '../types';
 
 type Props = VisualBaseProps & { a2?: number; a1?: number; K?: number };
 
 const s = makeScale({ x0: 24, x1: 214, y0: 24, y1: 236 }, [-3, 1], [-2.5, 2.5]);
-const num = (v: number) => String(Number(v.toFixed(2))).replace('-', '−');
+const num = (v: number) => minus(Number(v.toFixed(2)));
 
 export default function PolePlane({ a2 = 2, a1 = 3, K: kProp = 3, focus }: Props) {
   const [K, setK] = useSyncedState(kProp);

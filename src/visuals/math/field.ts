@@ -29,11 +29,14 @@ export function traceFieldLine(charges: readonly Charge[], start: Point, opts: T
   };
   const pts: Point[] = [{ ...start }];
   let { x, y } = start;
+  let last: { dx: number; dy: number } | undefined;
   for (let i = 0; i < maxSteps; i++) {
     const d1 = dir(x, y);
     if (!d1) break;
     const d2 = dir(x + (d1.dx * step) / 2, y + (d1.dy * step) / 2);
     if (!d2) break;
+    if (last && last.dx * d2.dx + last.dy * d2.dy < 0) break; // 전계가 0 인 점을 지나쳤다. 더 가면 엉뚱한 쪽으로 꺾인다
+    last = d2;
     x += d2.dx * step;
     y += d2.dy * step;
     pts.push({ x, y });

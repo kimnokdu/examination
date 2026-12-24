@@ -47,7 +47,7 @@ describe('해설 단계와 도해', () => {
     has({ type: 'wireColors' }, 'L1 갈색', 'L2 검은색', 'L3 회색', 'N 파란색', 'PE 녹색-노란색');
     has({ type: 'conductorSize' }, '구리 6 mm² 저압', '구리 16 mm² 고압 이상', '철 50 mm² 모든 경우');
     has({ type: 'insulationTest' }, 'SELV·PELV DC 250 V 0.5 MΩ', '500 V 이하 DC 500 V 1.0 MΩ', '500 V 초과 DC 1,000 V 1.0 MΩ');
-    has({ type: 'guyWire' }, '지지선 안전율 2.5 이상 인장하중 4.31 kN 이상', '3가닥 이상 지름 2.6 mm 이상', '기초 안전율 2 이상', '경동선 안전율 2.2 이상', '5 m 이상', '4.5 m');
+    has({ type: 'guyWire' }, '지지선 안전율 2.5 이상 인장하중 4.31 kN 이상', '소선 3가닥 이상 지름 2.6 mm 이상', '기초 안전율 2 이상', '경동선 안전율 2.2 이상', '5 m 이상', '부득이하고 교통에 지장이 없으면 4.5 m');
     has({ type: 'poleDepth', props: { len: 18 } }, '매설 2.8 m');
     const caption = (spec: VisualSpec) => words(spec, /<figcaption[\s\S]*<\/figcaption>/);
     expect(caption({ type: 'testVoltage' })).toContain('× 1.5 = 10.35 kV 를 10분간');

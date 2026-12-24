@@ -101,7 +101,7 @@ function Ferranti({ charging: icProp = 0.6, focus }: Props) {
 function Fault({ items: itemsProp, baseMVA = 10, kv = 22.9, focus }: Props) {
   const raw = Array.isArray(itemsProp) && itemsProp.length > 0 ? itemsProp : DEFAULT_ITEMS;
   const items = raw.filter((i) => i && Number.isFinite(i.pz) && i.pz >= 0);
-  const total = items.reduce((a, i) => a + i.pz, 0);
+  const total = Number(items.reduce((a, i) => a + i.pz, 0).toFixed(3)); // 0.1 + 0.2 의 꼬리 숫자를 지운다
   const n = Math.max(1, items.length);
   const bw = Math.min(62, (236 - (n - 1) * 12) / n);
   const PZ = emph(focus, 'pz', 'var(--text)', 1.8);

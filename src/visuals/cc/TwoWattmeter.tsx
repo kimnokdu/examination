@@ -2,7 +2,7 @@ import { Figure } from '../common/Figure';
 import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
 import { useSyncedState } from '../common/useSyncedState';
-import { arcPath, emph, f2 } from '../common/geom';
+import { arcPath, emph, f2, minus } from '../common/geom';
 import { twoWattmeter } from '../math/ac';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -10,7 +10,7 @@ type Props = VisualBaseProps & { w1?: number; w2?: number };
 
 const X0 = 62;
 const OX = 70;
-const num = (v: number) => String(Math.round(v)).replace('-', '−');
+const num = (v: number) => minus(Math.round(v));
 
 export default function TwoWattmeter({ w1: w1Prop = 500, w2: w2Prop = 300, focus }: Props) {
   const [w1, setW1] = useSyncedState(w1Prop);

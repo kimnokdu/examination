@@ -3,7 +3,7 @@ import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
 import { Axes, makeScale } from '../common/plot';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f2 } from '../common/geom';
+import { emph, f2, minus } from '../common/geom';
 import { loopAxisField } from '../math/em';
 import type { VisualBaseProps } from '../types';
 import { TiltedLoop } from './TiltedLoop';
@@ -12,7 +12,7 @@ type Props = VisualBaseProps & { a?: number; N?: number; I?: number };
 
 const [CX, CY] = [193, 92];
 const PX_PER_M = 490; // 위 그림과 그래프의 가로 축척이 같다
-const num = (v: number) => String(Number(v.toFixed(1)));
+const num = (v: number) => minus(Number(v.toFixed(1)));
 
 export default function CurrentLoop({ a: aProp = 0.1, N = 10, I = 2, focus }: Props) {
   const [a, setA] = useSyncedState(aProp);
