@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
+import { keepState, keptState } from '../../lib/keepState';
 import { progressStore } from '../../store/progressStore';
-import { buildQuestionList } from './buildQuestionList';
+import { buildQuestionList, type QuizList } from './buildQuestionList';
 import QuestionView from './QuestionView';
 import SolutionPanel from './SolutionPanel';
 
@@ -11,20 +12,34 @@ const MARKS = ['①', '②', '③', '④'];
 /** 링크를 누를 때마다(같은 주소의 다시 풀기도) 세션을 새로 시작하도록 key 로 분리한다. 주소를 직접 고치면 key 가 그대로라 search 도 넣는다. */
 export default function QuizRunPage() {
   const { key, search } = useLocation();
-  return <QuizRun key={key + search} />;
+  const visit = `quiz ${key}${search}`;
+  return <QuizRun key={visit} visit={visit} />;
 }
 
-function QuizRun() {
+interface Session {
+  list: QuizList;
+  index: number;
+  selected: number | null;
+  checked: boolean;
+  /** 해설을 몇 단계까지 폈는지 */
+  shown: number;
+  results: boolean[];
+  finished: boolean;
+}
+const ATTEMPT = { selected: null, checked: false, shown: 1 };
+const START = { ...ATTEMPT, index: 0, results: [], finished: false };
+
+function QuizRun({ visit }: { visit: string }) {
   const [params] = useSearchParams();
-  // 세션 시작 시 한 번만 구성한다(복습 중 졸업해도 목록·순서 유지).
-  const [list] = useState(() =>
-    buildQuestionList(params, { records: progressStore.getState().progress.records, now: Date.now(), rng: Math.random }),
-  );
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [results, setResults] = useState<boolean[]>([]);
-  const [finished, setFinished] = useState(false);
+  // 목록은 세션을 시작할 때 한 번만 만든다(복습 중 졸업해도 목록·순서 유지).
+  // 해설의 '관련 개념'을 보고 뒤로 돌아오면 풀던 자리에서 이어 간다.
+  const [session, setSession] = useState<Session>(() => keptState<Session>(visit) ?? {
+    ...START,
+    list: buildQuestionList(params, { records: progressStore.getState().progress.records, now: Date.now(), rng: Math.random }),
+  });
+  useEffect(() => keepState(visit, session), [visit, session]);
+  const change = (part: Partial<Session>) => setSession((s) => ({ ...s, ...part }));
+  const { list, index, selected, checked, shown, results, finished } = session;
 
   const total = list.questions.length;
   if (total === 0) {
@@ -61,7 +76,7 @@ function QuizRun() {
           <button
             type="button"
             className="btn primary"
-            onClick={() => { setIndex(0); setSelected(null); setChecked(false); setResults([]); setFinished(false); }}
+            onClick={() => { change(START); window.scrollTo(0, 0); }}
           >
             처음부터 다시
           </button>
@@ -78,32 +93,33 @@ function QuizRun() {
     if (checked || selected === null) return;
     const correct = selected === q.answer;
     progressStore.getState().answer(q.id, correct);
-    setChecked(true);
-    setResults((r) => [...r, correct]);
+    change({ checked: true, results: [...results, correct] });
   };
   const next = () => {
-    setIndex(index + 1);
-    setSelected(null);
-    setChecked(false);
+    change({ ...ATTEMPT, index: index + 1 });
+    window.scrollTo(0, 0);
+  };
+  const finish = () => {
+    change({ finished: true });
     window.scrollTo(0, 0);
   };
 
   return (
     <section className="page">
-      <QuestionView question={q} selected={selected} checked={checked} onSelect={setSelected} numberLabel={`${index + 1} / ${total}`} />
+      <QuestionView question={q} selected={selected} checked={checked} onSelect={(i) => change({ selected: i })} numberLabel={`${index + 1} / ${total}`} />
       {checked && (
         <>
           <div className={'result-banner ' + (selected === q.answer ? 'ok' : 'bad')} role="status">
             {selected === q.answer ? '정답입니다' : `오답입니다 · 정답 ${MARKS[q.answer]}`}
           </div>
-          <SolutionPanel key={q.id} question={q} chosen={selected} />
+          <SolutionPanel question={q} shown={shown} onShow={(n) => change({ shown: n })} />
         </>
       )}
       <div className="sticky-cta">
         {!checked ? (
           <button key="check" type="button" className="btn primary" disabled={selected === null} onClick={check}>확인</button>
         ) : isLast ? (
-          <button key="finish" type="button" className="btn primary" onClick={() => setFinished(true)}>결과 보기</button>
+          <button key="finish" type="button" className="btn primary" onClick={finish}>결과 보기</button>
         ) : (
           <button key="next" type="button" className="btn primary" onClick={next}>다음 문제</button>
         )}

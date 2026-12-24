@@ -3,6 +3,7 @@ import { screen, fireEvent } from '@testing-library/react';
 import { renderApp } from '../../test/renderApp';
 import { progressStore } from '../../store/progressStore';
 import { allQuestions } from '../../content';
+import { saveMockRun } from '../../lib/mockRun';
 
 describe('홈', () => {
   afterEach(() => { vi.useRealTimers(); });
@@ -20,6 +21,28 @@ describe('홈', () => {
     fireEvent.change(screen.getByLabelText('시험일'), { target: { value: '2099-01-01' } });
     expect(progressStore.getState().progress.examDate).toBe('2099-01-01');
     expect(screen.getByText(/^D-\d+$/)).toBeInTheDocument();
+  });
+
+  it('풀던 모의고사가 있으면 알려 주고, 끝난 시험이면 알리지 않는다', () => {
+    const run = (minutesAgo: number) => {
+      const startedAt = Date.now() - minutesAgo * 60_000;
+      saveMockRun(localStorage, { v: 1, ids: allQuestions.slice(0, 5).map((q) => q.id), startedAt, index: 0, answers: {} });
+      return startedAt;
+    };
+    run(1);
+    const first = renderApp('/');
+    expect(screen.getByText('풀던 모의고사가 있어요')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '이어서 풀기' })).toHaveAttribute('href', '/mock');
+    first.unmount();
+
+    const startedAt = run(60);
+    const second = renderApp('/');
+    expect(screen.getByText('제한시간이 끝난 모의고사가 있어요')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '채점하기' })).toHaveAttribute('href', '/mock');
+    second.unmount();
+
+    renderApp('/', { mockHistory: [{ id: `mock-${startedAt}`, at: startedAt, perSubject: [], average: 0, passed: false, durationSec: 1 }] });
+    expect(screen.queryByText(/모의고사가 있어요/)).toBeNull();
   });
 
   it('복습할 문제 수와 과목별 정답률', () => {

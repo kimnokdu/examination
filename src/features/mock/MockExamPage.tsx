@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { allQuestions, getQuestion, getSubject } from '../../content';
+import type { Question } from '../../content/types';
 import { buildMockExam, failedSubjects, scoreMock, timeLimitSec } from '../../lib/mockExam';
-import { clearMockRun, loadMockRun, MOCK_RUN_KEY, saveMockRun, type MockRun } from '../../lib/mockRun';
+import { keepState, keptState } from '../../lib/keepState';
+import { clearMockRun, MOCK_RUN_KEY, saveMockRun, type MockRun } from '../../lib/mockRun';
 import type { MockResult } from '../../lib/progress';
 import { mulberry32 } from '../../lib/shuffle';
 import { getStorage } from '../../store/localBackend';
@@ -10,17 +12,13 @@ import { pullSaved, watchOtherWindows } from '../../store/otherWindows';
 import { progressStore } from '../../store/progressStore';
 import QuestionView from '../quiz/QuestionView';
 import SolutionPanel from '../quiz/SolutionPanel';
+import { examId, openRun, recorded } from './openRun';
 
 type Phase = 'ready' | 'running' | 'result';
+type Answers = Record<string, number | undefined>;
+/** 결과 화면. 해설의 '관련 개념'을 보고 뒤로 돌아오면 이대로 되살린다. */
+interface Finished { exam: Question[]; answers: Answers; result: MockResult; timeUp: boolean; open: number | null; shown: number }
 
-const examId = (startedAt: number) => `mock-${startedAt}`;
-/** 이미 채점해서 기록에 있는 시험인가 */
-const recorded = (startedAt: number) => progressStore.getState().progress.mockHistory.some((m) => m.id === examId(startedAt));
-/** 이 기기에서 풀던 시험. 채점까지 끝난 시험은 저장소에 남아 있어도 없는 것으로 본다. */
-const openRun = (storage: Storage | null) => {
-  const run = loadMockRun(storage, (id) => getQuestion(id) !== undefined);
-  return run && !recorded(run.startedAt) ? run : null;
-};
 const clampN = (raw: string | null) => {
   const n = Number(raw);
   if (raw === null || raw.trim() === '' || !Number.isFinite(n)) return 5;
@@ -33,31 +31,33 @@ const mmss = (sec: number) => {
 
 /** 쿼리(n, seed)가 바뀌거나 풀던 시험이 다른 창에서 끝나면 처음 화면부터 시작하도록 key 로 분리한다. */
 export default function MockExamPage() {
-  const { search } = useLocation();
+  const { key, search } = useLocation();
   const [gone, onGone] = useReducer((n: number) => n + 1, 0);
-  return <MockExam key={`${search} ${gone}`} gone={gone > 0} onGone={onGone} />;
+  return <MockExam key={`${search} ${gone}`} visit={`mock ${key}${search}`} gone={gone > 0} onGone={onGone} />;
 }
 
-function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
+function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGone: () => void }) {
   const [params] = useSearchParams();
   const n = clampN(params.get('n'));
   const seedRaw = params.get('seed');
   const seed = seedRaw !== null && seedRaw !== '' && Number.isInteger(Number(seedRaw)) ? Number(seedRaw) : null;
 
-  const [exam, setExam] = useState(() => buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
+  const [back] = useState(() => keptState<Finished>(visit));
+  const [exam, setExam] = useState(() => back?.exam ?? buildMockExam(allQuestions, n, seed !== null ? mulberry32(seed) : Math.random));
   const [storage] = useState(getStorage);
   const [saved] = useState(() => openRun(storage));
   const limit = timeLimitSec(exam.length);
 
-  const [phase, setPhase] = useState<Phase>('ready');
+  const [phase, setPhase] = useState<Phase>(back ? 'result' : 'ready');
   const [startedAt, setStartedAt] = useState(0);
   const [remaining, setRemaining] = useState(limit);
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number | undefined>>({});
+  const [answers, setAnswers] = useState<Answers>(back?.answers ?? {});
   const [confirming, setConfirming] = useState(false);
-  const [timeUp, setTimeUp] = useState(false);
-  const [result, setResult] = useState<MockResult | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [timeUp, setTimeUp] = useState(back?.timeUp ?? false);
+  const [result, setResult] = useState<MockResult | null>(back?.result ?? null);
+  const [open, setOpen] = useState<number | null>(back?.open ?? null);
+  const [shown, setShown] = useState(back?.shown ?? 1);
   const submitted = useRef(false);
   const answersRef = useRef(answers);
   answersRef.current = answers;
@@ -96,9 +96,14 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
       setResult(r);
       setTimeUp(byTimer);
       setPhase('result');
+      window.scrollTo(0, 0);
     },
     [catchUp, exam, limit, startedAt, storage],
   );
+
+  useEffect(() => {
+    if (phase === 'result' && result) keepState(visit, { exam, answers, result, timeUp, open, shown } satisfies Finished);
+  }, [visit, phase, exam, answers, result, timeUp, open, shown]);
 
   // 풀던 시험은 시작할 때와 답·위치가 바뀔 때마다 이 기기에 남긴다.
   useEffect(() => {
@@ -119,6 +124,18 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
     tick();
     return () => clearInterval(id);
   }, [phase, limit, startedAt, submit]);
+
+  // 제출 확인은 문제 아래에 생겨서, 작은 화면에서는 아래로 밀려 안 보일 수 있다.
+  const confirmCard = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (confirming) confirmCard.current?.scrollIntoView?.({ block: 'nearest' }); }, [confirming]);
+
+  // 시작 화면에 풀던 시험이 있으면 남은 시간이 줄어드는 것을 보여 준다.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (phase !== 'ready' || !saved) return;
+    const id = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(id);
+  }, [phase, saved]);
 
   if (exam.length === 0) {
     return (
@@ -151,7 +168,7 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
         <h1>미니 모의고사</h1>
         <p>{exam.length}문항 · 제한시간 {Math.ceil(limit / 60)}분</p>
         <p>과목별 40점 미만 과락 · 평균 60점 이상 합격 · 제출 전까지 정답은 보이지 않아요</p>
-        {gone && <p role="status">다른 창에서 이미 끝난 시험이에요</p>}
+        {gone && <p role="status">풀던 시험이 다른 창에서 끝났거나 새 시험으로 바뀌었어요</p>}
         {saved && (
           <div className="card">
             <h2>풀던 모의고사가 있어요</h2>
@@ -207,7 +224,7 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
                   type="button"
                   className="btn"
                   aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? null : i)}
+                  onClick={() => { setOpen(isOpen ? null : i); setShown(1); }}
                 >
                   {`${i + 1}번 ${ok ? '✓' : '✗'} ${getSubject(q.subject)?.short ?? q.subject}`}
                 </button>
@@ -220,7 +237,7 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
                       onSelect={() => {}}
                       numberLabel={`${i + 1} / ${exam.length}`}
                     />
-                    <SolutionPanel key={q.id} question={q} chosen={answers[q.id] ?? null} />
+                    <SolutionPanel question={q} shown={shown} onShow={setShown} />
                   </>
                 )}
               </li>
@@ -256,7 +273,7 @@ function MockExam({ gone, onGone }: { gone: boolean; onGone: () => void }) {
         <button key="submit" type="button" className={index < exam.length - 1 ? 'btn' : 'btn primary'} onClick={() => setConfirming(true)}>제출</button>
       </div>
       {confirming && (
-        <div className="card" role="group" aria-label="제출 확인">
+        <div ref={confirmCard} className="card confirm" role="group" aria-label="제출 확인">
           <p>{unanswered > 0 ? `안 푼 문제 ${unanswered}개` : '모든 문제를 풀었어요'}</p>
           <div className="row">
             <button key="confirm" type="button" className="btn primary" onClick={() => submit(false)}>제출하기</button>

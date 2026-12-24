@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { renderApp } from '../../test/renderApp';
 import { conceptsBySubject, questionsBySubject, subjects } from '../../content';
+import { RichText } from '../../components/RichText';
 import QuestionView from '../quiz/QuestionView';
 import SolutionPanel from '../quiz/SolutionPanel';
 
@@ -18,6 +19,12 @@ function rawTexts(root: Node): string[] {
 }
 
 describe('화면에 수식 기호가 그대로 나오지 않는다', () => {
+  it('짝이 안 맞는 기호는 잡고, 제대로 그린 수식은 넘어간다', () => {
+    const { container } = render(<><RichText text="저항 $R$ 과 **전류**" /><p>{'남은 $R 과 **전류'}</p></>);
+    expect(rawTexts(container)).toEqual(['남은 $R 과 **전류']);
+    cleanup();
+  });
+
   it.each(subjects.map((s) => s.id))('%s 개념', (subject) => {
     const bad: string[] = [];
     for (const c of conceptsBySubject(subject)) {
@@ -34,11 +41,9 @@ describe('화면에 수식 기호가 그대로 나오지 않는다', () => {
       const { container } = render(
         <MemoryRouter>
           <QuestionView question={q} selected={q.answer} checked onSelect={() => {}} numberLabel="1 / 1" />
-          <SolutionPanel question={q} chosen={q.answer} />
+          <SolutionPanel question={q} shown={q.steps.length} onShow={() => {}} />
         </MemoryRouter>,
       );
-      const all = screen.queryByRole('button', { name: '전체 보기' });
-      if (all) fireEvent.click(all);
       bad.push(...rawTexts(container).map((t) => `${q.id}: ${t}`));
       cleanup();
     }

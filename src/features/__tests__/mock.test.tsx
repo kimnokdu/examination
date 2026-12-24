@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
 import { allQuestions } from '../../content';
 import { buildMockExam, timeLimitSec } from '../../lib/mockExam';
+import { forgetKeptStates } from '../../lib/keepState';
 import { mulberry32 } from '../../lib/shuffle';
 import { clearMockRun, MOCK_RUN_KEY, saveMockRun } from '../../lib/mockRun';
 import { createProgressStore, progressStore } from '../../store/progressStore';
@@ -167,7 +168,7 @@ describe('같은 모의고사를 두 창에서 열었을 때', () => {
     renderApp('/mock?n=1&seed=7');
     await press('이어서 풀기');
   };
-  const finishedElsewhere = () => expect(screen.getByText('다른 창에서 이미 끝난 시험이에요')).toHaveAttribute('role', 'status');
+  const finishedElsewhere = () => expect(screen.getByText('풀던 시험이 다른 창에서 끝났거나 새 시험으로 바뀌었어요')).toHaveAttribute('role', 'status');
 
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
@@ -303,6 +304,16 @@ describe('모의고사 이어 풀기', () => {
     expect(saved()).toBeNull();
   });
 
+  it('시작 화면을 켜 두어도 풀던 시험의 남은 시간이 줄어든다', () => {
+    vi.useFakeTimers();
+    localStorage.setItem(MOCK_RUN_KEY, JSON.stringify({ v: 1, ids: exam.map((q) => q.id), startedAt: Date.now() - (timeLimitSec(exam.length) - 2) * 1000, index: 0, answers: {} }));
+    renderApp('/mock?n=1&seed=7');
+    expect(screen.getByText(/남은 시간 00:02/)).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByText(/제한시간이 끝났어요/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '채점하기' })).toBeInTheDocument();
+  });
+
   it('제출한 뒤에는 이어 풀 것이 없다', async () => {
     const first = renderApp('/mock?n=1&seed=7');
     await press('시작');
@@ -311,6 +322,7 @@ describe('모의고사 이어 풀기', () => {
     await press('제출하기');
     expect(saved()).toBeNull();
     first.unmount();
+    forgetKeptStates(); // 앱을 다시 열었다
     renderApp('/mock?n=1&seed=7');
     expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
     expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
@@ -323,7 +335,7 @@ describe('모의고사 이어 풀기', () => {
     renderApp('/mock?n=1&seed=7');
     localStorage.removeItem(MOCK_RUN_KEY); // 다른 창이 제출하면서 지웠다
     await press('이어서 풀기');
-    expect(screen.getByText('다른 창에서 이미 끝난 시험이에요')).toHaveAttribute('role', 'status');
+    expect(screen.getByText('풀던 시험이 다른 창에서 끝났거나 새 시험으로 바뀌었어요')).toHaveAttribute('role', 'status');
     expect(screen.queryByText('풀던 모의고사가 있어요')).toBeNull();
     expect(screen.getByRole('button', { name: '시작' })).toHaveClass('primary');
   });

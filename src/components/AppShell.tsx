@@ -1,8 +1,13 @@
-import { Outlet } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import TabBar from './TabBar';
 import SyncBadge from './SyncBadge';
 
 export default function AppShell() {
+  const { key } = useLocation();
+  const type = useNavigationType();
+  // 새 화면은 맨 위에서 시작한다. 뒤로 가기(POP)는 브라우저가 보던 자리로 되돌린다.
+  useLayoutEffect(() => { if (type !== 'POP') window.scrollTo(0, 0); }, [key, type]);
   return (
     <div className="app">
       <header className="app-header">

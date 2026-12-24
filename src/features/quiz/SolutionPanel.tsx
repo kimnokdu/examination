@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RichText } from '../../components/RichText';
 import { getConcept, questionVisual } from '../../content';
@@ -6,9 +5,8 @@ import type { Question } from '../../content/types';
 import { progressStore, useProgress } from '../../store/progressStore';
 import { Visual } from '../../visuals/Visual';
 
-/** 문제가 바뀌면 `key={question.id}`로 다시 마운트해 단계를 1로 되돌린다. */
-export default function SolutionPanel({ question }: { question: Question; chosen: number | null }) {
-  const [shown, setShown] = useState(1);
+/** shown: 지금까지 편 단계 수(1부터). 몇 단계까지 폈는지는 화면이 기억한다. */
+export default function SolutionPanel({ question, shown, onShow }: { question: Question; shown: number; onShow(shown: number): void }) {
   const bookmarked = useProgress((s) => s.progress.records[question.id]?.bookmarked);
   const steps = question.steps;
   const total = steps.length;
@@ -28,8 +26,8 @@ export default function SolutionPanel({ question }: { question: Question; chosen
       </ol>
       {current < total ? (
         <div className="row">
-          <button type="button" className="btn" onClick={() => setShown(current + 1)}>다음 단계</button>
-          <button type="button" className="btn" onClick={() => setShown(total)}>전체 보기</button>
+          <button type="button" className="btn" onClick={() => onShow(current + 1)}>다음 단계</button>
+          <button type="button" className="btn" onClick={() => onShow(total)}>전체 보기</button>
         </div>
       ) : question.tip ? (
         <div className="tip">⚡ 빠른 풀이 <RichText text={question.tip} /></div>

@@ -1,18 +1,23 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccuracyBar from '../../components/AccuracyBar';
 import { allQuestions, getConcept, getQuestion, subjects } from '../../content';
 import { daysUntil, formatDday } from '../../lib/date';
+import { timeLimitSec } from '../../lib/mockExam';
 import { dueQuestionIds } from '../../lib/spacedRepetition';
 import { accuracyFor, subjectAccuracy } from '../../lib/stats';
 import { useNow } from '../../lib/useNow';
+import { getStorage } from '../../store/localBackend';
 import { progressStore, useProgress } from '../../store/progressStore';
+import { openRun } from '../mock/openRun';
 
 export default function HomePage() {
   const progress = useProgress((s) => s.progress);
   const { records, examDate, lastConceptId } = progress;
   const now = useNow();
   const dday = examDate ? daysUntil(examDate, now) : null;
+  const [run] = useState(() => openRun(getStorage()));
+  const timeLeft = run !== null && now < run.startedAt + timeLimitSec(run.ids.length) * 1000;
 
   const due = useMemo(() => dueQuestionIds(records, now).filter((id) => getQuestion(id)), [records, now]);
   const perSubject = useMemo(
@@ -56,6 +61,13 @@ export default function HomePage() {
           <p>오늘 복습할 문제가 없어요</p>
         )}
       </div>
+
+      {run && (
+        <div className="card">
+          <p><strong>{timeLeft ? '풀던 모의고사가 있어요' : '제한시간이 끝난 모의고사가 있어요'}</strong>{timeLeft && ' · 시간은 계속 가고 있어요'}</p>
+          <Link className="btn primary" to="/mock">{timeLeft ? '이어서 풀기' : '채점하기'}</Link>
+        </div>
+      )}
 
       {lastConcept && (
         <div className="card">
