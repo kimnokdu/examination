@@ -88,6 +88,7 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dohae.apk --clobber
+            gh release edit "$TAG" --draft=false # 올리다 끊긴 초안이 남아 있었다면 이제 공개한다
           else
             gh release create "$TAG" dohae.apk --latest --target "$GITHUB_SHA" --title "도해노트 $TAG" --notes "휴대폰에서 dohae.apk 를 내려받아 설치하세요. 이미 설치했다면 그대로 덮어쓰면 되고 기록은 유지됩니다."
           fi
