@@ -39,6 +39,7 @@ describe('두 번 누르기', () => {
     const { a, b, inner, link, got } = body();
     press(a, 1000);
     expect(press(inner, 1300, [110, 95])).toBe(false);
+    expect(press(b, 1450)).toBe(false);
     expect(press(link, 1600)).toBe(false); // 링크는 옮겨 가지도 않는다
     press(b, 2200);
     expect(got).toEqual(['가', '나']);
@@ -48,15 +49,22 @@ describe('두 번 누르기', () => {
     press(a, 1000); press(b, 1500); press(link, 1600, [131, 100]);
     expect(got).toEqual(['가', '나', '다']);
   });
+  it('쉬지 않고 두드려도 받아 준 누름에서 1초가 지나면 다시 받는다', () => {
+    const { a, b, got } = body();
+    press(a, 1000);
+    for (const at of [1300, 1600, 1900]) expect(press(b, at)).toBe(false);
+    expect(press(b, 2100)).toBe(true);
+    expect(got).toEqual(['가', '나']);
+  });
   it('같은 단추를 잇따라 누르면 모두 받는다', () => {
     const { b, inner, got } = body();
     press(b, 1000); press(inner, 1100); press(b, 1200);
     expect(got).toHaveLength(3);
   });
   it('단추를 살짝 비켜 누른 뒤 곧바로 다시 누른 것은 받는다', () => {
-    const { p, a, got } = body();
-    press(p, 1000); press(a, 1200);
-    expect(got).toEqual(['가']);
+    const { p, a, b, got } = body();
+    press(p, 1000); press(a, 1200); press(p, 1300); press(b, 1400);
+    expect(got).toEqual(['가', '나']);
   });
   it('단추를 누른 뒤 곧바로 누른 글이나 입력칸은 버리지 않는다', () => {
     const { p, a } = body();
@@ -70,7 +78,7 @@ describe('두 번 누르기', () => {
   });
   it('키보드로 누른 것은 막지 않는다', () => {
     const { a, b, got } = body();
-    press(a, 1000); press(b, 1100, [0, 0], 0);
+    press(a, 1000, [0, 0], 0); press(b, 1100, [0, 0], 0);
     expect(got).toEqual(['가', '나']);
   });
   it('앱이 켜질 때 창에 단다', () => {
