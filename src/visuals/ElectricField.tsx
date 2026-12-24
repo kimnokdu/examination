@@ -17,6 +17,7 @@ const px = (x: number) => OX + S * x;
 const py = (y: number) => OY - S * y;
 const BOUNDS = { minX: -3, maxX: 3, minY: -2, maxY: 2 };
 const R = 12; // 전하 원의 반지름(px). 전기력선은 원 둘레에서 시작하고 끝난다
+const STEP = 0.02; // 전기력선을 한 번에 긋는 길이
 
 /** 선 위 중간 지점에 방향 화살촉(삼각형) */
 function Head({ pts, color }: { pts: Point[]; color: string }) {
@@ -67,18 +68,21 @@ function Charged({ c, name = 'Q' }: { c: Charge; name?: string }) {
 }
 
 /**
- * 전하량에 비례하는 수만큼 그은 전기력선(전하 하나에 평균 n 개). 양전하에서 나와 음전하로 들어간다.
- * 부호가 다르면 전하량이 큰 쪽의 선만 그린다. 작은 쪽의 선은 모두 그 가운데 있다.
+ * 전하량에 비례하는 수만큼 그은 전기력선(전하 하나에 평균 n 개쯤). 양전하에서 나와 음전하로 들어간다.
+ * 부호가 다른 두 전하를 잇는 선은 양쪽에서 그으면 겹치므로 전하량이 큰 쪽에서 그은 것만 둔다.
  */
 function traceAll(charges: Charge[], n: number): Point[][] {
   const size = (c: Charge) => Math.abs(c.q);
   const mean = charges.reduce((s, c) => s + size(c), 0) / charges.length;
-  const opposite = new Set(charges.map((c) => Math.sign(c.q))).size > 1;
-  const sources = opposite ? [charges.reduce((a, b) => (size(b) > size(a) ? b : a))] : charges;
-  return sources.flatMap((c) => {
+  const least = Math.min(...charges.map(size));
+  const fewest = Math.round((n * least) / mean); // 큰 쪽은 이 수의 배수로 그려야 비가 정확하다
+  const largest = charges.reduce((a, b) => (size(b) > size(a) ? b : a));
+  const joins = ({ x, y }: Point, c: Charge) => c !== largest && Math.hypot(x - largest.x, y - largest.y) < R / S + STEP;
+  return charges.flatMap((c) => {
     const dir = c.q > 0 ? 1 : -1;
-    const lines = seedPoints(c, Math.round((n * size(c)) / mean), R / S)
-      .map((s) => traceFieldLine(charges, s, { bounds: BOUNDS, stopRadius: R / S }, dir));
+    const lines = seedPoints(c, Math.round((fewest * size(c)) / least), R / S)
+      .map((s) => traceFieldLine(charges, s, { bounds: BOUNDS, step: STEP, stopRadius: R / S + STEP }, dir)) // 원 안의 이름에 닿기 전에 멈춘다
+      .filter((pts) => !joins(pts.at(-1)!, c));
     return dir > 0 ? lines : lines.map((pts) => pts.reverse());
   });
 }

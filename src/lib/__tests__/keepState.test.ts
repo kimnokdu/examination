@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { keepState, keptState } from '../keepState';
+import { forgetKeptStates, keepsStates, keepState, keptState } from '../keepState';
 
 describe('keepState', () => {
   it('방문마다 따로 두고, 다시 저장하면 바뀐다', () => {
@@ -17,5 +17,12 @@ describe('keepState', () => {
     expect(keptState('v1')).toBeUndefined();
     expect(keptState('v0')).toBe('again');
     expect(keptState('v2')).toBe(2);
+  });
+  it('되살릴 화면이 있는지 알려 준다', () => {
+    expect(keepsStates()).toBe(false);
+    keepState('a', 1);
+    expect(keepsStates()).toBe(true);
+    forgetKeptStates();
+    expect(keepsStates()).toBe(false);
   });
 });

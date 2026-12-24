@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import './theme.css';
 import App from './App';
+import { keepsStates } from './lib/keepState';
 import { progressStore } from './store/progressStore';
 import { startClaudeSync, type ClaudeLike } from './store/claudeSync';
 import { getStorage } from './store/localBackend';
@@ -27,6 +28,7 @@ if (import.meta.env.MODE === 'production' && canUseServiceWorker(window, navigat
       immediate: true,
       ...updateHandlers({
         hash: () => window.location.hash,
+        keeping: keepsStates,
         reload: () => window.location.reload(),
         apply: () => void applyUpdate(true),
       }),

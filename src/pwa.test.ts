@@ -15,10 +15,13 @@ describe('canUseServiceWorker', () => {
 
 describe('canReloadNow', () => {
   it.each(['#/quiz/run', '#/quiz/run?src=subject&id=em', '#/mock', '#/mock?n=5&seed=7'])('%s: 푸는 중이라 미룬다', (h) => {
-    expect(canReloadNow(h)).toBe(false);
+    expect(canReloadNow(h, false)).toBe(false);
   });
   it.each(['', '#/', '#/quiz', '#/review', '#/stats', '#/concepts/em-gauss'])('%s: 바로 적용한다', (h) => {
-    expect(canReloadNow(h)).toBe(true);
+    expect(canReloadNow(h, false)).toBe(true);
+  });
+  it('뒤로 가면 되살릴 화면이 있으면 미룬다', () => {
+    expect(canReloadNow('#/concepts/em-gauss', true)).toBe(false);
   });
 });
 
@@ -40,9 +43,13 @@ describe('keepRecords', () => {
 });
 
 describe('updateHandlers', () => {
-  const env = (hash: string) => ({ hash: () => hash, reload: vi.fn(), apply: vi.fn() });
-  it.each(['#/mock?n=5', '#/quiz/run?src=subject&subject=em'])('%s: 푸는 중이면 적용도 새로고침도 하지 않는다', (h) => {
-    const e = env(h);
+  const env = (hash: string, keeping = false) => ({ hash: () => hash, keeping: () => keeping, reload: vi.fn(), apply: vi.fn() });
+  it.each([
+    ['#/mock?n=5', false],
+    ['#/quiz/run?src=subject&subject=em', false],
+    ['#/concepts/em-gauss', true],
+  ])('%s(되살릴 화면 %s): 잃을 것이 있으면 적용도 새로고침도 하지 않는다', (h, keeping) => {
+    const e = env(h, keeping);
     const handlers = updateHandlers(e);
     handlers.onNeedRefresh();
     handlers.onNeedReload();

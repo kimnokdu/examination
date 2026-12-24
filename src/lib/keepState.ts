@@ -15,6 +15,9 @@ export function keptState<T>(visit: string): T | undefined {
   return kept.get(visit) as T | undefined;
 }
 
+/** 되살릴 화면이 하나라도 있는가. 새로고침하면 사라진다. */
+export const keepsStates = (): boolean => kept.size > 0;
+
 export function forgetKeptStates(): void {
   kept.clear();
 }

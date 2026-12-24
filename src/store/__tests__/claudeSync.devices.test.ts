@@ -190,6 +190,25 @@ describe('여러 기기의 동기화', () => {
     expect(phone.set).toHaveBeenCalledTimes(2);
   });
 
+  it('내가 쓰는 사이에 다른 기기가 덮어쓴 문서를 먼저 들어도, 빠진 내 기록을 다시 보낸다', async () => {
+    const srv = server();
+    const phone = open(srv);
+    await later(10);
+    const pc = srv.device();
+    const write = phone.set.getMockImplementation()!;
+    phone.set.mockImplementationOnce(async (doc) => {
+      await write(doc);
+      const older = structuredClone(doc as Progress);
+      older.records.q.lastAt -= 1; // 같은 문항을 조금 먼저 푼 PC 가, 이 기록을 모른 채 통째로 덮어쓴다
+      await pc.set(older);
+    });
+    phone.answer('q', false);
+    const mine = phone.store.getState().progress.records.q;
+    await later(2000);
+    expect(srv.doc!.records.q).toEqual(mine);
+    expect(phone.status()).toBe('synced');
+  });
+
   it('시각이 같은 기록이 두 기기에서 갈려도 번갈아 덮어쓰지 않는다', async () => {
     const srv = server();
     const now = () => 5000;
