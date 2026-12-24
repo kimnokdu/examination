@@ -103,3 +103,31 @@ git commit -m "feat: 폴드·태블릿·PC에서 문제와 해설을 두 쪽으�
 git add src
 git commit -m "fix: 동기화 표시, 점전하 그림의 전기력선, 새 버전 적용 시점"
 ```
+
+### Task 27: 두 번 누르기
+
+폴드 화면 검토에서 남은 작은 지적이다. 한 자리를 빠르게 두 번 누르면 둘째 누름이 새로 나타난 다른 단추에 떨어진다. Task 26에서는 새 단추를 0.5초 동안 잠그는 애니메이션(`.settle`)으로 막았는데, 느린 기기에서는 해설을 그리는 사이에 그 시간이 다 지나가고, 아래 자리는 막지 못한다.
+
+| 자리 | 일어나는 일 |
+|---|---|
+| 문제 풀이의 확인 | 느린 기기에서 해설을 건너뛰고 다음 문제로 간다 |
+| 모의고사의 시작 | 1번 문제의 답이 저절로 골라지고, 그대로 두면 풀이 기록에 남는다 |
+| 모의고사 1번 문제의 다음 | 새로 나타난 이전이 눌려 되돌아온다 |
+| 마지막 다음 단계 | 북마크가 켜진다 |
+
+**Files:**
+- Create: `src/lib/secondPress.ts`, `src/lib/__tests__/secondPress.test.tsx`
+- Modify: `src/main.tsx`, `src/theme.css`, `src/features/quiz/QuizRunPage.tsx`, `src/features/mock/MockExamPage.tsx`, `src/visuals/ElectricField.tsx`(설명 글만)
+- Delete: `src/features/__tests__/settle.test.tsx`
+
+**Interfaces:**
+- Produces: `ignoreSecondPress(target: Window): void` — 창에 듣는 귀를 하나 달아, 단추(`button, a, summary`)를 누른 지 0.5초 안에 30px 안쪽의 **다른** 단추로 들어온 누름을 버린다. 시각은 `event.timeStamp`(손가락이 닿은 때)로 잰다. 같은 단추를 잇따라 누르기, 키보드(`detail === 0`), 글을 누른 다음의 누름은 막지 않는다.
+
+- [ ] **Step 1: 시험 먼저** — 같은 작업 폴더의 `task-27.patch`에서 시험 파일만 먼저 옮기고 실패를 확인한다.
+- [ ] **Step 2: 구현** — 나머지를 그대로 옮긴다. `.settle`과 그 시험은 없앤다. 같은 자리에서 바뀌는 단추의 `key`는 그대로 둔다(다른 단추로 갔다는 것을 요소로 알아본다).
+- [ ] **Step 3: 확인** — `npx vitest run`, `npx tsc --noEmit -p .`, `npm run build`, `npm run build:embed` 통과.
+- [ ] **Step 4: Commit**
+```bash
+git add -A src
+git commit -m "fix: 두 번 누르면 새로 나타난 단추까지 눌리던 것"
+```
