@@ -22,6 +22,7 @@
 | `05-release.md` | Task 16 분량 검증·PWA·빌드·브라우저 확인·아티팩트 게시 |
 | `06-mobile.md` | Task 17 아이콘·Pages 배포 워크플로·README · Task 18 안드로이드 앱(Capacitor)과 APK 자동 빌드 |
 | `07-figures.md` | Task 19~24 과목별 도해 보강, 글자 배치 검사, 개념 카드의 그림 여러 장 · Task 25 풀이와 맞지 않던 9문항의 새 도해 |
+| `08-wide.md` | Task 26 폴드·태블릿·PC의 두 쪽 화면 |
 
 ## Global Constraints
 
