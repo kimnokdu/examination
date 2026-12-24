@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css';
 import './theme.css';
 import App from './App';
 import { keepsStates } from './lib/keepState';
+import { ignoreSecondPress } from './lib/secondPress';
 import { progressStore } from './store/progressStore';
 import { startClaudeSync, type ClaudeLike } from './store/claudeSync';
 import { getStorage } from './store/localBackend';
@@ -13,6 +14,7 @@ import { canUseServiceWorker, keepRecords, updateHandlers } from './pwa';
 
 startClaudeSync(progressStore, { claude: (window as unknown as { claude?: ClaudeLike }).claude });
 followOtherWindows(progressStore, getStorage());
+ignoreSecondPress(window);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -58,7 +58,7 @@ function QuizRun({ visit }: { visit: string }) {
     const right = results.filter(Boolean).length;
     const missed = list.questions.filter((_, i) => results[i] === false);
     return (
-      <section className="page settle">
+      <section className="page">
         <h1>{list.title}</h1>
         <p className="dday">{right} / {total} 정답</p>
         {missed.length > 0 && (
@@ -122,7 +122,7 @@ function QuizRun({ visit }: { visit: string }) {
       ) : (
         <p className="pane-hint">답을 고르고 확인을 누르면<br />여기에 그림 해설이 나와요</p>
       )}
-      <div className="sticky-cta settle">
+      <div className="sticky-cta">
         {!checked ? (
           <button key="check" type="button" className="btn primary" disabled={selected === null} onClick={check}>확인</button>
         ) : isLast ? (

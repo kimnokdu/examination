@@ -196,7 +196,7 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
   if (phase === 'result' && result) {
     const failed = failedSubjects(result);
     return (
-      <section className="page two result settle">
+      <section className="page two result">
         <div className="pane">
           <h1>미니 모의고사 결과</h1>
           {timeUp && <p role="status">시간 종료로 자동 제출되었어요</p>}
@@ -273,7 +273,7 @@ function MockExam({ visit, gone, onGone }: { visit: string; gone: boolean; onGon
           onSelect={(c) => setAnswers((a) => ({ ...a, [q.id]: c }))}
           numberLabel={`${index + 1} / ${exam.length}`}
         />
-        {/* 같은 자리에서 바뀌는 버튼은 key 를 달리해 연타가 다음 버튼에 전달되지 않게 한다 */}
+        {/* 같은 자리에서 바뀌는 버튼은 key 를 달리한다. 그래야 두 번 누르기의 둘째 누름이 다른 버튼으로 갔다는 것을 안다(secondPress.ts) */}
         <div className="row">
           {index > 0 && <button key="prev" type="button" className="btn" onClick={() => go(index - 1)}>이전</button>}
           {index < exam.length - 1 && <button key="next" type="button" className="btn primary" onClick={() => go(index + 1)}>다음</button>}
