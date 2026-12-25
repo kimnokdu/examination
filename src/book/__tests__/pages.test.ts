@@ -11,7 +11,7 @@ import { LINK } from '../Blocks';
 import { pageInfo } from '../outline';
 import { parsePage, passages, type Block } from '../parse';
 import { figure } from '../registry';
-import { agrees, results, shows, unused } from './check';
+import { agrees, misstated, results, shows, unused } from './check';
 import { chosen } from './chosen';
 
 const SOURCES = import.meta.glob<string>('../*/*/*.md', { query: '?raw', import: 'default', eager: true });
@@ -34,11 +34,24 @@ function strings(b: Block): string[] {
 }
 /** 식까지 모두 이은 글 */
 const written = (bs: Block[]) => bs.flatMap(inside).flatMap((b) => (b.k === 'tex' ? [b.tex] : strings(b))).join(' ; ');
+/** `type Props = … { … }` 의 중괄호 안. Props 가 없는 도해는 focus 만 받는다 */
+function propsOf(code: string): string {
+  const at = code.search(/^(?:type|interface) Props\b/m);
+  if (at < 0) return '';
+  const open = code.indexOf('{', at);
+  let depth = 0;
+  for (let i = open; i < code.length; i++) {
+    if (code[i] === '{') depth++;
+    else if (code[i] === '}' && --depth === 0) return code.slice(open, i + 1);
+  }
+  return '';
+}
 /** 앱에 있던 도해에 없는 속성. 속성은 컴포넌트의 Props 에 적힌 이름이라야 한다 */
 function unknownProps(type: string, props: Record<string, unknown>): string[] {
   const name = visualRegistry[type as keyof typeof visualRegistry].name;
   const [, code] = Object.entries(VISUALS).find(([p]) => p.endsWith(`/${name}.tsx`))!;
-  return Object.keys(props).filter((k) => k !== 'focus' && !new RegExp(`\\b${k}\\??:`).test(code));
+  const declared = propsOf(code);
+  return Object.keys(props).filter((k) => k !== 'focus' && !new RegExp(`\\b${k}\\??:`).test(declared));
 }
 /** 수식을 뺀 글자 수(빈칸 포함) */
 const length = (texts: string[]) => texts.join(' ').replace(/\$[^$]*\$/g, '').length;
@@ -51,6 +64,8 @@ it('만든 그림은 모두 어느 절엔가 쓰인다', () => {
 it('도해에 없는 속성을 알아챈다', () => {
   expect(unknownProps('lineCharge', { lambda: 2, r: 1, focus: 'r' })).toEqual([]);
   expect(unknownProps('lineCharge', { radius: 1 })).toEqual(['radius']);
+  // 파일의 다른 곳에 있는 이름은 속성이 아니다
+  expect(unknownProps('lineCharge', { x: 1, label: 'a' })).toEqual(['x', 'label']);
   // 카드가 부르는 도해는 모두 맞다
   for (const c of allConcepts) for (const v of [c.visual, ...(c.moreVisuals ?? []).map((m) => m.spec)]) if (v) expect(unknownProps(v.type, v.props ?? {}), `${c.id} ${v.type}`).toEqual([]);
 });
@@ -102,6 +117,7 @@ describe.each(WRITTEN)('%s', (path, source) => {
       if (b.kind !== '예제') continue;
       expect(unused(written(b.body), b.checks), `예제 ${b.title}: 물음에 있는데 @check 에 없는 수`).toEqual([]);
       expect(unused(results(answer), b.checks), `예제 ${b.title}: 풀이의 = 뒤에 있는데 @check 에 없는 값`).toEqual([]);
+      expect(misstated(answer, written(b.body), b.checks), `예제 ${b.title}: 단위를 붙인 답이나 굵은 수가 @check 의 답과 다르다`).toEqual([]);
     }
   });
   it('기본서 한 절의 짜임을 갖췄다', () => {

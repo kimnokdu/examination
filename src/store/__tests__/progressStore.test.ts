@@ -114,6 +114,18 @@ describe('progressStore', () => {
     full.mockRestore();
   });
 
+  it('읽지 못한 원본을 보관하지도 못했으면, 학습 기록을 쓰기 전에는 덮지 않는다', () => {
+    localStorage.setItem(STORAGE_KEY, '{깨진 기록');
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('가득 참', 'QuotaExceededError'); });
+    const s = mk();
+    full.mockRestore();
+    s.getState().setLastPage('mc/5-1');
+    s.getState().markRead('mc/5-1', true);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{깨진 기록');
+    expect(s.getState().syncStatus).toBe('local');
+    expect(mk().getState().book.read['mc/5-1'].on).toBe(true);
+  });
+
   it('동기화가 되고 있으면 기기 저장에 실패해도 synced 를 유지한다', () => {
     const s = createProgressStore({ storage: null, now: () => T });
     s.getState().setSyncStatus('synced');

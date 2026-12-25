@@ -26,11 +26,11 @@ export interface ProgressState {
 export function createProgressStore({ storage, now = Date.now }: { storage: Storage | null; now?: () => number }) {
   const loaded = loadLocal(storage, now());
   const marks = loadBook(storage, now());
-  const able = canSave(storage);
-  /** 마지막 저장이 되었는지. 하나라도 실패했으면 저장 안 됨으로 알린다 */
-  const saved = { progress: able, book: able };
+  let writable = canSave(storage);
+  /** 이 창에서 쓰다가 실패해 아직 남기지 못한 것. 이것만 다시 쓴다(읽지 못한 원본을 빈 기록으로 덮지 않는다) */
+  const failed = { progress: false, book: false };
   /** 동기화를 쓰지 않을 때의 상태: 마지막 저장이 이 기기에 남았는지 */
-  const onDevice = (): SyncStatus => (saved.progress && saved.book ? 'local' : 'unsaved');
+  const onDevice = (): SyncStatus => (writable && !failed.progress && !failed.book ? 'local' : 'unsaved');
   const store = createStore<ProgressState>()((set, get) => {
     const update = (fn: (p: Progress, t: number) => Progress) => {
       const t = now();
@@ -72,8 +72,9 @@ export function createProgressStore({ storage, now = Date.now }: { storage: Stor
   store.subscribe((s, prev) => {
     if (s.progress === prev.progress && s.book === prev.book) return;
     // 앞서 저장하지 못한 것이 있으면 함께 다시 해 본다
-    if (s.progress !== prev.progress || !saved.progress) saved.progress = saveLocal(storage, s.progress);
-    if (s.book !== prev.book || !saved.book) saved.book = saveBook(storage, s.book);
+    const wrote = (ok: boolean) => { writable ||= ok; return !ok; };
+    if (s.progress !== prev.progress || failed.progress) failed.progress = wrote(saveLocal(storage, s.progress));
+    if (s.book !== prev.book || failed.book) failed.book = wrote(saveBook(storage, s.book));
     if (s.syncStatus === 'local' || s.syncStatus === 'unsaved') store.setState({ syncStatus: onDevice() });
   });
   return store;
