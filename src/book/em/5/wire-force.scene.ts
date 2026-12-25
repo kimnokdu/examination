@@ -25,22 +25,21 @@ const wireScene: SceneFactory<WireForceParams> = (kit) => {
     labels: [
       { text: 'N', at: [-FACE - 0.4, 0.95, 0], color: '--pole-n' },
       { text: 'S', at: [FACE + 0.4, 0.95, 0], color: '--pole-s' },
-      { text: '자계 B (검지)', at: [-1, -0.5, 0.75], color: '--ph-b', off: [0, 22] },
-      { text: '전류 I (중지)', at: tagI, color: '--flow', off: [0, 18], show: (p) => p.side > 0 },
-      { text: '전류 I (중지)', at: tagI, color: '--flow', off: [46, -14], show: (p) => p.side < 0 },
-      { text: '힘 F (엄지)', at: tagF, color: '--force', off: [52, 0], show: (p) => Math.sin((p.theta * Math.PI) / 180) > 0.1 },
+      { text: 'B', at: [-0.6, -0.5, 0.75], color: '--ph-b', off: [0, 17] },
+      { text: 'I', at: tagI, color: '--flow' },
+      { text: 'F', at: tagF, color: '--force', show: (p) => Math.sin((p.theta * Math.PI) / 180) > 0.1 },
     ],
     update(_, p) {
       const d = V(...wireWay(p.theta, p.side));
       wire.quaternion.setFromUnitVectors(V(0, 1, 0), d);
       // 전류 화살표는 도선 바로 위에 나란히 띄운다
-      flow.set3(d.clone().multiplyScalar(0.35).add(V(0, 0.15, 0)), d, 0.95);
-      tagI.position.copy(d.clone().multiplyScalar(HALF));
+      flow.set3(d.clone().multiplyScalar(0.18).add(V(0, 0.15, 0)), d, 0.95);
+      tagI.position.copy(d.clone().multiplyScalar(HALF + 0.75));
       const f = V(...wireForce(p.theta, p.side)).multiplyScalar(LONG);
       const len = f.length();
       push.set3([0, 0, 0], len > 1e-9 ? f : V(0, 1, 0), len);
       push.visible = len > 0.02;
-      tagF.position.copy(f).multiplyScalar(0.85);
+      tagF.position.copy(f).addScaledVector(f.clone().normalize(), 0.35);
     },
   };
 };

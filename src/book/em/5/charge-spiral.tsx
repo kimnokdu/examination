@@ -31,6 +31,8 @@ export default function ChargeSpiral() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={p.angle >= 70 ? NEAR : WIDE} big={big} aspect={0.7} label="평등 자계 속에서 원이나 나선을 그리며 움직이는 전하와 속도, 힘의 화살표" />
           <div className="fig-body">
+            {/* 전하를 따라다니는 이름표는 전하와 화살표를 덮으므로 색 설명으로 적는다 */}
+            <p className="legend-row"><span style={{ color: 'var(--ph-c)' }}>■ 화살표: 속도 v</span> <span style={{ color: 'var(--force)' }}>■ 화살표: 힘 F{p.angle === 0 && ' (0이라 없다)'}</span></p>
             <TimeBar clock={clock} format={(q) => (p.angle === 0 ? '곧게' : `${((nowOf(q * 8, p.angle) - shown(p.angle)[0]) / SPIRAL.period).toFixed(1)}바퀴`)} label="움직인 정도" />
             <Guide {...guide} />
             <Seg label="전하의 부호" options={[{ value: 1, label: '+전하' }, { value: -1, label: '−전하' }] as const} value={p.sign} onChange={(sign) => change({ sign })} />

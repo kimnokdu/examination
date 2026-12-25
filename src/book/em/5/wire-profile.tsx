@@ -73,7 +73,7 @@ export default function WireProfile() {
           </svg>
           <Slider label="반지름 r" min={0} max={3} step={0.05} value={x} onChange={setX} format={(v) => (v === 0 ? '0' : `${v.toFixed(2)}a`)} />
           <p className="fig-note">{note(body, x)}</p>
-          {body !== 'coax' && <p className="legend-row">도는 길이 크면 단면 그림 전체를 줄여 그린다.</p>}
+          <p className="legend-row">도는 길이 크면 단면 그림 전체를 줄여 그린다.</p>
         </div>
       )}
     </FigFrame>

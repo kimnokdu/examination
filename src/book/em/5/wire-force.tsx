@@ -25,6 +25,7 @@ export default function WireForce() {
         <>
           <Stage scene={scene} params={p} view={VIEW} big={big} aspect={0.8} label="N극과 S극 사이에 놓인 도선과 그 전류, 도선이 받는 힘의 화살표" />
           <div className="fig-body">
+            <p className="legend-row"><span style={{ color: 'var(--force)' }}>■ 엄지: 힘 F</span> <span style={{ color: 'var(--ph-b)' }}>■ 검지: 자계 B</span> <span style={{ color: 'var(--flow)' }}>■ 중지: 전류 I</span></p>
             <Guide {...guide} />
             {share > 0.01 && <Seg label="전류의 방향" options={[{ value: 1, label: '앞쪽으로' }, { value: -1, label: '뒤쪽으로' }] as const} value={p.side} onChange={(side) => change({ side })} />}
             <Slider label="각 θ" min={0} max={180} step={10} value={p.theta} onChange={(theta) => change({ theta })} format={(v) => `${v}°`} />

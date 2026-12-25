@@ -16,16 +16,13 @@ const spiralScene: SceneFactory<SpiralParams> = (kit) => {
   const [plus, minus] = [charge(kit, 1, 0.16), charge(kit, -1, 0.16)];
   const v = kit.arrow(P.c, 0.04, 0.2);
   const f = kit.arrow(P.force, 0.045, 0.2);
-  const [tagV, tagF] = [new THREE.Object3D(), new THREE.Object3D()];
-  root.add(plus, minus, v, f, tagV, tagF);
+  root.add(plus, minus, v, f);
   const m = new THREE.Matrix4();
   return {
     view: { az: 28, el: 20, dist: 9 },
     object: root,
     labels: [
-      { text: '자계 B', at: [1.4, 1.2, 0.6], color: '--ph-b', off: [0, -16] },
-      { text: '속도 v', at: tagV, color: '--ph-c' },
-      { text: '힘 F', at: tagF, color: '--force', show: (p) => p.angle > 5 },
+      { text: '자계 B', at: [-2.2, -1.2, 0.6], color: '--ph-b', off: [0, 16] },
     ],
     update(time, p) {
       const t = nowOf(time, p.angle);
@@ -48,8 +45,6 @@ const spiralScene: SceneFactory<SpiralParams> = (kit) => {
       v.set3(at, dv, dv.length());
       f.set3(at, df.lengthSq() > 1e-9 ? df : V(0, 1, 0), df.length());
       f.visible = df.length() > 0.02;
-      tagV.position.copy(at).addScaledVector(dv, 1.45);
-      tagF.position.copy(at).addScaledVector(df, 0.55).addScaledVector(dv, -0.42);
     },
   };
 };

@@ -70,14 +70,14 @@ const wireLoop: SceneFactory<WireLoopParams> = (kit) => {
     labels: [
       { text: '전류 I', at: tagI, color: '--flow', off: [-40, 4], show: (p) => p.shape === 'wire' },
       { text: '전류 I', at: tagI, color: '--flow', off: [-28, 20], show: (p) => p.shape === 'loop' },
-      { text: '자계 H', at: tagH, color: '--ph-b', off: [2, -18], show: (p) => p.shape === 'wire' },
+      { text: '자계 H', at: tagH, color: '--ph-b', off: [0, 18], show: (p) => p.shape === 'wire' },
       { text: '자계 H', at: tagH, color: '--ph-b', off: [40, 0], show: (p) => p.shape === 'loop' },
     ],
     update(_, p) {
       wire.visible = p.shape === 'wire';
       loop.visible = p.shape === 'loop';
       for (const w of [...wireWay, ...loopWay]) w.g.visible = w.dir === p.dir;
-      if (p.shape === 'wire') { tagI.position.set(0.24, p.dir * 1.2, 0); tagH.position.set(RINGS[2], 0, 0); } else { tagI.position.set(-A * 0.5, 0, A * 0.87); tagH.position.set(0, p.dir * loopArrow * 0.9, 0); }
+      if (p.shape === 'wire') { tagI.position.set(0.24, p.dir * 1.2, 0); tagH.position.set(-0.36 * RINGS[2], 0, 0.93 * RINGS[2]); } else { tagI.position.set(-A * 0.5, 0, A * 0.87); tagH.position.set(0, p.dir * loopArrow * 0.9, 0); }
     },
   };
 };

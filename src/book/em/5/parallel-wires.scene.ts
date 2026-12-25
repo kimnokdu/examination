@@ -8,7 +8,7 @@ export interface ParallelParams { same: boolean; d: number }
 /** 0.1 m 를 1 로 그린다 */
 export const SCALE = 10;
 export const FORCE = 42; // N/m 를 길이로
-export const FIELD = 4200; // Wb/m² 를 길이로
+export const FIELD = 7000; // Wb/m² 를 길이로
 
 const parallel: SceneFactory<ParallelParams> = (kit) => {
   const { P, mat } = kit;
@@ -24,13 +24,13 @@ const parallel: SceneFactory<ParallelParams> = (kit) => {
   const [tag1, tag2, tagB, tagF] = [0, 1, 2, 3].map(() => new THREE.Object3D());
   root.add(track, field, gap, tag1, tag2, tagB, tagF);
   return {
-    view: { az: 26, el: 26, dist: 10.6 },
+    view: { az: 42, el: 32, dist: 10.6 },
     object: root,
     labels: [
-      { text: '왼쪽 전류', at: tag1, color: '--flow', off: [-34, -6] },
-      { text: '오른쪽 전류', at: tag2, color: '--flow', off: [40, -6] },
-      { text: '자계 B', at: tagB, color: '--ph-b', off: [38, -2] },
-      { text: '힘 F', at: tagF, color: '--force', off: [32, 24] },
+      { text: 'I₁', at: tag1, color: '--flow' },
+      { text: 'I₂', at: tag2, color: '--flow' },
+      { text: 'B', at: tagB, color: '--ph-b' },
+      { text: 'F', at: tagF, color: '--force' },
     ],
     update(_, p) {
       const x = (p.d * SCALE) / 2;
@@ -40,15 +40,15 @@ const parallel: SceneFactory<ParallelParams> = (kit) => {
       const way = p.same ? 1 : -1;
       flows[0].set3([-x - 0.16, 1.05, 0], [0, 1, 0], 0.75);
       flows[1].set3([x + 0.16, way > 0 ? 1.05 : 1.8, 0], [0, way, 0], 0.75);
-      tag1.position.set(-x - 0.16, 1.5, 0);
-      tag2.position.set(x + 0.16, 1.5, 0);
+      tag1.position.set(-x, 2.1, 0);
+      tag2.position.set(x, 2.1, 0);
       [f.onLeft, f.onRight].forEach((v, i) => pushes[i].forEach(({ a, y }) => a.set3([i ? x : -x, y, 0], [v[0], 0, 0], FORCE * Math.abs(v[0]))));
       track.position.x = -x;
       track.scale.set(2 * x, 1, 2 * x);
       field.set3([x, 0, 0], V(...f.B), FIELD * Math.hypot(...f.B));
-      tagB.position.set(x, 0, 0).addScaledVector(V(...f.B).normalize(), FIELD * Math.hypot(...f.B));
+      tagB.position.set(x, 0, 0).addScaledVector(V(...f.B).normalize(), FIELD * Math.hypot(...f.B) + 0.4);
       (gap.children as ReturnType<typeof kit.arrow>[]).forEach((a, i) => a.set3([0, -1.5, 0], [i ? 1 : -1, 0, 0], x - 0.07));
-      tagF.position.set(x, -0.4, 0);
+      tagF.position.set(x + 0.5, -0.85, 0);
     },
   };
 };

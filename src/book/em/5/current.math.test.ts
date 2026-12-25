@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cross, finite, loopPath, onAxis, pair, pathField, piece, polygon, size, wireField, type Vec } from './current.math';
+import { cross, finite, loopPath, onAxis, pair, pathField, piece, polygon, share, shares, size, wireField, type Vec } from './current.math';
 
 const same = (a: Vec, b: Vec, n = 3) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], n));
 const straight = (l1: number, l2: number, n = 4000): Vec[] => Array.from({ length: n + 1 }, (_, i) => [0, -l1 + ((l1 + l2) * i) / n, 0]);
@@ -34,4 +34,14 @@ it('고리의 마주 보는 두 조각: 축에 수직인 몫은 지워지고, �
   for (const x of [0.4, 1, 3]) expect(sum(x) / sum(0)).toBeCloseTo(onAxis(1, 1, x) / onAxis(1, 1, 0), 9);
   expect(sum(0)).toBeCloseTo(2, 12);
   expect(pair(1)[0][1]).toBeGreaterThan(0); // 위 조각(앞으로 흐름)의 자계는 축에서 위로 기운다
+});
+it('유한 직선: 화면에 적는 두 몫의 합은 적은 합과 같고, 길이가 같으면 두 몫도 같다', () => {
+  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
+    const [a, b] = [i / 4, j / 4];
+    const s = shares(a, b);
+    expect((Number(s.left) + Number(s.right)).toFixed(1)).toBe(s.all);
+    expect(Math.abs(Number(s.all) - share(a, b))).toBeLessThanOrEqual(0.1);
+    if (i === j) expect(s.left).toBe(s.right);
+    expect(share(a, b)).toBeCloseTo((100 * finite(1, 1, Math.atan(a), Math.atan(b))) / finite(1, 1, Math.PI / 2, Math.PI / 2), 9);
+  }
 });

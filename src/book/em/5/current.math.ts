@@ -38,3 +38,11 @@ export const pair = (x: number): [Vec, Vec] => ([1, -1] as const).map((k) => {
   const r: Vec = [x, -k, 0];
   return cross([0, 0, k], r).map((v) => v / size(r) ** 3) as Vec;
 }) as [Vec, Vec];
+
+/** 끝없이 긴 도선을 100 으로 한 자계. 점의 맞은편에서 왼쪽·오른쪽으로 뻗은 길이는 거리의 l1·l2 배 */
+export const share = (l1: number, l2: number) => 50 * (Math.sin(Math.atan(l1)) + Math.sin(Math.atan(l2)));
+/** 화면에 적는 값. 몫을 소수 한 자리로 적고 합은 적은 두 몫을 더해, 보이는 수끼리 늘 맞는다 */
+export function shares(l1: number, l2: number) {
+  const [l, r] = [Math.round(10 * share(l1, 0)), Math.round(10 * share(0, l2))];
+  return { left: (l / 10).toFixed(1), right: (r / 10).toFixed(1), all: ((l + r) / 10).toFixed(1) };
+}

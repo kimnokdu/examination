@@ -32,7 +32,7 @@ function Column({ clock }: { clock: Clock }) {
   // 끊긴 뒤에는 두 덩어리가 다시 차올라 한 바퀴의 끝에서 맞닿는다
   const fill = Math.max(0, (q - 0.8) / 0.2);
   const [tip, gap] = [0.12 + 0.88 * fill, 9 * (1 - fill)];
-  const len = k === null ? 0 : 13 / k; // 겉의 자계는 I/2πa 라 반지름에 반비례한다
+  const len = k === null ? 0 : 13 / k; // 길이 1 m의 겉이 받는 힘: 압력(1/a²) × 둘레(a) 이라 1/a
   return (
     <>
       <svg className="viz-svg" viewBox="0 0 360 214" role="img" aria-label="큰 전류가 흐르는 액체 도체 기둥의 옆모습과 가는 목의 단면">
@@ -74,7 +74,7 @@ export default function Pinch() {
       {() => (
         <div className="fig-body">
           <Column clock={clock} />
-          <p className="legend-row">전류의 크기는 끊길 때까지 그대로라고 보았다. 빠르기는 실제와 다르다.</p>
+          <p className="legend-row">화살표의 길이는 기둥 1 m의 겉이 받는 힘을 모두 더한 크기로, 반지름에 반비례한다. 전류의 크기는 끊길 때까지 그대로라고 보았다. 빠르기는 실제와 다르다.</p>
         </div>
       )}
     </FigFrame>
