@@ -28,8 +28,6 @@ const polar = (r: number, deg: number): C => rot([r, 0], deg);
 /**
  * 각 점의 전위(페이저). 1차 선간전압의 크기를 1로 한다.
  * 감극성 단상 변압기라서 2차 권선의 전압(u − v)은 1차 권선의 전압(U − V)과 크기·위상이 같다(권수비 1).
- */
-/**
  * swap 이면 이 변압기의 1차와 2차에서 같은 두 선(b와 c)을 함께 맞바꿔 잇는다. 돌려주는 전위는 선의 것이다.
  */
 export function solve(conn: Conn, swap = false) {

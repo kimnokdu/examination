@@ -1,7 +1,7 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { box, struts } from '../../../stage/parts';
 import type { Label, Scene3D } from '../../../stage/types';
-import { BUS_Y, BUS_Z, END, END2, TOP, WIRE, X, Z, wiring } from './bank.math';
+import { BUS_Y, BUS_Z, ENDS, TOP, WIRE, X, Z, wiring } from './bank.math';
 import { CONNS, N, kinds, type Conn } from './connection.math';
 
 export interface BankParams {
@@ -58,7 +58,7 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
     const zs = s ? 1 : -1;
     // 바깥의 두 선부터 넣는다. 겹친 이름표를 위아래로 밀 때 가운데 선의 이름이 가운데에 남는다
     [0, 2, 1].forEach((node) => labels.push({
-      text: names[node], at: [s ? END2 + 0.25 : END - 0.22, BUS_Y[s][node], zs * BUS_Z[s][node]], color: `--ph-${'abc'[node]}`,
+      text: names[node], at: [ENDS[s][node] + (s ? 0.22 : -0.22), BUS_Y[s][node], zs * BUS_Z[s][node]], color: `--ph-${'abc'[node]}`,
       show: (p) => p.side === 'both' || p.side === (s ? 'secondary' : 'primary'),
     }));
     labels.push({
