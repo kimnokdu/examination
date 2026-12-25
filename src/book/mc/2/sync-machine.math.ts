@@ -15,6 +15,9 @@ export type SyncMode = 'generator' | 'motor';
 export const phaseEmf = (rotor: number) => phaseCurrents(rotor - Math.PI / 2);
 /** a상 코일을 지나는 자속(최댓값 1) */
 export const coilFlux = (rotor: number) => Math.cos(rotor);
+/** 정격 속도로 turns 바퀴 도는 시간을 가로축으로 둔 파형의 눈금. 주기가 끝나는 자리에만 놓는다(2극, 가로축은 정격 속도의 위상) */
+export const cycleTicks = (turns: number, speed: number): [number, string][] =>
+  Array.from({ length: Math.floor(turns * speed + 1e-9) + 1 }, (_, n) => [(n * TAU) / speed, n ? `${n}주기` : '0']);
 /** 1상의 유기기전력(실효값). w: 한 상의 직렬 권수, phi: 1극당 자속, kw: 권선계수 */
 export const phaseVoltage = (f: number, w: number, phi: number, kw = 1) => 4.44 * kw * f * w * phi;
 /** 회전자 둘레의 속도 [m/s]. D [m], N [rpm] */

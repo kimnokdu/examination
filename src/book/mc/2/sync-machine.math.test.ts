@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cross } from '../../em/5/current.math';
-import { armatureAngle, coilFlux, neededEmf, outCurrents, phaseEmf, phaseVoltage, RAD, reactionName, reactionParts, rimSpeed, rotorAt, syncSpeed, TAU, terminalVoltage } from './sync-machine.math';
+import { armatureAngle, coilFlux, cycleTicks, neededEmf, outCurrents, phaseEmf, phaseVoltage, RAD, reactionName, reactionParts, rimSpeed, rotorAt, syncSpeed, TAU, terminalVoltage } from './sync-machine.math';
 
 const around = Array.from({ length: 24 }, (_, i) => (i * TAU) / 24);
 
@@ -73,4 +73,13 @@ it('작용의 이름은 발전기와 전동기에서 지상과 진상이 뒤바�
   expect([90, 0, -90].map((d) => reactionName(d, 'motor'))).toEqual(['증자작용', '교차자화작용', '감자작용']);
   expect(reactionName(45, 'generator')).toContain('감자');
   expect(reactionName(-45, 'motor')).toContain('감자');
+});
+
+it('파형의 눈금은 기전력이 처음으로 되돌아오는 자리다. 속도가 반이면 같은 시간에 한 주기뿐이다', () => {
+  expect(cycleTicks(2, 1).map(([, name]) => name)).toEqual(['0', '1주기', '2주기']);
+  expect(cycleTicks(2, 0.5)).toEqual([[0, '0'], [2 * TAU, '1주기']]);
+  for (const speed of [1, 0.5]) for (const [x] of cycleTicks(2, speed)) {
+    const [a, b] = [phaseEmf(0.4), phaseEmf((x + 0.4 / speed) * speed)];
+    expect(b.a).toBeCloseTo(a.a); expect(b.b).toBeCloseTo(a.b);
+  }
 });

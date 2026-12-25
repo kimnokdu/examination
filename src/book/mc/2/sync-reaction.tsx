@@ -41,8 +41,8 @@ function Panel({ clock, p }: { clock: Clock; p: SyncReactionParams }) {
   const psi = p.psi * RAD;
   const r = rotorAt(wt);
   const a = armatureAngle(wt, psi, p.mode);
-  // 세 화살표가 한 줄에 놓이면 서로 덮으므로, 그때만 합과 전기자의 화살표를 양옆으로 비켜 놓는다
-  const gap = 6 * Math.abs(Math.sin(psi));
+  // 세 화살표가 거의 한 줄에 놓이면(60°를 넘으면) 서로 덮으므로, 그때만 합과 전기자의 화살표를 양옆으로 비켜 놓는다
+  const gap = 6 * Math.max(0, (Math.abs(p.psi) - 60) / 30);
   const arrow = (len: number, ang: number, [x, y]: readonly [number, number], shift: number) => {
     const [x1, y1] = [x - shift * Math.sin(r), y - shift * Math.cos(r)];
     return { x1, y1, x2: x1 + len * Math.cos(ang), y2: y1 - len * Math.sin(ang) };
@@ -55,12 +55,12 @@ function Panel({ clock, p }: { clock: Clock; p: SyncReactionParams }) {
     <svg className="viz-svg" viewBox="0 0 360 132" role="img" aria-label="a상의 기전력과 전류의 파형, 계자와 전기자의 자계를 더한 벡터">
       <text x={X0} y={12} fontSize="13" fontWeight={700} fill="var(--text)">{result(p)}</text>
       <line x1={X0} y1={Y0} x2={X1} y2={Y0} stroke="var(--line)" strokeWidth={1.2} />
-      <path d={wave(0, AMP)} fill="none" stroke="var(--accent)" strokeWidth={2} />
+      <path d={wave(0, AMP)} fill="none" stroke="var(--text)" strokeWidth={2} />
       {p.load && <path d={wave(psi, AMP * 0.7)} fill="none" stroke="var(--flow)" strokeWidth={2} strokeDasharray="6 4" />}
       <line x1={xOf(wt)} y1={24} x2={xOf(wt)} y2={104} stroke="var(--text)" strokeWidth={1} strokeDasharray="3 3" />
-      <circle cx={xOf(wt)} cy={Y0 - AMP * Math.cos(wt)} r={4} fill="var(--accent)" />
+      <circle cx={xOf(wt)} cy={Y0 - AMP * Math.cos(wt)} r={4} fill="var(--text)" />
       {p.load && <circle cx={xOf(wt)} cy={Y0 - AMP * 0.7 * Math.cos(wt - psi)} r={4} fill="var(--flow)" />}
-      <text x={X0} y={124} fontSize="12" fill="var(--accent)">{svgSub('실선 e_a')}</text>
+      <text x={X0} y={124} fontSize="12" fill="var(--text)">{svgSub('실선 e_a')}</text>
       {p.load && <text x={X0 + 70} y={124} fontSize="12" fill="var(--flow)">{svgSub(`점선 i_a(${p.mode === 'motor' ? '들어감' : '나옴'} +)`)}</text>}
       <circle cx={CX} cy={CY} r={U} fill="none" stroke="var(--line)" strokeWidth={1.2} strokeDasharray="4 3" />
       <Arrow {...field} color="var(--ph-b)" width={3} />
@@ -79,7 +79,7 @@ export default function SyncReaction() {
     <FigFrame title="전류의 위상과 전기자 반작용" host={host}>
       {(big) => (
         <>
-          <Stage scene={scene} params={p} clock={clock} view={VIEW} big={big} aspect={0.64} label="2극 동기기의 앞면에서 계자의 자계와 전기자 전류가 만든 자계가 함께 도는 3D 그림" />
+          <Stage scene={scene} params={p} clock={clock} view={VIEW} big={big} aspect={0.56} label="2극 동기기의 앞면에서 계자의 자계와 전기자 전류가 만든 자계가 함께 도는 3D 그림" />
           <div className="fig-body">
             <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />계자의 자계</span>{p.load && <><span><i style={{ background: 'var(--ph-c)' }} />전기자의 자계</span><span><i style={{ background: 'var(--text)' }} />합</span></>}</p>
             <Panel clock={clock} p={p} />

@@ -106,6 +106,8 @@ div.stage-note { align-content: center; gap: 10px; }
 /* 3D 가 없는 그림은 아래 칸이 화면을 다 쓴다 */
 .bookfig.full:not(:has(.stage)) .fig-body { flex: 1 1 100%; max-height: none; }
 .bookfig.full:not(:has(.stage)) .viz-svg { max-height: 62svh; }
+/* 그림이 아래 칸 밖에 있으면 줄이지 않고 통째로 민다 */
+.bookfig.full:has(> .viz-svg):not(:has(.stage)) { display: block; overflow-y: auto; }
 
 @media (min-width: 640px) {
   .passage.with-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto 1fr; }
