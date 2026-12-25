@@ -1,6 +1,6 @@
 # 전기기사 필기 기본서 — 구현 계획
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. 이 스킬이 없는 곳(클라우드)에서는 `progress.md`와 `02-content.md`의 흐름을 그대로 따른다.
 
 **Goal:** 필기 출제기준 5과목 전 범위(29장 190절)를 처음부터 풀어 쓴 기본서를 앱에 넣는다. 절마다 손으로 돌려 보는 3D나 움직이는 그림이 있고, 과목이 완성되는 대로 아티팩트와 휴대폰 앱에 반영한다.
 
@@ -14,6 +14,7 @@
 
 | 파일 | 내용 |
 |---|---|
+| `progress.md` | **먼저 볼 것.** 어디까지 했는지, 이어받는 법, 정한 것 |
 | `gibonseo.md` | 이 문서: 제약, 살펴볼 곳, 파일 지도 |
 | `01-parts.md` | Task 1~6 화면과 그림 부품 |
 | `02-content.md` | Task 7~82 내용. 묶음, 차례, 검토와 반영 방법 |
