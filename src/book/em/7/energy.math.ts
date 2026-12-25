@@ -36,7 +36,7 @@ export function shown(x: number): { source: number; heat: number; coil: number }
 }
 
 const MU0 = 4e-7 * Math.PI;
-/** 자계의 에너지 밀도 B²/2μ0μs [J/m³] */
+/** 자계의 에너지밀도 B²/2μ0μs [J/m³] */
 export const density = (B: number, mus = 1) => (B * B) / (2 * MU0 * mus);
 /** 두 코일의 에너지. M 은 자속이 도우면 +, 거스르면 − */
 export const pairEnergy = (L1: number, L2: number, M: number, i1: number, i2: number) => stored(L1, i1) + stored(L2, i2) + M * i1 * i2;

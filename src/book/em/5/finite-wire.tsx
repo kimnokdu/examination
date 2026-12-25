@@ -4,7 +4,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
 import { share, shares } from './current.math';
 
-const [CX, PY, U] = [180, 58, 50]; // 점 P 와, 거리 a 의 픽셀
+const [CX, PY, U] = [180, 58, 50]; // 점 P 와, 거리 r 의 픽셀
 const WY = PY + U;
 const deg = (b: number) => Math.round((b * 180) / Math.PI);
 const [BX, BW] = [30, 300];
@@ -31,15 +31,15 @@ export default function FiniteWire() {
               <text x={CX - 34} y={PY - 12} textAnchor="end" fill="var(--ph-a)">{svgSub(`β_1 = ${deg(b1)}°`)}</text>
               <text x={CX + 34} y={PY - 12} fill="var(--ph-c)">{svgSub(`β_2 = ${deg(b2)}°`)}</text>
             </g>
-            <text x={CX} y={WY + 20} fontSize="12" textAnchor="middle" fill="var(--muted)">점선이 거리 a</text>
+            <text x={CX} y={WY + 20} fontSize="12" textAnchor="middle" fill="var(--muted)">점선이 거리 r</text>
             <text x={BX} y={160} fontSize="12" fill="var(--text)">{`점 P의 자계: 끝없이 긴 도선의 약 ${all}%`}</text>
             <rect x={BX} y={170} width={BW} height={20} rx={3} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
             <rect x={BX} y={170} width={(BW * share(l1, 0)) / 100} height={20} fill="var(--ph-a)" />
             <rect x={BX + (BW * share(l1, 0)) / 100} y={170} width={(BW * share(0, l2)) / 100} height={20} fill="var(--ph-c)" />
           </svg>
           <p className="legend-row"><span style={{ color: 'var(--ph-a)' }}>■ 왼쪽 도선의 몫 {left}%</span> <span style={{ color: 'var(--ph-c)' }}>■ 오른쪽 도선의 몫 {right}%</span></p>
-          <Slider label="왼쪽 길이" min={0} max={3} step={0.25} value={l1} onChange={set1} format={(v) => (v === 0 ? '0' : `${v}a`)} />
-          <Slider label="오른쪽 길이" min={0} max={3} step={0.25} value={l2} onChange={set2} format={(v) => (v === 0 ? '0' : `${v}a`)} />
+          <Slider label="왼쪽 길이" min={0} max={3} step={0.25} value={l1} onChange={set1} format={(v) => (v === 0 ? '0' : `${v}r`)} />
+          <Slider label="오른쪽 길이" min={0} max={3} step={0.25} value={l2} onChange={set2} format={(v) => (v === 0 ? '0' : `${v}r`)} />
           <p className="fig-note">{l1 + l2 === 0 ? '도선이 없으니 자계도 없다.' : l1 === l2 ? '점 P가 도선 한가운데의 맞은편에 있다. 양쪽의 몫이 같다.' : l1 === 0 || l2 === 0 ? '점 P가 도선 끝의 맞은편에 있다. 한쪽의 몫만 남는다. 아무리 길어도 50%를 넘지 못한다.' : '두 각의 sin을 더한 만큼 자계가 생긴다. 각이 90°에 가까워지면 더 늘여도 거의 그대로다.'}</p>
         </div>
       )}

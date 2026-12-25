@@ -107,7 +107,7 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
         for (const c of [...coLines.children]) { coLines.remove(c); (c as THREE.Mesh).geometry.dispose(); }
         for (const x of [-1.2, 0, 1.2]) coLines.add(...circle(x, 0, (A.coax + b) / 2, 1));
       }
-      // 속 도체의 전류가 +x 이면 위쪽 면에서 자계는 +z
+      // 안 도체의 전류가 +x 이면 위쪽 면에서 자계는 +z
       const mid = (A.coax + b) / 2;
       coThrough.forEach((a, i) => a.set3([(i - 1) * 1.2 + 0.6, mid, -0.3], [0, 0, 1], 0.6));
       const D = A.pair * p.pair;

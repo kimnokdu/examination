@@ -25,7 +25,7 @@ export default function SwirlField() {
     <FigFrame title="변하는 자계를 감고 도는 전계">
       {() => (
         <div className="fig-body">
-          <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />자계(점은 앞으로 나온다)</span><span><i style={{ background: 'var(--accent)' }} />전계</span></p>
+          <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />자계(점은 앞으로 나온다)</span><span><i style={{ background: 'var(--ph-a)' }} />전계</span></p>
           <svg className="viz-svg" viewBox="0 0 360 184" role="img" aria-label="둥근 자계의 둘레를 도는 전계 화살표">
             <circle cx={CX} cy={CY} r={A * U} fill="var(--ph-b)" opacity={0.14} />
             <circle cx={CX} cy={CY} r={A * U} fill="none" stroke="var(--ph-b)" strokeWidth={1.4} />
@@ -35,13 +35,13 @@ export default function SwirlField() {
               const a = (i * Math.PI) / 4;
               const [x, y] = [CX + r * U * Math.cos(a), CY - r * U * Math.sin(a)];
               const [dx, dy] = [(-Math.sin(a) * e * PER) / 2, (-Math.cos(a) * e * PER) / 2];
-              return <Arrow key={i} x1={x - dx} y1={y - dy} x2={x + dx} y2={y + dy} color="var(--accent)" width={2.2} head={8} />;
+              return <Arrow key={i} x1={x - dx} y1={y - dy} x2={x + dx} y2={y + dy} color="var(--ph-a)" width={2.2} head={8} />;
             })}
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 130" role="img" aria-label="거리에 따른 전계의 세기">
             <Axes s={S} xTicks={[0, 5, 10, 15, 20]} yTicks={[0, 1, 2]} xLabel="거리 r [cm]" yLabel="전계 E [V/m]" />
-            <path d={S.path((v) => Math.abs(swirlE(v / 100, A / 100, way * RATE)), 0, 21, 210)} fill="none" stroke="var(--accent)" strokeWidth={2.2} />
-            <circle cx={S.x(r)} cy={S.y(size)} r={4.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />
+            <path d={S.path((v) => Math.abs(swirlE(v / 100, A / 100, way * RATE)), 0, 21, 210)} fill="none" stroke="var(--ph-a)" strokeWidth={2.2} />
+            <circle cx={S.x(r)} cy={S.y(size)} r={4.5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <Slider label="거리 r" min={4} max={20} step={1} value={r} onChange={setR} format={(v) => `${v} cm`} />
           <Seg label="자계의 변화" options={[{ value: 1, label: '늘어난다' }, { value: 0, label: '그대로다' }, { value: -1, label: '줄어든다' }] as const} value={way} onChange={setWay} />

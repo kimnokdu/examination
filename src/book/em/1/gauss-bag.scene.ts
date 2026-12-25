@@ -50,8 +50,8 @@ const gaussBag: SceneFactory<BagParams> = (kit) => {
   };
   const rays = many(new THREE.CylinderGeometry(0.009, 0.009, 1, 6), P.muted, RAYS);
   const tips = many(new THREE.ConeGeometry(0.04, 0.13, 10), P.muted, RAYS);
-  const outs = many(new THREE.SphereGeometry(0.052, 14, 10), P.accent, RAYS * 2, 0.55);
-  const ins = many(new THREE.SphereGeometry(0.066, 14, 10), P.a, RAYS * 2, 0.45);
+  const outs = many(new THREE.SphereGeometry(0.052, 14, 10), P.a, RAYS * 2, 0.55);
+  const ins = many(new THREE.SphereGeometry(0.066, 14, 10), P.accent, RAYS * 2, 0.45);
 
   const cone = new THREE.Group();
   const turn = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), AXIS);

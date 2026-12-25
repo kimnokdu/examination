@@ -12,7 +12,7 @@ const gaussSurfaces: SceneFactory<SurfaceParams> = (kit) => {
   const root = new THREE.Group();
   const skin = mat(P.accent, { opacity: 0.14, rough: 0.8, side: THREE.DoubleSide });
   const edge = mat(P.accent, { rough: 0.6 });
-  const field = (n: number, group: THREE.Group, color = P.accent, r = 0.024, head = 0.14) => Array.from({ length: n }, () => { const a = kit.arrow(color, r, head); group.add(a); return a; });
+  const field = (n: number, group: THREE.Group, color = P.a, r = 0.024, head = 0.14) => Array.from({ length: n }, () => { const a = kit.arrow(color, r, head); group.add(a); return a; });
   const ring = (radius: number) => Array.from({ length: 48 }, (_, i) => {
     const at = (k: number) => V(0, radius * Math.cos((k * TAU) / 48), radius * Math.sin((k * TAU) / 48));
     return [at(i), at(i + 1)] as const;

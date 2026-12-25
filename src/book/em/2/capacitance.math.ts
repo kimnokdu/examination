@@ -6,8 +6,8 @@ export const parallelPlateCapacitance = (S: number, d: number) => (EPS0 * S) / d
 /** 동심구: 안구 반지름 a, 바깥 구의 안쪽 반지름 b, 바깥 구 접지 */
 export const concentricCapacitance = (a: number, b: number) => (4 * Math.PI * EPS0 * a * b) / (b - a);
 export const coaxCapacitancePerMeter = (a: number, b: number) => (2 * Math.PI * EPS0) / Math.log(b / a);
-/** 반지름 a, 중심 사이 d 인 평행 두 전선(d 가 a 보다 훨씬 클 때) */
-export const twoWireCapacitancePerMeter = (a: number, d: number) => (Math.PI * EPS0) / Math.log(d / a);
+/** 반지름 a, 중심 사이 D 인 평행 두 전선(D 가 a 보다 훨씬 클 때) */
+export const twoWireCapacitancePerMeter = (a: number, D: number) => (Math.PI * EPS0) / Math.log(D / a);
 /** 전위계수로 적은, ±Q 를 준 두 도체의 정전용량 */
 export const capacitanceFromPotentialCoefficients = (p11: number, p12: number, p22: number) => 1 / (p11 - 2 * p12 + p22);
 
@@ -33,7 +33,7 @@ export const SPECS: Record<CapacitorShape, Spec> = {
   },
   wires: {
     first: { name: '전선 반지름 a', unit: 'mm', si: 1e-3, min: 1, max: 10, step: 1, start: 5 },
-    second: { name: '중심 사이 d', unit: 'm', si: 1, min: 0.1, max: 2, step: 0.05, start: 1 },
+    second: { name: '중심 사이 D', unit: 'm', si: 1, min: 0.1, max: 2, step: 0.05, start: 1 },
     top: 14, ticks: [0, 2, 4, 6, 8, 10, 12, 14], across: [0.1, 0.5, 1, 1.5, 2], unit: 'pF/m', of: twoWireCapacitancePerMeter,
   },
 };

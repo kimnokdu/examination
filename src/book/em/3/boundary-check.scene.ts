@@ -74,7 +74,7 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
   add(flat, P.text, e1.clone().negate(), o);
   add(flat, P.text, o, e2);
   const parts = components(T1, E1, D1);
-  for (const [from, to] of parts.tangent(LIFT_T)) add(flat, P.accent, V(...from), V(...to));
+  for (const [from, to] of parts.tangent(LIFT_T)) add(flat, P.a, V(...from), V(...to));
 
   // 통: 경계를 사이에 둔 납작한 원통
   const drum = (g: THREE.Group, h: number) => {
@@ -86,13 +86,13 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
   };
   const can = group('box');
   drum(can, 0.5);
-  add(can, P.accent, d1.clone().negate(), o);
-  add(can, P.accent, o, d2);
+  add(can, P.a, d1.clone().negate(), o);
+  add(can, P.a, o, d2);
   // 윗면과 아랫면을 지나는 법선 성분. 길이가 같다
   const thin = group('normal');
   drum(thin, 0.18);
   const [upper, lower] = parts.normal(LIFT_N);
-  for (const [from, to] of [upper, lower]) add(thin, P.accent, V(...from), V(...to));
+  for (const [from, to] of [upper, lower]) add(thin, P.a, V(...from), V(...to));
 
   const at = (v: THREE.Vector3): [number, number, number] => [v.x, v.y, v.z];
   const only = (...names: Show[]) => (p: BoundaryParams) => names.includes(p.show);
@@ -108,12 +108,12 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
       { text: 'E₂', at: at(V(0, -0.8, 0).addScaledVector(e2, AWAY * 0.66)), off: [18, 6], show: only('loop') },
       { text: '법선', at: [0, 1.6, 0], show: only('field') },
       { text: '고리', at: [-1.2, 0.65, 0], off: [-22, -6], show: only('loop'), color: '--force' },
-      { text: 'E₁ sin θ₁', at: [-e1.x / 2, LIFT_T, 0], off: [-10, -18], show: only('tangent'), color: '--accent' },
-      { text: 'E₂ sin θ₂', at: [e2.x / 2, -LIFT_T, 0], off: [12, 20], show: only('tangent'), color: '--accent' },
-      { text: 'D₁', at: at(d1.clone().negate()), off: [-18, 0], show: only('box'), color: '--accent' },
-      { text: 'D₂', at: at(d2), off: [18, 6], show: only('box'), color: '--accent' },
-      { text: 'D₁ cos θ₁', at: upper[0], off: [-48, 0], show: only('normal'), color: '--accent' },
-      { text: 'D₂ cos θ₂', at: lower[1], off: [-48, 4], show: only('normal'), color: '--accent' },
+      { text: 'E₁ sin θ₁', at: [-e1.x / 2, LIFT_T, 0], off: [-10, -18], show: only('tangent'), color: '--ph-a' },
+      { text: 'E₂ sin θ₂', at: [e2.x / 2, -LIFT_T, 0], off: [12, 20], show: only('tangent'), color: '--ph-a' },
+      { text: 'D₁', at: at(d1.clone().negate()), off: [-18, 0], show: only('box'), color: '--ph-a' },
+      { text: 'D₂', at: at(d2), off: [18, 6], show: only('box'), color: '--ph-a' },
+      { text: 'D₁ cos θ₁', at: upper[0], off: [-48, 0], show: only('normal'), color: '--ph-a' },
+      { text: 'D₂ cos θ₂', at: lower[1], off: [-48, 4], show: only('normal'), color: '--ph-a' },
     ],
     update(_, p) {
       for (const g of root.children) if (g.userData.on) g.visible = (g.userData.on as Show[]).includes(p.show);
