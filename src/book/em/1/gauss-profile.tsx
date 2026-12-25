@@ -59,8 +59,9 @@ export default function GaussProfile() {
               );
             })}
             <g fontSize="12">
-              <text x={228} y={42} fill="var(--pole-n)">대전체의 반지름 a</text>
-              <text x={228} y={66} fill="var(--accent)">점선: 가우스면</text>
+              <text x={228} y={36} fill="var(--pole-n)">대전체의 반지름 a</text>
+              <text x={228} y={56} fill="var(--accent)">점선: 가우스면</text>
+              <text x={228} y={76} fill="var(--ph-a)">화살표: 전계</text>
               <text x={228} y={100} fill="var(--muted)">감싼 전하</text>
               <text x={228} y={119} fontSize="16" fontWeight={700} fill="var(--text)">{`${Math.round(q * 100)}%`}</text>
               <text x={228} y={144} fill="var(--muted)">전계(겉면이 1)</text>
