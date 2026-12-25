@@ -7,7 +7,7 @@ import type { BankParams } from './bank-wiring.scene';
 import { CONNS, type Conn } from './connection.math';
 
 const scene = () => import('./bank-wiring.scene');
-const VIEW: View = { az: 18, el: 34, dist: 14, target: [0, 0.45, 0.3] };
+const VIEW: View = { az: 18, el: 34, dist: 16.8, target: [0.2, 0.15, 0.3] };
 const HOW = {
   D: '한 대의 끝(V)을 다음 대가 붙은 선에 이어 셋이 고리가 된다.',
   Y: '셋의 끝(V)을 한 점(중성점)에 모은다.',

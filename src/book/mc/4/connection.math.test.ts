@@ -36,6 +36,12 @@ describe('3상 결선', () => {
       for (const v of l) expect(abs(v)).toBeCloseTo(abs(l[0]), 12);
     }
   });
+  it('1차와 2차에서 같은 두 선을 함께 맞바꾸면 각변위의 앞뒤가 뒤집힌다', () => {
+    expect(shift('YD', true)).toBeCloseTo(shift('DY'), 9);
+    expect(shift('DY', true)).toBeCloseTo(shift('YD'), 9);
+    expect(shift('DD', true)).toBe(0);
+    expect(Math.abs(shift('DY') - shift('YD'))).toBeCloseTo(60, 9);
+  });
   it('V결선의 출력, 이용률, 출력비', () => {
     const v = vBank(100);
     expect(v.power).toBeCloseTo(173.2, 1);

@@ -10,13 +10,13 @@ import { FigFrame } from '../../FigFrame';
 import { CONNS, N, abs, arg, ends, kinds, lineRatio, rot, shift, solve, sub, type C, type Conn } from './connection.math';
 
 /** 1차 선간전압 1 의 길이(위의 두 도형) */
-const U = 58;
+const U = 56;
 /** 아래 두 화살표에서 V_AB 의 길이 */
-const L = 34;
+const L = 33;
 const COLORS = ['var(--ph-a)', 'var(--ph-b)', 'var(--ph-c)'];
 
 function Diagram({ cx, pts, kind, names, turn }: { cx: number; pts: C[]; kind: 'D' | 'Y' | 'V'; names: string[]; turn: number }) {
-  const at = (z: C): C => { const r = rot(z, turn); return [cx + U * r[0], 74 - U * r[1]]; };
+  const at = (z: C): C => { const r = rot(z, turn); return [cx + U * r[0], 72 - U * r[1]]; };
   const out = (z: C, deg: number, d: number): C => { const [x, y] = at(z); const r = (deg * Math.PI) / 180; return [x + d * Math.cos(r), y - d * Math.sin(r)]; };
   return (
     <g>
@@ -44,7 +44,7 @@ function Picture({ clock, conn }: { clock: Clock; conn: Conn }) {
   const d = shift(conn);
   const va = rot(sub(primary[0], primary[1]), turn);
   const vb = rot(sub(secondary[0], secondary[1]), turn);
-  const [ox, oy] = [180, 218];
+  const [ox, oy] = [180, 212];
   const tip = (z: C): C => [ox + L * z[0], oy - L * z[1]];
   const [a, b] = [tip(va), tip(vb)];
   const tag = (z: C, extra: number, text: string, color: string, half = 12) => {
@@ -54,7 +54,7 @@ function Picture({ clock, conn }: { clock: Clock; conn: Conn }) {
   };
   const sign = Math.sign(d);
   return (
-    <svg className="viz-svg" viewBox="0 0 360 298" role="img" aria-label="1차와 2차 권선의 전압 벡터가 만드는 삼각형이나 별 모양, 그리고 두 선간전압의 위상차">
+    <svg className="viz-svg" viewBox="0 0 360 290" role="img" aria-label="1차와 2차 권선의 전압 벡터가 만드는 삼각형이나 별 모양, 그리고 두 선간전압의 위상차">
       <Diagram cx={90} pts={primary} kind={pk} names={['A', 'B', 'C', 'N']} turn={turn} />
       <Diagram cx={270} pts={secondary} kind={sk} names={['a', 'b', 'c', 'n']} turn={turn} />
       <text x={10} y={156} fontSize="12">{`1차 ${pk === 'D' ? 'Δ' : pk}`}</text>

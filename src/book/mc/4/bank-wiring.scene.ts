@@ -1,22 +1,14 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { box, struts } from '../../../stage/parts';
 import type { Label, Scene3D } from '../../../stage/types';
-import { CONNS, N, ends, kinds, type Conn } from './connection.math';
+import { BUS_Y, BUS_Z, END, END2, TOP, WIRE, X, Z, wiring } from './bank.math';
+import { CONNS, N, kinds, type Conn } from './connection.math';
 
 export interface BankParams {
   conn: Conn;
   /** 보이는 쪽의 결선. both 는 둘 다 */
   side: 'both' | 'primary' | 'secondary';
 }
-
-const X = [-2.1, 0, 2.1];
-/** 모선의 높이와 앞뒤 자리(선 a, b, c, 중성선) */
-const BUS_Z = [[1.05, 1.55, 2.05, 0.66], [0.95, 1.45, 1.95, 0.66]];
-/** 2차 모선은 앞쪽 아래에 둔다. 위에 두면 처음 자리에서 세 선이 겹쳐 보인다 */
-const BUS_Y = [[1.45, 1.85, 2.25, 1.1], [-0.95, -0.95, -0.95, 1.1]];
-const TOP = 0.82;
-const Z = 0.32;
-const END = -3.05;
 
 /** 단상 변압기 세 대와 3상 모선. 1차는 뒤(z<0)에서 왼쪽으로, 2차는 앞(z>0)에서 오른쪽으로 뺀다 */
 export default function bankWiring(k: Kit): Scene3D<BankParams> {
@@ -44,39 +36,18 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
   });
 
   /** 결선과 쪽마다 한 묶음씩 만들어 두고 보이는 것만 켠다 */
-  const wiring = CONNS.map(({ value }) => kinds(value).map((kind, s) => {
-    const front = s === 1;
-    const zs = front ? 1 : -1;
+  const groups = CONNS.map(({ value }) => ([0, 1] as const).map((s) => {
     const group = new THREE.Group();
-    const pairs: [THREE.Vector3, THREE.Vector3][][] = [[], [], [], []];
-    // 1차 선은 왼쪽에서 들어오고 2차 선은 오른쪽으로 나간다. 중성선은 붙는 단자 사이만 잇는다
-    const far = [0, 1, 2, 3].map((node) => (front && node < N ? -END : -Infinity));
-    const near = [0, 1, 2, 3].map((node) => (!front && node < N ? END : Infinity));
-    X.forEach((x, i) => {
-      const e = ends(kind, i);
-      if (!e) return;
-      e.forEach((node, side) => {
-        const tx = x + (side === 0 ? -0.36 : 0.36);
-        const bottom = V(tx, TOP, zs * Z);
-        // 2차의 상 선은 위에서 앞으로 나온 뒤 아래 모선으로 내려온다
-        const high = front && node < N ? 1.05 : BUS_Y[s][node];
-        const up = V(tx, high, zs * Z);
-        const over = V(tx, high, zs * BUS_Z[s][node]);
-        const at = V(tx, BUS_Y[s][node], zs * BUS_Z[s][node]);
-        pairs[node].push([bottom, up], [up, over]);
-        if (high !== at.y) pairs[node].push([over, at]);
-        far[node] = Math.max(far[node], tx);
-        near[node] = Math.min(near[node], tx);
-        const dot = k.mesh(knob, colors[node]);
-        dot.position.copy(at);
-        group.add(dot);
-      });
+    const { segs, dots } = wiring(value, s);
+    colors.forEach((m, node) => {
+      const list = segs.filter((w) => w.node === node).map((w) => [V(...w.a), V(...w.b)] as const);
+      if (list.length) group.add(struts(list, WIRE, m));
     });
-    pairs.forEach((list, node) => {
-      if (!list.length) return;
-      list.push([V(near[node], BUS_Y[s][node], zs * BUS_Z[s][node]), V(far[node], BUS_Y[s][node], zs * BUS_Z[s][node])]);
-      group.add(struts(list, 0.04, colors[node]));
-    });
+    for (const d of dots) {
+      const dot = k.mesh(knob, colors[d.node]);
+      dot.position.set(...d.at);
+      group.add(dot);
+    }
     g.add(group);
     return group;
   }));
@@ -85,8 +56,9 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
   X.forEach((x, i) => labels.push({ text: (_t, p) => (p.conn === 'VV' && i === 2 ? '뗌' : `${i + 1}호`), at: [x, -0.3, 0.55] }));
   for (const [s, names] of [['A', 'B', 'C'], ['a', 'b', 'c']].entries()) {
     const zs = s ? 1 : -1;
-    names.forEach((text, node) => labels.push({
-      text, at: [(s ? -1 : 1) * (END - 0.22), BUS_Y[s][node], zs * BUS_Z[s][node]], color: `--ph-${'abc'[node]}`,
+    // 바깥의 두 선부터 넣는다. 겹친 이름표를 위아래로 밀 때 가운데 선의 이름이 가운데에 남는다
+    [0, 2, 1].forEach((node) => labels.push({
+      text: names[node], at: [s ? END2 + 0.25 : END - 0.22, BUS_Y[s][node], zs * BUS_Z[s][node]], color: `--ph-${'abc'[node]}`,
       show: (p) => p.side === 'both' || p.side === (s ? 'secondary' : 'primary'),
     }));
     labels.push({
@@ -94,23 +66,26 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
       show: (p) => kinds(p.conn)[s] === 'Y' && (p.side === 'both' || p.side === (s ? 'secondary' : 'primary')),
     });
   }
-  const terminal = (text: string, x: number, z: number, side: 'primary' | 'secondary') => labels.push({
-    text, at: [x, TOP, z], off: [text === 'U' || text === 'u' ? -13 : 13, -4], show: (p) => p.side === side,
+  /** 단자 이름. 끝 단자 V·v 는 세 대에 모두, 처음 단자 U·u 는 1호에만 단다 */
+  const terminal = (text: string, x: number, z: number, side: 'primary' | 'secondary', unit: number, off: [number, number]) => labels.push({
+    text, at: [x, TOP, z], off, show: (p) => (p.side === 'both' || p.side === side) && !(p.conn === 'VV' && unit === 2),
   });
-  terminal('U', X[0] - 0.36, -Z, 'primary');
-  terminal('V', X[0] + 0.36, -Z, 'primary');
-  terminal('u', X[0] - 0.36, Z, 'secondary');
-  terminal('v', X[0] + 0.36, Z, 'secondary');
+  terminal('U', X[0] - 0.36, -Z, 'primary', 0, [-13, -4]);
+  terminal('u', X[0] - 0.36, Z, 'secondary', 0, [-13, 6]);
+  X.forEach((x, i) => {
+    terminal('V', x + 0.36, -Z, 'primary', i, [13, -6]);
+    terminal('v', x + 0.36, Z, 'secondary', i, [13, 8]);
+  });
 
   return {
-    view: { az: 18, el: 34, dist: 14, target: [0, 0.45, 0.3] },
+    view: { az: 18, el: 34, dist: 16.8, target: [0.2, 0.15, 0.3] },
     object: g,
     labels,
     update(_t, p) {
       units[2].traverse((o) => { if (o instanceof THREE.Mesh) o.visible = p.conn !== 'VV'; });
       CONNS.forEach(({ value }, i) => {
-        wiring[i][0].visible = p.conn === value && p.side !== 'secondary';
-        wiring[i][1].visible = p.conn === value && p.side !== 'primary';
+        groups[i][0].visible = p.conn === value && p.side !== 'secondary';
+        groups[i][1].visible = p.conn === value && p.side !== 'primary';
       });
     },
   };

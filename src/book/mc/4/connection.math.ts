@@ -29,23 +29,28 @@ const polar = (r: number, deg: number): C => rot([r, 0], deg);
  * 각 점의 전위(페이저). 1차 선간전압의 크기를 1로 한다.
  * 감극성 단상 변압기라서 2차 권선의 전압(u − v)은 1차 권선의 전압(U − V)과 크기·위상이 같다(권수비 1).
  */
-export function solve(conn: Conn) {
+/**
+ * swap 이면 이 변압기의 1차와 2차에서 같은 두 선(b와 c)을 함께 맞바꿔 잇는다. 돌려주는 전위는 선의 것이다.
+ */
+export function solve(conn: Conn, swap = false) {
   const [pk, sk] = kinds(conn);
   const vp = 1 / Math.sqrt(3);
   const primary: C[] = [polar(vp, 90), polar(vp, -30), polar(vp, -150), [0, 0]];
+  const order = swap ? [0, 2, 1, N] : [0, 1, 2, N]; // 단자가 붙는 선(제자리로 돌아오는 맞바꿈)
+  const at = order.map((n) => primary[n]); // 1차 단자의 전위
   const wind = [0, 1, 2].map((k): C => {
     const e = ends(pk, k) ?? [k, (k + 1) % 3]; // V-V 의 셋째 쪽은 두 권선의 합으로 정해진다
-    return sub(primary[e[0]], primary[e[1]]);
+    return sub(at[e[0]], at[e[1]]);
   });
   const secondary: C[] = sk === 'Y'
     ? [wind[0], wind[1], wind[2], [0, 0]]
     : [0, 1, 2].map((k): C => { const d = sub(wind[k], wind[(k + 2) % 3]); return [d[0] / 3, d[1] / 3]; }).concat([[0, 0]]);
-  return { primary, secondary };
+  return { primary, secondary: order.map((n) => secondary[n]) };
 }
 
 /** 2차 선간전압 V_ab 가 1차 V_AB 보다 앞선 각(도). 뒤지면 음수 */
-export function shift(conn: Conn) {
-  const { primary, secondary } = solve(conn);
+export function shift(conn: Conn, swap = false) {
+  const { primary, secondary } = solve(conn, swap);
   const d = arg(sub(secondary[0], secondary[1])) - arg(sub(primary[0], primary[1]));
   const n = ((d + 540) % 360) - 180;
   return Math.abs(n) < 1e-9 ? 0 : n;
