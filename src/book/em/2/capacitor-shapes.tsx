@@ -31,7 +31,7 @@ export default function CapacitorShapes() {
           <div className="fig-body">
             <Guide {...guide} />
             <Seg label="모양" options={SHAPES} value={p.shape} onChange={(shape) => change({ shape })} />
-            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전극</span><span><i style={{ background: 'var(--pole-s)' }} />−전극</span><span><i style={{ background: 'var(--accent)' }} />전기력선</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전극</span><span><i style={{ background: 'var(--pole-s)' }} />−전극</span><span><i style={{ background: 'var(--ph-a)' }} />전기력선</span></p>
             <p className="fig-note">{p.shape === 'plates' ? '판 가장자리에서 선이 밖으로 휘는 것은 빼고 그렸다.' : p.shape === 'wires' ? '단면 세 곳만 그렸다. 전선은 실제보다 훨씬 굵게, 간격은 좁게 그렸다.' : '바깥 전극은 뒤쪽 반만 남겼다.'}</p>
           </div>
         </>

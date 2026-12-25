@@ -28,7 +28,7 @@ export function wireField(I: number, [x, , z]: Vec): Vec {
   return times(cross([0, 1, 0], [x, 0, z]), I / (2 * Math.PI * r2));
 }
 /** 유한한 직선: 점에서 내린 수선에서 왼쪽 끝과 오른쪽 끝을 본 각 b1, b2(라디안) */
-export const finite = (I: number, a: number, b1: number, b2: number) => (I / (4 * Math.PI * a)) * (Math.sin(b1) + Math.sin(b2));
+export const finite = (I: number, r: number, b1: number, b2: number) => (I / (4 * Math.PI * r)) * (Math.sin(b1) + Math.sin(b2));
 /** 원형 전류의 축 위, 중심에서 x 떨어진 점 */
 export const onAxis = (I: number, a: number, x: number, N = 1) => (N * I * a * a) / (2 * (a * a + x * x) ** 1.5);
 /** 중심에서 변까지가 h 인 정 n 각형의 중심 */

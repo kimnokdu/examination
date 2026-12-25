@@ -57,7 +57,7 @@ export default function capacitorShapes(k: Kit): Scene3D<ShapeParams> {
   const root = new THREE.Group();
   const plus = k.mat(P.north, { rough: 0.4, side: THREE.DoubleSide });
   const minus = k.mat(P.south, { rough: 0.4, side: THREE.DoubleSide, opacity: 0.45 });
-  const lineMat = k.mat(P.accent, { rough: 0.6, glow: 0.2 });
+  const lineMat = k.mat(P.a, { rough: 0.6, glow: 0.2 });
   const cone = new THREE.ConeGeometry(0.06, 0.16, 12);
   const group = (shape: CapacitorShape, lines: P3[][], parts: THREE.Object3D[]) => {
     const g = new THREE.Group();
@@ -129,7 +129,7 @@ export default function capacitorShapes(k: Kit): Scene3D<ShapeParams> {
       { text: 'b', at: [-COAX.len / 2 - 0.2, -COAX.b / 2, 0], off: [-14, 0], show: only('coax') },
       { text: '+λ', at: [-WIRES.d / 2, 0.45, WIRES.len / 2], color: '--pole-n', show: only('wires') },
       { text: '−λ', at: [WIRES.d / 2, 0.45, WIRES.len / 2], color: '--pole-s', show: only('wires') },
-      { text: 'd', at: [0, -0.3, WIRES.len / 2 + 0.25], show: only('wires') },
+      { text: 'D', at: [0, -0.3, WIRES.len / 2 + 0.25], show: only('wires') },
       { text: '반지름 a', at: [WIRES.d / 2, -0.4, WIRES.len / 2], off: [16, 8], show: only('wires') },
     ],
     update(_, p) {
