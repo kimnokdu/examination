@@ -1,7 +1,7 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { box, charge, ring, turned, veil } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
-import { charges, counts, opening, type ScopeState } from './electroscope.math';
+import { counts, leafAngle, MARKS, type ScopeState } from './electroscope.math';
 
 /** 금박이 달린 곳, 금속판의 높이, 금박의 길이 */
 const [HINGE, PLATE, LEN] = [1.3, 2.55, 1.15];
@@ -42,11 +42,11 @@ export default function electroscope(k: Kit): Scene3D<ScopeState> {
     root.add(g);
     return { g, set: (q: number) => { g.visible = q !== 0; pair[0].visible = q > 0; pair[1].visible = q < 0; } };
   });
-  const onPlate = marks(12, 0.085);
-  const onLeaf = [marks(4, 0.08), marks(4, 0.08)];
+  const onPlate = marks(MARKS.plate, 0.085);
+  const onLeaf = [marks(MARKS.leaf, 0.08), marks(MARKS.leaf, 0.08)];
 
   const rod = new THREE.Group();
-  rod.add(k.mesh(new THREE.CylinderGeometry(0.13, 0.13, 2.2, 24).rotateZ(Math.PI / 2), k.mat(P.paint, { rough: 0.5 })));
+  rod.add(k.mesh(new THREE.CylinderGeometry(0.13, 0.13, 2.2, 24).rotateZ(Math.PI / 2), k.mat(P.muted, { rough: 0.5 })));
   root.add(rod);
   const onRod = marks(8, 0.085);
 
@@ -63,16 +63,17 @@ export default function electroscope(k: Kit): Scene3D<ScopeState> {
     view: { az: 14, el: 14, dist: 12, target: [0.15, 1.9, 0] },
     object: root,
     labels: [
-      { text: '금속판', at: [-0.78, PLATE, 0], off: [-34, 0] },
-      { text: '금박', at: [-0.55, HINGE - 0.8, 0.2], off: [-34, 8] },
-      { text: '유리병', at: [1.25, 0.1, 0], off: [22, 0] },
+      // 판, 금박, 병의 이름은 축에 달고 화면에서 옆으로 비킨다. 돌려도 제 것을 덮지 않는다
+      { text: '금속판', at: [0, PLATE, 0], off: [-76, 6] },
+      { text: '금박', at: [0, HINGE - 0.8, 0], off: [-58, 6] },
+      { text: '유리병', at: [0, 0.1, 0], off: [88, 0] },
       { text: (_, p) => (p.sign < 0 ? '음(−)전하 막대' : '양(+)전하 막대'), at: rod, off: [0, -28], show: (p) => p.rod },
       { text: '손가락(접지)', at: [2, 1.8, 0.6], off: [-6, 22], show: (p) => p.ground },
-      { text: '전자가 간 쪽', at: [1.75, 2.6, 0.5], off: [22, -20], color: '--pole-s', show: (p) => p.ground },
+      { text: '전자가 간 쪽', at: [1.75, PLATE + 0.05, 0.55], off: [30, -8], color: '--pole-s', show: (p) => p.ground },
     ],
     update(_, p) {
       const n = counts(p);
-      const a = opening(charges(p).leaves);
+      const a = leafAngle(p);
       for (const { side, g } of leaves) g.rotation.z = side * a;
       onPlate.forEach((m, i) => {
         const count = Math.abs(n.plate);

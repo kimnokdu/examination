@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { charges, counts, D0, opening, type ScopeState } from './electroscope.math';
+import { charges, counts, D0, leafAngle, MARKS, opening, RANGE, word, type ScopeState } from './electroscope.math';
 
 const base: ScopeState = { sign: -1, rod: false, d: D0, ground: false, trapped: false };
 
@@ -33,5 +33,21 @@ describe('검전기', () => {
   it('그린 개수의 합이 맞는다', () => {
     expect(counts({ ...base, rod: true })).toEqual({ each: -3, plate: 6 });
     expect(counts({ ...base, trapped: true })).toEqual({ each: 3, plate: 5 });
+  });
+  it('막대와 단추를 어떻게 섞어도 글의 수, 그린 전하, 벌어진 각이 한 말을 한다', () => {
+    const ds = Array.from({ length: Math.round((RANGE.max - RANGE.min) / RANGE.step) + 1 }, (_, i) => RANGE.min + i * RANGE.step);
+    for (const sign of [1, -1] as const) for (const rod of [true, false]) for (const d of ds) for (const ground of [true, false]) for (const trapped of [true, false]) {
+      const state = { sign, rod, d, ground, trapped };
+      const n = counts(state);
+      expect(Math.abs(n.plate)).toBeLessThanOrEqual(MARKS.plate);
+      expect(Math.abs(n.each)).toBeLessThanOrEqual(MARKS.leaf);
+      expect(leafAngle(state) > 0).toBe(n.each !== 0);
+      expect(word(n.each, charges(state).leaves).endsWith('개')).toBe(leafAngle(state) > 0);
+    }
+  });
+  it('전하가 조금 남아 하나도 못 그리면 거의 없음이고 금박은 닫혀 있다', () => {
+    const state = { ...base, rod: true, trapped: true, d: 0.45 };
+    expect(word(counts(state).each, charges(state).leaves)).toBe('거의 없음');
+    expect(leafAngle(state)).toBe(0);
   });
 });

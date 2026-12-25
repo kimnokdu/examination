@@ -10,6 +10,12 @@ export const LEAF = 0.5;
 /** 손가락을 댈 때의 막대 거리 */
 export const D0 = 0.6;
 export const pull = (d: number) => 0.75 / (1 + d * d);
+/** 막대까지의 거리 막대 */
+export const RANGE = { min: 0.3, max: 1.5, step: 0.15 };
+/** 판과 금박 한 장에 마련해 두는 전하 그림의 수 */
+export const MARKS = { plate: 14, leaf: 4 };
+/** 그림의 전하 하나가 뜻하는 양 */
+const UNIT = 0.1;
 
 export function charges({ sign, rod, d, ground, trapped }: ScopeState) {
   const k = rod ? pull(d) : 0;
@@ -21,9 +27,18 @@ export function charges({ sign, rod, d, ground, trapped }: ScopeState) {
 /** 그림에 그릴 전하의 개수(부호 포함). 합이 맞도록 판의 것은 전체에서 금박의 것을 뺀다 */
 export function counts(s: ScopeState) {
   const q = charges(s);
-  const total = Math.round(q.total * 10) || 0;
-  const each = Math.round(q.leaves * 5) || 0;
+  const total = Math.round(q.total / UNIT) || 0;
+  const each = Math.round(q.leaves / (2 * UNIT)) || 0;
   return { each, plate: total - 2 * each };
+}
+
+/** 금박이 벌어진 각은 그려 놓은 전하의 수에서 낸다. 전하가 안 그려졌는데 벌어지는 일이 없다 */
+export const leafAngle = (s: ScopeState) => opening(2 * UNIT * counts(s).each);
+
+/** 화면의 글. 전하가 있지만 하나를 그리기에 모자라면 '거의 없음' */
+export function word(n: number, q: number): string {
+  if (n !== 0) return n > 0 ? `+ ${n}개` : `− ${-n}개`;
+  return Math.abs(q) < 1e-9 ? '알짜 전하 없음' : '거의 없음';
 }
 
 /**
