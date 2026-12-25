@@ -62,7 +62,8 @@ export function Stage<P>({ scene, params, clock, view, label, aspect = 0.86, big
       try { made = new e.StageView(canvas.current, tags.current, s.default, latest.current.params, clock, latest.current.view); } catch { setState('none'); return; }
       stage.current = made;
       made.onMoved = (m) => { setMoved(m); if (m) { learn(); setHint(false); } };
-      const fit = () => { const r = box.current!.getBoundingClientRect(); made!.resize(r.width, r.height, Math.min(2, window.devicePixelRatio || 1)); };
+      // 화면을 떠날 때는 상자가 먼저 사라지고 이 알림이 그 뒤에 한 번 더 올 수 있다
+      const fit = () => { const r = box.current?.getBoundingClientRect(); if (r) made!.resize(r.width, r.height, Math.min(2, window.devicePixelRatio || 1)); };
       fit();
       ro = new ResizeObserver(fit); ro.observe(box.current);
       mo = new MutationObserver(retheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
