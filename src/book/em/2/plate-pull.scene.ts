@@ -24,7 +24,7 @@ const platePull: SceneFactory<PullParams> = (kit) => {
   const bottom = box(W, 0.12, D, plate, [0, low - 0.06, 0]);
   root.add(top, bottom);
   // 전계가 차 있는 곳
-  const space = veil(kit, new THREE.BoxGeometry(W, 1, D), P.accent, 0.1);
+  const space = veil(kit, new THREE.BoxGeometry(W, 1, D), P.a, 0.1);
   root.add(space);
 
   const many = (geo: THREE.BufferGeometry, color: string) => {

@@ -26,7 +26,7 @@ export default function shield(k: Kit): Scene3D<Setup> {
   [0.62, 0.4, 0.18].forEach((w, i) => ground.add(k.tube([V(-w / 2, -2.05 - i * 0.12, 0), V(w / 2, -2.05 - i * 0.12, 0)], 0.028, wire, false, 2)));
   root.add(ground);
 
-  const lineMat = k.mat(P.accent, { rough: 0.6, glow: 0.2 });
+  const lineMat = k.mat(P.a, { rough: 0.6, glow: 0.2 });
   const cone = new THREE.ConeGeometry(0.05, 0.15, 12);
   const dot = new THREE.SphereGeometry(0.055, 12, 8);
   let lineGroup: THREE.Group | undefined;

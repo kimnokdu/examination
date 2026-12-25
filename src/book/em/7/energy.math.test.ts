@@ -42,7 +42,7 @@ describe('코일의 에너지', () => {
     const most = Math.sqrt(L1 * L2);
     for (let a = -3; a <= 3; a += 0.25) expect(pairEnergy(L1, L2, -most, a, 1)).toBeGreaterThanOrEqual(-1e-12);
   });
-  it('에너지 밀도는 B H / 2 다', () => {
+  it('에너지밀도는 B H / 2 다', () => {
     const [mus, H] = [500, 800];
     const B = 4e-7 * Math.PI * mus * H;
     expect(density(B, mus)).toBeCloseTo((B * H) / 2, 9);

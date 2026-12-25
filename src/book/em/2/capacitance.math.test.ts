@@ -29,7 +29,7 @@ describe('정전용량', () => {
     expect(1 / (s11 - 2 * s12 + s22)).toBeCloseTo(1 / (200 - 2), 5);
   });
   it('두 전선은 글의 식과 그래프의 식이 같다', () => {
-    expect(page).toContain(String.raw`C\approx\frac{\pi\varepsilon_0}{\ln\dfrac da}`);
+    expect(page).toContain(String.raw`C\approx\frac{\pi\varepsilon_0}{\ln\dfrac Da}`);
     expect(twoWireCapacitancePerMeter(0.005, 1)).toBe((Math.PI * EPS0) / Math.log(1 / 0.005));
     expect(SPECS.wires.of).toBe(twoWireCapacitancePerMeter);
   });

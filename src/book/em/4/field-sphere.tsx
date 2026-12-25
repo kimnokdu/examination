@@ -61,7 +61,7 @@ export default function FieldSphere() {
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 66" role="img" aria-label="구 안의 전계와 전속밀도를 바깥 멀리의 값과 견준 막대">
             {bar(18, '안의 전계 E', e, 'var(--ph-a)')}
-            {bar(46, '안의 전속밀도 D', metal ? 0 : d, 'var(--ph-b)')}
+            {bar(46, '안의 전속밀도 D', metal ? 0 : d, 'var(--ph-a)')}
           </svg>
           <Slider label="구 ÷ 둘레" min={0} max={RATIOS.length - 1} step={1} value={at} onChange={setAt} format={(i) => (RATIOS[i] === Infinity ? '도체' : `ε ${RATIOS[i]}배`)} />
           <p className="fig-note">{note}</p>

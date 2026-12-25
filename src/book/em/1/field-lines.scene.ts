@@ -26,7 +26,7 @@ const fieldLines: SceneFactory<LinesParams> = (kit) => {
     const beads = linesOf(q).map((line) => {
       const thin = line.filter((_, i) => i % 4 === 0 || i === line.length - 1);
       const len = line.length * 0.04;
-      const b = new Beads(line, mat(P.accent, { glow: 0.5 }), { n: Math.max(1, Math.round(len / 0.9)), r: 0.046 });
+      const b = new Beads(line, mat(P.a, { glow: 0.5 }), { n: Math.max(1, Math.round(len / 0.9)), r: 0.046 });
       group.add(tube(thin, 0.012, mat(P.muted, { rough: 0.7 }), false, Math.min(90, thin.length * 2)), heads(line, mat(P.text), [0.5], 0.15), b);
       return { b, len };
     });

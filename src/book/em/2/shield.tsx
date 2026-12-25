@@ -43,7 +43,7 @@ export default function Shield() {
               <Seg label="접지" options={EARTH} value={p.grounded} onChange={(grounded) => change({ grounded })} />
               {p.where === 'in' && <Slider label="안 전하의 자리" min={-0.7} max={0.7} step={0.1} value={p.off} onChange={(off) => change({ off })} format={(v) => minus(Number(v.toFixed(1)))} />}
             </details>
-            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전하</span><span><i style={{ background: 'var(--pole-s)' }} />−전하</span><span><i style={{ background: 'var(--accent)' }} />전기력선</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전하</span><span><i style={{ background: 'var(--pole-s)' }} />−전하</span><span><i style={{ background: 'var(--ph-a)' }} />전기력선(화살표가 있는 선)</span></p>
             <p className="fig-note">껍질은 뒤쪽 반만 남겼다. 선 하나는 같은 양의 전속을 뜻하고, 가닥 수는 반올림했다. 접지선이 전계를 조금 흩트리는 것은 빼고 그렸다.</p>
           </div>
         </>

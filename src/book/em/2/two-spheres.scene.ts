@@ -29,7 +29,7 @@ export default function twoSpheres(k: Kit): Scene3D<TwoSpheresParams> {
     root.add(m);
     return m;
   });
-  const lineMat = k.mat(P.accent, { rough: 0.6, glow: 0.2 });
+  const lineMat = k.mat(P.a, { rough: 0.6, glow: 0.2 });
   const cone = new THREE.ConeGeometry(0.045, 0.13, 10);
   const c = new THREE.Color();
   const tops = [new THREE.Object3D(), new THREE.Object3D()], bottoms = [new THREE.Object3D(), new THREE.Object3D()];

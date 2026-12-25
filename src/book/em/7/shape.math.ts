@@ -16,7 +16,7 @@ export const pair = (ratio: number) => pairOuter(ratio) + 2 * INNER;
 /** 기하학적 평균반지름 a·e^(−1/4) 의 비 */
 export const GMR = Math.exp(-0.25);
 
-/** 동축선의 속 도체와 그 바깥. x = r/a. B 를 겉(r = a)의 값으로 나눈 값 */
+/** 동축선의 안 도체와 그 바깥. x = r/a. B 를 겉(r = a)의 값으로 나눈 값 */
 export const field = (x: number) => (x <= 1 ? x : 1 / x);
 /** x 자리의 자속이 전체 전류 가운데 얼마와 얽히나 */
 export const linked = (x: number) => Math.min(1, x * x);
