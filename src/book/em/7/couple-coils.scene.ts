@@ -27,7 +27,7 @@ const coupleCoils: SceneFactory<CoupleParams> = (kit) => {
   const second = winding(C2);
   two.add(kit.tube(second, WIRE, other, false, second.length * 2));
   // 코일 2 의 +축: 이 화살표 쪽으로 지나는 자속을 +로 센다
-  two.add(kit.arrow(P.steel, 0.07, 0.3).set3([C2.len / 2, 0, 0], [1, 0, 0], 1.0));
+  two.add(kit.arrow(P.steel, 0.07, 0.3).set3([0, 0, 0], [1, 0, 0], 0.92));
   two.add(kit.mesh(new THREE.CircleGeometry(C2.radius - 0.02, 48).rotateY(Math.PI / 2), mat(P.b, { opacity: 0.16, side: THREE.DoubleSide })));
   root.add(two);
 
@@ -47,7 +47,7 @@ const coupleCoils: SceneFactory<CoupleParams> = (kit) => {
   }
 
   return {
-    view: { az: -34, el: 20, dist: 11.2, target: [0.6, 0, 0] },
+    view: { az: 14, el: 22, dist: 11.2, target: [0.6, 0, 0] },
     object: root,
     labels: [],
     update(_t, p) {

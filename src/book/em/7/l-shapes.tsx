@@ -8,7 +8,7 @@ import type { ShapeParams } from './l-shapes.scene';
 import { coax, coaxOuter, INNER, pair, pairOuter, solenoid, type Shape } from './shape.math';
 
 const scene = () => import('./l-shapes.scene');
-const VIEW: View = { az: -28, el: 18, dist: 11.5, target: [0, -0.1, 0] };
+const VIEW: View = { az: -28, el: 18, dist: 11.5, target: [0, -0.45, 0] };
 const f = (v: number) => v.toFixed(2);
 
 /** 인덕턴스는 전류 1 A 에 얽히는 자속이고, 모양마다 그 자속이 지나는 면이 다르다 */
@@ -31,7 +31,7 @@ export default function LShapes() {
             {p.kind === 'coax' && <Slider label="반지름의 비 b/a" min={2} max={6} step={0.5} value={p.coax} onChange={(v) => set({ coax: v })} />}
             {p.kind === 'pair' && <Slider label="간격 D/a" min={5} max={30} step={1} value={p.pair} onChange={(v) => set({ pair: v })} />}
             {p.kind === 'solenoid' ? (
-              <p className="fig-note">길이 40 cm, 반지름 2 cm이면 <strong>L = {f(solenoid(p.n))} mH</strong>. 면 S를 지난 자속이 모든 바퀴와 얽힌다. 그림의 한 바퀴는 25회를 뭉친 것이다.</p>
+              <p className="fig-note">길이 40 cm, 반지름 2 cm이면 <strong>L = {f(solenoid(p.n))} mH</strong>. 면 S를 지난 자속이 모든 바퀴와 얽힌다. 그림의 한 바퀴는 25회를 뭉친 것이고, 코일은 실제 비율보다 굵게 그렸다.</p>
             ) : (
               <p className="fig-note">1 m마다 <strong>{f(total)} μH</strong> = 면의 자속 몫 {f(outer)} + 도선 속의 몫 {f(p.kind === 'coax' ? INNER : 2 * INNER)}.{p.kind === 'coax' ? ' 바깥 도체는 얇다고 본다.' : ' 두 도선의 전류는 반대다.'}</p>
             )}

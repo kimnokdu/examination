@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coupling } from './mutual.math';
-import { at, density, FINAL, HALF, pairEnergy, RL, stored, TAU } from './energy.math';
+import { at, density, FINAL, HALF, pairEnergy, RL, shown, stored, TAU } from './energy.math';
 
 describe('코일의 에너지', () => {
   it('전원이 준 에너지, 저항의 열, 코일의 에너지를 전류에서 다시 더한 것과 같다', () => {
@@ -18,6 +18,19 @@ describe('코일의 에너지', () => {
       expect(now.heat + now.coil).toBeCloseTo(now.source, 9);
     }
     expect(stored(RL.L, FINAL)).toBe(4);
+  });
+  it('화면의 수는 늘 더해서 맞고, 전원과 열은 줄지 않는다', () => {
+    let last = shown(0);
+    for (let k = 1; k <= 4000; k++) {
+      const x = (2 * HALF * k) / 4000;
+      const now = shown(x);
+      expect(now.heat + now.coil).toBeCloseTo(now.source, 9);
+      expect(now.heat).toBeGreaterThanOrEqual(last.heat);
+      expect(now.source).toBeGreaterThanOrEqual(last.source);
+      expect(Math.abs(now.source - at(x).source)).toBeLessThan(0.11);
+      expect(Math.abs(now.coil - at(x).coil)).toBeLessThan(0.051);
+      last = now;
+    }
   });
   it('두 코일의 에너지는 어느 쪽 전류를 먼저 올려도 같고, k ≤ 1 이면 음수가 아니다', () => {
     const [L1, L2, M] = [0.2, 0.5, 0.1];

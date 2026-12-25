@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { C1, C2, coupling, L1, L2, mutualM, mutualOf, neumann, parallel, rings, series } from './mutual.math';
+import { C1, C2, coupling, L1, L2, linkages, mutualM, mutualOf, neumann, parallel, rings, series } from './mutual.math';
 
 /** 같은 축의 두 둥근 고리의 상호인덕턴스: 타원적분의 식(맥스웰). 산술·기하 평균으로 K 와 E 를 낸다 */
 function maxwell(a: number, b: number, d: number): number {
@@ -52,6 +52,20 @@ describe('접속', () => {
     expect(series(16, 25, 10, 1)).toBe(61);
     expect(series(16, 25, 10, -1)).toBe(21);
     expect(series(16, 25, 20, -1)).toBe(1);
+  });
+  it('화살표의 쪽은 두 코일이 그 속에 만든 자속을 더한 것이고, 제 쪽으로 세면 식의 수가 된다', () => {
+    for (let k = 0; k <= 1.0001; k += 0.05) for (const s of [1, -1] as const) {
+      const M = mutualOf(16, 25, k);
+      const { own, screen } = linkages(16, 25, M, s);
+      // 그림에서 코일 1 의 제 자속은 오른쪽, 코일 2 는 가동이면 오른쪽, 차동이면 왼쪽
+      const way = [1, s];
+      expect(screen[0]).toBeCloseTo(way[0] * 16 + way[1] * M, 12);
+      expect(screen[1]).toBeCloseTo(way[1] * 25 + way[0] * M, 12);
+      own.forEach((v, j) => expect(screen[j] * way[j]).toBeCloseTo(v, 12));
+      expect(own[0] + own[1]).toBeCloseTo(series(16, 25, M, s), 12);
+    }
+    // k 가 0.8 을 넘으면 M > L1 이라 차동에서 코일 1 의 자속이 뒤집힌다
+    expect(linkages(16, 25, mutualOf(16, 25, 1), -1).screen).toEqual([-4, -5]);
   });
   it('병렬의 식은 두 갈래의 방정식을 푼 것과 같다', () => {
     const [l1, l2, m] = [7, 3, 1];

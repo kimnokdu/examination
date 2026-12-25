@@ -9,7 +9,7 @@ import type { CoupleParams } from './couple-coils.scene';
 import { coupling, L1, L2 } from './mutual.math';
 
 const scene = () => import('./couple-coils.scene');
-const VIEW: View = { az: -34, el: 20, dist: 11.2, target: [0.6, 0, 0] };
+const VIEW: View = { az: 14, el: 22, dist: 11.2, target: [0.6, 0, 0] };
 const STEPS: { title: string; text: string; p: CoupleParams }[] = [
   { title: '속에 겹쳐 놓는다', p: { d: 0, deg: 0 }, text: '코일 1의 자속 가운데 많은 몫이 코일 2를 지난다. 코일 2의 둥근 면을 지나는 자력선을 보자. 결합계수가 가장 크다.' },
   { title: '멀리 뗀다', p: { d: 2, deg: 0 }, text: '자력선이 대부분 코일 2에 닿기 전에 되돌아간다. 지나지 않는 자속이 **누설자속**이다. $k$ 와 $M$ 이 함께 작아진다.' },
@@ -37,7 +37,7 @@ export default function CoupleCoils() {
             <Guide {...guide} />
             <Slider label="두 코일의 거리" min={0} max={3} step={0.1} value={p.d} onChange={(d) => change({ d })} format={(v) => `${(v * 5).toFixed(1)} cm`} />
             <Slider label="코일 2의 각" min={0} max={180} step={5} value={p.deg} onChange={(deg) => change({ deg })} format={(v) => `${v}°`} />
-            <p className="fig-note">자력선은 코일 1의 전류만으로 그렸다. 결합계수는 크기이고, 부호는 M에 붙였다.</p>
+            <p className="fig-note">두 코일은 5회씩이고 코일 1은 반지름 5 cm, 길이 4 cm, 코일 2는 반지름 4 cm, 길이 2.5 cm, 도선 반지름은 1.75 mm다. 자력선은 코일 1의 전류만으로 그렸다. 결합계수는 크기이고, 부호는 M에 붙였다.</p>
           </div>
         </>
       )}

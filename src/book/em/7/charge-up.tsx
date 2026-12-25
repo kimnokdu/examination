@@ -4,7 +4,7 @@ import { TimeBar } from '../../../motion/TimeBar';
 import { useClock, useTime } from '../../../motion/useClock';
 import { Axes, makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
-import { at, FINAL, HALF, RL } from './energy.math';
+import { at, FINAL, HALF, RL, shown } from './energy.math';
 
 const s = makeScale({ x0: 34, x1: 186, y0: 22, y1: 108 }, [0, 2 * HALF], [0, 2.2]);
 const curve = s.path((x) => at(x).i, 0, 2 * HALF, 200);
@@ -16,9 +16,7 @@ function Picture({ clock }: { clock: Clock }) {
   useTime(clock);
   const x = clock.phase * 2 * HALF;
   const now = at(x);
-  // 합이 맞게: 전원과 코일을 먼저 반올림하고 열은 그 차로 적는다
-  const [source, coil] = [Number(one(now.source)), Number(one(now.coil))];
-  const heat = source - coil;
+  const { source, heat, coil } = shown(x);
   const share = now.i / FINAL;
   const rows = [
     { name: '전원이 준', v: source, color: 'var(--accent)' },
@@ -61,7 +59,7 @@ function Picture({ clock }: { clock: Clock }) {
       </svg>
       <p className="fig-note">
         i = <strong>{now.i.toFixed(2)} A</strong>. {one(source)} = {one(heat)} + {one(coil)} [J].{' '}
-        {now.on ? '전원이 준 것의 일부가 코일 속 자계에 남는다.' : '전원은 더 주지 않고, 코일에 남았던 것이 저항의 열이 된다.'}
+        {now.on ? '전원이 준 것의 일부가 코일 속 자계에 남는다.' : '전원을 뺀 자리를 도선으로 이었다. 코일에 남았던 것이 저항의 열이 된다.'}
       </p>
     </>
   );
@@ -77,7 +75,7 @@ export default function ChargeUp() {
         <div className="fig-body">
           <Picture clock={clock} />
           <TimeBar clock={clock} format={(q) => `${(q * 2 * HALF * (RL.L / RL.R)).toFixed(1)} s`} label="시간" />
-          <p className="fig-note">전원 {RL.V} V, 저항 {RL.R} Ω, 코일 {RL.L} H. 시정수 L/R은 0.4 s이고, 3배 느리게 보인다.</p>
+          <p className="fig-note">전원 {RL.V} V, 저항 {RL.R} Ω, 코일 {RL.L} H. 시정수 L/R은 0.4 s이고, 3배 느리게 보인다. 전원을 뺄 때는 그 자리를 도선으로 이어 전류가 저항을 지나 계속 돌게 한다.</p>
         </div>
       )}
     </FigFrame>

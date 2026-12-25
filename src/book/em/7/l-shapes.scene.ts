@@ -8,6 +8,12 @@ export interface ShapeParams { kind: Shape; n: number; coax: number; pair: numbe
 /** 화면에서의 도선 반지름과 길이 */
 const A = { coax: 0.3, pair: 0.08 };
 const LEN = 3.4;
+/** 솔레노이드의 감긴 길이와 반지름 */
+const SOL_LEN = 3;
+const SOL_R = 0.6;
+/** 왕복 전선의 자력선 고리 반지름. 간격이 좁으면 서로 닿지 않게 줄인다 */
+const LOOP = 0.26;
+const DIM = { y: -1.7, z: 2.1 };
 
 const shapes: SceneFactory<ShapeParams> = (kit) => {
   const { P, mat } = kit;
@@ -28,7 +34,7 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
   const sol = new THREE.Group();
   const windings = [100, 150, 200, 250, 300, 350, 400].map((n) => {
     const g = new THREE.Group();
-    const wire = helix({ r: 0.6, len: 3, turns: n / 25 }).reverse();
+    const wire = helix({ r: SOL_R, len: SOL_LEN, turns: n / 25 }).reverse();
     g.add(kit.tube(wire, 0.035, copper, false, wire.length * 2), heads(wire, flow, [0.1, 0.5, 0.9], 0.24));
     sol.add(g);
     return { n, g };
@@ -51,30 +57,39 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
   // 왕복 전선: 두 도선 사이의 네모 면
   const two = new THREE.Group();
   const [up, down] = [new THREE.Group(), new THREE.Group()];
+  const pairLoops: THREE.Group[] = [];
   for (const [g, way] of [[up, 1], [down, -1]] as const) {
-    g.add(kit.mesh(along(A.pair), copper), current(0, A.pair + 0.01, way), ...circle(-0.9, 0, 0.26, way), ...circle(0.9, 0, 0.26, way));
+    const loops = [-0.9, 0.9].map((x) => { const l = new THREE.Group(); l.position.x = x; l.add(...circle(0, 0, LOOP, way)); return l; });
+    pairLoops.push(...loops);
+    g.add(kit.mesh(along(A.pair), copper), current(0, A.pair + 0.01, way), ...loops);
     two.add(g);
   }
   const between = kit.mesh(new THREE.PlaneGeometry(1, 1), face);
   const twoThrough = Array.from({ length: 3 }, () => { const a = kit.arrow(P.b, 0.04, 0.18); two.add(a); return a; });
   two.add(between);
-  root.add(sol, co, two, dim(kit, V(-LEN / 2, -2.2, 0), V(LEN / 2, -2.2, 0), P.muted));
+  root.add(sol, co, two);
+  // 길이 치수선: 솔레노이드는 감긴 길이, 나머지는 도체의 길이. 위에서 보아도 도체와 겹치지 않게 앞으로 뺀다
+  const span = (len: number) => dim(kit, V(-len / 2, DIM.y, DIM.z), V(len / 2, DIM.y, DIM.z), P.muted);
+  const [short, long] = [span(SOL_LEN), span(LEN)];
+  root.add(short, long);
 
   const [tagA, tagB] = [new THREE.Object3D(), new THREE.Object3D()];
   root.add(tagA, tagB);
   let made = 0;
 
   return {
-    view: { az: -28, el: 18, dist: 11.5, target: [0, -0.1, 0] },
+    view: { az: -28, el: 18, dist: 11.5, target: [0, -0.45, 0] },
     object: root,
     labels: [
-      { text: '길이 l', at: [0, -2.2, 0], color: '--muted', off: [0, 14] },
+      { text: '길이 l', at: [0, DIM.y, DIM.z], color: '--muted', off: [0, 14] },
       { text: '면 S', at: tagA, color: '--ph-b', show: (p) => p.kind === 'solenoid', off: [0, -16] },
     ],
     update(_t, p) {
       sol.visible = p.kind === 'solenoid';
       co.visible = p.kind === 'coax';
       two.visible = p.kind === 'pair';
+      short.visible = p.kind === 'solenoid';
+      long.visible = p.kind !== 'solenoid';
       for (const w of windings) w.g.visible = w.n === p.n;
       tagA.position.set(0, 0.6, 0);
       const b = A.coax * p.coax;
@@ -93,6 +108,7 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
       const D = A.pair * p.pair;
       up.position.y = D / 2;
       down.position.y = -D / 2;
+      for (const l of pairLoops) l.scale.setScalar(Math.min(1, (0.36 * D) / LOOP));
       between.scale.set(LEN, Math.max(0.01, D - 2 * A.pair), 1);
       // 위 도선 +x, 아래 도선 −x 이면 사이의 자계는 −z
       twoThrough.forEach((a, i) => a.set3([(i - 1) * 0.9, 0, 0.3], [0, 0, -1], 0.6));

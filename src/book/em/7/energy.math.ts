@@ -22,6 +22,19 @@ export function at(x: number): { i: number; source: number; heat: number; coil: 
   return { i, source: top.source, heat: top.source - coil, coil, on: false };
 }
 
+/**
+ * 화면에 적는 값(0.1 J). 더해서 맞고, 열은 줄지 않는다.
+ * 이어 둔 동안은 열과 코일을 따로 반올림해 더하고, 뺀 뒤에는 전원의 값을 그때 것으로 두고 열을 차로 낸다
+ */
+export function shown(x: number): { source: number; heat: number; coil: number } {
+  const t = (v: number) => Math.round(v * 10);
+  const now = at(x);
+  const coil = t(now.coil);
+  const end = at(Math.min(x, HALF));
+  const source = t(end.heat) + t(end.coil);
+  return { source: source / 10, heat: (source - coil) / 10, coil: coil / 10 };
+}
+
 const MU0 = 4e-7 * Math.PI;
 /** 자계의 에너지 밀도 B²/2μ0μs [J/m³] */
 export const density = (B: number, mus = 1) => (B * B) / (2 * MU0 * mus);

@@ -64,5 +64,13 @@ export const series = (l1: number, l2: number, m: number, sign: 1 | -1) => l1 + 
 /** 병렬 */
 export const parallel = (l1: number, l2: number, m: number, sign: 1 | -1) => (l1 * l2 - m * m) / (l1 + l2 - sign * 2 * m);
 export const mutualOf = (l1: number, l2: number, k: number) => k * Math.sqrt(l1 * l2);
+/**
+ * 직렬로 1 A 를 흘릴 때 코일마다의 값 [mWb].
+ * own 은 그 코일의 제 전류가 만드는 자속의 쪽을 + 로 센 쇄교자속, screen 은 그림의 오른쪽을 + 로 센 것(차동이면 코일 2 의 제 쪽은 왼쪽)
+ */
+export function linkages(l1: number, l2: number, m: number, sign: 1 | -1) {
+  const own = [l1 + sign * m, l2 + sign * m] as const;
+  return { own, screen: [own[0], sign * own[1]] as const };
+}
 /** 직렬 그림의 두 코일 [mH] */
 export const PAIR = { l1: 16, l2: 25 };
