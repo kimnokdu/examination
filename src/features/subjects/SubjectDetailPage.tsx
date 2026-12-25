@@ -18,7 +18,7 @@ export default function SubjectDetailPage() {
   const units = useMemo(() => (subject ? unitsOfSubject(subject.id) : []), [subject]);
   const [search, setSearch] = useSearchParams();
   // 고르지 않았으면 마지막에 본 쪽을 편다
-  const bookLast = useProgress(({ progress: p }) => (p.lastPageAt ?? 0) > (p.lastConceptAt ?? 0));
+  const bookLast = useProgress(({ book, progress: p }) => (book.lastPageAt ?? 0) > (p.lastConceptAt ?? 0));
   if (!subject) return <NotFound />;
   const hasBook = writtenPages.some((p) => p.subject === subject.id);
   const tab = !hasBook ? 'cards' : search.get('t') === 'book' || search.get('t') === 'cards' ? search.get('t') : bookLast ? 'book' : 'cards';

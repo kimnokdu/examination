@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { RichText } from '../../../components/RichText';
+import { TimeBar } from '../../../motion/TimeBar';
 import { useClock } from '../../../motion/useClock';
 import { Stage } from '../../../stage/Stage';
 import type { View } from '../../../stage/types';
@@ -27,7 +28,7 @@ const TOGETHER: View = { az: 38, el: 17, dist: 11.8, target: [0, 0, 0.2] };
 /** 유도전동기의 부품 */
 export default function MotorParts() {
   const host = useRef<HTMLElement>(null);
-  const clock = useClock(7, host);
+  const clock = useClock((2 * Math.PI) / 0.9, host); // 장면의 축이 1초에 0.9 rad 돈다
   const [apart, setApart] = useState(0);
   const [kind, setKind] = useState<'cage' | 'wound'>('cage');
   const [pick, setPick] = useState<PartId | null>(null);
@@ -40,6 +41,7 @@ export default function MotorParts() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={apart > 0.5 ? (kind === 'wound' ? APART_WOUND : APART) : TOGETHER} big={big} aspect={0.8} label="유도전동기를 분해해 보는 3D 그림" />
           <div className="fig-body">
+            <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="축이 돈 각" />
             <EndSlider label="분해한 정도" from="조립" to="분해" value={apart} onChange={setApart} />
             <Seg label="회전자 종류" options={[{ value: 'cage', label: '농형' }, { value: 'wound', label: '권선형' }]} value={kind} onChange={(v) => { setKind(v); setPick(null); }} />
             <div className="chips" role="group" aria-label="부품 고르기">

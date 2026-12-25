@@ -7,7 +7,7 @@ function Show() { const [at, go] = useGuide(STEPS.length); return <Guide steps={
 const TURN = [{ title: '하나', text: '첫 장면', p: { r: 1, color: '노랑', on: { a: true, b: false } } }, { title: '둘', text: '둘째 장면', p: { r: 2, color: '파랑', on: { a: true, b: true } } }];
 function Turn() {
   const { p, change, guide } = useGuided(TURN);
-  return <><output data-testid="r">{p.r} {p.color}</output>{[2, 9].map((r) => <button key={r} type="button" onClick={() => change({ r })}>반지름 {r}</button>)}<button type="button" onClick={() => change({ on: { a: true, b: true } })}>모두 켜기</button><Guide {...guide} /></>;
+  return <><output data-testid="r">{p.r} {p.color}</output>{[2, 9].map((r) => <button key={r} type="button" onClick={() => change({ r })}>반지름 {r}</button>)}<button type="button" onClick={() => change({ on: { a: true, b: true } })}>모두 켜기</button><button type="button" onClick={() => { change({ r: 7 }); change({ color: '초록' }); }}>둘 다</button><Guide {...guide} /></>;
 }
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const at = () => screen.getByText(/^\d\/3$/).textContent;
@@ -52,6 +52,9 @@ describe('그림의 안내', () => {
     expect(value()).toBe('2 파랑');
     expect(screen.getByText('둘째 장면')).toBeInTheDocument();
     // 장면의 값과 같은 값으로 바꾼 것은 바꾼 것이 아니다
+    press('둘 다');
+    expect(value()).toBe('7 초록'); // 한 번에 두 번 바꿔도 앞의 것이 남는다
+    press('이 장면으로 되돌리기');
     press('반지름 2'); press('모두 켜기');
     expect(screen.getByText('둘째 장면')).toBeInTheDocument();
   });

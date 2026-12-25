@@ -53,5 +53,5 @@ export function useGuided<S extends GuideStep & { p: object }>(steps: readonly S
   const step = steps[at];
   const p = useMemo<S['p']>(() => ({ ...step.p, ...mine }), [step, mine]);
   const own = (Object.keys(mine) as (keyof S['p'])[]).some((k) => JSON.stringify(mine[k]) !== JSON.stringify(step.p[k as keyof typeof step.p]));
-  return { step, p, change: (v: Partial<S['p']>) => setMine({ ...mine, ...v }), guide: { steps, at, own, onGo: (i: number) => { setMine({}); go(i); } } };
+  return { step, p, change: (v: Partial<S['p']>) => setMine((m) => ({ ...m, ...v })), guide: { steps, at, own, onGo: (i: number) => { setMine({}); go(i); } } };
 }

@@ -37,11 +37,12 @@ describe('progressStore', () => {
     const s = mk();
     s.getState().setLastPage('mc/5-1');
     s.getState().markRead('mc/5-1', true);
-    expect(s.getState().progress).toMatchObject({ lastPageId: 'mc/5-1', lastPageAt: T, read: { 'mc/5-1': { on: true, at: T } } });
+    expect(s.getState().book).toMatchObject({ lastPageId: 'mc/5-1', lastPageAt: T, read: { 'mc/5-1': { on: true, at: T } } });
     s.getState().markRead('mc/5-1', false);
     s.getState().markRead('mc/5-2', true);
-    expect(s.getState().progress.read).toEqual({ 'mc/5-1': { on: false, at: T + 1 }, 'mc/5-2': { on: true, at: T } });
-    expect(mk().getState().progress.read).toEqual(s.getState().progress.read);
+    expect(s.getState().book.read).toEqual({ 'mc/5-1': { on: false, at: T + 1 }, 'mc/5-2': { on: true, at: T } });
+    expect(mk().getState().book).toEqual(s.getState().book);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull(); // 학습 기록과 섞이지 않는다
   });
   it('기기 시계가 뒤로 가도 새로 바꾼 것이 앞선 것보다 늦은 시각을 갖는다', () => {
     let t = T;
@@ -53,8 +54,9 @@ describe('progressStore', () => {
       s.getState().setLastConcept('c');
       s.getState().setLastPage('p');
       s.getState().markRead('p', true);
-      const { records: { q }, examDateAt, lastConceptAt, lastPageAt, read } = s.getState().progress;
-      return [q.lastAt, q.bookmarkAt!, examDateAt!, lastConceptAt!, lastPageAt!, read!.p.at];
+      const { records: { q }, examDateAt, lastConceptAt } = s.getState().progress;
+      const { lastPageAt, read } = s.getState().book;
+      return [q.lastAt, q.bookmarkAt!, examDateAt!, lastConceptAt!, lastPageAt!, read.p.at];
     };
     expect(new Set(all())).toEqual(new Set([T]));
     t = T - DAY;
@@ -90,6 +92,17 @@ describe('progressStore', () => {
     s.getState().answer('q2', true);
     expect(s.getState().syncStatus).toBe('local');
     expect(Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY)!).records)).toEqual(['q1', 'q2']);
+  });
+
+  it('읽은 표시를 저장하지 못했으면 학습 기록을 저장할 때 다시 해 본다', () => {
+    const s = mk();
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('가득 참', 'QuotaExceededError'); });
+    s.getState().markRead('mc/5-1', true);
+    expect(s.getState().syncStatus).toBe('unsaved');
+    full.mockRestore();
+    s.getState().answer('q1', true);
+    expect(s.getState().syncStatus).toBe('local');
+    expect(mk().getState().book.read['mc/5-1'].on).toBe(true);
   });
 
   it('저장 공간이 가득 차도 저장해 둔 기록은 보이고, 저장 안 됨을 알린다', () => {
