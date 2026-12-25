@@ -53,7 +53,7 @@ export default function Radiation() {
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
           <p className="legend-row"><span style={{ color: 'var(--ph-a)' }}>■ 실선: 전기력선</span> <span style={{ color: 'var(--m-copper)' }}>■ 가운데: 안테나</span> <span style={{ color: 'var(--ph-c)' }}>■ 점선: 보는 쪽</span></p>
           <Slider label="각 θ" min={0} max={90} step={5} value={deg} onChange={setDeg} format={(v) => `${v}°`} />
-          <p className="fig-note">θ는 안테나의 축에서 잰 각이다. 멀리서 같은 거리로 재면 이쪽의 전계는 옆쪽(90°)의 <strong>{Math.round(100 * lobe(deg))}%</strong>다. {deg === 0 ? '안테나의 축을 따라서는 방사가 없다.' : deg === 90 ? '안테나와 직각인 쪽으로 가장 세게 나간다.' : '축에 가까울수록 약하다.'} 안테나를 품은 단면이다.</p>
+          <p className="fig-note">θ는 안테나의 축에서 잰 각이다. 멀리서 같은 거리로 재면 이쪽의 전계는 옆쪽(90°)의 <strong>{Math.round(100 * lobe(deg))}%</strong>다. {deg === 0 ? '안테나의 축을 따라서는 방사가 없다.' : deg === 90 ? '안테나와 직각인 쪽으로 가장 세게 나간다.' : '축에 가까울수록 약하다.'} 안테나를 품은 단면이고, 안테나 바로 둘레의 선은 그리지 않았다.</p>
         </div>
       )}
     </FigFrame>

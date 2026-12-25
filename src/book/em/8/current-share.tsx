@@ -41,7 +41,7 @@ export default function CurrentShare() {
             <path d={s.path((g) => displace(g, k))} fill="none" stroke="var(--flow)" strokeWidth={2} strokeDasharray="6 4" />
           </svg>
           <p className="legend-row"><span style={{ color: 'var(--flow)' }}>실선: 전도전류, 점선: 변위전류</span></p>
-          <Slider label="주파수" min={0} max={6} step={0.25} value={f} onChange={setF} format={(v) => `${v} MHz`} />
+          <Slider label="주파수" min={0} max={6} step={0.5} value={f} onChange={setF} format={(v) => `${v} MHz`} />
           <p className="fig-note">{f === 0 ? '직류에서는 전속밀도가 변하지 않으므로 변위전류가 0이다. 파형은 주파수를 0에 아주 가깝게 한 때의 모습이다.' : k < 0.995 ? '전도전류가 더 크다. 도체에 가깝게 군다.' : k > 1.005 ? '변위전류가 더 크다. 유전체에 가깝게 군다.' : '두 전류의 크기가 같아지는 주파수다. 합은 전계보다 45° 앞선다.'}</p>
         </div>
       )}

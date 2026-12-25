@@ -25,7 +25,7 @@ export default function RlBalance() {
             {y < s.y(0) - 1 && <path d={`M${x} ${s.y(0)}V${y}`} fill="none" stroke="var(--flow)" strokeWidth={7} />}
             {y > s.y(V0) + 1 && <path d={`M${x} ${y}V${s.y(V0)}`} fill="none" stroke="var(--ph-b)" strokeWidth={7} />}
           </svg>
-          <p className="legend-row"><span style={{ color: 'var(--flow)' }}>■ 아래: 저항의 몫 Ri = {v.ri} V</span> <span style={{ color: 'var(--ph-b)' }}>■ 위: 자속이 변하는 몫 dΦ/dt = {v.flux} V</span></p>
+          <p className="legend-row"><span style={{ color: 'var(--flow)' }}>■ 아래: 저항의 몫 Ri = {v.ri} V</span> <span style={{ color: 'var(--ph-b)' }}>■ 위: 자속이 변하는 몫 N·dΦ/dt = {v.flux} V</span></p>
           <Slider label="시간" min={0} max={5} step={0.1} value={t} onChange={setT} format={(q) => `${q.toFixed(1)}배`} />
           <p className="fig-note">{v.ri} + {v.flux} = <strong>10 V</strong>. {t === 0 ? '막 이은 순간에는 전류가 0이라 전원의 전압이 모두 자속을 늘리는 데 걸린다.' : t < 3 ? '전류가 늘수록 저항의 몫이 커지고, 자속이 늘어나는 빠르기는 줄어든다.' : '자속이 거의 변하지 않는다. 전원의 전압이 거의 모두 저항에 걸린다.'}</p>
         </div>

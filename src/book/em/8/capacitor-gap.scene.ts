@@ -21,7 +21,7 @@ const gapScene: SceneFactory<GapParams> = (kit) => {
   const flow = mat(P.accent, { rough: 0.4, glow: 0.3 });
 
   const plates = [-1, 1].map((k) => {
-    const m = mat(P.alu, { metal: 0.3, rough: 0.5 }).clone();
+    const m = mat(P.steel, { metal: 0, rough: 0.85 }).clone();
     const disc = kit.mesh(new THREE.CylinderGeometry(A, A, 0.07, 72), m);
     disc.position.y = k * (GAP + 0.035);
     root.add(disc);
@@ -49,7 +49,7 @@ const gapScene: SceneFactory<GapParams> = (kit) => {
   const thin = spots.filter((_, i) => i % 2 === 0).map((at) => { const a = kit.arrow(P.a, 0.026, 0.18); root.add(a); return { at, a }; });
   const thick = spots.filter((_, i) => i % 2).map((at) => { const a = kit.arrow(P.accent, 0.055, 0.26); root.add(a); return { at, a }; });
 
-  const [bare, plus, minus] = [P.alu, P.north, P.south].map((c) => new THREE.Color(c));
+  const [bare, plus, minus] = [P.steel, P.north, P.south].map((c) => new THREE.Color(c));
   return {
     view: { az: 24, el: 20, dist: 11 },
     object: root,
