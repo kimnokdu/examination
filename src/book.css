@@ -67,6 +67,8 @@
 .legend-row i { width: 14px; height: 6px; border-radius: 3px; }
 .legend-row i.dash { height: 4px; border-radius: 0; mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px); }
 .legend-row output { min-width: 5.4em; color: var(--text); font-variant-numeric: tabular-nums; }
+/* .fig-body 밖에 둔 범례(파형 위의 것 등)도 테두리에서 띄운다 */
+.bookfig > .legend-row { padding-inline: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: .9rem; }
 .chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
