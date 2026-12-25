@@ -6,6 +6,8 @@ import SubjectBadge from '../../components/SubjectBadge';
 import { Tex } from '../../components/Tex';
 import { getConcept, questionsByConcept } from '../../content';
 import { progressStore } from '../../store/progressStore';
+import { pagesOfCard } from '../../book/outline';
+import { hasPage } from '../../book/registry';
 import ConceptVisual from './ConceptVisual';
 import NotFound from '../NotFound';
 
@@ -23,6 +25,7 @@ export default function ConceptPage() {
 
   if (!concept) return <NotFound />;
   const n = questionsByConcept(concept.id).length;
+  const pages = pagesOfCard(concept.id).filter((p) => hasPage(p.id));
 
   return (
     <section className="page two concept">
@@ -69,6 +72,13 @@ export default function ConceptPage() {
         <ul>{concept.points.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
         <h2>⚠️ 함정</h2>
         <ul>{concept.traps.map((p, i) => <li key={i}><RichText text={p} /></li>)}</ul>
+
+        {pages.length > 0 && (
+          <>
+            <h2>기본서에서 자세히</h2>
+            <ul>{pages.map((p) => <li key={p.id}><Link to={'/book/' + p.id}>{p.page.id} {p.page.title}</Link></li>)}</ul>
+          </>
+        )}
 
         {concept.ref && <p className="muted small">근거: {concept.ref}</p>}
       </div>

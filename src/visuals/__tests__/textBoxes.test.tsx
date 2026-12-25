@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { dotProblems, lineProblems, textProblems, textWidth } from './textBoxes';
+import { dotProblems, edgeProblems, lineProblems, textProblems, textWidth } from './textBoxes';
 
 /** "전압" 글자(x 10–34, y 11–22)가 하나 있는 그림에 body 를 더한 것. 선은 따로 정하지 않으면 1px */
 const draw = (body: ReactNode) => render(<svg viewBox="0 0 100 50"><text x={10} y={20}>전압</text><g stroke="red">{body}</g></svg>).container.querySelector('svg')!;
@@ -41,6 +41,12 @@ describe('글자 자리 검사가 잡는 것', () => {
     // 칠한 도형 위에 일부러 쓴 같은 글자가 있어도, 가려진 쪽은 잡는다
     expect(dotProblems(draw(<><circle cx={20} cy={16} r={5} fill="red" /><text className="on-fill" x={60} y={40}>전압</text></>))).toEqual(['점이 가림: 전압']);
     expect(dotProblems(draw(<><circle cx={60} cy={16} r={5} fill="red" /><circle cx={20} cy={16} r={5} fill="none" /></>))).toEqual([]);
+  });
+
+  it('그림 밖으로 나가 잘리는 도형은 잡고, 테두리에서 끝나거나 일부러 자른 것은 넘어간다', () => {
+    expect(edgeProblems(draw(<><circle cx={95} cy={20} r={8} fill="none" /><path d="M5 40 V58" /><rect x={-9} y={5} width={8} height={8} fill="blue" stroke="none" /></>)))
+      .toEqual(['circle red', 'path red', 'rect blue'].map((x) => `그림 밖으로 나가 잘린다: ${x}`));
+    expect(edgeProblems(draw(<><path d="M0 40 H100" strokeWidth={6} />{clipped(0)}<path d="M-20 5 H60" stroke="none" fill="none" /><path d="M-20 5 H160" stroke="var(--line)" fill="none" /></>))).toEqual([]);
   });
 
   it.each([

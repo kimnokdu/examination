@@ -4,10 +4,11 @@ import TabBar from './TabBar';
 import SyncBadge from './SyncBadge';
 
 export default function AppShell() {
-  const { key } = useLocation();
+  const { key, state } = useLocation();
   const type = useNavigationType();
-  // 새 화면은 맨 위에서 시작한다. 뒤로 가기(POP)는 브라우저가 보던 자리로 되돌린다.
-  useLayoutEffect(() => { if (type !== 'POP') window.scrollTo(0, 0); }, [key, type]);
+  // 새 화면은 맨 위에서 시작한다. 뒤로 가기(POP)는 브라우저가 보던 자리로 되돌리고, 그림을 크게 볼 때(stay)는 그대로 둔다.
+  const stay = (state as { stay?: boolean } | null)?.stay;
+  useLayoutEffect(() => { if (type !== 'POP' && !stay) window.scrollTo(0, 0); }, [key, type, stay]);
   return (
     <div className="app">
       <header className="app-header">

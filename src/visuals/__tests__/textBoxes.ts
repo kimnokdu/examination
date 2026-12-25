@@ -108,25 +108,39 @@ export function flatten(d: string): Segment[] {
   return out;
 }
 
-/** 그려진 선: 선을 칠한 모든 도형의 테두리에서 clipPath 로 잘리지 않은 부분과 그 굵기. 눈금 격자(--line)는 뺀다 */
-function strokes(svg: Element): { s: Segment; w: number }[] {
-  return [...svg.querySelectorAll('line, polyline, polygon, path, rect, circle, ellipse')].flatMap((el) => {
-    const color = el.closest('[stroke]')?.getAttribute('stroke') ?? 'none';
-    if (color === 'none' || color === 'var(--line)' || el.closest('defs')) return [];
-    const w = Number(el.closest('[stroke-width]')?.getAttribute('stroke-width') ?? 1);
-    let segs = flatten(outline(el));
-    const moved = el.closest('[transform]')?.getAttribute('transform');
-    if (moved) {
-      const [dx, dy, deg] = /^translate\((\S+) (\S+)\) rotate\((\S+)\)$/.exec(moved)!.slice(1).map(Number);
-      const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-      segs = segs.map(([ax, ay, bx, by]) => [dx + ax * c - ay * s, dy + ax * s + ay * c, dx + bx * c - by * s, dy + bx * s + by * c]);
-    }
-    const id = /#([^)]+)/.exec(el.closest('[clip-path]')?.getAttribute('clip-path') ?? '')?.[1];
-    if (id) {
-      const [x, y, cw, ch] = ['x', 'y', 'width', 'height'].map((a) => Number(svg.querySelector(`[id="${id}"] rect`)!.getAttribute(a)));
-      segs = segs.map((s) => inside([x, y, x + cw, y + ch], s)).filter((s) => s !== undefined);
-    }
-    return segs.map((s) => ({ s, w }));
+const shapes = (svg: Element) => [...svg.querySelectorAll('line, polyline, polygon, path, rect, circle, ellipse')].filter((el) => !el.closest('defs'));
+const strokeOf = (el: Element) => el.closest('[stroke]')?.getAttribute('stroke') ?? 'none';
+const widthOf = (el: Element) => Number(el.closest('[stroke-width]')?.getAttribute('stroke-width') ?? 1);
+
+/** 도형의 테두리에서 clipPath 로 잘리지 않은 부분. 옮기고 돌린 것까지 셈한다 */
+function segments(svg: Element, el: Element): Segment[] {
+  let segs = flatten(outline(el));
+  const moved = el.closest('[transform]')?.getAttribute('transform');
+  if (moved) {
+    const [dx, dy, deg] = /^translate\((\S+) (\S+)\) rotate\((\S+)\)$/.exec(moved)!.slice(1).map(Number);
+    const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    segs = segs.map(([ax, ay, bx, by]) => [dx + ax * c - ay * s, dy + ax * s + ay * c, dx + bx * c - by * s, dy + bx * s + by * c]);
+  }
+  const id = /#([^)]+)/.exec(el.closest('[clip-path]')?.getAttribute('clip-path') ?? '')?.[1];
+  if (!id) return segs;
+  const [x, y, cw, ch] = ['x', 'y', 'width', 'height'].map((a) => Number(svg.querySelector(`[id="${id}"] rect`)!.getAttribute(a)));
+  return segs.map((s) => inside([x, y, x + cw, y + ch], s)).filter((s) => s !== undefined);
+}
+
+/** 그려진 선: 선을 칠한 모든 도형의 테두리와 그 굵기. 눈금 격자(--line)는 뺀다 */
+const strokes = (svg: Element): { s: Segment; w: number }[] => shapes(svg)
+  .filter((el) => !['none', 'var(--line)'].includes(strokeOf(el)))
+  .flatMap((el) => segments(svg, el).map((s) => ({ s, w: widthOf(el) })));
+
+/** 그림의 테두리를 넘어 잘려 보이는 도형. 바탕에 까는 무늬(--line)와 선의 굵기는 셈하지 않는다. 일부러 자르는 것은 clipPath 로 자른다. tol: 눈감아 주는 넘침(px) */
+export function edgeProblems(svg: Element, tol = 1): string[] {
+  const [, , vw, vh] = (svg.getAttribute('viewBox') ?? '').split(/\s+/).map(Number);
+  return shapes(svg).flatMap((el) => {
+    const drawn = strokeOf(el) !== 'none';
+    const fill = el.tagName === 'line' ? 'none' : el.closest('[fill]')?.getAttribute('fill') ?? 'black';
+    if ((!drawn && fill === 'none') || [strokeOf(el), fill].includes('var(--line)')) return [];
+    const over = segments(svg, el).reduce((m, [ax, ay, bx, by]) => Math.max(m, -ax, -ay, -bx, -by, ax - vw, bx - vw, ay - vh, by - vh), -Infinity);
+    return over > tol ? [`그림 밖으로 나가 잘린다: ${el.tagName} ${drawn ? strokeOf(el) : fill}`] : [];
   });
 }
 

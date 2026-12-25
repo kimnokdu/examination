@@ -58,6 +58,7 @@ input, select, textarea, button { font-size: 16px; }
 .viz-svg { width: 100%; height: auto; max-height: 340px; display: block; color: var(--text); fill: currentColor; font-size: 12px; }
 .viz-controls { display: grid; gap: 6px; margin-top: 6px; }
 .viz-slider { display: grid; grid-template-columns: 5.5em 1fr 4.5em; align-items: center; gap: 8px; font-size: .85rem; }
+.viz-slider > span { word-break: keep-all; }
 .viz-caption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
 .viz sub, .seg sub { font-size: .75em; line-height: 0; }
 .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -103,6 +104,7 @@ caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
 .concept-link .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
 .concept-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .small { font-size: .85rem; }
+.notices { margin: 0; font: .78rem/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Task 8: 문제 풀이 */
 .choices{display:grid;gap:8px;margin:12px 0}.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}.choice[aria-pressed='true']{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}.choice.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}.result-banner{font-weight:700;padding:10px 12px;border-radius:10px}.result-banner.ok{color:var(--ok-ink);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}.result-banner.bad{color:var(--bad-ink);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}.steps{padding-left:0;list-style:none;display:grid;gap:8px}.steps li{padding:8px 10px;border-left:3px solid var(--line)}.steps li.current{border-color:var(--accent)}.step-no{display:block;font-size:.75rem;color:var(--muted)}.tip{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-radius:10px;padding:8px 12px}
@@ -140,7 +142,9 @@ a.continue-link { display: flex; align-items: center; min-height: 44px; }
 .viz-svg text { --ok: var(--ok-ink); --bad: var(--bad-ink); --warn: var(--warn-ink); --pw: var(--pw-ink); --wire-brown: var(--wire-brown-ink); --wire-gray: var(--wire-gray-ink); }
 /* 도해 글자: 선이 지나가도 읽히게 배경색 테두리. 색을 채운 도형 위 글자는 on-fill 로 뺀다. */
 .viz-svg text:not(.on-fill) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-.steps .katex .base { margin-block: 3px; }
+.steps .katex-base { margin-block: 3px; }
+/* 수식과 거기 붙은 조사는 한 덩어리로 옮겨 간다(줄바꿈 금지는 수식 바로 뒤에서 듣지 않는다). 한 줄보다 긴 식만 그 안에서 나뉜다 */
+.glue { display: inline-block; max-width: 100%; }
 .table-wrap th, .table-wrap td { word-break: keep-all; overflow-wrap: break-word; }
 .table-wrap .nowrap { white-space: nowrap; }
 /* 글이 들어갈 폭이 좁을 때(360px 휴대폰, 접은 폴드, 두 쪽으로 나눈 폴드와 가로로 든 휴대폰) 네 칸 표와 가장 긴 공식이 옆으로 넘치지 않게 */

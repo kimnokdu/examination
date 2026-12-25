@@ -10,10 +10,13 @@ import { useNow } from '../../lib/useNow';
 import { getStorage } from '../../store/localBackend';
 import { progressStore, useProgress } from '../../store/progressStore';
 import { openRun } from '../mock/openRun';
+import { pageInfo } from '../../book/outline';
+import { hasPage } from '../../book/registry';
 
 export default function HomePage() {
   const progress = useProgress((s) => s.progress);
   const { records, examDate, lastConceptId } = progress;
+  const lastPageId = useProgress((s) => s.book.lastPageId);
   const now = useNow();
   const dday = examDate ? daysUntil(examDate, now) : null;
   const [run] = useState(() => openRun(getStorage()));
@@ -26,6 +29,8 @@ export default function HomePage() {
   );
   const totalAttempted = useMemo(() => accuracyFor(allQuestions.map((q) => q.id), records).attempted, [records]);
   const lastConcept = lastConceptId ? getConcept(lastConceptId) : undefined;
+  const page = lastPageId ? pageInfo(lastPageId) : undefined;
+  const lastPage = page && hasPage(page.id) ? page : undefined;
 
   return (
     <section className="page two">
@@ -67,6 +72,12 @@ export default function HomePage() {
           <div className="card">
             <p><strong>{timeLeft ? '풀던 모의고사가 있어요' : '제한시간이 끝난 모의고사가 있어요'}</strong>{timeLeft && ' · 시간은 계속 가고 있어요'}</p>
             <Link className="btn primary" to="/mock">{timeLeft ? '이어서 풀기' : '채점하기'}</Link>
+          </div>
+        )}
+
+        {lastPage && (
+          <div className="card">
+            <Link className="continue-link" to={'/book/' + lastPage.id}>이어서 읽기: {lastPage.page.id} {lastPage.page.title}</Link>
           </div>
         )}
 

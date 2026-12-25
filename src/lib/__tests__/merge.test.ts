@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mergeProgress, sameProgress, stableStringify } from '../merge';
+import { mergeProgress, sameKnown, sameProgress, stableStringify } from '../merge';
 import { emptyProgress, parseProgress, isProgressEmpty, type MockResult, type Progress } from '../progress';
 
 const mock = (id: string, at: number): MockResult => ({ id, at, perSubject: [], average: 0, passed: false, durationSec: 0 });
@@ -38,6 +38,15 @@ describe('mergeProgress', () => {
     expect(m.examDate).toBeUndefined();
     expect(m.examDateAt).toBe(20);
     expect(m.lastConceptId).toBe('c1');
+  });
+  it('모르는 필드를 버리지 않고, 갈리면 바깥에서 온 쪽을 따른다', () => {
+    const a = { ...P({}), later: 1, mine: 1 } as Progress;
+    const b = { ...P({}), later: 2, theirs: 2 } as Progress;
+    expect(mergeProgress(a, b)).toMatchObject({ later: 1, mine: 1, theirs: 2 });
+    expect(mergeProgress(a, b, b)).toMatchObject({ later: 2, mine: 1, theirs: 2 });
+    expect(sameProgress(a, b)).toBe(false);
+    expect(sameKnown(a, b)).toBe(true);
+    expect(sameKnown(a, P({ examDateAt: 1 }))).toBe(false);
   });
 });
 

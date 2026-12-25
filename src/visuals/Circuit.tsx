@@ -1,63 +1,22 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { Figure } from './common/Figure';
 import { Arrow } from './common/Arrow';
 import { emph } from './common/geom';
 import { svgSub } from './common/sub';
+import { Nodes, Sym, Txt, Wire, type Pt, type SymbolKind } from './common/symbols';
 import type { VisualBaseProps } from './types';
 
 export type CircuitTemplate = 'rlcSeries' | 'rlcParallel' | 'transformerEq' | 'wyeDelta' | 'dcShunt' | 'rlStep';
 type Props = VisualBaseProps & { template?: CircuitTemplate | string };
-type Pt = [number, number];
 
-const WIRE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 } as const;
-
-function Wire({ pts, color, width }: { pts: Pt[]; color?: string; width?: number }) {
-  return <polyline {...WIRE} stroke={color ?? WIRE.stroke} strokeWidth={width ?? WIRE.strokeWidth} points={pts.map((p) => p.join(',')).join(' ')} />;
-}
-
-/** 소자 공통: (x,y)에서 시작해 rot도 방향(0=오른쪽, 90=아래)으로 len 만큼 그린다. */
-function Part({ id, focus, x, y, rot = 0, children, label, lx, ly, anchor = 'middle' }: {
-  id: string; focus?: string[]; x: number; y: number; rot?: number; children: ReactNode;
-  label?: string; lx?: number; ly?: number; anchor?: 'start' | 'middle' | 'end';
-}) {
+/** 강조할 수 있는 소자 */
+const part = (kind: SymbolKind) => function Part({ id, focus, ...p }: Omit<ComponentProps<typeof Sym>, 'kind'> & { id: string; focus?: string[] }) {
   const e = emph(focus, id, 'currentColor', 1.8);
-  return (
-    <g>
-      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke={e.color} strokeWidth={e.width}>
-        {children}
-      </g>
-      {label && <text x={lx} y={ly} textAnchor={anchor} fill={e.color} stroke="none" fontSize="12">{svgSub(label)}</text>}
-    </g>
-  );
-}
-
-type SymProps = { id: string; focus?: string[]; x: number; y: number; rot?: number; len?: number; label?: string; lx?: number; ly?: number; anchor?: 'start' | 'middle' | 'end' };
-
-function Resistor({ len = 50, ...p }: SymProps) {
-  const n = 6;
-  const w = (len - 16) / n;
-  const pts: Pt[] = [[0, 0], [8, 0]];
-  for (let i = 0; i < n; i++) pts.push([8 + w * (i + 0.5), i % 2 === 0 ? -7 : 7]);
-  pts.push([len - 8, 0], [len, 0]);
-  return <Part {...p}><polyline points={pts.map((q) => q.join(',')).join(' ')} /></Part>;
-}
-
-function Inductor({ len = 50, ...p }: SymProps) {
-  const w = (len - 16) / 4;
-  let d = 'M0 0 L8 0';
-  for (let i = 0; i < 4; i++) d += ` a${w / 2} ${w / 2} 0 0 1 ${w} 0`;
-  d += ` L${len} 0`;
-  return <Part {...p}><path d={d} /></Part>;
-}
-
-function Capacitor({ len = 50, ...p }: SymProps) {
-  const c = len / 2;
-  return (
-    <Part {...p}>
-      <path d={`M0 0 L${c - 3} 0 M${c - 3} -10 L${c - 3} 10 M${c + 3} -10 L${c + 3} 10 M${c + 3} 0 L${len} 0`} />
-    </Part>
-  );
-}
+  return <Sym kind={kind} {...p} color={e.color} width={e.width} />;
+};
+const Resistor = part('R');
+const Inductor = part('L');
+const Capacitor = part('C');
 
 function Source({ id, focus, x, y, kind = 'ac' }: { id: string; focus?: string[]; x: number; y: number; kind?: 'ac' | 'dc' }) {
   const e = emph(focus, id, 'currentColor', 1.8);
@@ -67,14 +26,6 @@ function Source({ id, focus, x, y, kind = 'ac' }: { id: string; focus?: string[]
       <text x={x} y={y + 5} textAnchor="middle" fontSize="15" fill={e.color} stroke="none">{kind === 'ac' ? '~' : '+'}</text>
     </g>
   );
-}
-
-function Dot({ x, y }: { x: number; y: number }) {
-  return <circle cx={x} cy={y} r={2.5} />;
-}
-
-function Txt({ x, y, children, anchor = 'middle', size = 12 }: { x: number; y: number; children: ReactNode; anchor?: 'start' | 'middle' | 'end'; size?: number }) {
-  return <text x={x} y={y} textAnchor={anchor} fontSize={size}>{children}</text>;
 }
 
 const VIEW = '0 0 360 200';
@@ -103,7 +54,7 @@ function RlcParallel({ focus }: Props) {
         <g key={x}>
           <Wire pts={[[x, 40], [x, 75]]} />
           <Wire pts={[[x, 125], [x, 160]]} />
-          {x !== 280 && <><Dot x={x} y={40} /><Dot x={x} y={160} /></>}
+          {x !== 280 && <><Nodes at={[[x, 40], [x, 160]]} /></>}
         </g>
       ))}
       <Source id="source" focus={focus} x={40} y={100} />
@@ -127,7 +78,7 @@ function TransformerEq({ focus }: Props) {
       <Wire pts={[[122, 130], [122, 150]]} />
       <Wire pts={[[156, 50], [156, 70]]} />
       <Wire pts={[[156, 130], [156, 150]]} />
-      <Dot x={122} y={50} /><Dot x={156} y={50} /><Dot x={122} y={150} /><Dot x={156} y={150} />
+      <Nodes at={[[122, 50], [156, 50], [122, 150], [156, 150]]} />
       <circle cx={16} cy={50} r={3} fill="none" stroke="currentColor" />
       <circle cx={16} cy={150} r={3} fill="none" stroke="currentColor" />
       <Txt x={8} y={104} anchor="start" size={11}>V₁</Txt>
@@ -173,7 +124,7 @@ function WyeDelta({ focus }: Props) {
       <text x={232} y={92} fontSize="12" textAnchor="end" fill={d.color}>{svgSub('I_p')}</text>
       <text x={278} y={40} fontSize="12" fill={d.color}>{svgSub('I_L = √3I_p')}</text>
       <Arrow x1={238} y1={116} x2={252} y2={88} color={d.color} width={1.5} />
-      <Txt x={270} y={186}>{svgSub('V_p = V_L')}</Txt>
+      <Txt x={270} y={186}>V_p = V_L</Txt>
     </Figure>
   );
 }
@@ -189,7 +140,7 @@ function DcShunt({ focus }: Props) {
       <Wire pts={[[150, 136], [150, 160]]} />
       <Wire pts={[[260, 40], [260, 70]]} />
       <Wire pts={[[260, 130], [260, 160]]} />
-      <Dot x={150} y={40} /><Dot x={150} y={160} />
+      <Nodes at={[[150, 40], [150, 160]]} />
       <Arrow x1={30} y1={160} x2={30} y2={44} color="var(--cc)" width={1.8} />
       <Txt x={22} y={104} anchor="end">V</Txt>
       <Resistor id="Ra" focus={focus} x={150} y={55} rot={90} len={40} label="R_a" lx={136} ly={80} anchor="end" />
@@ -201,9 +152,9 @@ function DcShunt({ focus }: Props) {
       <Arrow x1={50} y1={40} x2={96} y2={40} color="var(--pw)" width={1.8} />
       <Txt x={72} y={30}>I</Txt>
       <Arrow x1={166} y1={46} x2={166} y2={84} color="var(--pw)" width={1.8} />
-      <Txt x={176} y={70} anchor="start">{svgSub('I_a')}</Txt>
+      <Txt x={176} y={70} anchor="start">I_a</Txt>
       <Arrow x1={278} y1={46} x2={278} y2={84} color="var(--pw)" width={1.8} />
-      <Txt x={288} y={70} anchor="start">{svgSub('I_f')}</Txt>
+      <Txt x={288} y={70} anchor="start">I_f</Txt>
     </Figure>
   );
 }

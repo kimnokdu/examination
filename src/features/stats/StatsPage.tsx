@@ -116,6 +116,8 @@ export default function StatsPage() {
             </ul>
           )}
         </div>
+
+        <p className="small"><Link to="/notices">앱 정보와 공개 소스 안내</Link></p>
       </div>
     </section>
   );
