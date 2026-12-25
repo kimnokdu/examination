@@ -56,7 +56,7 @@ export default function FluxEmf() {
   const clock = useClock(8, host);
   const [load, setLoad] = useState(0);
   const waves = useMemo<Wave[]>(() => [
-    { label: 'v₁', color: 'var(--accent)', f: primaryVoltage },
+    { label: 'v₁', color: 'var(--text)', f: primaryVoltage },
     { label: 'φ', color: 'var(--ph-b)', f: coreFlux },
     { label: 'e₁, e₂', color: 'var(--ph-a)', f: inducedEmf },
     { label: 'i₂', color: 'var(--flow)', f: (wt) => 0.6 * secondaryMmf(wt, 1), dash: true, off: !load },
@@ -72,7 +72,7 @@ export default function FluxEmf() {
             <Seg label="2차 쪽" options={[{ value: 0, label: '무부하(2차를 연다)' }, { value: 1, label: '저항 부하' }]} value={load} onChange={setLoad} />
             <p className="fig-note">{load
               ? '두 기자력 화살표가 거의 같은 길이로 같은 쪽을 본다. 철심 고리를 따라 돌면 서로 반대라 지워지고 작은 여자분만 남는다. 둘이 0에 가까운 순간에는 그 여자분 때문에 어긋나 보인다.'
-              : '2차에는 전압만 생기고 전류가 없다. 1차에는 자속을 만드는 작은 여자전류만 흐른다.'} 파형끼리 높이를 견주지는 않는다.</p>
+              : '2차에는 전압만 생기고 전류가 없다. 1차에는 작은 여자전류만 흐른다. 그림은 철손분을 빼고 자속을 만드는 몫만 그렸다.'} 파형끼리 높이를 견주지는 않는다. 두 권선은 보기 쉽게 다른 다리에 나누어 그렸다. 실제로는 누설을 줄이려고 겹쳐 감는다.</p>
           </div>
         </>
       )}

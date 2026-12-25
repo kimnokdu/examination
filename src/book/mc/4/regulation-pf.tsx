@@ -32,15 +32,15 @@ function Graphs({ clock, q }: { clock: Clock; q: number }) {
   return (
     <>
       <svg className="viz-svg" viewBox="0 0 360 180" role="img" aria-label="2차 단자전압의 끝에 저항강하와 리액턴스강하를 이어 무부하 전압을 만드는 벡터도">
+        <line x1={TX} y1={TY} x2={foot} y2={TY} stroke="var(--ok)" strokeWidth={10} opacity={0.45} />
         <Arrow x1={10} y1={TY} x2={TX} y2={TY} color="var(--text)" width={2.2} head={9} />
         <path d={`M84 ${TY + 7}L90 ${TY - 7}M92 ${TY + 7}L98 ${TY - 7}`} stroke="var(--muted)" strokeWidth={1.4} />
-        <Arrow x1={10} y1={start(10)} x2={tip[0]} y2={tip[1]} color="var(--accent)" width={1.8} head={9} />
+        <Arrow x1={10} y1={start(10)} x2={tip[0]} y2={tip[1]} color="var(--text)" width={1.6} dashed head={9} />
         <line x1={tip[0]} y1={tip[1]} x2={foot} y2={TY} stroke="var(--muted)" strokeDasharray="4 3" />
-        <Arrow x1={40} y1={TY} x2={40 + 44 * Math.cos(rad)} y2={TY + 44 * Math.sin(rad)} color="var(--flow)" width={2} head={8} />
+        <Arrow x1={40} y1={TY} x2={40 + 34 * Math.cos(rad)} y2={TY + 34 * Math.sin(rad)} color="var(--flow)" width={2} head={8} />
         <Arrow x1={TX} y1={TY} x2={mid[0]} y2={mid[1]} color="var(--ph-a)" head={8} />
         <Arrow x1={mid[0]} y1={mid[1]} x2={tip[0]} y2={tip[1]} color="var(--ph-c)" head={8} />
-        <line x1={TX} y1={TY} x2={foot} y2={TY} stroke="var(--ok)" strokeWidth={6} opacity={0.75} />
-        <text x={10} y={174} fontSize="12" fill="var(--accent)">{svgSub('V_{20}: 부하를 뗀 전압')}</text>
+        <text x={10} y={174} fontSize="12" fill="var(--text)">{svgSub('점선 V_{20}: 부하를 뗀 전압')}</text>
         <text x={350} y={174} fontSize="12" textAnchor="end" fill="var(--ok)">{`초록 막대 ε = ${fix(Number((P * Math.cos(rad)).toFixed(2)) + Number((q * Math.sin(rad)).toFixed(2)))}%`}</text>
       </svg>
       <svg className="viz-svg" viewBox="0 0 360 136" role="img" aria-label="역률각에 따른 전압변동률 그래프">

@@ -1,4 +1,4 @@
-/** 창 안에 나누어 감은 순서. p 가 1차, s 가 2차, 값은 그 권선의 몇 분의 몇인가. 폭도 그만큼 차지한다(두 권선의 폭은 같다) */
+/** 창 안에 나누어 감은 순서. p 가 저압(철심 쪽), s 가 고압, 값은 그 권선의 몇 분의 몇인가. 폭도 그만큼 차지한다(두 권선의 폭은 같다) */
 export interface Section { side: 'p' | 's'; share: number }
 export const ARRANGEMENTS: Record<1 | 2 | 4, readonly Section[]> = {
   1: [{ side: 'p', share: 1 }, { side: 's', share: 1 }],
