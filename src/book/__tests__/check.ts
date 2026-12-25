@@ -46,3 +46,36 @@ export function unused(text: string, checks: readonly { expr: string; want: stri
 }
 /** 식에서 = 바로 뒤에 홀로 나온 수. 셈의 결과다 */
 export const results = (text: string) => [...text.matchAll(/=\s*(-?\d[\d.,]*(?:\s*\\times\s*10\^(?:\{-?\d+\}|\d))?)(?=\s*(?:\\ |\\,|\\\\|\$|\\mathrm|\\end|;|$|&?=))/g)].map((m) => m[1]).join(' ; ');
+
+const NUM = String.raw`(\d+(?:(?:,|\{,\}|\\,)\d{3})*(?:\.\d+)?(?:\s*(?:\\times|×)\s*10\^(?:\{-?\d+\}|\d))?)`;
+const UNIT = String.raw`([A-Za-zΩμ%°][A-Za-zΩμ%°/·^\d]*)`;
+/** = 뒤의 값에 붙은 단위(식 안은 \mathrm, 식을 닫은 뒤는 글자)와, 굵은 글씨 안에서 단위가 붙은 수 */
+const AFTER = new RegExp(String.raw`(?:=|\\approx|≈)\s*&?\s*-?\s*${NUM}(?:\s|\\[ ,;])*(?:\$\s*${UNIT}|(?:\\mathrm\s*\{?|(?=\\(?:%|Omega|mu)))((?:\\[A-Za-z%]+\s*|[A-Za-z/·^\d])+))`, 'g');
+const INSIDE = new RegExp(String.raw`(?<![\w.^,])${NUM}\s*\$?\s*${UNIT}`, 'g');
+const PREFIX: Record<string, number> = { p: 1e-12, n: 1e-9, μ: 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9 };
+
+/** 적힌 수가 뜻할 수 있는 값. 5 nC 는 5 로도 5e-9 로도 @check 에 넣는다 */
+function readings(num: string, unit: string): number[] {
+  const v = numbersIn(num)[0].value;
+  const u = unit.replace(/\\mu\s*/g, 'μ').replace(/\\%/g, '%').trim();
+  const f = u.startsWith('%') ? 0.01 : u.length > 1 ? PREFIX[u[0]] : undefined;
+  const power = Number(/^..\^\{?([23])/.exec(u)?.[1] ?? 1);
+  return f ? [v, v * f ** power] : [v];
+}
+const stated = (text: string) => [
+  ...[...text.matchAll(AFTER)].map((m) => readings(m[1], m[2] ?? m[3])),
+  ...[...text.matchAll(/\*\*([^*]+)\*\*/g)].flatMap(([, bold]) => [...bold.matchAll(INSIDE)].map((m) => readings(m[1], m[2]))),
+];
+
+/**
+ * 풀이에 단위를 붙여 적은 답과 굵은 수 가운데, @check 의 답에도 물음에도 없는 것.
+ * unused 와 달리 10의 거듭제곱을 떼지 않는다(답 5 는 0.05 가 아니다).
+ */
+export function misstated(answer: string, question: string, checks: readonly { expr: string; want: string }[]): number[] {
+  const known = [
+    ...checks.map((c) => Math.abs(Number(c.want))),
+    ...numbersIn(question).map((n) => n.value),
+    ...[...question.matchAll(INSIDE)].flatMap((m) => readings(m[1], m[2])),
+  ];
+  return stated(answer.replace(/−/g, '-')).filter((r) => !r.some((v) => known.some((k) => near(v, k)))).map((r) => r[0]);
+}
