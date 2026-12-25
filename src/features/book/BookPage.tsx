@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { Blocks } from '../../book/Blocks';
 import { FigName } from '../../book/FigFrame';
@@ -33,7 +33,13 @@ function Page({ at }: { at: PageAt }) {
   // 찾기에서 소제목을 골라 왔으면 그 자리로 간다. 뒤로 돌아왔을 때는 브라우저가 보던 자리를 되살린다
   const spot = useSearchParams()[0].get('at');
   const back = useNavigationType() === 'POP';
-  useEffect(() => { if (text !== undefined && spot && !back) document.getElementById(spot)?.scrollIntoView?.({ block: 'start' }); }, [text, spot, back]);
+  // 글을 처음 편 때 한 번만 옮긴다. 크게 보기를 여닫아도 주소가 바뀌기 때문이다
+  const placed = useRef(false);
+  useEffect(() => {
+    if (text === undefined || placed.current) return;
+    placed.current = true;
+    if (spot && !back) document.getElementById(spot)?.scrollIntoView?.({ block: 'start' });
+  }, [text, spot, back]);
 
   const list = useMemo(() => (text === undefined ? [] : passages(parsePage(text).blocks)), [text]);
   const heads = list.flatMap((s) => (s.before[0]?.k === 'h2' ? [{ id: s.id, text: s.before[0].text }] : []));

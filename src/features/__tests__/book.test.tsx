@@ -52,10 +52,16 @@ describe('기본서 목차', () => {
     expect(screen.getByRole('heading', { name: /^5장/ })).toHaveTextContent(`1/${PAGE.chapter.pages.length}`);
   });
   it('아직 쓰지 않은 절은 준비 중으로 보이고, 주소로 열어도 찾을 수 없다고 한다', () => {
+    for (const no of ['mc/5-99', 'mc/99-1', 'zz/1-1', 'mc/x']) {
+      const { unmount } = renderApp(`/book/${no}`);
+      expect(screen.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+      unmount();
+    }
     const todo = allPages.find((p) => !hasPage(p.id));
     if (!todo) return; // 모두 썼다
     const { unmount } = renderApp(`/subjects/${todo.subject}?t=book`);
     expect(screen.queryByRole('link', { name: new RegExp(`^${todo.page.id}`) })).toBeNull();
+    expect(screen.getByText(todo.page.title).closest('li')).toHaveTextContent('준비 중');
     unmount();
     renderApp(`/book/${todo.id}`);
     expect(screen.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
@@ -116,6 +122,12 @@ describe('기본서에서 찾기', () => {
     await screen.findByRole('button', { name: '읽었어요' });
     expect(into).toHaveBeenCalledTimes(1);
     expect((into.mock.contexts[0] as HTMLElement).id).toBe(where.split('at=')[1]);
+    // 크게 보기를 여닫아도 읽던 자리에서 튀지 않는다
+    for (let i = 0; i < 3; i++) {
+      await userEvent.click((await screen.findAllByRole('button', { name: '크게 보기' }))[0]);
+      await press('닫기');
+    }
+    expect(into).toHaveBeenCalledTimes(1);
   });
   it('없는 말은 없다고 한다', async () => {
     open('/book/search?q=없는말이다');
