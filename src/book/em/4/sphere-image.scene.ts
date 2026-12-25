@@ -14,15 +14,15 @@ export interface SphereParams {
 const BOUND = 3.2;
 const R = 0.2;
 const GOLD = Math.PI * (3 - Math.sqrt(5));
-/** 실전하에서 뻗는 선의 수 */
-const [RINGS, SPOKES] = [5, 8];
+/** 실전하에서 뻗는 선의 수. 온 입체각에 고르게 나눈다(한 가닥이 전속 Q/LINES) */
+export const LINES = 48;
 
 /** 선과, 그것이 구 겉을 지나는지에 따라 나눈 바깥 조각 */
 export interface Lines { out: THREE.Vector3[][]; inner: THREE.Vector3[][] }
 
 /**
  * 실전하(+1, x = d)와 영상전하의 전계를 따라간 선. 바깥 조각(out)이 실제 전기력선이고, 구 안 조각(inner)은 영상전하로 바꾸었을 때만 있다.
- * 접지하지 않은 구는 먼 쪽에서 선이 나간다. 나가는 선의 수는 겉면의 전속에 맞춘다(실전하의 선 RINGS·SPOKES 개가 전속 Q 다).
+ * 접지하지 않은 구는 전체 전하가 0 이라 들어온 가닥 수만큼 먼 쪽에서 나간다. 나가는 자리는 바깥 전속이 같은 몫이 되게 나눈다.
  */
 export function sphereLines(d: number, grounded: boolean): Lines {
   const images = sphereImages(1, d, grounded);
@@ -36,36 +36,35 @@ export function sphereLines(d: number, grounded: boolean): Lines {
     const line = trace(field, from, { step: 0.02, back, max: 200, stop: (p) => near(p) || p.length() > 1.001 });
     if (line.length > 6 && line[line.length - 1].length() < 1) inner.push(back ? line.reverse() : line);
   };
-  for (let i = 0; i < RINGS * SPOKES; i++) {
-    const [ring, spoke] = [Math.floor(i / SPOKES), i % SPOKES];
-    const cos = 1 - (2 * ring + 1) / RINGS;
+  let landed = 0;
+  for (let i = 0; i < LINES; i++) {
+    const cos = 1 - (2 * i + 1) / LINES;
     const sin = Math.sqrt(1 - cos * cos);
-    const a = ((spoke + (ring % 2) / 2) / SPOKES) * 2 * Math.PI;
+    const a = i * GOLD;
     const start = V(-cos, sin * Math.cos(a), sin * Math.sin(a)).multiplyScalar(R).add(V(d, 0, 0));
     const line = trace(field, start, { step: 0.03, bound: 9, max: 500, stop: (p) => p.length() <= 1 || p.distanceTo(middle) > BOUND });
     const last = line[line.length - 1];
-    if (last.length() <= 1) { last.setLength(1); within(last.clone().setLength(0.999), false); }
+    if (last.length() <= 1) { landed++; last.setLength(1); within(last.clone().setLength(0.999), false); }
     out.push(line);
   }
   if (!grounded) {
-    // 먼 쪽에서부터 겉면의 바깥 전속을 쌓는다. 전속 1/N 마다 한 가닥
-    const N = RINGS * SPOKES;
+    // 먼 쪽에서부터 겉면의 바깥 전속을 쌓는다
     const STEPS = 2000;
+    const flux: [theta: number, sum: number][] = [];
     let sum = 0;
-    let next = 0.5 / N;
-    let k = 0;
     for (let i = 0; i < STEPS; i++) {
       const theta = Math.PI - ((i + 0.5) * Math.PI) / STEPS;
       const e = radialField(1, d, false, theta);
       if (e <= 0) break;
-      sum += (e * Math.sin(theta) * (Math.PI / STEPS)) / 2;
-      while (sum >= next) {
-        const phi = k++ * GOLD;
-        const at = V(Math.cos(theta), Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi));
-        out.push(trace(field, at.clone().multiplyScalar(1.001), { step: 0.03, bound: 9, max: 500, stop: (p) => p.distanceTo(middle) > BOUND }));
-        within(at.clone().multiplyScalar(0.999), true);
-        next += 1 / N;
-      }
+      sum += e * Math.sin(theta);
+      flux.push([theta, sum]);
+    }
+    for (let k = 0; k < landed; k++) {
+      const [theta] = flux.find(([, v]) => v >= ((k + 0.5) / landed) * sum)!;
+      const phi = k * GOLD;
+      const at = V(Math.cos(theta), Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi));
+      out.push(trace(field, at.clone().multiplyScalar(1.001), { step: 0.03, bound: 9, max: 500, stop: (p) => p.distanceTo(middle) > BOUND }));
+      within(at.clone().multiplyScalar(0.999), true);
     }
   }
   return { out, inner };
