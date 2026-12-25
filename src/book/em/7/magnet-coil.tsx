@@ -48,6 +48,7 @@ export default function MagnetCoil() {
             <TimeBar clock={clock} format={(q) => SHORT[magnetTrip(q * TRIP.period).phase]} label="자석의 자리" />
             <Now clock={clock} p={p} />
             <Guide {...guide} />
+            <p className="fig-note">코일에는 저항만 있다고 보고, 자석은 두 끝에 자극이 모인 것으로 그렸다.</p>
             <details className="fig-more">
               <summary>직접 바꿔 보기</summary>
               <Seg label="코일을 마주 보는 극" options={[{ value: 1, label: 'N극이 앞' }, { value: -1, label: 'S극이 앞' }] as const} value={p.pole} onChange={(pole) => change({ pole })} />

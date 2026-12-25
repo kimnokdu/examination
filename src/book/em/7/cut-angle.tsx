@@ -14,6 +14,7 @@ export default function CutAngle() {
   const share = Math.abs(cutShare(theta));
   const a = (theta * Math.PI) / 180;
   const [x, y] = [CX + LEN * Math.cos(a), CY - LEN * Math.sin(a)];
+  const roomy = LEN * share > R + 12;
   const start = (k: number) => [CX + (R + 2) * Math.cos(a) * k, CY - (R + 2) * Math.sin(a) * k] as const;
   const e = FULL * share;
   return (
@@ -24,8 +25,10 @@ export default function CutAngle() {
           <svg className="viz-svg" viewBox="0 0 360 200" role="img" aria-label="화면에 직각으로 놓인 도체가 자계와 각을 이루며 움직이는 그림">
             {[16, 58, 100, 144, 186].map((v) => <Arrow key={v} x1={12} y1={v} x2={348} y2={v} color="var(--ph-b)" width={1.4} head={9} />)}
             {theta > 0 && <path d={`M${CX + 40} ${CY} A40 40 0 0 0 ${CX + 40 * Math.cos(a)} ${CY - 40 * Math.sin(a)}`} fill="none" stroke="var(--text)" strokeWidth={1.6} />}
-            {share > 0.05 && <Arrow x1={CX} y1={CY - R - 2} x2={CX} y2={Math.min(y, CY - R - 8)} color="var(--ph-c)" width={2} dashed head={8} />}
-            {theta !== 90 && share > 0.05 && <line x1={CX} y1={y} x2={x} y2={y} stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 3" />}
+            {/* 직각인 몫이 도체의 반지름만 하면 화살표를 그릴 자리가 없다. 속도의 촉 아래에 같은 길이의 선으로 긋는다 */}
+            {share > 0.05 && !roomy && <><line x1={CX} y1={CY} x2={x} y2={CY} stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 3" /><line x1={x} y1={CY} x2={x} y2={y} stroke="var(--ph-c)" strokeWidth={2} strokeDasharray="4 3" /></>}
+            {roomy && <Arrow x1={CX} y1={CY - R - 2} x2={CX} y2={y} color="var(--ph-c)" width={2} dashed head={8} />}
+            {theta !== 90 && roomy && <line x1={CX} y1={y} x2={x} y2={y} stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 3" />}
             <Arrow x1={start(1)[0]} y1={start(1)[1]} x2={x} y2={y} color="var(--ph-c)" width={3.4} head={12} />
             <circle cx={CX} cy={CY} r={R} fill="var(--surface)" stroke="var(--m-copper)" strokeWidth={3} />
             {share > 0.001 && <path d={`M${CX - 6} ${CY - 6} L${CX + 6} ${CY + 6} M${CX + 6} ${CY - 6} L${CX - 6} ${CY + 6}`} stroke="var(--accent)" strokeWidth={2.4} fill="none" />}

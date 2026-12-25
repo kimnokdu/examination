@@ -1,6 +1,8 @@
 /** 움직이는 도체의 기전력. 좌표는 화면의 (x 오른쪽, y 위, z 앞) */
 import { cross, dot, type Vec } from '../1/vec-product.math';
 
+/** 막대의 두 끝: 가는 +z, 나는 −z 에 있다. 화면을 돌려도 변하지 않는 이름이다 */
+export const endWithPlus = (emf: number) => (emf > 0 ? '가' : '나');
 /** 레일 위의 막대: 저항이 있는 왼쪽 끝, 두 레일의 z, 막대가 오가는 가운데와 폭 */
 export const RAIL = { left: -2.1, right: 2.2, half: 0.9, mid: 0.25, swing: 1.35, period: 8 };
 /** 막대의 자리와 속도. 앞 절반은 오른쪽으로, 뒤 절반은 왼쪽으로 간다 */

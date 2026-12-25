@@ -9,6 +9,10 @@ const EMF = 0.75;
 /** 속도 화살표의 길이(두 배 속도이면 두 배) */
 const LONG = 0.5;
 
+const TINY = 0.04;
+/** 한 변의 기전력을 화살표의 길이로 */
+const sideEmf = (t: number, speed: number) => (EMF * speed * spinCoil(angleAt(t, speed)).emfOfSide) / (SPIN.half * SPIN.len);
+
 const coil: SceneFactory<SpinCoilParams> = (kit) => {
   const { P, mat } = kit;
   const root = new THREE.Group();
@@ -37,12 +41,17 @@ const coil: SceneFactory<SpinCoilParams> = (kit) => {
   const normal = kit.arrow(P.text, 0.03, 0.18);
   const speeds = [kit.arrow(P.c, 0.04, 0.2), kit.arrow(P.c, 0.04, 0.2)];
   root.add(normal, ...speeds);
+  const [tagV, tagE] = [new THREE.Object3D(), new THREE.Object3D()];
+  root.add(tagV, tagE);
   return {
     view: { az: 40, el: 22, dist: 10.4 },
     object: root,
     labels: [
       { text: 'N', at: [-2.05, 1.05, 0], color: '--pole-n' },
       { text: 'S', at: [2.05, 1.05, 0], color: '--pole-s' },
+      // 두 변 가운데 하나에만 단다
+      { text: 'v', at: tagV, color: '--ph-c' },
+      { text: (t, p) => (Math.abs(sideEmf(t, p.speed)) > TINY ? 'e' : 'e = 0'), at: tagE, color: '--flow' },
     ],
     update(t, p) {
       const a = angleAt(t, p.speed);
@@ -54,8 +63,10 @@ const coil: SceneFactory<SpinCoilParams> = (kit) => {
       normal.set3([0, 0, 0], n, 1.05);
       const len = LONG * p.speed;
       speeds.forEach((q, i) => { const d = i ? -1 : 1; q.set3(at.clone().multiplyScalar(d).add(V(0, 0, h * 0.8)), v.clone().multiplyScalar(d), len); });
-      const e = (EMF * p.speed * s.emfOfSide) / (SPIN.half * SPIN.len);
-      for (const { a: arrow, d } of emfs) { arrow.set3([0, d * (w + 0.16), (-d * e) / 2], [0, 0, d], e); arrow.visible = Math.abs(e) > 0.04; }
+      tagV.position.copy(at).addScaledVector(v.normalize(), len + 0.25).setZ(h * 0.8);
+      tagE.position.copy(at).multiplyScalar((w + 0.45) / w).setZ(-0.25);
+      const e = sideEmf(t, p.speed);
+      for (const { a: arrow, d } of emfs) { arrow.set3([0, d * (w + 0.16), (-d * e) / 2], [0, 0, d], e); arrow.visible = Math.abs(e) > TINY; }
     },
   };
 };

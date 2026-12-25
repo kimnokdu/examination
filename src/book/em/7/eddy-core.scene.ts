@@ -54,7 +54,7 @@ const eddyCore: SceneFactory<EddyCoreParams> = (kit) => {
     view: { az: 52, el: 20, dist: 9.6 },
     object: root,
     labels: [
-      { text: '자속', at: [0, side / 2 + 0.3, 0], color: '--ph-b', off: [0, -18] },
+      { text: '철심 속의 자속', at: [0, side / 2 + 0.3, 0], color: '--ph-b', off: [0, -18] },
       { text: '와전류', at: [HALF, -side / 2, 0.3], color: '--flow', off: [0, 24], facing: [1, 0, 0] },
     ],
     update(t, p) {

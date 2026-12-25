@@ -41,7 +41,9 @@ const magnetCoil: SceneFactory<MagnetCoilParams> = (kit) => {
   const left = [a, V(a.x, low, 0), V(COIL.at - 0.14, low, 0)];
   const right = [V(COIL.at + 0.14, low, 0), V(b.x, low, 0), b];
   for (const leg of [left, right]) root.add(kit.tube([leg[0], leg[1]], 0.032, copper, false, 2), kit.tube([leg[1], leg[2]], 0.032, copper, false, 2));
-  const glass = new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: new THREE.Color('#ffb300'), roughness: 0.3 });
+  // 꺼진 전구는 어두운 유리색이다. 켜지면 색과 빛이 함께 바뀐다
+  const [dark, lit] = [new THREE.Color('#5d646e'), new THREE.Color('#ffe9a8')];
+  const glass = new THREE.MeshStandardMaterial({ color: dark, emissive: new THREE.Color('#ffb300'), roughness: 0.3 });
   const lamp = kit.mesh(new THREE.SphereGeometry(0.17, 24, 16), glass);
   lamp.position.set(COIL.at, low, 0);
   root.add(lamp);
@@ -102,7 +104,9 @@ const magnetCoil: SceneFactory<MagnetCoilParams> = (kit) => {
       plus.visible = on && s.i > 0;
       minus.visible = on && s.i < 0;
       lamp.visible = p.closed;
-      glass.emissiveIntensity = 1.3 * (s.i / I_MAX) ** 2;
+      const glow = Math.min(1, (s.i / I_MAX) ** 2);
+      glass.color.lerpColors(dark, lit, glow);
+      glass.emissiveIntensity = 1.3 * glow;
       const rear = s.x - h;
       const stick = (arrow: typeof push, value: number, y: number, at = rear) => { arrow.set3([at, y, 0], [1, 0, 0], value); arrow.visible = Math.abs(value) > TINY * LONG; };
       stick(go, (LONG * s.v) / V_MAX, -0.52);

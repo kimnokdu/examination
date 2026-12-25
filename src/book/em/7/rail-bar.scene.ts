@@ -54,19 +54,22 @@ const railBar: SceneFactory<RailBarParams> = (kit) => {
   };
   const [front, back] = [way(1), way(-1)];
   root.add(front, back);
-  const [tagV, tagF, tagI, tagP, tagM] = Array.from({ length: 5 }, () => new THREE.Object3D());
-  root.add(tagV, tagF, tagI, tagP, tagM);
+  const [tagV, tagF, tagGa, tagNa] = Array.from({ length: 4 }, () => new THREE.Object3D());
+  root.add(tagV, tagF, tagGa, tagNa);
 
   return {
     view: { az: -28, el: 32, dist: 10.4, target: [0, 0, 0] },
     object: root,
     labels: [
-      { text: '자계 B', at: [1.4, 0.95, -0.45], color: '--ph-b', off: [0, -14] },
+      { text: '자계 B', at: [1.2, 1.35, -0.45], color: '--ph-b', off: [0, -14] },
       { text: '속도 v', at: tagV, color: '--ph-c' },
       { text: '힘 F', at: tagF, color: '--force', show: (p) => p.push && p.closed },
-      { text: '전류 I', at: tagI, color: '--flow', off: [30, 4], show: (p) => p.closed },
-      { text: '저항 R', at: [left, 0.1, 0], off: [-30, -22], show: (p) => p.closed },
-      { text: '끊었다', at: [left, 0, 0], off: [-10, 0], show: (p) => !p.closed },
+      // 돌려도 제자리에 남도록 픽셀로 비키지 않고 물체의 바깥쪽에 자리를 잡는다
+      { text: '가', at: tagGa },
+      { text: '나', at: tagNa },
+      { text: '전류 I', at: [left - 0.3, 0, half + 0.6], color: '--flow', show: (p) => p.closed },
+      { text: '저항 R', at: [left - 0.7, 0.1, 0], show: (p) => p.closed },
+      { text: '저항을 뺀 자리', at: [left - 0.5, 0, 0], show: (p) => !p.closed },
     ],
     update(t, p) {
       const s = railState(t, p.up, p.closed);
@@ -91,9 +94,13 @@ const railBar: SceneFactory<RailBarParams> = (kit) => {
       show(go, [s.x, 0.32, -0.3], [1, 0, 0], vLen);
       show(push, [s.x, 0.32, 0.3], [1, 0, 0], p.push ? fLen : 0);
       show(along, [s.x, 0.26, -LONG * 0.5 * e], [0, 0, 1], p.closed ? LONG * e : 0);
-      tagV.position.set(s.x + vLen + 0.25 * Math.sign(s.v || 1), 0.72, -0.3);
-      tagF.position.set(s.x + fLen - 0.25 * Math.sign(s.v || 1), 0.72, 0.3);
-      tagI.position.set(s.x, 0.12, half + 0.25);
+      // 두 이름을 화살표의 서로 다른 옆(나 쪽, 가 쪽)에 두어 어느 쪽에서 보아도 촉을 덮거나 겹치지 않게 한다
+      tagV.position.set(s.x + 0.75 * vLen, 0.42, -1.45);
+      tagF.position.set(s.x + 0.75 * fLen, 0.42, 1.45);
+      // 전하가 쌓인 때에는 전하의 바깥쪽에 둔다
+      const end = half + (p.closed ? 0.5 : 0.72);
+      tagGa.position.set(s.x, 0.12, end);
+      tagNa.position.set(s.x, 0.12, -end);
     },
   };
 };
