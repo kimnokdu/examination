@@ -63,8 +63,8 @@ const coil: SceneFactory<SpinCoilParams> = (kit) => {
       normal.set3([0, 0, 0], n, 1.05);
       const len = LONG * p.speed;
       speeds.forEach((q, i) => { const d = i ? -1 : 1; q.set3(at.clone().multiplyScalar(d).add(V(0, 0, h * 0.8)), v.clone().multiplyScalar(d), len); });
-      tagV.position.copy(at).addScaledVector(v.normalize(), len + 0.25).setZ(h * 0.8);
-      tagE.position.copy(at).multiplyScalar((w + 0.45) / w).setZ(-0.25);
+      tagV.position.copy(at).addScaledVector(v.normalize(), len + 0.55).setZ(h * 0.8);
+      tagE.position.copy(at).multiplyScalar((w + 0.45) / w).setZ(-0.6);
       const e = sideEmf(t, p.speed);
       for (const { a: arrow, d } of emfs) { arrow.set3([0, d * (w + 0.16), (-d * e) / 2], [0, 0, d], e); arrow.visible = Math.abs(e) > TINY; }
     },

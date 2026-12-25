@@ -1,7 +1,7 @@
 import { THREE, V } from '../../../stage/kit';
 import { box, charge, heads, veil } from '../../../stage/parts';
 import type { SceneFactory } from '../../../stage/types';
-import { RAIL, railState, RAIL_TOP } from './motional.math';
+import { endWithPlus, RAIL, railState, RAIL_TOP } from './motional.math';
 
 export interface RailBarParams {
   /** 자계가 위(1), 아래(−1) */
@@ -13,6 +13,12 @@ export interface RailBarParams {
 /** 화살표가 가장 길 때 */
 export const LONG = 1.1;
 const TINY = 0.04;
+/** 막대 끝의 이름. 전하가 쌓인 때에는 부호를 함께 적는다(먼 쪽 전하의 부호는 막대에 가려 읽기 어렵다) */
+const endName = (end: '가' | '나', t: number, p: RailBarParams) => {
+  const { emf } = railState(t, p.up, p.closed);
+  if (p.closed || Math.abs(emf / RAIL_TOP.i) <= TINY) return end;
+  return `${end} ${endWithPlus(emf) === end ? '+' : '−'}`;
+};
 
 const railBar: SceneFactory<RailBarParams> = (kit) => {
   const { P, mat } = kit;
@@ -65,8 +71,8 @@ const railBar: SceneFactory<RailBarParams> = (kit) => {
       { text: '속도 v', at: tagV, color: '--ph-c' },
       { text: '힘 F', at: tagF, color: '--force', show: (p) => p.push && p.closed },
       // 돌려도 제자리에 남도록 픽셀로 비키지 않고 물체의 바깥쪽에 자리를 잡는다
-      { text: '가', at: tagGa },
-      { text: '나', at: tagNa },
+      { text: (t, p) => endName('가', t, p), at: tagGa },
+      { text: (t, p) => endName('나', t, p), at: tagNa },
       { text: '전류 I', at: [left - 0.3, 0, half + 0.6], color: '--flow', show: (p) => p.closed },
       { text: '저항 R', at: [left - 0.7, 0.1, 0], show: (p) => p.closed },
       { text: '저항을 뺀 자리', at: [left - 0.5, 0, 0], show: (p) => !p.closed },
@@ -97,10 +103,10 @@ const railBar: SceneFactory<RailBarParams> = (kit) => {
       // 두 이름을 화살표의 서로 다른 옆(나 쪽, 가 쪽)에 두어 어느 쪽에서 보아도 촉을 덮거나 겹치지 않게 한다
       tagV.position.set(s.x + 0.75 * vLen, 0.42, -1.45);
       tagF.position.set(s.x + 0.75 * fLen, 0.42, 1.45);
-      // 전하가 쌓인 때에는 전하의 바깥쪽에 둔다
-      const end = half + (p.closed ? 0.5 : 0.72);
-      tagGa.position.set(s.x, 0.12, end);
-      tagNa.position.set(s.x, 0.12, -end);
+      // 전하가 쌓인 때에는 부호를 덮지 않게 전하의 위에 둔다
+      const [end, y] = p.closed ? [half + 0.5, 0.12] : [half + 0.32, 0.87];
+      tagGa.position.set(s.x, y, end);
+      tagNa.position.set(s.x, y, -end);
     },
   };
 };
