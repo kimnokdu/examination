@@ -1,5 +1,6 @@
 import { extrude, ringShape, rod, slottedDisc, THREE, V, type Kit } from '../../../stage/kit';
 import { box } from '../../../stage/parts';
+import { CARBON } from './dc-emf.math';
 import type { Label, Scene3D } from '../../../stage/types';
 
 export type DcPart = 'yoke' | 'pole' | 'field' | 'core' | 'winding' | 'commutator' | 'brush';
@@ -67,7 +68,7 @@ export default function dcParts(k: Kit): Scene3D<DcPartsParams> {
 
   for (const a of POLES) {
     const arm = new THREE.Group(); arm.rotation.z = a; arm.position.z = CZ; brushes.add(arm);
-    put('brush', box(0.32, 0.16, 0.42, k.mat(P.text, { rough: 0.9 }), [CR + 0.17, 0, 0], 0.01), arm);
+    put('brush', box(0.32, 0.16, 0.42, k.mat(CARBON, { rough: 0.9 }), [CR + 0.17, 0, 0], 0.01), arm);
     put('brush', box(0.24, 0.26, 0.52, bar, [CR + 0.36, 0, 0], 0.02), arm);
   }
 

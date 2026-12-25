@@ -65,6 +65,8 @@ function permeance(d: number, inter: boolean): number {
   const free = 1 / (1 + out / 5);
   return inter ? free + (0.7 - free) * under(d) : free;
 }
+/** 둘레를 펼친 그래프의 왼쪽 끝과 오른쪽 끝의 각. 위쪽(90°)이 한가운데이고, N극이 왼쪽이라 3D의 앞모습과 좌우가 같다 */
+export const UNROLL = [270, -90] as const;
 /** 공극의 자속밀도(바깥쪽이 +) */
 export const gapField = (d: number, p: ReactionParams) => (permeance(d, p.inter) * saturate(totalMmf(d, p))) / UNIT;
 

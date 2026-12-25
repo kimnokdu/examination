@@ -6,6 +6,8 @@
 import { cross, type Vec } from '../../em/5/current.math';
 
 export const TAU = 2 * Math.PI;
+/** 탄소 브러시의 색. 어두운 화면에서도 바뀌지 않는다 */
+export const CARBON = '#4b5160';
 /** 코일 그림이 한 바퀴 도는 시간(초) */
 export const TURN = 8;
 export const FIELD: Vec = [1, 0, 0];

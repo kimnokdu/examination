@@ -19,6 +19,9 @@ const TEXT: Record<Kind, string> = {
 };
 const [T, B, GX, FX, LX] = [44, 172, 66, 172, 304];
 
+/** 전류의 방향을 나타내는 화살촉 */
+const Tip = ({ x, y, rot }: { x: number; y: number; rot: number }) => <g transform={`translate(${x} ${y}) rotate(${rot})`}><path d="M7 0L-5 -6L-5 6Z" fill="var(--flow)" /></g>;
+
 function Circuit({ kind, clock }: { kind: Kind; clock: Clock }) {
   useTime(clock);
   const shunt = kind === 'shunt' || kind === 'compound';
@@ -43,6 +46,9 @@ function Circuit({ kind, clock }: { kind: Kind; clock: Clock }) {
       <Flow d={shunt ? `M${FX} ${T}H${LX}V${B}H${FX}` : `M${LX} ${T}V${B}H${GX}V124`} at={at(LOAD)} />
       {shunt && <><Flow d={`M${FX} ${T}V${B}`} at={at(FIELD)} /><Flow d={`M${FX} ${B}H${GX}V124`} at={at(Ia)} /></>}
       {kind === 'separate' && <Flow d={`M232 80V68H${FX}V148H232V136`} at={at(FIELD)} />}
+      <Tip x={120} y={T} rot={0} /><Tip x={LX} y={64} rot={90} /><Tip x={120} y={B} rot={180} />
+      {shunt && <Tip x={FX} y={66} rot={90} />}
+      {kind === 'separate' && <Tip x={202} y={68} rot={180} />}
       <g fontSize="12">
         <Txt x={GX + 6} y={26} anchor="start" color="var(--flow)">{`I_a = ${Ia} A`}</Txt>
         <Txt x={LX + 36} y={26} anchor="end" color="var(--flow)">{`I = ${LOAD} A`}</Txt>
@@ -65,8 +71,7 @@ export default function ExcitationCircuits() {
           <Seg label="여자 방식" options={[{ value: 'separate', label: '타여자' }, { value: 'shunt', label: '분권' }, { value: 'series', label: '직권' }, { value: 'compound', label: '복권' }]} value={kind} onChange={setKind} />
           <Circuit kind={kind} clock={clock} />
           <TimeBar clock={clock} format={(q) => `${(q * 8).toFixed(1)}초`} label="시간" />
-          <p className="fig-note"><RichText text={TEXT[kind]} /></p>
-          <p className="fig-note">점의 빠르기는 전류에 비례한다.</p>
+          <p className="fig-note"><RichText text={TEXT[kind]} /> (점의 빠르기는 전류에 비례한다.)</p>
         </div>
       )}
     </FigFrame>

@@ -1,7 +1,7 @@
 import { arcPoints, extrude, ringShape, rod, THREE, V } from '../../../stage/kit';
-import { Beads, box, veil } from '../../../stage/parts';
+import { Beads, box, heads, veil } from '../../../stage/parts';
 import type { SceneFactory } from '../../../stage/types';
-import { coilCharge, conductorAt, conductorEmf, conductorWay, loadCharge, sideAngle, TAU, TURN } from './dc-emf.math';
+import { brushEmf, CARBON, coilCharge, coilEmf, conductorAt, conductorEmf, conductorWay, loadCharge, sideAngle, TAU, TURN } from './dc-emf.math';
 
 export interface LoopParams { kind: 'commutator' | 'rings'; show: { way: boolean; emf: boolean; load: boolean } }
 const R = 0.82;
@@ -38,9 +38,12 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
     const wires = Object.fromEntries(Object.entries(paths).map(([k, pts]) => {
       const w = kit.tube(pts, 0.05, m, false, 90);
       const b = new Beads(side === 1 ? pts : [...pts].reverse(), flowMat, { n: 9, r: 0.075 });
-      spin.add(w, b);
-      return [k, { w, b }];
-    })) as unknown as Record<LoopParams['kind'], { w: THREE.Mesh; b: Beads }>;
+      // 화살촉: 도체 1에서 앞으로 나오는 쪽(plus)과 그 반대(minus)
+      const way = side === 1 ? pts : [...pts].reverse();
+      const plus = heads(way, flowMat, [0.5], 0.3), minus = heads([...way].reverse(), flowMat, [0.5], 0.3);
+      spin.add(w, b, plus, minus);
+      return [k, { w, b, plus, minus }];
+    })) as unknown as Record<LoopParams['kind'], { w: THREE.Mesh; b: Beads; plus: THREE.Object3D; minus: THREE.Object3D }>;
     // 정류자편은 도체와 같은 쪽의 반 바퀴
     const mid = sideAngle(0, side);
     const seg = new THREE.Mesh(extrude(ringShape(CR - 0.1, CR, mid - Math.PI / 2 + 0.13, mid + Math.PI / 2 - 0.13), 0.55), mat(color, { metal: 0.6, rough: 0.3 }));
@@ -58,7 +61,7 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
   root.add(spin);
 
   // 브러시와 바깥 회로. 왼쪽 브러시에서 나와 저항을 지나 오른쪽 브러시로 돌아온다
-  const black = mat(P.text, { rough: 0.9 });
+  const black = mat(CARBON, { rough: 0.9 });
   const lead = mat(P.muted, { metal: 0.4, rough: 0.5 });
   const load = new THREE.Group();
   const outer = (['commutator', 'rings'] as const).map((kind) => {
@@ -68,8 +71,10 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
     const pts = [V(-CR - 0.27, 0, zl), V(-1.15, 0, zl), V(-1.22, -0.08, zl), V(-1.22, LOAD_Y + 0.08, CZ), V(-1.15, LOAD_Y, CZ), V(1.15, LOAD_Y, CZ), V(1.22, LOAD_Y + 0.08, CZ), V(1.22, -0.08, zr), V(1.15, 0, zr), V(CR + 0.27, 0, zr)];
     const b = new Beads(pts, flowMat, { n: 20, r: 0.065 });
     g.add(kit.tube(pts, 0.03, lead, false, 160), b);
+    const plus = heads(pts, flowMat, [0.23, 0.77], 0.3), minus = heads([...pts].reverse(), flowMat, [0.23, 0.77], 0.3);
+    g.add(plus, minus);
     root.add(g);
-    return { kind, g, b };
+    return { kind, g, b, plus, minus };
   });
   load.add(box(0.9, 0.24, 0.24, mat(P.muted, { rough: 0.6, opacity: 0.45 }), [0, LOAD_Y, CZ]));
   root.add(load);
@@ -94,20 +99,22 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
       for (const c of coils) {
         c.seg.visible = p.kind === 'commutator'; c.ring.visible = p.kind === 'rings';
         for (const k of ['commutator', 'rings'] as const) {
-          const { w, b } = c.wires[k];
+          const { w, b, plus, minus } = c.wires[k];
+          const e = coilEmf(phi);
+          plus.visible = p.kind === k && p.show.load && e > 0.03; minus.visible = p.kind === k && p.show.load && e < -0.03;
           w.visible = p.kind === k;
           b.visible = p.kind === k && p.show.load;
           // 구슬의 길은 도체 2의 끝 → 뒤 → 도체 1의 끝. 기전력이 +이면 이 쪽으로 간다
           if (b.visible) b.move(coilCharge(phi) * 0.22);
         }
       }
-      for (const o of outer) { o.g.visible = p.show.load && o.kind === p.kind; if (o.g.visible) o.b.move(loadCharge(phi, p.kind) * 0.125); }
+      for (const o of outer) { const e = brushEmf(phi, o.kind); o.plus.visible = e > 0.03; o.minus.visible = e < -0.03; o.g.visible = p.show.load && o.kind === p.kind; if (o.g.visible) o.b.move(loadCharge(phi, p.kind) * 0.125); }
       load.visible = p.show.load;
       for (const { side, arrow } of ways) {
         const th = sideAngle(phi, side);
         const [x, y] = conductorAt(th);
         const [vx, vy] = conductorWay(th);
-        arrow.set3([x * R + vx * 0.07, y * R + vy * 0.07, 0.3], [vx, vy, 0], 0.62);
+        arrow.set3([x * R + vx * 0.07, y * R + vy * 0.07, -0.3], [vx, vy, 0], 0.8);
         arrow.visible = p.show.way;
       }
       for (const { side, arrow } of emfs) {

@@ -31,6 +31,13 @@ describe('외부특성', () => {
     expect(terminalVoltage('differential', RATED.I)).toBeLessThan(terminalVoltage('shunt', RATED.I) - 3);
   });
   it('직권은 무부하에서 잔류전압뿐이고 부하와 함께 오른다', () => { expect(terminalVoltage('series', 0)).toBeCloseTo(RESIDUAL); expect(terminalVoltage('series', 20)).toBeGreaterThan(95); });
+  it('직권은 포화하면 눕고 부하가 더 커지면 떨어진다', () => {
+    const v = Array.from({ length: 41 }, (_, i) => terminalVoltage('series', i));
+    const top = v.indexOf(Math.max(...v));
+    expect(top).toBeGreaterThan(18); expect(top).toBeLessThan(30);
+    expect(v[40]).toBeLessThan(v[top] - 3);
+    expect(v[10] - v[0]).toBeGreaterThan(4 * (v[20] - v[10]));
+  });
   it('막대가 닿는 전류에서는 모두 답이 있고, 매개로 그린 곡선과 같다', () => {
     for (const k of ['separate', 'shunt', 'series', 'flat', 'over', 'differential'] as const) for (let i = 0; i <= 30; i++) expect(Number.isFinite(terminalVoltage(k, i)), `${k} ${i}`).toBe(true);
     for (const k of ['shunt', 'differential'] as const) for (const { I, V } of shortingCurve(k).filter((q) => q.V > 95 && q.I <= 30)) expect(terminalVoltage(k, I)).toBeCloseTo(V, 1);

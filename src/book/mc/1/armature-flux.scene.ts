@@ -2,7 +2,7 @@ import { arcPoints, extrude, rod, slottedDisc, THREE, V } from '../../../stage/k
 import { box, veil } from '../../../stage/parts';
 import type { SceneFactory } from '../../../stage/types';
 import { currentSign, fluxLines, interPole, neutralShift, type ReactionParams } from './armature-reaction.math';
-import { TAU, TURN } from './dc-emf.math';
+import { CARBON, TAU, TURN } from './dc-emf.math';
 
 const D = 1.5;
 const FACE = D / 2;
@@ -22,7 +22,7 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
   root.add(pole(-1), pole(1));
 
   const spin = new THREE.Group();
-  spin.add(new THREE.Mesh(extrude(slottedDisc({ r: 1, rSlot: 0.8, n: SLOTS, width: 0.17 }), D), mat(P.steel, { metal: 0.35, rough: 0.6 })));
+  spin.add(new THREE.Mesh(extrude(slottedDisc({ r: 1, rSlot: 0.8, n: SLOTS, width: 0.17, first: Math.PI / SLOTS }), D), mat(P.steel, { metal: 0.35, rough: 0.6 })));
   const shaft = kit.mesh(rod(0.15, D + 0.5), mat(P.iron, { metal: 0.8, rough: 0.3 }));
   spin.add(shaft);
   root.add(spin);
@@ -34,14 +34,14 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
     const g = new THREE.Group(); g.add(dot, cross); root.add(g);
     return { g, dot, cross };
   };
-  const bars = Array.from({ length: SLOTS }, (_, i) => ({ at: (i * 360) / SLOTS, ...mark() }));
+  const bars = Array.from({ length: SLOTS }, (_, i) => ({ at: ((i + 0.5) * 360) / SLOTS, ...mark() }));
   // 보상권선: 자극 면의 홈에 넣은 도체. 마주 보는 전기자 도체와 전류가 반대다
   const comps = [0, 180].flatMap((c) => [-40, -20, 0, 20, 40].map((d) => ({ at: c + d, ...mark() })));
   for (const c of comps) c.g.position.set(1.21 * Math.cos(c.at * RAD), 1.21 * Math.sin(c.at * RAD), FACE + 0.07);
 
   const [pn, ps, off] = [mat(P.north, { rough: 0.5 }), mat(P.south, { rough: 0.5 }), mat(P.iron, { rough: 0.6 })];
   const inters = ([1, -1] as const).map((side) => { const m = box(0.34, 0.58, D, off, [0, side * 1.45, 0], 0.02); root.add(m); return { side, m }; });
-  for (const side of [1, -1]) root.add(box(0.2, 0.26, 0.3, mat(P.text, { rough: 0.9 }), [0, side * 1.0, FACE + 0.24], 0.01));
+  for (const side of [1, -1]) root.add(box(0.2, 0.26, 0.3, mat(CARBON, { rough: 0.9 }), [0, side * 1.0, FACE + 0.24], 0.01));
 
   // 도는 쪽을 나타내는 굽은 화살표
   const arc = arcPoints(0.36, 0.5, 4.4).map((q) => V(q.x, q.y, FACE + 0.06));
@@ -54,6 +54,7 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
   const plane = (color: string, opacity: number) => { const g = new THREE.Group(); g.add(veil(kit, new THREE.BoxGeometry(0.02, 3.5, D + 0.2), color, opacity), box(0.035, 3.5, 0.035, mat(color, { glow: 0.3 }), [0, 0, FACE + 0.12], 0)); root.add(g); return g; };
   plane(P.muted, 0.08);
   const axis = plane(P.a, 0.2);
+  axis.name = 'neutral';
 
   const tubes = new THREE.Group();
   root.add(tubes);
