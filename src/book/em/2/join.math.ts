@@ -22,3 +22,14 @@ export function join(c1: number, v1: number, c2: number, v2: number, g = 1) {
   const stored = energy(c1, a) + energy(c2, b);
   return { end, a, b, before, stored, lost: before - stored };
 }
+
+/** 충전이 시간 막대의 phase(0~1)까지 갔을 때 다 찬 값에 대한 비. 0.7에서 다 찬다 */
+export const charged = (phase: number) => (phase < 0.7 ? (1 - Math.exp((-5 * phase) / 0.7)) / (1 - Math.exp(-5)) : 1);
+
+const tenth = (v: number) => Math.round(v * 10) / 10;
+/** 화면에 적는 전하 [μC]. 병렬에서는 합과 Q1 을 먼저 반올림하고 Q2 는 그 차로 적어야 더해서 맞는다. 직렬은 셋이 같다 */
+export function shownCharge(kind: Join, s: { Q: number; q1: number }, g: number) {
+  const total = tenth(s.Q * g);
+  const q1 = kind === 'parallel' ? tenth(s.q1 * g) : total;
+  return { total, q1, q2: kind === 'parallel' ? tenth(total - q1) : total };
+}

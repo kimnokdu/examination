@@ -54,8 +54,9 @@ const platePull: SceneFactory<PullParams> = (kit) => {
     view: { az: 20, el: 14, dist: 13.6, target: [0, -0.15, 0] },
     object: root,
     labels: [
-      { text: '+Q', at: at.top, color: '--pole-n', off: [20, 0] },
-      { text: '−Q', at: [W / 2, low - 0.06, D / 2], color: '--pole-s', off: [20, 0] },
+      // 뒤로 돌아가면 흐려진다. 뒤 모서리는 화면에서 다른 판의 높이에 놓여 그 판의 이름으로 읽힌다
+      { text: '+Q', at: at.top, color: '--pole-n', off: [20, -8], facing: [1, 0, 1] },
+      { text: '−Q', at: [W / 2, low - 0.06, D / 2], color: '--pole-s', off: [20, 12], facing: [1, 0, 1] },
       { text: 'F', at: at.down, color: '--force', off: [14, 0] },
       { text: 'F', at: at.up, color: '--force', off: [14, 0] },
       { text: 'd', at: at.d, off: [-12, 0] },

@@ -22,7 +22,7 @@ export default function SphereForce() {
   const point = coulombForce(d, Q, q2) * 1000;
   const [x1, x2] = [180 - (d * M) / 2, 180 + (d * M) / 2];
   const len = F * PER;
-  const s = makeScale({ x0: 40, x1: 340, y0: 176, y1: 276 }, [0.2, 0.6], [0.4, 1.4]);
+  const s = makeScale({ x0: 40, x1: 340, y0: 176, y1: 276 }, [0.2, 0.6], sign > 0 ? [1, 1.3] : [0.4, 0.8]);
   const tangent = (x: number) => W - F * (x - d);
   return (
     <FigFrame title="두 도체구 사이의 힘">
@@ -39,15 +39,15 @@ export default function SphereForce() {
             <Arrow x1={x2} y1={124} x2={x2 + len} y2={124} color="var(--force)" width={3} />
             <text x={4} y={144} fontSize="13" fill="var(--force)">{`힘 F = ${Math.abs(F).toFixed(2)} mN`}</text>
             <text x={356} y={144} fontSize="13" textAnchor="end" fill="var(--muted)">{`점전하로 보면 ${Math.abs(point).toFixed(2)} mN`}</text>
-            <Axes s={s} xTicks={[0.2, 0.3, 0.4, 0.5, 0.6]} yTicks={[0.4, 0.9, 1.4]} xLabel="중심 사이 d [m]" yLabel="정전에너지 W [mJ]" />
+            <Axes s={s} xTicks={[0.2, 0.3, 0.4, 0.5, 0.6]} yTicks={sign > 0 ? [1, 1.15, 1.3] : [0.4, 0.6, 0.8]} xLabel="중심 사이 d [m]" yLabel="정전에너지 W [mJ]" />
             <path d={s.path((x) => (x < 0.219 ? NaN : spheresEnergy(A, x, Q, q2) * 1000), 0.22, 0.6, 60)} fill="none" stroke="var(--accent)" strokeWidth={2.5} />
-            <path d={s.path(tangent, Math.max(0.2, d - 0.08), Math.min(0.6, d + 0.08), 4)} fill="none" stroke="var(--force)" strokeWidth={2.4} strokeDasharray="6 4" />
+            <path d={s.path(tangent, Math.max(0.2, d - 0.08), Math.min(0.6, d + 0.08), 40)} fill="none" stroke="var(--force)" strokeWidth={2.4} strokeDasharray="6 4" />
             <circle cx={s.x(d)} cy={s.y(W)} r={5} fill="var(--accent)" />
             <text x={340} y={169} fontSize="13" textAnchor="end" fill="var(--accent)">{svgSub(`W = ${minus(W.toFixed(2))} mJ`)}</text>
           </svg>
           <Seg label="두 전하" options={SIGNS} value={sign} onChange={setSign} />
           <Slider label="중심 사이 d" min={0.22} max={0.6} step={0.01} value={d} onChange={setD} format={(x) => `${x.toFixed(2)} m`} />
-          <p className="fig-note">반지름 10 cm인 구 둘에 100 nC씩 주었다. 점에 걸친 짧게 끊긴 직선이 곡선의 기울기다. {sign > 0 ? '멀어지면 에너지가 줄어드니 밀어낸다.' : '가까워지면 에너지가 줄어드니 당긴다.'} 힘 화살표는 {sign > 0 ? '바깥쪽' : '상대 구 쪽'}을 향한다.</p>
+          <p className="fig-note">반지름 10 cm인 구 둘에 100 nC씩 주었다. 점에 걸친 짧게 끊긴 직선이 곡선의 기울기다. 세로축의 범위는 부호마다 다르다. {sign > 0 ? '멀어지면 에너지가 줄어드니 밀어낸다.' : '가까워지면 에너지가 줄어드니 당긴다.'} 힘 화살표는 {sign > 0 ? '바깥쪽' : '상대 구 쪽'}을 향한다.</p>
         </div>
       )}
     </FigFrame>

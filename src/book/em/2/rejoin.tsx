@@ -60,7 +60,7 @@ export default function Rejoin() {
           <Seg label="둘째 콘덴서" options={SECOND} value={v2} onChange={setV2} />
           <Slider label="C_2" min={1} max={9} step={1} value={c2} onChange={setC2} format={(v) => `${v} μF`} />
           <TimeBar clock={clock} format={(q) => (moved(q) === 0 ? '잇기 전' : moved(q) === 1 ? '이은 뒤' : '옮는 중')} />
-          <p className="fig-note">네모의 높이가 전압, 너비가 용량이라 넓이가 전하다. 0 아래의 네모는 극이 거꾸로라는 뜻이고, 그 전하는 뺀다. 전하의 합은 내내 {num(C1 * V1 + c2 * v2)} μC다.</p>
+          <p className="fig-note">네모의 높이가 전압, 너비가 용량이라 넓이가 전하다. 0 아래의 네모는 극이 거꾸로라는 뜻이고, 그 전하는 뺀다. 전하의 합은 내내 {num(C1 * V1 + c2 * v2)} μC다. 위에 적은 V<sub>1</sub>, V<sub>2</sub>는 지금의 전압이고, 본문 식의 V<sub>1</sub>, V<sub>2</sub>는 잇기 전의 전압이다.</p>
         </div>
       )}
     </FigFrame>

@@ -37,19 +37,19 @@ export default function ReduceSteps() {
     <FigFrame title="한 덩이씩 줄이기">
       {() => (
         <div className="fig-body">
-          <svg className="viz-svg" viewBox="0 0 360 206" role="img" aria-label="콘덴서를 차례로 합쳐 등가용량을 구하는 회로">
+          <svg className="viz-svg" viewBox="0 0 360 220" role="img" aria-label="콘덴서를 차례로 합쳐 등가용량을 구하는 회로">
             {/* 아래쪽 전원. 긴 판이 + */}
-            <path d="M174 164V188" stroke="var(--text)" strokeWidth={2.5} fill="none" />
-            <path d="M186 170V182" stroke="var(--text)" strokeWidth={5} fill="none" />
-            <text x={180} y={203} fontSize="12" textAnchor="middle" fill="var(--text)">30 V</text>
+            <path d="M174 178V202" stroke="var(--text)" strokeWidth={2.5} fill="none" />
+            <path d="M186 184V196" stroke="var(--text)" strokeWidth={5} fill="none" />
+            <text x={180} y={217} fontSize="12" textAnchor="middle" fill="var(--text)">30 V</text>
             {view === 3 ? (
               <>
-                {wire('M174 176H40V40H155M205 40H320V176H186')}
+                {wire('M174 190H40V40H155M205 40H320V190H186')}
                 <Capacitor x={180} y={40} name="" c="6 μF" on more={k === 3 ? '30 V, 180 μC' : undefined} />
               </>
             ) : (
               <>
-                {wire('M40 40V130M320 40V130M174 176H40V130M320 130V176H186')}
+                {wire('M40 40V140M320 40V140M174 190H40V140M320 140V190H186')}
                 {view === 2 ? (
                   <>
                     {wire('M40 40H155M205 40H320')}
@@ -66,15 +66,15 @@ export default function ReduceSteps() {
                       </>
                     ) : (
                       <>
-                        {wire('M135 40H196M196 40H223M273 40H320M196 40V96H223M273 96H298V40')}
+                        {wire('M135 40H196M196 40H223M273 40H320M196 40V104H223M273 104H298V40')}
                         <Capacitor x={248} y={40} name="C_2 " c="2 μF" on={k === 0 || k === 6} more={k === 6 ? '10 V, 20 μC' : undefined} />
-                        <Capacitor x={248} y={96} name="C_3 " c="4 μF" on={k === 0 || k === 6} more={k === 6 ? '10 V, 40 μC' : undefined} />
+                        <Capacitor x={248} y={104} name="C_3 " c="4 μF" on={k === 0 || k === 6} more={k === 6 ? '10 V, 40 μC' : undefined} />
                       </>
                     )}
                   </>
                 )}
-                {wire('M40 130H155M205 130H320')}
-                <Capacitor x={180} y={130} name="C_4 " c="4 μF" more={k >= 4 ? '30 V, 120 μC' : undefined} />
+                {wire('M40 140H155M205 140H320')}
+                <Capacitor x={180} y={140} name="C_4 " c="4 μF" more={k >= 4 ? '30 V, 120 μC' : undefined} />
               </>
             )}
           </svg>
