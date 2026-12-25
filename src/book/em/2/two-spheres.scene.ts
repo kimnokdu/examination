@@ -10,7 +10,7 @@ export const S = 2.1;
 /** 선 하나의 전속(V·m). 1 nC(9 V·m)에서 4평면 × 7 가닥 */
 export const UNIT = 9 / 7;
 /** 색이 가장 짙어지는 겉면 전계(V/m) */
-const FULL = 90;
+const FULL = 270;
 /** 옆에서 볼 때 뒤에 선 구의 이름이 앞의 구 위에 겹치므로 흐려지게 한다 */
 const FACE: [number, number, number][] = [[-0.35, 0.94, 0], [0.35, 0.94, 0]];
 export const pairOf = (d: number): Pair => ({ ...RADII, d });
@@ -19,8 +19,9 @@ export const pairOf = (d: number): Pair => ({ ...RADII, d });
 export default function twoSpheres(k: Kit): Scene3D<TwoSpheresParams> {
   const { P } = k;
   const root = new THREE.Group();
-  const [zero, plus, minus] = [P.steel, P.north, P.south].map((c) => new THREE.Color(c));
-  const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 });
+  // 전하가 없는 곳은 색기가 없는 밝은 회색이라야 옅은 파랑과 빨강이 드러난다
+  const [zero, plus, minus] = ['#d2d2d2', P.north, P.south].map((c) => new THREE.Color(c));
+  const skin = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const balls = [RADII.a, RADII.b].map((r) => {
     const geo = new THREE.SphereGeometry(r * S, 64, 40).rotateZ(-Math.PI / 2);
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
@@ -47,7 +48,9 @@ export default function twoSpheres(k: Kit): Scene3D<TwoSpheresParams> {
       for (let v = 0; v < position.count; v++) {
         const th = Math.acos(Math.max(-1, Math.min(1, position.getX(v) / R)));
         const e = surfaceField(pair, points, i as 0 | 1, th);
-        c.copy(zero).lerp(e < 0 ? minus : plus, Math.sqrt(Math.min(1, Math.abs(e) / FULL)));
+        c.copy(zero).lerp(e < 0 ? minus : plus, Math.min(1, Math.abs(e) / FULL) ** 0.75);
+        // 빛을 받는 재질은 밝은 점과 그늘이 색의 차이를 덮는다. 둥글게 보일 만큼만 위아래로 어둡게 한다
+        c.multiplyScalar(0.88 + (0.12 * position.getY(v)) / R);
         color.setXYZ(v, c.r, c.g, c.b);
       }
       color.needsUpdate = true;

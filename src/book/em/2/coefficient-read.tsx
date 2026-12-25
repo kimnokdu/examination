@@ -8,7 +8,7 @@ import { coefficients, experiment, type Layout, type Probe } from './coefficient
 import type { Matrix } from './two-conductor.math';
 
 const LAYOUTS = [{ value: 'apart', label: '나란한 두 구' }, { value: 'nested', label: '껍질 속의 구' }] as const;
-const PROBES = [{ value: 'Q1', label: 'Q_1=1 nC' }, { value: 'Q2', label: 'Q_2=1 nC' }, { value: 'V1', label: 'V_1=1 V' }, { value: 'V2', label: 'V_2=1 V' }] as const;
+const PROBES = [{ value: 'Q1', label: 'Q_1' }, { value: 'Q2', label: 'Q_2' }, { value: 'V1', label: 'V_1' }, { value: 'V2', label: 'V_2' }] as const;
 const fix = (v: number) => (Math.abs(v) < 0.05 ? '0' : minus(Number(v.toFixed(1))));
 const tone = (v: number) => (Math.abs(v) < 1e-14 ? 'var(--muted)' : v > 0 ? 'var(--pole-n)' : 'var(--pole-s)');
 const Line = ({ x, y, anchor = 'middle', children, color = 'currentColor', size = 12 }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; children: string; color?: string; size?: number }) => (
@@ -16,7 +16,7 @@ const Line = ({ x, y, anchor = 'middle', children, color = 'currentColor', size 
 );
 
 /** 2×2 계수표. 지금 실험이 읽어 주는 세로줄을 칠한다 */
-function Table({ x, title, name, m, scale, column }: { x: number; title: string; name: string; m: Matrix; scale: number; column: 0 | 1 | null }) {
+function Table({ x, title, name, m, show, column }: { x: number; title: string; name: string; m: Matrix; show: (v: number) => string; column: 0 | 1 | null }) {
   return (
     <g>
       <Line x={x + 80} y={198}>{title}</Line>
@@ -24,7 +24,7 @@ function Table({ x, title, name, m, scale, column }: { x: number; title: string;
       {[0, 1].map((i) => [0, 1].map((j) => (
         <g key={`${i}${j}`}>
           <Line x={x + j * 80 + 40} y={223 + i * 38} color="var(--muted)">{`${name}_{${i + 1}${j + 1}}`}</Line>
-          <Line x={x + j * 80 + 40} y={240 + i * 38} size={13}>{fix(m[i][j] * scale)}</Line>
+          <Line x={x + j * 80 + 40} y={240 + i * 38} size={13}>{show(m[i][j])}</Line>
         </g>
       )))}
     </g>
@@ -77,8 +77,8 @@ export default function CoefficientRead() {
                 {earthed === 1 && <><Wire pts={[[252, 88], [262, 114], [300, 114], [300, 130]]} /><Ground x={300} y={130} /></>}
               </>
             )}
-            <Table x={14} title="전위계수 [10¹⁰ /F]" name="P" m={P} scale={1e-10} column={volt ? null : column} />
-            <Table x={186} title="용량·유도계수 [pF]" name="q" m={q} scale={1e12} column={volt ? column : null} />
+            <Table x={14} title="전위계수 [10¹⁰ /F]" name="P" m={P} show={(v) => minus((v * 1e-10).toFixed(2))} column={volt ? null : column} />
+            <Table x={186} title="용량·유도계수 [pF]" name="q" m={q} show={(v) => fix(v * 1e12)} column={volt ? column : null} />
           </svg>
           <Seg label="도체의 배치" options={LAYOUTS} value={layout} onChange={setLayout} />
           <Seg label="실험" options={PROBES} value={probe} onChange={setProbe} />

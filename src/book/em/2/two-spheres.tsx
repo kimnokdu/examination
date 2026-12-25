@@ -38,8 +38,8 @@ export default function TwoSpheres() {
               <Slider label="②의 전하" min={-1} max={1} step={0.5} value={p.q2} onChange={(q2) => change({ q2 })} format={(v) => `${minus(v)} nC`} />
               <Seg label="거리" options={GAPS} value={p.d} onChange={(d) => change({ d })} />
             </details>
-            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전하가 몰린 곳</span><span><i style={{ background: 'var(--pole-s)' }} />−전하가 몰린 곳</span></p>
-            <p className="fig-note">왼쪽의 큰 구가 ①(반지름 0.3 m), 오른쪽이 ②(0.2 m)다. 선 하나는 같은 양의 전속이고, 일정한 거리에서 끊어 그렸다.</p>
+            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />+전하</span><span><i style={{ background: 'var(--pole-s)' }} />−전하</span><span>색이 짙을수록 많이 몰렸다</span></p>
+            <p className="fig-note">왼쪽의 큰 구가 ①(반지름 0.3 m), 오른쪽이 ②(0.2 m)다. 선 하나는 같은 양의 전속이고, 가닥 수는 반올림했다. 선은 일정한 거리에서 끊어 그렸다.</p>
           </div>
         </>
       )}
