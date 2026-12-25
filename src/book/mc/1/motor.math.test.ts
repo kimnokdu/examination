@@ -66,6 +66,13 @@ describe('특성곡선', () => {
     expect(speed('series', 0.05)).toBeGreaterThan(20);
     expect(speed('cumulative', 0)).toBeLessThan(2);
   });
+  it('속도변동률은 직권 > 가동복권 > 분권 > 차동복권. 본문의 값', () => {
+    const rate = (k: Kind) => speedRegulation(speed(k, 0), speed(k, 1));
+    expect(rate('series')).toBe(Infinity);
+    expect(Math.round(rate('cumulative'))).toBe(85);
+    expect(Math.round(rate('shunt'))).toBe(11);
+    expect(Math.round(rate('differential'))).toBe(-7);
+  });
   it('토크에서 전류로 돌아온다. 본문의 값', () => {
     for (const k of KINDS) expect(torque(k, currentFor(k, 1.3))).toBeCloseTo(1.3, 9);
     expect(speed('shunt', currentFor('shunt', 0.1))).toBeCloseTo(1.1, 9);

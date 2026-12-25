@@ -10,7 +10,7 @@ const KINDS: { value: Kind; label: string; text: string }[] = [
   { value: 'shunt', label: '분권', text: '자속이 일정하다. 속도는 조금만 떨어지고 토크는 전류에 비례한다.' },
   { value: 'series', label: '직권', text: '부하전류가 곧 계자전류다. 토크는 전류의 제곱에 비례하고 속도는 크게 바뀐다.' },
   { value: 'cumulative', label: '가동복권', text: '직권계자가 분권계자를 돕는다. 분권과 직권의 사이다.' },
-  { value: 'differential', label: '차동복권', text: '직권계자가 분권계자를 깎는다. 부하가 늘면 속도가 오히려 오른다.' },
+  { value: 'differential', label: '차동복권', text: '직권계자가 분권계자를 깎는다. 이 셈에서는 부하가 늘면 속도가 오히려 오른다.' },
 ];
 const BOX = { x0: 34, x1: 346, y0: 26, y1: 204 };
 const SCALES = { speed: makeScale(BOX, [0, 2.5], [0, 2.5]), torque: makeScale(BOX, [0, 2.5], [0, 4]), both: makeScale(BOX, [0, 3.2], [0, 2.5]) };

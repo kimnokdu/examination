@@ -15,7 +15,7 @@ type Step = { title: string; text: string; p: MotorForceParams; view: View };
 const BASE: MotorForceParams = { supply: 1, field: 1, commutator: true, one: false };
 const STEPS: Step[] = [
   { title: '도체는 둘레를 따라 밀린다', view: TILT, p: { ...BASE, one: true },
-    text: '도체 끝의 점은 앞으로, 가위표는 뒤로 흐르는 전류다. 자극 밑에서 자속과 직각이므로 **왼손 법칙**의 힘이 둘레를 따라 생긴다. 마주 보는 두 도체만 보였다.' },
+    text: '도체 끝의 점은 앞으로, 가위표는 뒤로 흐르는 전류다. 자극 밑에서 자속과 직각이므로 **왼손 법칙**의 힘이 둘레를 따라 생긴다. 힘은 마주 보는 두 도체만 보였고, 가운데 굽은 화살표는 모두 더한 토크다.' },
   { title: '모든 힘이 한쪽으로 돌린다', view: FRONT, p: BASE,
     text: 'N극 밑과 S극 밑은 자속도 전류도 서로 다르게 향한다. 그래서 힘은 **모두 같은 쪽**(시계 반대 방향)으로 돌리고, 더한 것이 토크가 된다.' },
   { title: '정류자가 전류를 바꿔 준다', view: FRONT, p: BASE,
@@ -37,13 +37,12 @@ export default function MotorForce() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={step.view} big={big} aspect={0.66} label="N극과 S극 사이의 전기자 도체에 전류의 방향 표시와 힘 화살표를 그린 3D 그림" />
           <div className="fig-body">
-            <p className="legend-row"><span><i style={{ background: 'var(--flow)' }} />전류</span><span><i style={{ background: 'var(--ph-b)' }} />자속</span><span><i style={{ background: 'var(--force)' }} />힘</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--flow)' }} />전류</span><span><i style={{ background: 'var(--ph-b)' }} />자속</span><span><i style={{ background: 'var(--force)' }} />힘</span><span>토크 {Math.abs(T) < 0.005 ? '0' : `${Math.abs(T).toFixed(2)}, ${T > 0 ? '시계 반대' : '시계'} 방향`}</span></p>
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="전기자가 돈 각" />
             <div className="chips" role="group" aria-label="전원과 계자 뒤집기">
               <button type="button" aria-pressed={p.supply < 0} onClick={() => change({ supply: p.supply > 0 ? -1 : 1 })}>전류 뒤집기</button>
               <button type="button" aria-pressed={p.field < 0} onClick={() => change({ field: p.field > 0 ? -1 : 1 })}>자속 뒤집기</button>
             </div>
-            <p className="fig-note">합한 토크 {Math.abs(T) < 0.005 ? '0' : `${Math.abs(T).toFixed(2)}, ${T > 0 ? '시계 반대' : '시계'} 방향`}</p>
             <Guide {...guide} />
           </div>
         </>

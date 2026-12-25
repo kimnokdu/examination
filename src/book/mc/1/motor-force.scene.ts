@@ -12,8 +12,8 @@ const LEVELS = 10;
 const motorForce: SceneFactory<MotorForceParams> = (kit) => {
   const { P, mat } = kit;
   const root = new THREE.Group();
-  const north = mat(P.north, { rough: 0.45, opacity: 0.55, side: THREE.DoubleSide });
-  const south = mat(P.south, { rough: 0.45, opacity: 0.55, side: THREE.DoubleSide });
+  const north = mat(P.north, { rough: 0.45, opacity: 0.42, side: THREE.DoubleSide });
+  const south = mat(P.south, { rough: 0.45, opacity: 0.42, side: THREE.DoubleSide });
   const poles = ([1, -1] as const).map((side) => {
     const mid = side < 0 ? Math.PI : 0;
     const m = new THREE.Mesh(extrude(ringShape(1.66, 2.08, mid - 55 * RAD, mid + 55 * RAD), PL), north);
@@ -72,12 +72,12 @@ const motorForce: SceneFactory<MotorForceParams> = (kit) => {
     view: { az: 16, el: 14, dist: 10.4, target: [0, 0, 0] },
     object: root,
     labels: [
-      { text: 'N', at: [-2.3, 0, 0.3], color: '--pole-n', show: (p) => p.field > 0 },
-      { text: 'S', at: [2.3, 0, 0.3], color: '--pole-s', show: (p) => p.field > 0 },
-      { text: 'S', at: [-2.3, 0, 0.3], color: '--pole-s', show: (p) => p.field < 0 },
-      { text: 'N', at: [2.3, 0, 0.3], color: '--pole-n', show: (p) => p.field < 0 },
+      { text: 'N', at: [-2.3, 0, 0.3], color: '--pole-n', facing: [-1, 0, 1], show: (p) => p.field > 0 },
+      { text: 'S', at: [2.3, 0, 0.3], color: '--pole-s', facing: [1, 0, 1], show: (p) => p.field > 0 },
+      { text: 'S', at: [-2.3, 0, 0.3], color: '--pole-s', facing: [-1, 0, 1], show: (p) => p.field < 0 },
+      { text: 'N', at: [2.3, 0, 0.3], color: '--pole-n', facing: [1, 0, 1], show: (p) => p.field < 0 },
       { text: '중성축', at: [0, 1.95, ZF], off: [0, -12], color: '--muted' },
-      { text: '합한 토크', at: [0, -0.72, ZF + 0.06], color: '--force', show: (p) => !p.one },
+      { text: '합한 토크', at: [0, -0.72, ZF + 0.06], color: '--force', facing: [0, 0, 1], show: (p) => !p.one },
     ],
     update(t, p) {
       const phi = turned(t, p);
@@ -108,7 +108,7 @@ const motorForce: SceneFactory<MotorForceParams> = (kit) => {
       }
       const T = netTorque(phi, p);
       const level = Math.round(Math.min(1, Math.abs(T)) * LEVELS) - 1;
-      arcs.forEach((set, d) => set.forEach((g, i) => { g.visible = !p.one && i === level && (d === 0 ? T > 0 : T < 0); }));
+      arcs.forEach((set, d) => set.forEach((g, i) => { g.visible = i === level && (d === 0 ? T > 0 : T < 0); }));
     },
   };
 };
