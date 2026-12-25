@@ -32,8 +32,8 @@ export function counts(s: ScopeState) {
   return { each, plate: total - 2 * each };
 }
 
-/** 금박이 벌어진 각은 그려 놓은 전하의 수에서 낸다. 전하가 안 그려졌는데 벌어지는 일이 없다 */
-export const leafAngle = (s: ScopeState) => opening(2 * UNIT * counts(s).each);
+/** 금박이 벌어진 각은 전하량을 따라 이어서 변한다. 다만 그릴 전하가 없으면 닫아 둔다 */
+export const leafAngle = (s: ScopeState) => (counts(s).each === 0 ? 0 : opening(charges(s).leaves));
 
 /** 화면의 글. 전하가 있지만 하나를 그리기에 모자라면 '거의 없음' */
 export function word(n: number, q: number): string {

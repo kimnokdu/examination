@@ -69,7 +69,7 @@ export default function electroscope(k: Kit): Scene3D<ScopeState> {
       { text: '유리병', at: [0, 0.1, 0], off: [88, 0] },
       { text: (_, p) => (p.sign < 0 ? '음(−)전하 막대' : '양(+)전하 막대'), at: rod, off: [0, -28], show: (p) => p.rod },
       { text: '손가락(접지)', at: [2, 1.8, 0.6], off: [-6, 22], show: (p) => p.ground },
-      { text: '전자가 간 쪽', at: [1.75, PLATE + 0.05, 0.55], off: [30, -8], color: '--pole-s', show: (p) => p.ground },
+      { text: '전자가 간 쪽', at: [0, PLATE, 0], off: [88, -32], color: '--pole-s', show: (p) => p.ground },
     ],
     update(_, p) {
       const n = counts(p);
