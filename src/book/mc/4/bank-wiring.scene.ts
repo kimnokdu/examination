@@ -90,12 +90,12 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
       show: (p) => p.side === 'both' || p.side === (s ? 'secondary' : 'primary'),
     }));
     labels.push({
-      text: s ? 'n' : 'N', at: [(s ? -1 : 1) * (X[0] - 0.7), BUS_Y[s][N], zs * BUS_Z[s][N]], color: '--muted',
+      text: s ? 'n' : 'N', at: [X[2] + 0.75, BUS_Y[s][N], zs * BUS_Z[s][N]], color: '--muted',
       show: (p) => kinds(p.conn)[s] === 'Y' && (p.side === 'both' || p.side === (s ? 'secondary' : 'primary')),
     });
   }
   const terminal = (text: string, x: number, z: number, side: 'primary' | 'secondary') => labels.push({
-    text, at: [x, TOP, z], off: [-11, 6], show: (p) => p.side === side,
+    text, at: [x, TOP, z], off: [text === 'U' || text === 'u' ? -13 : 13, -4], show: (p) => p.side === side,
   });
   terminal('U', X[0] - 0.36, -Z, 'primary');
   terminal('V', X[0] + 0.36, -Z, 'primary');
@@ -103,7 +103,7 @@ export default function bankWiring(k: Kit): Scene3D<BankParams> {
   terminal('v', X[0] + 0.36, Z, 'secondary');
 
   return {
-    view: { az: 18, el: 34, dist: 13, target: [0, 0.2, 0.3] },
+    view: { az: 18, el: 34, dist: 14, target: [0, 0.45, 0.3] },
     object: g,
     labels,
     update(_t, p) {
