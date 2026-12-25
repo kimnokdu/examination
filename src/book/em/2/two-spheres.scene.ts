@@ -11,6 +11,8 @@ export const S = 2.1;
 export const UNIT = 9 / 7;
 /** 색이 가장 짙어지는 겉면 전계(V/m) */
 const FULL = 90;
+/** 옆에서 볼 때 뒤에 선 구의 이름이 앞의 구 위에 겹치므로 흐려지게 한다 */
+const FACE: [number, number, number][] = [[-0.35, 0.94, 0], [0.35, 0.94, 0]];
 export const pairOf = (d: number): Pair => ({ ...RADII, d });
 
 /** 두 도체구. 겉면의 색은 그 자리의 면전하밀도(빨강 +, 파랑 −), 선은 전기력선 */
@@ -78,10 +80,10 @@ export default function twoSpheres(k: Kit): Scene3D<TwoSpheresParams> {
     view: { az: 0, el: 14, dist: 10.5 },
     object: root,
     labels: [
-      { text: (_, p) => `V₁ = ${volts(p, 0)} V`, at: tops[0] },
-      { text: (_, p) => `V₂ = ${volts(p, 1)} V`, at: tops[1] },
-      { text: (_, p) => `Q₁ = ${nc(p.q1)}`, at: bottoms[0] },
-      { text: (_, p) => `Q₂ = ${nc(p.q2)}`, at: bottoms[1] },
+      { text: (_, p) => `V₁ = ${volts(p, 0)} V`, at: tops[0], facing: FACE[0] },
+      { text: (_, p) => `V₂ = ${volts(p, 1)} V`, at: tops[1], facing: FACE[1] },
+      { text: (_, p) => `Q₁ = ${nc(p.q1)}`, at: bottoms[0], facing: FACE[0] },
+      { text: (_, p) => `Q₂ = ${nc(p.q2)}`, at: bottoms[1], facing: FACE[1] },
     ],
     update(_, p) {
       const key = `${p.q1} ${p.q2} ${p.d}`;

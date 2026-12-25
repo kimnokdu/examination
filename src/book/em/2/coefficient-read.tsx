@@ -55,25 +55,25 @@ export default function CoefficientRead() {
           <svg className="viz-svg" viewBox="0 0 360 290" role="img" aria-label="도체 둘의 전하와 전위, 그리고 전위계수표와 용량계수표">
             {layout === 'apart' ? (
               <>
-                <circle cx={90} cy={64} r={45} {...metal} />
-                <circle cx={265} cy={64} r={30} {...metal} />
-                <Line x={90} y={69} size={15}>①</Line>
-                <Line x={265} y={69} size={15}>②</Line>
-                {values(0, 90, 132, 'middle')}
-                {values(1, 265, 132, 'middle')}
-                {earthed === 0 && <><Wire pts={[[45, 64], [20, 64], [20, 118]]} /><Ground x={20} y={118} /></>}
-                {earthed === 1 && <><Wire pts={[[295, 64], [338, 64], [338, 118]]} /><Ground x={338} y={118} /></>}
+                <circle cx={105} cy={64} r={45} {...metal} />
+                <circle cx={255} cy={64} r={30} {...metal} />
+                <Line x={105} y={69} size={15}>①</Line>
+                <Line x={255} y={69} size={15}>②</Line>
+                {values(0, 105, 132, 'middle')}
+                {values(1, 255, 132, 'middle')}
+                {earthed === 0 && <><Wire pts={[[60, 64], [30, 64], [30, 118]]} /><Ground x={30} y={118} /></>}
+                {earthed === 1 && <><Wire pts={[[285, 64], [330, 64], [330, 118]]} /><Ground x={330} y={118} /></>}
               </>
             ) : (
               <>
                 <circle cx={180} cy={88} r={72} {...metal} />
-                <circle cx={180} cy={88} r={50} fill="var(--surface)" stroke="var(--m-copper)" strokeWidth={2.5} />
-                <circle cx={180} cy={88} r={26} {...metal} />
+                <circle cx={180} cy={88} r={48} fill="var(--surface)" stroke="var(--m-copper)" strokeWidth={2.5} />
+                <circle cx={180} cy={88} r={24} {...metal} />
                 <Line x={180} y={93} size={15}>①</Line>
                 <Line x={180} y={32} size={14}>②</Line>
                 {values(0, 12, 62, 'start')}
                 {values(1, 348, 62, 'end')}
-                {earthed === 0 && <><Wire pts={[[154, 88], [92, 114], [60, 114], [60, 130]]} /><Ground x={60} y={130} /></>}
+                {earthed === 0 && <><Wire pts={[[156, 88], [92, 114], [60, 114], [60, 130]]} /><Ground x={60} y={130} /></>}
                 {earthed === 1 && <><Wire pts={[[252, 88], [262, 114], [300, 114], [300, 130]]} /><Ground x={300} y={130} /></>}
               </>
             )}
@@ -83,7 +83,7 @@ export default function CoefficientRead() {
           <Seg label="도체의 배치" options={LAYOUTS} value={layout} onChange={setLayout} />
           <Seg label="실험" options={PROBES} value={probe} onChange={setProbe} />
           <p className="fig-note">{volt
-            ? `${column + 1}번에 1 V를 걸고 ${2 - column}번을 접지했다. 두 도체의 전하를 pC로 읽은 값이 q의 ${column + 1}번째 세로줄이다. 접지한 도체의 전하는 0이 아니다.${layout === 'nested' && column === 1 ? ' 안쪽 구의 접지선은 껍질의 작은 구멍으로 뺐다고 본다.' : ''}`
+            ? `${column + 1}번에 1 V를 걸고 ${2 - column}번을 접지했다. 두 도체의 전하를 pC로 읽은 값이 q의 ${column + 1}번째 세로줄이다. 이때 접지한 도체의 전하는 0이 아니다.${layout === 'nested' && column === 1 ? ' 안쪽 구의 접지선은 껍질의 작은 구멍으로 뺐다고 본다.' : ''}`
             : `${column + 1}번에만 1 nC를 주었다. 두 전위를 V로 읽어 1 nC로 나눈 값이 P의 ${column + 1}번째 세로줄이다. 표의 단위가 10¹⁰ /F라서 표의 값은 전위의 10분의 1이다.`}</p>
         </div>
       )}
