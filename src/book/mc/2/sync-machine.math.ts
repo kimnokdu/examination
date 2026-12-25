@@ -52,3 +52,11 @@ export function terminalVoltage(x: number, theta: number) {
 }
 /** 단자전압 V 를 내는 데 필요한 1상의 유기기전력(R_a 무시). theta: 역률각(지상 +) */
 export const neededEmf = (V: number, I: number, Xs: number, theta: number) => Math.hypot(V * Math.cos(theta), V * Math.sin(theta) + I * Xs);
+
+/** 전류의 위상 psi(도, 지상 +)에 따른 작용의 이름 */
+export function reactionName(psi: number, mode: SyncMode): string {
+  const { d, q } = reactionParts(psi * RAD, mode);
+  if (Math.abs(d) < 1e-6) return '교차자화작용';
+  const main = d > 0 ? '증자작용' : '감자작용';
+  return Math.abs(q) < 1e-6 ? main : `교차자화에 ${d > 0 ? '증자' : '감자'}가 섞임`;
+}

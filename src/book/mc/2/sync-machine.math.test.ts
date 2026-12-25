@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cross } from '../../em/5/current.math';
-import { armatureAngle, coilFlux, neededEmf, outCurrents, phaseEmf, phaseVoltage, RAD, reactionParts, rimSpeed, rotorAt, syncSpeed, TAU, terminalVoltage } from './sync-machine.math';
+import { armatureAngle, coilFlux, neededEmf, outCurrents, phaseEmf, phaseVoltage, RAD, reactionName, reactionParts, rimSpeed, rotorAt, syncSpeed, TAU, terminalVoltage } from './sync-machine.math';
 
 const around = Array.from({ length: 24 }, (_, i) => (i * TAU) / 24);
 
@@ -66,4 +66,11 @@ describe('동기임피던스', () => {
   it('예제: 상전압 1500 V, 100 A, 7 Ω, 역률 0.8 지상이면 2000 V', () => {
     expect(neededEmf(1500, 100, 7, Math.acos(0.8))).toBeCloseTo(2000);
   });
+});
+
+it('작용의 이름은 발전기와 전동기에서 지상과 진상이 뒤바뀐다', () => {
+  expect([90, 0, -90].map((d) => reactionName(d, 'generator'))).toEqual(['감자작용', '교차자화작용', '증자작용']);
+  expect([90, 0, -90].map((d) => reactionName(d, 'motor'))).toEqual(['증자작용', '교차자화작용', '감자작용']);
+  expect(reactionName(45, 'generator')).toContain('감자');
+  expect(reactionName(-45, 'motor')).toContain('감자');
 });

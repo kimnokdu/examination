@@ -53,7 +53,7 @@ const syncPartsScene: SceneFactory<SyncPartsParams> = (k) => {
     return [
       { text: '전기자', at: spot(parts.core, 0, s.rOut + 0.25, -s.L / 2), show },
       { text: '회전계자', at: spot(parts.pole, 0, s.r + 0.25, 0), show },
-      { text: '슬립링', at: spot(parts.ring, 0, -0.62, s.L / 2 + 0.62), show },
+      { text: '슬립링', at: spot(parts.ring, 0, -0.62, s.L / 2 + 0.62), show, facing: [0, 0, 1] },
     ];
   });
   return {
