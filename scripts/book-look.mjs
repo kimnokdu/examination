@@ -3,6 +3,7 @@
  *   node scripts/book-look.mjs mc/5-1                 글 전체(접힌 풀이도 펼쳐서)와 그림마다 모든 상태, 크게 보기
  *   node scripts/book-look.mjs mc/5-1 slip-torque     그림 하나만. page 라고 쓰면 글만, glance 라고 쓰면 모든 그림의 첫 모습과 끝 모습만 한 장에
  *   덧붙이기: --dark 어두운 화면, --wide 펼친 폴드 크기(829x690)의 글, --keep 새로 빌드하지 않기
+ *             --soft 그래픽 장치 없이 3D를 그리기(느리다. 리눅스에서는 늘 이렇게 한다)
  * 3D 그림은 단계마다 옆과 뒤로 돌린 모습을 따로 한 장(…-돌림.png)에 찍는다.
  * 그림은 .book-look/ 에 남고(다시 찍으면 덮이고, 글이나 코드보다 먼저 찍은 것은 지운다), 화면을 벗어난 식과 표, 콘솔 오류를 함께 알려 준다.
  * 글을 찍을 때는 글자 수를 세고, 접은 폴드(344)부터 펼친 폴드(829)까지 네 폭에서 식과 표가 넘치는지 잰다.
@@ -52,12 +53,16 @@ const web = http.createServer((req, res) => {
 });
 await new Promise((r) => web.listen(0, '127.0.0.1', r));
 
-const EXE = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((p) => p && fs.existsSync(p));
+const EXE = [process.env.CHROME, process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((p) => p && fs.existsSync(p));
 if (!EXE) throw new Error('크롬을 찾지 못했다. CHROME 에 실행 파일의 자리를 적어 준다');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'book-look-'));
-// 화면을 합치는 일은 그래픽 장치에 맡기지 않는다. 맡기면 사진 한 장에 1초 넘게 걸린다(3D는 그대로 그래픽 장치가 그린다)
-const proc = spawn(EXE, ['--headless=new', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-compositing', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-extensions', '--disable-sync', '--lang=ko', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-const limit = setTimeout(() => { console.error('너무 오래 걸려 멈췄다'); proc.kill(); process.exit(3); }, 200_000);
+// 화면을 합치는 일은 그래픽 장치에 맡기지 않는다. 맡기면 사진 한 장에 1초 넘게 걸린다(3D는 그대로 그래픽 장치가 그린다).
+// 클라우드의 리눅스에는 그래픽 장치가 없고, 관리자 계정이라 크롬의 샌드박스를 켤 수 없다. 여는 것은 방금 빌드한 앱뿐이다
+const soft = process.platform === 'linux' || has('--soft');
+const gpu = soft ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] : ['--enable-gpu', '--disable-gpu-compositing'];
+if (process.getuid?.() === 0) gpu.push('--no-sandbox');
+const proc = spawn(EXE, ['--headless=new', '--ignore-gpu-blocklist', ...gpu, '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-extensions', '--disable-sync', '--lang=ko', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const limit = setTimeout(() => { console.error('너무 오래 걸려 멈췄다'); proc.kill(); process.exit(3); }, soft ? 900_000 : 200_000);
 
 const ws = new WebSocket(await new Promise((ok) => { let s = ''; proc.stderr.on('data', (d) => { s += d; const m = /DevTools listening on (ws:\S+)/.exec(s); if (m) ok(m[1]); }); }));
 await new Promise((r) => { ws.onopen = r; });
