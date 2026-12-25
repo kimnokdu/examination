@@ -12,6 +12,8 @@ import { circulating, emfs, power, size, waves, type C, type Mismatch } from './
 
 /** 기전력 1 의 화살표 길이. 전류는 두 배로 그린다 */
 const [OY, ZOOM] = [84, 2];
+/** 고조파 전류는 작아서 파형에서만 더 크게 그린다 */
+const SHAPE_ZOOM = 10;
 const KINDS: readonly { value: Mismatch; label: string }[] = [{ value: 'size', label: '크기' }, { value: 'phase', label: '위상' }, { value: 'shape', label: '파형' }];
 const RANGE: Record<Mismatch, { min: number; max: number; step: number; start: number; label: string }> = {
   size: { min: -0.2, max: 0.2, step: 0.05, start: 0.2, /* 크기 막대는 % 로 따로 적는다 */ label: '2호기의 크기' },
@@ -19,6 +21,8 @@ const RANGE: Record<Mismatch, { min: number; max: number; step: number; start: n
   shape: { min: 0, max: 0.2, step: 0.05, start: 0.2, label: '5고조파' },
 };
 const pct = (v: number) => Math.round(Math.abs(v) * 100);
+/** 전류는 차전압의 절반이나 10분의 1이라 소수 한 자리까지 적는다 */
+const pct1 = (v: number) => +(Math.abs(v) * 100).toFixed(1);
 
 function Phasor({ kind, amount }: { kind: Mismatch; amount: number }) {
   const [a, b] = emfs(kind, amount);
@@ -34,11 +38,11 @@ function Phasor({ kind, amount }: { kind: Mismatch; amount: number }) {
   const diff = Math.hypot(a[0] - b[0], a[1] - b[1]);
   const lead = power(a, i);
   const lines = kind === 'shape'
-    ? amount === 0 ? ['두 파형이 같다', '차전압이 없어 순환전류가 없다'] : [`차전압: 5고조파 ${pct(amount)}%`, `5배 빠른 순환전류 ${pct(amount / 10)}%가 돈다`]
+    ? amount === 0 ? ['두 파형이 같다', '차전압이 없어 순환전류가 없다'] : [`차전압: 5고조파 ${pct(amount)}%`, `5배 빠른 순환전류 ${pct1(amount / 10)}%가 돈다`]
     : amount === 0 ? ['두 기전력이 같다', '차전압이 없어 순환전류가 없다']
       : kind === 'size'
-        ? [`차전압 ${pct(diff)}%, 무효순환전류 ${pct(size(i))}%`, amount > 0 ? '1호기는 감자, 2호기는 증자' : '1호기는 증자, 2호기는 감자']
-        : [`차전압 ${pct(diff)}%, 동기화전류 ${pct(size(i))}%`, `유효전력 ${pct(lead.p)}%: ${lead.p > 0 ? '1호기 → 2호기' : '2호기 → 1호기'}`];
+        ? [`차전압 ${pct(diff)}%, 무효순환전류 ${pct1(size(i))}%`, amount > 0 ? '1호기는 감자, 2호기는 증자' : '1호기는 증자, 2호기는 감자']
+        : [`차전압 ${pct(diff)}%, 동기화전류 ${pct1(size(i))}%`, `유효전력 ${pct(lead.p)}%: ${lead.p > 0 ? '1호기 → 2호기' : '2호기 → 1호기'}`];
   const name = (p: [number, number], label: string, color: string, dy: number) => <text x={p[0] + 8} y={p[1] + dy} fontSize="13" fill={color}>{svgSub(label)}</text>;
   return (
     <svg className="viz-svg" viewBox="0 0 360 196" role="img" aria-label="두 발전기의 기전력과 그 차, 순환전류의 벡터도">
@@ -73,7 +77,7 @@ export default function SyncCirculate() {
       { label: '1호기', color: 'var(--text)', f: w.e1, dash: true },
       { label: '2호기', color: 'var(--muted)', f: w.e2, dash: true },
       { label: '차전압', color: 'var(--ph-a)', f: (wt) => w.e1(wt) - w.e2(wt) },
-      { label: '순환전류', color: 'var(--flow)', f: (wt) => ZOOM * w.current(wt) },
+      { label: '순환전류', color: 'var(--flow)', f: (wt) => (kind === 'shape' ? SHAPE_ZOOM : ZOOM) * w.current(wt) },
     ];
   }, [kind, amount]);
   const r = RANGE[kind];
@@ -89,7 +93,7 @@ export default function SyncCirculate() {
             {kind === 'size'
               ? <Slider label={r.label} min={80} max={120} step={5} value={Math.round(100 * (1 - amount))} onChange={(v) => setAmount((100 - v) / 100)} format={(v) => `${v}%`} />
               : <Slider label={r.label} min={r.min} max={r.max} step={r.step} value={amount} onChange={setAmount} format={(v) => (kind === 'phase' ? `${minus(v)}°` : `${Math.round(100 * v)}%`)} />}
-            <p className="fig-note">{htmlSub('X_s')}가 정격의 100%인 같은 두 대이고 저항과 부하는 뺐다. %는 정격전압·전류·용량(1상)에 견준 값이며, 전류는 2배로 그렸다.</p>
+            <p className="fig-note">{htmlSub('X_s')}가 정격의 100%인 같은 두 대이고 저항과 부하는 뺐다. %는 정격전압·전류·용량(1상)에 견준 값이며, 전류는 {kind === 'shape' ? SHAPE_ZOOM : ZOOM}배로 그렸다.</p>
           </div>
         </>
       )}

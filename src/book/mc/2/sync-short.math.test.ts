@@ -5,7 +5,7 @@ describe('단락비', () => {
   it('곡선은 정격전압을 I_f0 에서 지나고 처음에는 공극선을 따른다', () => {
     expect(openCircuit(1)).toBeCloseTo(1, 12);
     expect(openCircuit(0.1) / 0.1).toBeCloseTo(GAP, 3);
-    expect(saturationFactor()).toBeCloseTo(0.2, 12);
+    expect(saturationFactor()).toBeCloseTo(0.1, 12);
   });
   it('두 계자전류의 비, 단락전류의 비, %Z 의 역수가 같다', () => {
     for (const K of [0.8, 1.25]) {

@@ -1,8 +1,8 @@
 /**
  * 2-4절의 셈. 전압과 전류는 정격을 1, 계자전류는 무부하 정격전압을 내는 I_f0 를 1 로 잡는다.
  */
-/** 공극선의 기울기(포화가 없을 때). 포화율 0.2 가 되게 고른 모형값 */
-export const GAP = 1.2;
+/** 공극선의 기울기(포화가 없을 때). 포화율 0.1 이 되게 고른 모형값 */
+export const GAP = 1.1;
 const KNEE = GAP / (GAP ** 4 - 1) ** 0.25;
 /** 무부하포화곡선(모형): 처음에는 공극선을 따라가고 openCircuit(1) = 1 */
 export const openCircuit = (i: number) => (GAP * i) / (1 + ((GAP * i) / KNEE) ** 4) ** 0.25;
@@ -18,7 +18,7 @@ export const saturationFactor = () => (1 - 1 / GAP) / (1 / GAP);
 /** 돌발단락. 리액턴스는 [pu], 무부하 정격전압에서 단락한다. 전류는 실효값이 정격전류의 몇 배인지다 */
 export interface Fault { xl: number; xa: number }
 /** 반작용이 나타나는 빠르기(주기). 실제보다 빠르게 정한 모형값 */
-export const TAU_CYCLES = 2.5;
+export const TAU_CYCLES = 2;
 export const firstCurrent = (f: Fault) => 1 / f.xl;
 export const steadyCurrent = (f: Fault) => 1 / (f.xl + f.xa);
 /** 단락한 뒤 n 주기에서의 전류 크기(포락선) */

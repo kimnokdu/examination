@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import text from './2-6.md?raw';
 import { circulating, emfs, EVEN_EMF, lampVoltage, LOAD, PAIRS, power, size, split, waves } from './sync-parallel.math';
 
 const RAD = Math.PI / 180;
@@ -44,6 +45,14 @@ describe('동기검정등', () => {
     const brightest = (deg: number) => PAIRS.rotate.findIndex((p) => Math.abs(lampVoltage(deg * RAD, p) - 2) < 1e-9) + 1;
     expect([60, 180, 300].map(brightest)).toEqual([3, 1, 2]);
     expect([-60, -180, -300].map(brightest)).toEqual([2, 1, 3]);
+  });
+});
+
+describe('글의 회전등 차례', () => {
+  it('그림의 결선으로 셈한 차례를 그대로 적었다', () => {
+    // 등 1이 가장 밝은 때부터 1/3바퀴씩 가며 가장 밝은 등
+    const order = (way: 1 | -1) => [0, 1, 2].map((n) => PAIRS.rotate.findIndex((p) => lampVoltage((180 + way * 120 * n) * RAD, p) > 2 - 1e-9) + 1).join(' → ');
+    expect(text).toContain(`빠를 때 밝은 자리가 등 ${order(1)}으로 돌고, 느릴 때는 ${order(-1)}로 돈다`);
   });
 });
 

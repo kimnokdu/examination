@@ -66,7 +66,7 @@ export default function SuddenShort() {
         <>
           <Scope clock={clock} f={f} />
           <div className="fig-body">
-            <TimeBar clock={clock} format={(q) => `${(q * CYCLES).toFixed(1)}주기`} label="시간" />
+            <TimeBar clock={clock} format={(q) => `${Math.round(q * CYCLES)}주기`} label="시간" />
             <Slider label="누설 X_l" min={0.15} max={0.3} step={0.05} value={f.xl} onChange={(xl) => setF({ ...f, xl })} format={(v) => `${v.toFixed(2)} pu`} />
             <Slider label="반작용 X_a" min={0.6} max={1.2} step={0.2} value={f.xa} onChange={(xa) => setF({ ...f, xa })} format={(v) => `${v.toFixed(1)} pu`} />
             <p className="fig-note">세로 눈금은 정격전류의 최댓값이 1이라, 점선의 높이가 곧 전류 크기의 배수다. 한쪽으로 치우치는 직류분은 뺐고, 실제보다 훨씬 빨리 줄게 그렸다.</p>

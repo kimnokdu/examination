@@ -47,6 +47,12 @@ function Graph({ p }: { p: P }) {
         {stage >= 3 && <path d={S.path((x) => shortCircuit(x, k))} stroke="var(--flow)" strokeWidth={2.4} />}
       </g>
       {stage >= 2 && <>{drop(1, 'var(--text)')}<circle cx={S.x(1)} cy={S.y(1)} r={4} fill="var(--text)" /><text x={S.x(1)} y={207} fontSize="12" textAnchor="middle" fill="var(--text)">{svgSub('I_{f0}')}</text></>}
+      {stage === 2 && ([['a', 0, 8, -6], ['b', 1 / GAP, -7, -6], ['c', 1, 8, 15]] as const).map(([name, x, dx, dy]) => (
+        <g key={name}>
+          <circle cx={S.x(x)} cy={S.y(1)} r={3.5} fill="var(--text)" />
+          <text x={S.x(x) + dx} y={S.y(1) + dy} fontSize="13" textAnchor="middle" fill="var(--text)">{name}</text>
+        </g>
+      ))}
       {stage >= 4 && <>{drop(ifs, 'var(--flow)')}<circle cx={S.x(ifs)} cy={S.y(1)} r={4} fill="var(--flow)" /><text x={S.x(ifs)} y={207} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub('I_{fs}')}</text></>}
       {i > 0 && <g>
         <path d={`M${S.x(i)} 22V192`} stroke="var(--muted)" strokeWidth={1.4} />
@@ -77,7 +83,7 @@ export default function ShortRatio() {
             <details className="fig-more">
               <summary>직접 바꿔 보기</summary>
               <Seg label="단락비" options={[{ value: 1.25, label: '단락비 1.25' }, { value: 0.8, label: '단락비 0.8' }]} value={p.k} onChange={(k) => change({ k, stage: 5 })} />
-              <Slider label="계자전류 I_f" min={0.2} max={1.4} step={0.2} value={p.i || 1} onChange={(i) => change({ i, stage: 5 })} format={(v) => `${pct(v)}%`} />
+              <Slider label="계자전류 I_f" min={0} max={1.4} step={0.2} value={p.i} onChange={(i) => change({ i, stage: 5 })} format={(v) => (v > 0 ? `${pct(v)}%` : '고르지 않음')} />
             </details>
             <Guide {...guide} />
             <p className="fig-note">곡선의 굽은 모양과 두 단락비는 보기로 정한 값이다.</p>
