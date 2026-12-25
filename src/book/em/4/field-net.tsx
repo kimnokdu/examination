@@ -2,12 +2,11 @@ import { useId, useMemo, useState } from 'react';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { arrows, C, LOG, net, R0, spot, WIRE, type Layout, type P2 } from './net.math';
+import { arrows, C, ELECTRODES, LOG, net, R0, spot, WIRE, type Layout, type P2 } from './net.math';
 
 const LAYOUTS = [{ value: 'line', label: '선 하나' }, { value: 'pair', label: '선 둘 +, −' }, { value: 'corner', label: '직각 모서리' }] as const;
 const ROLES = [{ value: false, label: '원래대로' }, { value: true, label: '두 선 맞바꾸기' }] as const;
 const H = 270;
-const ELECTRODES = [-4, 9] as const;
 const PX = { line: (x: number) => 180 + 60 * x, pair: (x: number) => 180 + 60 * x, corner: (x: number) => 26 + 78 * x };
 const PY = { line: (y: number) => 135 - 60 * y, pair: (y: number) => 135 - 60 * y, corner: (y: number) => 244 - 78 * y };
 
@@ -26,7 +25,7 @@ export default function FieldNet() {
   const [fine, setFine] = useState(1);
   const [px, py] = [PX[layout], PY[layout]];
   const { a, b } = useMemo(() => net(layout, fine), [layout, fine]);
-  // 맞바꾼 모서리는 두 전극 x² − y² = −4, 9 사이에만 전계가 있다
+  // 맞바꾼 모서리는 두 전극 x² − y² = −4, 8 사이에만 전계가 있다
   const between = ([x, y]: P2) => x * x - y * y > ELECTRODES[0] - 1e-6 && x * x - y * y < ELECTRODES[1] + 1e-6;
   const cut = layout === 'corner' && swap;
   const [equi, lines] = swap ? [cut ? b.filter((l) => between(l[0])) : b, cut ? a.map((l) => l.filter(between)) : a] : [a, b];

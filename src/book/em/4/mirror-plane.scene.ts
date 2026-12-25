@@ -15,8 +15,12 @@ export const PLATE = 2.6;
 const [TOP, R] = [2.9, 0.2];
 /** 색이 가장 짙어지는 면전하밀도. 가장 가까운 거리의 발 밑 값이다 */
 const FULL = -planeSigma(0, 0.8);
-/** 힘 화살표의 길이 = PUSH / d² */
-const PUSH = 0.37;
+/** 힘 화살표의 길이 = PUSH / d². 전하 옆에서 전하보다 조금 위부터 내려 긋는다. 가장 가까울 때(0.8)도 판에 닿지 않는 값이다 */
+const PUSH = 0.62;
+/** 화살표가 출발하는 높이: 전하보다 이만큼 위 */
+const LIFT = 0.2;
+/** 화살표를 전하의 옆(처음 보는 자리의 오른쪽)으로 비켜 놓는 벡터 */
+const ASIDE = V(Math.cos((26 * Math.PI) / 180), 0, -Math.sin((26 * Math.PI) / 180)).multiplyScalar(0.55);
 
 /**
  * d 에 놓은 +전하의 전기력선(판 위쪽). 방향은 온 입체각에 고르게 뻗는다. 판(y=0)에 닿거나 그림 끝에서 멈춘다.
@@ -53,13 +57,15 @@ export default function mirrorPlane(k: Kit): Scene3D<PlaneParams> {
   // 접지: 판의 가장자리에서 내린 선
   const wire = k.mat(P.text, { rough: 0.7 });
   const earth = new THREE.Group();
-  earth.add(k.tube([V(-PLATE, 0, 0), V(-PLATE - 0.12, -0.25, 0), V(-PLATE - 0.12, -0.6, 0)], 0.022, wire, false, 12));
-  [0.24, 0.16, 0.08].forEach((w, i) => earth.add(k.tube([V(-PLATE - 0.12 - w, -0.6 - i * 0.1, 0), V(-PLATE - 0.12 + w, -0.6 - i * 0.1, 0)], 0.022, wire, false, 2)));
+  earth.add(k.tube([V(0, 0, PLATE), V(0, -0.25, PLATE + 0.1), V(0, -0.55, PLATE + 0.1)], 0.028, wire, false, 12));
+  [0.26, 0.17, 0.08].forEach((w, i) => earth.add(k.tube([V(-w, -0.55 - i * 0.11, PLATE + 0.1), V(w, -0.55 - i * 0.11, PLATE + 0.1)], 0.028, wire, false, 2)));
+  // 처음 보는 자리에서 앞쪽 가장자리의 가운데 아래에 보이게 돌린다
+  earth.rotation.y = (26 * Math.PI) / 180;
   root.add(plate, rim, earth);
 
   const real = charge(k, 1, R);
   const ghost = charge(k, -1, R);
-  const force = k.arrow(P.force, 0.065, 0.2);
+  const force = k.arrow(P.force, 0.07, 0.15);
   root.add(real, ghost, force);
   const mid = new THREE.Object3D();
   const push = new THREE.Object3D();
@@ -121,8 +127,9 @@ export default function mirrorPlane(k: Kit): Scene3D<PlaneParams> {
       earth.visible = !p.image;
       skin.opacity = p.image ? 0.22 : 1;
       skin.depthWrite = !p.image;
-      force.set3(V(0, p.d - R, 0), V(0, -1, 0), PUSH / (p.d * p.d));
-      push.position.set(0, p.d - R - PUSH / (p.d * p.d) / 2, 0);
+      const length = PUSH / (p.d * p.d);
+      force.set3(ASIDE.clone().setY(p.d + LIFT), V(0, -1, 0), length);
+      push.position.copy(ASIDE).setY(p.d + LIFT - length / 2);
     },
   };
 }

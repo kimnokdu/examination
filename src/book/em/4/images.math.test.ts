@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dielectricImages, lineHeight, planeSigma, potential, radialField, sphereForce, sphereImages, sphereInField, stream } from './images.math';
+import { dielectricImages, lineHeight, planeSigma, potential, radialField, SEEDS, sphereForce, sphereImages, sphereInField, stream } from './images.math';
 
 /** 0 에서 b 까지의 적분(가운데 점) */
 const integral = (f: (x: number) => number, b: number, n = 200000) => Array.from({ length: n }, (_, i) => f(((i + 0.5) * b) / n)).reduce((s, v) => s + v, 0) * (b / n);
@@ -43,6 +43,10 @@ describe('유전체 평면', () => {
 });
 
 describe('평등 전계 속의 구', () => {
+  it('출발하는 선의 간격은 가운데까지 모두 같고 위아래가 대칭이다', () => {
+    SEEDS.slice(1).forEach((h, i) => expect(h - SEEDS[i]).toBeCloseTo(0.3, 12));
+    SEEDS.forEach((h, i) => expect(h).toBeCloseTo(-SEEDS[SEEDS.length - 1 - i], 12));
+  });
   it('겉면에서 전속선이 이어지고 멀리서는 평행하다', () => {
     for (const k of [0.25, 4, Infinity]) {
       const t = 0.8;

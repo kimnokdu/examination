@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrows, C, LOG, net, R0, spot, stepOf, WIRE, type Layout } from './net.math';
+import { arrows, C, ELECTRODES, LOG, net, R0, spot, stepOf, WIRE, type Layout } from './net.math';
 
 const sub = (p: number[], q: number[]) => [p[0] - q[0], p[1] - q[1]];
 const len = (p: number[]) => Math.hypot(p[0], p[1]);
@@ -29,6 +29,18 @@ it('도선과 바깥 도체의 자리가 간격마다의 선과 겹친다', () =
     expect((WIRE / stepOf('pair', fine)) % 1).toBeCloseTo(0, 9);
   }
   expect(len(spot('line', LOG, 1)) / R0).toBeCloseTo(Math.exp(LOG), 9);
+});
+
+it('맞바꾼 모서리의 전극은 세 간격의 선 위에 있고, 전극에 닿는 칸도 네모다', () => {
+  for (const fine of [0, 1, 2]) {
+    const d = stepOf('corner', fine);
+    for (const v of ELECTRODES) expect(Math.abs(v % d)).toBe(0);
+    // 전극 안쪽의 첫 등전위선까지가 한 간격이다
+    const levels = net('corner', fine).b.map(([[x, y]]) => x * x - y * y).filter((v) => v > ELECTRODES[0] - 1e-6 && v < ELECTRODES[1] + 1e-6);
+    expect(levels[0]).toBeCloseTo(ELECTRODES[0], 9);
+    expect(levels[levels.length - 1]).toBeCloseTo(ELECTRODES[1], 9);
+    levels.slice(1).forEach((v, i) => expect(v - levels[i]).toBeCloseTo(d, 9));
+  }
 });
 
 it('두 선전하의 v 가 같은 선은 두 전하를 지난다', () => {

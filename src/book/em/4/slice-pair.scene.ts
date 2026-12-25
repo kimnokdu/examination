@@ -12,6 +12,15 @@ export interface SliceParams {
 export const [HALF, SWING] = [2.8, 2.3];
 /** 시계 한 바퀴(초) */
 export const TURN = 8;
+/** 전기력선의 화살촉을 놓는 u. 등전위선 0.55 와 1.1 사이라 겹치지 않는다 */
+const HEAD = 0.82;
+/** 길에서 u = HEAD 인 점까지의 길이의 몫. heads 는 길이로 자리를 잰다 */
+function headAt(path: THREE.Vector3[]): number {
+  let [to, all] = [0, 0];
+  const last = ((WIRE - HEAD) / (2 * WIRE)) * (path.length - 1);
+  path.slice(1).forEach((p, i) => { const l = p.distanceTo(path[i]); all += l; to += l * Math.min(1, Math.max(0, last - i)); });
+  return to / all;
+}
 /** 시각 t 에서 자른 면의 자리(z) */
 export const sliceAt = (t: number) => SWING * Math.sin((t / TURN) * 2 * Math.PI);
 
@@ -45,7 +54,7 @@ export default function slicePair(k: Kit): Scene3D<SliceParams> {
   cut.add(k.tube([V(0, -2.5, 0), V(0, 2.5, 0)], 0.016, equi, false, 2));
   for (const v of [-3, -2, -1, 1, 2, 3, 4].map((n) => (n * Math.PI) / 4)) {
     const path = Array.from({ length: 80 }, (_, i) => { const [x, y] = spot('pair', WIRE - (2 * WIRE * i) / 79, v); return V(x, y, 0); });
-    cut.add(k.tube(path, 0.013, line, false, 90), heads(path, line, [0.5], 0.17));
+    cut.add(k.tube(path, 0.013, line, false, 90), heads(path, line, [headAt(path)], 0.3));
   }
   root.add(cut);
 

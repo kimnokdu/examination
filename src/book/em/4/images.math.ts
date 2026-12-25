@@ -29,6 +29,9 @@ export function dielectricImages(ratio: number): { q1: number; q2: number } {
   return { q1: (1 - ratio) / (1 + ratio), q2: (2 * ratio) / (1 + ratio) };
 }
 
+/** 전속선이 멀리서 축과 떨어진 거리(구의 반지름이 1). 평등 전계이므로 간격이 모두 같다 */
+export const SEEDS = Array.from({ length: 12 }, (_, i) => (i - 5.5) * 0.3);
+
 /** 평등 전계 속의 구: ratio = (구의 ε)/(둘레의 ε). ∞ 는 도체구 */
 export function sphereInField(ratio: number): { kappa: number; e: number; d: number } {
   if (ratio === Infinity) return { kappa: 1, e: 0, d: 3 };

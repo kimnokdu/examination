@@ -12,7 +12,7 @@ const VIEWS = { main: { az: 38, el: 20, dist: 15 }, side: { az: 74, el: 14, dist
 const STEPS: { title: string; text: string; p: SliceParams; view: { az: number; el: number; dist: number } }[] = [
   { title: '긴 두 도선', text: '+λ와 −λ를 띤 긴 도선 둘이다. 옅은 원통은 전위가 같은 면이다. 도선을 따라가면 어디서나 모양이 똑같다.', p: { shells: true }, view: VIEWS.main },
   { title: '잘라 가며 보기', text: '자른 면이 오가도 그 위의 무늬는 조금도 바뀌지 않는다. 전계에는 도선 방향의 성분이 없다.', p: { shells: false }, view: VIEWS.side },
-  { title: '끝에서 보기', text: '도선의 끝에서 바라보면 모든 단면이 하나로 겹친다. 그래서 평면 그림 한 장이면 된다.', p: { shells: false }, view: VIEWS.end },
+  { title: '끝에서 보기', text: '도선의 끝에서 바라보면 어느 자리의 단면이든 같은 무늬다. 가까이 온 면이 커 보이는 것은 원근 때문이다. 그래서 평면 그림 한 장이면 된다.', p: { shells: false }, view: VIEWS.end },
 ];
 const SHELLS = [{ value: true, label: '등전위 원통 보기' }, { value: false, label: '감추기' }] as const;
 

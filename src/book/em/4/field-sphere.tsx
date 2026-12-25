@@ -2,13 +2,11 @@ import { useMemo, useState } from 'react';
 import { Arrow } from '../../../visuals/common/Arrow';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { lineHeight, sphereInField } from './images.math';
+import { lineHeight, SEEDS, sphereInField } from './images.math';
 
 export const RATIOS = [0.1, 0.25, 0.5, 1, 2, 4, 10, Infinity];
 /** 구의 반지름(px)과 가운데 */
 const [A, CX, CY] = [56, 180, 110];
-/** 멀리서 축에서 떨어진 거리(반지름을 1 로) */
-const SEEDS = [-1.75, -1.45, -1.15, -0.85, -0.55, -0.25, 0.25, 0.55, 0.85, 1.15, 1.45, 1.75];
 const END = 3.1;
 
 /** 전속선 하나의 조각들. 도체구에서는 겉면에서 끊긴다 */

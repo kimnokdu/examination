@@ -26,6 +26,9 @@ export function spot(layout: Layout, u: number, v: number): P2 {
   return [Math.sqrt((m + v) / 2), Math.sqrt(Math.max(0, m - v) / 2)];
 }
 
+/** 맞바꾼 모서리의 두 전극 x² − y² 의 값. 세 가지 간격의 배수라야 전극 옆의 칸도 네모다 */
+export const ELECTRODES = [-4, 8] as const;
+
 /** 선의 수를 고르는 세 단계에서의 칸 간격 */
 export const stepOf = (layout: Layout, fine: number) => (layout === 'corner' ? [4, 2, 1][fine] : Math.PI / [4, 8, 16][fine]);
 

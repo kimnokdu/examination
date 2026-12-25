@@ -15,7 +15,6 @@ export function rings(ratio: number, tubes: number): { step: number; count: numb
 }
 
 const polar = (r: number, a: number) => `${(CX + r * Math.cos(a)).toFixed(1)} ${(CY - r * Math.sin(a)).toFixed(1)}`;
-const circle = (r: number) => `M${polar(r, 0)}A${r} ${r} 0 1 0 ${polar(r, Math.PI)}A${r} ${r} 0 1 0 ${polar(r, 0)}`;
 
 /** 네모 칸을 세면 정전용량이 나온다: 나란히 놓인 전속관의 수 ÷ 이어진 칸의 수 */
 export default function SquareCount() {
@@ -30,7 +29,7 @@ export default function SquareCount() {
         <div className="fig-body">
           <svg className="viz-svg" viewBox="0 0 360 264" role="img" aria-label="두 동축 원통 사이를 반지름 선과 원으로 네모 칸에 가깝게 나눈 단면">
             <path d={`M${polar(a, 0)}L${polar(R, 0)}A${R} ${R} 0 0 0 ${polar(R, step)}L${polar(a, step)}A${a} ${a} 0 0 1 ${polar(a, 0)}Z`} fill="var(--accent)" opacity={0.22} />
-            {R - last > 0.5 && <path d={`${circle(R)}${circle(last)}`} fill="var(--muted)" fillRule="evenodd" opacity={0.25} />}
+            {R - last > 0.5 && <circle cx={CX} cy={CY} r={(R + last) / 2} fill="none" stroke="var(--muted)" strokeWidth={R - last} opacity={0.25} />}
             {radii.map((r) => <circle key={r} cx={CX} cy={CY} r={r * R} fill="none" stroke="var(--accent)" strokeWidth={1.2} />)}
             {Array.from({ length: tubes }, (_, i) => <path key={i} d={`M${polar(a, i * step)}L${polar(R, i * step)}`} stroke="var(--text)" strokeWidth={0.9} />)}
             <circle cx={CX} cy={CY} r={a} fill="var(--pole-n)" />

@@ -50,7 +50,8 @@ function Line({ pts }: { pts: Spot[] }) {
   );
 }
 
-const num = (v: number) => (Math.abs(v) < 0.005 ? '0' : minus(v.toFixed(2)));
+/** 전하를 Q 의 몇 배로 적는다 */
+const times = (v: number) => (Math.abs(v) < 0.005 ? '0' : `${minus(v.toFixed(2))}Q`);
 
 /** 유전율의 비를 바꾸면 영상전하의 부호와 선이 꺾이는 모양이 함께 바뀐다 */
 export default function DielectricMirror() {
@@ -61,7 +62,7 @@ export default function DielectricMirror() {
   // 위(a=0)를 비켜 놓아 힘 화살표와 겹치지 않게 한다
   const lines = useMemo(() => Array.from({ length: 16 }, (_, i) => fieldLine(ratio, ((i + 0.5) * Math.PI) / 8)), [ratio]);
   const push = 46 * q1; // +면 위(밀림), −면 아래(끌림)
-  const pull = q1 < -0.005 ? '끌어당긴다(흡인력)' : q1 > 0.005 ? '밀어낸다(반발력)' : '힘이 없다';
+  const pull = q1 < -0.005 ? 'Q를 끌어당긴다(흡인력)' : q1 > 0.005 ? 'Q를 밀어낸다(반발력)' : 'Q가 받는 힘이 없다';
   const note = metal
     ? '아래가 도체면 Q′ = −Q다. 선은 면에 직각으로 닿아 끝나고, 도체 속에는 전계가 없다.'
     : ratio === 1 ? '두 유전율이 같으면 경계가 없는 것과 같다. 선은 모두 곧다.'
@@ -71,7 +72,7 @@ export default function DielectricMirror() {
     <FigFrame title="유전체 앞의 점전하">
       {() => (
         <div className="fig-body">
-          <p className="legend-row"><span><span>{htmlSub('경계 위: ε_1')}</span></span><span><span>{htmlSub(metal ? '경계 아래: 도체' : '경계 아래(칠한 쪽): ε_2')}</span></span></p>
+          <p className="legend-row"><span><bdi>{htmlSub('경계 위: ε_1')}</bdi></span><span><bdi>{htmlSub(metal ? '경계 아래: 도체' : '경계 아래(칠한 쪽): ε_2')}</bdi></span></p>
           <svg className="viz-svg" viewBox={`0 0 360 ${H}`} role="img" aria-label="평평한 유전체 경계 위의 점전하에서 나온 전기력선과 거울 자리의 영상전하">
             <rect x={4} y={BY} width={352} height={H - BY - 2} fill={metal ? 'var(--m-steel)' : 'var(--accent)'} opacity={metal ? 0.45 : Math.min(0.2, 0.04 + 0.016 * ratio)} />
             <line x1={4} y1={BY} x2={356} y2={BY} stroke="var(--muted)" strokeWidth={1.6} />
@@ -87,7 +88,7 @@ export default function DielectricMirror() {
             )}
           </svg>
           <Slider label="ε_2 ÷ ε_1" min={0} max={RATIOS.length - 1} step={1} value={at} onChange={setAt} format={(i) => (RATIOS[i] === Infinity ? '도체' : `${RATIOS[i]}배`)} />
-          <p className="fig-note">{`Q′ = ${num(q1)}Q${metal ? '' : `, Q″ = ${num(q2)}Q`}. Q를 ${pull}. ${note}`}</p>
+          <p className="fig-note">{`Q′ = ${times(q1)}${metal ? '' : `, Q″ = ${times(q2)}`}. ${pull}. ${note}`}</p>
           <p className="muted small">점선 원은 위쪽을 셈할 때만 두는 영상전하다. 분홍 화살표는 Q가 받는 힘이고 길이가 크기다.</p>
         </div>
       )}
