@@ -114,7 +114,7 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
         const th = sideAngle(phi, side);
         const [x, y] = conductorAt(th);
         const [vx, vy] = conductorWay(th);
-        arrow.set3([x * R + vx * 0.07, y * R + vy * 0.07, -0.3], [vx, vy, 0], 0.8);
+        arrow.set3([x * R + vx * 0.07, y * R + vy * 0.07, -0.7], [vx, vy, 0], 0.8);
         arrow.visible = p.show.way;
       }
       for (const { side, arrow } of emfs) {
@@ -122,7 +122,7 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
         const [x, y] = conductorAt(th);
         // 도체 바로 안쪽에 나란히 놓고, 가운데가 늘 같은 자리에 오게 한다
         const e = conductorEmf(th);
-        arrow.set3([x * (R - 0.17), y * (R - 0.17), -0.2 - 0.6 * e], [0, 0, 1], 1.2 * e);
+        arrow.set3([x * (R - 0.17), y * (R - 0.17), -0.5 - 0.6 * e], [0, 0, 1], 1.2 * e);
         arrow.visible = p.show.emf && Math.abs(e) > 0.03;
       }
     },

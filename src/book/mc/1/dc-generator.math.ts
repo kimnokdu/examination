@@ -49,7 +49,6 @@ const RC = 0.05;
 const SERIES = 0.14;
 /** 직권기의 전기자 반작용은 철이 포화할수록 커진다. 전류의 제곱에 비례한다고 놓았다 */
 const SERIES_REACTION = 0.0022;
-/** 복권은 외분권으로 셈한다: 직권 계자에 전기자 전류가 흐른다. */
 /** 복권의 직권 계자 1 A 가 분권 계자전류로 몇 A 인가. 평복권은 정격에서 무부하 전압과 같도록 셈으로 정한다 */
 const FIELD_I = settleCurrent(RF);
 const own = (Ia: number, extra: number, shunt: (v: number) => number, r: number) => {
@@ -64,7 +63,7 @@ const own = (Ia: number, extra: number, shunt: (v: number) => number, r: number)
   return lo;
 };
 const shuntField = (v: number) => v / RF;
-/** 부하전류 I 에서 단자전압. 분권과 복권은 전기자 전류에 계자전류를 더한다. 답이 없으면 NaN */
+/** 부하전류 I 에서 단자전압. 분권과 복권은 전기자 전류에 계자전류를 더한다. 답이 없으면 NaN. 복권은 외분권으로 셈한다: 직권 계자에 전기자 전류가 흐른다. */
 function solve(kind: Excitation, I: number, extra: number): number {
   if (kind === 'separate') return openEmf(FIELD_I - REACTION * I) - RA * I;
   if (kind === 'series') return openEmf(SERIES * I - SERIES_REACTION * I * I) - (RA + RS) * I;
