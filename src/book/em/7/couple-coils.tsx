@@ -9,7 +9,7 @@ import type { CoupleParams } from './couple-coils.scene';
 import { coupling, L1, L2 } from './mutual.math';
 
 const scene = () => import('./couple-coils.scene');
-const VIEW: View = { az: -34, el: 20, dist: 10.6, target: [0.6, 0, 0] };
+const VIEW: View = { az: -34, el: 20, dist: 11.2, target: [0.6, 0, 0] };
 const STEPS: { title: string; text: string; p: CoupleParams }[] = [
   { title: '속에 겹쳐 놓는다', p: { d: 0, deg: 0 }, text: '코일 1의 자속 가운데 많은 몫이 코일 2를 지난다. 코일 2의 둥근 면을 지나는 자력선을 보자. 결합계수가 가장 크다.' },
   { title: '멀리 뗀다', p: { d: 2, deg: 0 }, text: '자력선이 대부분 코일 2에 닿기 전에 되돌아간다. 지나지 않는 자속이 **누설자속**이다. $k$ 와 $M$ 이 함께 작아진다.' },

@@ -47,7 +47,7 @@ const coupleCoils: SceneFactory<CoupleParams> = (kit) => {
   }
 
   return {
-    view: { az: -34, el: 20, dist: 10.6, target: [0.6, 0, 0] },
+    view: { az: -34, el: 20, dist: 11.2, target: [0.6, 0, 0] },
     object: root,
     labels: [],
     update(_t, p) {
