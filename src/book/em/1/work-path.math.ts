@@ -1,15 +1,15 @@
 /**
- * +1 nC 곁에서 +1 C 을 A 에서 B 까지 옮기는 세 길과 그 일. 그림과 시험이 같은 셈을 본다.
+ * +1 nC 곁에서 +1 C 을 B 에서 A 까지 옮기는 세 길과 그 일. 끝까지 옮긴 일이 곧 V_AB 다. 그림과 시험이 같은 셈을 본다.
  * Q 가 원점이고 자리는 m(x 오른쪽, y 위), 힘은 N, 일은 J 이다.
  */
 export type Pt = readonly [x: number, y: number];
 
 /** 9×10⁹ × 1 nC */
 const K = 9;
-const [R_A, R_B, TURN] = [3, 1, Math.PI / 3];
+const [R_A, R_B, TURN] = [1, 3, Math.PI / 3];
 const polar = (r: number, a: number): Pt => [r * Math.cos(a), r * Math.sin(a)];
-export const A = polar(R_A, 0);
-export const B = polar(R_B, TURN);
+export const A = polar(R_A, TURN);
+export const B = polar(R_B, 0);
 
 /** +1 C 이 받는 힘. 크기가 그 자리의 전계와 같다 */
 export function force([x, y]: Pt): Pt {
@@ -22,11 +22,11 @@ export type Route = 'bent' | 'straight' | 'far' | 'loop';
 export interface Way { pts: Pt[]; s: number[]; w: number[] }
 
 const line = (n: number, f: (u: number) => Pt) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-/** Q 를 반대쪽으로 도는 길의 반지름. 240° 를 돌았을 때 0.75 m 로 가장 가깝고 300° 에서 B 에 닿는다 */
-const spiral = (deg: number) => (deg < 240 ? 0.75 + 2.25 * (1 - deg / 240) ** 3.8 : 0.75 + 0.25 * ((deg - 240) / 60) ** 2);
+/** Q 를 반대쪽으로 도는 길의 반지름. 200° 를 돌았을 때 0.75 m 로 가장 가깝고, 260° 까지 1 m 로 물러난 뒤 300° 의 A 까지 돈다 */
+const spiral = (deg: number) => (deg < 200 ? 0.75 + 2.25 * (1 - deg / 200) ** 3.8 : 0.875 - 0.125 * Math.cos(Math.PI * Math.min(1, (deg - 200) / 60)));
 
-const bent = [...line(300, (u) => polar(R_A + (R_B - R_A) * u, 0)), ...line(120, (u) => polar(R_B, TURN * u)).slice(1)];
-const straight = line(300, (u) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]);
+const bent = [...line(300, (u) => polar(R_B + (R_A - R_B) * u, 0)), ...line(120, (u) => polar(R_A, TURN * u)).slice(1)];
+const straight = line(300, (u) => [B[0] + (A[0] - B[0]) * u, B[1] + (A[1] - B[1]) * u]);
 const far = line(600, (u) => polar(spiral(300 * u), (-300 * u * Math.PI) / 180));
 
 /** 조각마다 힘을 거슬러 한 일 −F·dl 을 더해 간다 */

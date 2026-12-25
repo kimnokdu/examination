@@ -26,7 +26,7 @@ const fieldLines: SceneFactory<LinesParams> = (kit) => {
     const beads = linesOf(q).map((line) => {
       const thin = line.filter((_, i) => i % 4 === 0 || i === line.length - 1);
       const len = line.length * 0.04;
-      const b = new Beads(line, mat(P.accent, { glow: 0.5 }), { n: Math.max(1, Math.round(len / 0.9)), r: 0.032 });
+      const b = new Beads(line, mat(P.accent, { glow: 0.5 }), { n: Math.max(1, Math.round(len / 0.9)), r: 0.046 });
       group.add(tube(thin, 0.012, mat(P.muted, { rough: 0.7 }), false, Math.min(90, thin.length * 2)), heads(line, mat(P.text), [0.5], 0.15), b);
       return { b, len };
     });
@@ -50,6 +50,9 @@ const fieldLines: SceneFactory<LinesParams> = (kit) => {
       shells.visible = p.shells;
     },
     labels: [
+      // 크기가 다른 두 전하는 어느 쪽이 큰지 이름으로 알린다(돌리면 좌우가 바뀐다)
+      { text: '+2Q', at: [-1.05, -0.55, 0], color: '--pole-n', show: (p) => p.q[0] === 2 },
+      { text: '−Q', at: [1.05, -0.55, 0], color: '--pole-s', show: (p) => p.q[0] === 2 },
       { text: 'r', at: [0, 0.85, 0], show: (p) => p.shells },
       { text: '2r', at: [0, 1.7, 0], show: (p) => p.shells },
     ],

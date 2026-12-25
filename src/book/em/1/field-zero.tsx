@@ -4,7 +4,7 @@ import { minus } from '../../../visuals/common/geom';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { fieldAt, zeroPoint } from './field-zero.math';
+import { readout, snap, zeroPoint } from './field-zero.math';
 
 const D = 2;
 const PAIRS = { same: [4, 1], opposite: [4, -1], equal: [1, 1] } as const;
@@ -15,11 +15,11 @@ const px = (x: number) => 88 + 45 * x;
 const [MIN, MAX] = [-1, 5.4];
 const SCALE = 5; // V/m 마다 5 눈금
 const COL = ['var(--ph-a)', 'var(--ph-b)'];
-const round = (e: number) => Math.round(e * 100) / 100;
-const say = (e: number) => (Math.abs(e) < 0.005 ? '0' : `${e > 0 ? '→' : '←'} ${Math.abs(e).toFixed(2)} V/m`);
+const say = (e: number) => (Number.isNaN(e) ? '정할 수 없다' : Math.abs(e) < 0.005 ? '0' : `${e > 0 ? '→' : '←'} ${Math.abs(e).toFixed(2)} V/m`);
 
 /** 한 줄로 놓인 전계 화살표. 그림을 벗어나면 끝을 겹촉으로 표시한다 */
 function Bar({ x, y, e, color, width }: { x: number; y: number; e: number; color: string; width: number }) {
+  if (Number.isNaN(e)) return null;
   const s = Math.sign(e);
   const room = s > 0 ? 352 - x : x - 8;
   const len = Math.min(room, Math.abs(e) * SCALE);
@@ -39,13 +39,11 @@ function Bar({ x, y, e, color, width }: { x: number; y: number; e: number; color
 /** 두 전하가 만드는 전계를 더해 0 이 되는 점 찾기 */
 export default function FieldZero() {
   const [pair, setPair] = useState<Pair>('same');
-  const [x, setX] = useState(0.8);
+  const [x, setX] = useState(1.1);
   const [q1, q2] = PAIRS[pair];
   const zero = zeroPoint(q1, q2, D);
-  const [at] = useEase([x], 0.5);
-  const [e1, e2] = fieldAt(q1, q2, D, at);
-  const sum = e1 + e2;
-  const found = Math.abs(at - zero) < 0.03;
+  const [eased] = useEase([x], 0.5);
+  const { at, found, e1, e2, sum } = readout(q1, q2, D, eased);
   const onCharge = [0, D].some((c) => Math.abs(at - c) < 0.3);
   const where = at < 0 || at > D ? '바깥' : '사이';
   const note = onCharge
@@ -62,7 +60,7 @@ export default function FieldZero() {
           <Seg label="두 전하" options={NAMES} value={pair} onChange={(v) => setPair(v)} />
           <p className="legend-row">
             {[e1, e2].map((e, i) => <span key={i}><i style={{ background: COL[i] }} />{i ? '오른쪽' : '왼쪽'} 전하의 전계<output>{say(e)}</output></span>)}
-            <span><i style={{ background: 'var(--text)' }} />합<output>{say(round(e1) + round(e2))}</output></span>
+            <span><i style={{ background: 'var(--text)' }} />합<output>{say(sum)}</output></span>
           </p>
           <svg className="viz-svg" viewBox="0 0 360 168" role="img" aria-label="두 전하와 한 점에서의 전계 화살표">
             <path d={`M${px(MIN)} 112H${px(0) - 13}M${px(0) + 13} 112H${px(D) - 13}M${px(D) + 13} 112H352`} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
@@ -70,7 +68,7 @@ export default function FieldZero() {
             <line x1={px(at)} y1={14} x2={px(at)} y2={98} stroke="var(--line)" strokeWidth={1.4} />
             <Bar x={px(at)} y={28} e={e1} color={COL[0]} width={3} />
             <Bar x={px(at)} y={50} e={e2} color={COL[1]} width={3} />
-            <Bar x={px(at)} y={76} e={found ? 0 : sum} color="var(--text)" width={4.5} />
+            <Bar x={px(at)} y={76} e={sum} color="var(--text)" width={4.5} />
             {!onCharge && <circle cx={px(at)} cy={112} r={found ? 8 : 5} fill={found ? 'var(--ok)' : 'var(--surface)'} stroke="var(--text)" strokeWidth={2} />}
             {[q1, q2].map((q, i) => (
               <g key={i}>
@@ -80,9 +78,10 @@ export default function FieldZero() {
               </g>
             ))}
           </svg>
-          <Slider label="재는 점" min={MIN} max={MAX} step={0.01} value={x} onChange={setX} format={(v) => `${minus(v.toFixed(2))} m`} />
+          <Slider label="재는 점" min={MIN} max={MAX} step={0.01} value={x} onChange={(v) => setX(snap(v, x, zero))} format={(v) => `${minus(v.toFixed(2))} m`} />
           <button type="button" className="btn" onClick={() => setX(zero)}>0이 되는 점으로 옮기기</button>
           <p className="fig-note">{note}</p>
+          <p className="muted small">화살표 끝이 겹촉이면 그림 밖까지 이어진다는 뜻이다.</p>
         </div>
       )}
     </FigFrame>

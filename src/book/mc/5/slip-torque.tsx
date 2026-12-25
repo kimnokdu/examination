@@ -43,13 +43,13 @@ export default function SlipTorque() {
               <line x1={xOf(slip)} y1={Y1 - 6} x2={xOf(slip)} y2={Y0} stroke="var(--text)" strokeWidth={1} strokeDasharray="3 3" />
               <circle cx={xOf(slip)} cy={yOf(current(slip))} r={4.5} fill="var(--m-copper)" stroke="var(--bg)" strokeWidth={1.5} />
               <circle cx={xOf(slip)} cy={yOf(torqueRatio(slip))} r={5} fill="var(--force)" stroke="var(--bg)" strokeWidth={1.5} />
-              <text x={X0 - 6} y={yOf(1) + 4} fontSize="12" textAnchor="end" fill="var(--text)">2차 전류</text>
-              <text x={X0 - 6} y={yOf(torqueRatio(1)) + 4} fontSize="12" textAnchor="end" fill="var(--text)">토크</text>
+              <text x={X0 - 6} y={yOf(1) + 4} fontSize="12" textAnchor="end" fill="var(--m-copper)">2차 전류</text>
+              <text x={X0 - 6} y={yOf(torqueRatio(1)) + 4} fontSize="12" textAnchor="end" fill="var(--force)">토크</text>
               <text x={X0} y={Y0 + 16} fontSize="12" fill="var(--muted)">기동 (s = 1)</text>
               <text x={xOf(SM)} y={Y0 + 16} fontSize="12" textAnchor="middle" fill="var(--muted)">최대 토크</text>
               <text x={X1} y={Y0 + 33} fontSize="12" textAnchor="end" fill="var(--muted)">동기속도 (s = 0)</text>
             </svg>
-            <p className="fig-note">{slip === 0 ? '회전자가 자계와 같이 돈다. 도체가 자속을 자르지 않으니 전류도 힘도 없다.' : slip === 1 ? '회전자가 멈춰 있다. 회전자 전류의 주파수는 전원과 같은 60 Hz다.' : `60 Hz 2극이면 회전자는 1분에 ${n.toLocaleString('ko-KR')}바퀴, 회전자 전류의 주파수는 ${(60 * slip).toFixed(1)} Hz다.`} 곡선은 토크와 전류를 저마다 가장 클 때와 견준 것이다.</p>
+            <p className="fig-note">{slip === 0 ? '회전자가 자계와 같이 돈다. 도체가 자속을 자르지 않으니 전류도 힘도 없다.' : slip === 1 ? '회전자가 멈춰 있다. 회전자 전류의 주파수는 전원과 같은 60 Hz다.' : `60 Hz 2극이면 회전자는 1분에 ${n.toLocaleString('ko-KR')}바퀴, 회전자 전류의 주파수는 ${(60 * slip).toFixed(1)} Hz다.`} 곡선은 토크와 전류를 저마다 가장 클 때와 견준 것이다. 그림은 약 360배 느리게 돌린다.</p>
           </div>
         </>
       )}

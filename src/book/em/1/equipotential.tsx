@@ -11,7 +11,7 @@ import type { Shape, SurfaceParams } from './equipotential.scene';
 const scene = () => import('./equipotential.scene');
 const SHAPES = [{ value: 'one', label: '+ 하나' }, { value: 'opposite', label: '+ 와 −' }, { value: 'same', label: '+ 와 +' }, { value: 'plates', label: '평행판' }] as const;
 /** 막대의 처음, 끝, 한 칸과 처음 놓을 값 */
-const RANGE: Record<Shape, { min: number; max: number; step: number; start: number }> = {
+export const RANGE: Record<Shape, { min: number; max: number; step: number; start: number }> = {
   one: { min: 3, max: 12, step: 0.5, start: 6 },
   opposite: { min: -10, max: 10, step: 0.5, start: 3 },
   same: { min: 5, max: 15, step: 0.5, start: 12 },
@@ -28,7 +28,8 @@ function note(shape: Shape, v: number): string {
     case 'same': return v > 10 ? '전위가 높으면 두 전하를 하나씩 따로 감싼다. 10 V까지 낮추면 두 면이 맞닿는다.'
       : v === 10 ? '두 면이 한 점에서 맞닿았다. 그 점에서는 두 전계가 지워져 전계가 0이다. 이 그림에서 면이 뾰족해지는 곳은 이 점뿐이다.'
       : '전위가 낮으면 면 하나가 두 전하를 함께 감싼다. 멀어질수록 전하 하나의 면처럼 공에 가까워진다.';
-    case 'plates': return v === 100 || v === 0 ? `${v ? '+' : '−'}판의 겉면이 곧 ${v} V인 등전위면이다. 도체의 겉면은 언제나 등전위면이다.`
+    case 'plates': return v === 100 || v === 0
+      ? `${v ? '+' : '−'}판의 겉면이 곧 ${v} V인 등전위면이다. 전하가 멈추어 있으면 도체의 겉면은 언제나 등전위면이고, 전계는 겉면에 직각이다.`
       : `+판에서 간격의 ${100 - v}%만큼 떨어진 곳은 어디나 +판보다 ${100 - v} V 낮다. 그래서 등전위면은 판과 나란한 평면이다. 판 가장자리의 휘어짐은 빼고 그렸다.`;
   }
 }
@@ -50,7 +51,7 @@ export default function Equipotential() {
             <Seg label="전하" options={SHAPES} value={shape} onChange={(v) => { setShape(v); setVolt(RANGE[v].start); }} />
             <Slider label="면의 전위" min={min} max={max} step={step} value={volt} onChange={setVolt} format={(v) => `${minus(v)} V`} />
             <TimeBar clock={clock} format={(q) => `${(q * 8).toFixed(1)}초`} />
-            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />면 위를 도는 +1 C</span><span><i style={{ background: 'var(--force)' }} />받는 힘(방향만)</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--pole-n)' }} />면 위를 도는 +1 C</span><span><i style={{ background: 'var(--force)' }} />힘이 공을 미는 쪽(방향만)</span></p>
             <p className="fig-note">{note(shape, volt)}</p>
           </div>
         </>

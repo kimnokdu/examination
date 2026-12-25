@@ -9,11 +9,12 @@ describe('+1 C 을 옮기는 일', () => {
     expect(force([1, 0])).toEqual([9, 0]);
     expect(force([0, -3])[1]).toBeCloseTo(-1);
   });
-  it('세 길은 모두 A 에서 B 까지 가고, 길이는 다르지만 일은 똑같이 6 J 이다', () => {
+  it('세 길은 모두 B 에서 A 까지 가고, 길이는 다르지만 일은 똑같이 6 J 이다. 곧 V_AB = V_A − V_B 다', () => {
     for (const r of ROUTES) {
       const way = WAYS[r];
-      expect([along(way, 0).at, along(way, 1).at].flat().map((v) => +v.toFixed(6))).toEqual([...A, ...B].map((v) => +v.toFixed(6)));
+      expect([along(way, 0).at, along(way, 1).at].flat().map((v) => +v.toFixed(6))).toEqual([...B, ...A].map((v) => +v.toFixed(6)));
       expect(last(way.w), r).toBeCloseTo(6, 3);
+      expect(last(way.w), r).toBeCloseTo(9 / Math.hypot(...A) - 9 / Math.hypot(...B), 3);
     }
     expect(last(WAYS.straight.s)).toBeCloseTo(Math.sqrt(7));
     expect(last(WAYS.bent.s)).toBeCloseTo(2 + Math.PI / 3, 3);

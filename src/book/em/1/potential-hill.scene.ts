@@ -6,7 +6,7 @@ import { A, along, B, WAYS } from './work-path.math';
 
 export interface HillParams {
   layout: Layout;
-  /** 등전위선: 없음, A 와 B 를 지나는 둘만, 3 V 마다 모두 */
+  /** 등전위선: 없음, B 와 A 를 지나는 둘만, 3 V 마다 모두 */
   lines: 'none' | 'ends' | 'all';
   /** 비탈을 따라 구르는 구슬. path 는 구슬이 지나는 전기력선까지 */
   roll: 'none' | 'beads' | 'path';
@@ -122,22 +122,24 @@ export default function potentialHill(k: Kit): Scene3D<HillParams> {
   // 두 전하의 한가운데
   for (const { name, g } of sites) if (name !== 'one') g.add(spot(name, [0, 0]));
 
-  /** 이름표: 배치 layout 에서 바닥의 자리 at 의 땅 위, up 만큼 높이 */
-  const tag = (text: string, layout: Layout, at: Spot, up: number, show: (p: HillParams) => boolean = () => true): Label<HillParams> =>
-    ({ text, at: lift(LAYOUTS[layout], at, up).toArray(), show: (p) => p.layout === layout && show(p) });
-  /** 등고선 v 의 이름표를 그 선 바깥, 방위 deg 에 같은 높이로. 위에서 보아도 서로 겹치지 않게 방위를 나누었다 */
-  const beside = (v: number, deg: number, gap: number, show: (p: HillParams) => boolean): Label<HillParams> => {
-    const [r, a] = [(9 / v + gap) * S, (deg * Math.PI) / 180];
-    return { text: `${v} V`, at: [r * Math.cos(a), v * H, -r * Math.sin(a)], show: (p) => p.layout === 'one' && show(p) };
+  /**
+   * 전하 하나의 언덕에서 전위 v 인 자리(방위 deg)의 이름표. 지도처럼 등전위선 위에 얹는다.
+   * 이름표는 언덕에 가려지지 않으므로, 뒤로 돌아가면 흐려지게 바깥에서 위로 45° 기운 쪽(facing)을 준다.
+   */
+  const at = (v: number, deg: number, text: string, show: (p: HillParams) => boolean, off?: [number, number]): Label<HillParams> => {
+    const [r, a] = [(9 / v) * S, (deg * Math.PI) / 180];
+    return { text, at: [r * Math.cos(a), v * H, -r * Math.sin(a)], facing: [0.71 * Math.cos(a), 0.71, -0.71 * Math.sin(a)], off, show: (p) => p.layout === 'one' && show(p) };
   };
   const [cos, sin] = [Math.cos(0.9), Math.sin(0.9)];
   const labels: Label<HillParams>[] = [
-    ...([[3, -38], [6, 0], [9, 48]] as const).map(([v, deg]) => beside(v, deg, 0.5, (p) => p.lines === 'all')),
-    beside(TOP, 24, 0.75, (p) => p.lines === 'none'),
-    tag('A 3 V', 'one', [A[0] + 1, A[1]], 0, (p) => p.climb), tag('B 9 V', 'one', [B[0] * 1.95, B[1] * 1.95], 0.5, (p) => p.climb),
-    { text: '0 V', at: [R * S * cos, 0, R * S * sin], show: (p) => p.layout !== 'opposite' },
-    { text: '0 V', at: [0, 0, R * S + 0.16], show: (p) => p.layout === 'opposite' },
-    tag('10 V', 'same', [0, 0], 0.36),
+    // 방위를 나누어 처음 자리에서도, 바로 위에서 보아도 서로 겹치지 않는다
+    ...([[3, -30], [6, -45], [9, -60]] as const).map(([v, deg]) => at(v, deg, `${v} V`, (p) => p.lines === 'all')),
+    at(TOP, -20, `${TOP} V`, (p) => p.lines === 'none', [34, 0]),
+    at(3, 0, 'B 3 V', (p) => p.climb, [0, 20]),
+    at(9, 60, 'A 9 V', (p) => p.climb, [34, -4]),
+    { text: '0 V', at: [R * S * cos, 0, R * S * sin], facing: [0.71 * cos, 0.71, 0.71 * sin], show: (p) => p.layout !== 'opposite' },
+    { text: '0 V', at: [0, 0, R * S + 0.16], facing: [0, 0.71, 0.71], show: (p) => p.layout === 'opposite' },
+    { text: '고개 10 V', at: lift(LAYOUTS.same, [0, 0], 0.36).toArray(), show: (p) => p.layout === 'same' },
   ];
 
   return {

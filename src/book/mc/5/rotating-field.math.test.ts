@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { airGap, barCurrent, resultant, rotorAngle, SM, syncSpeed, torqueRatio, type Turning } from './rotating-field.math';
+import { airGap, barCurrent, barForce, MARK, motionNote, phaseCurrents, resultant, rotorAngle, SM, syncSpeed, torqueRatio, withPhases, withPoles, type Turning } from './rotating-field.math';
 
 const TAU = Math.PI * 2;
 const around = Array.from({ length: 12 }, (_, i) => (i * TAU) / 12);
@@ -40,5 +40,42 @@ describe('회전자', () => {
     }
     expect(torqueRatio(SM)).toBeCloseTo(1);
     expect(torqueRatio(0)).toBe(0);
+  });
+});
+
+describe('직접 바꿔 보기', () => {
+  const now = { on: { a: true, b: false, c: false }, poles: 2 as const, show: { each: true, sum: false, flux: false, poles: false } };
+  it('4극과 6극은 세 상을 모두 켜고 자속과 자극을 보인다', () => {
+    for (const poles of [4, 6] as const) expect(withPoles(poles)).toEqual({ poles, on: { a: true, b: true, c: true }, show: { each: false, sum: false, flux: true, poles: true } });
+  });
+  it('a만, a+b 는 2극의 상별 화살표로 돌아간다', () => {
+    for (const v of ['a', 'ab'] as const) expect(withPhases(v, now)).toMatchObject({ poles: 2, show: { each: true, flux: false, poles: false } });
+  });
+  it('세 상을 모두 켰을 때만 1분의 바퀴 수를 말한다', () => {
+    expect(motionNote(now, 60, 360)).toContain('돌지 않고');
+    expect(motionNote(now, 60, 360)).not.toContain('바퀴');
+    expect(motionNote({ ...now, on: { a: true, b: true, c: false } }, 60, 360)).not.toContain('바퀴');
+    expect(motionNote({ on: { a: true, b: true, c: true }, poles: 2 }, 60, 360)).toContain('3,600바퀴');
+  });
+  it('a+b 의 합은 한 상 최댓값의 0.5배와 1.5배 사이다', () => {
+    const len = Array.from({ length: 360 }, (_, i) => { const c = phaseCurrents((i * TAU) / 360); return Math.hypot(c.a + c.b * Math.cos(TAU / 3), c.b * Math.sin(TAU / 3)); });
+    expect(Math.min(...len)).toBeCloseTo(0.5);
+    expect(Math.max(...len)).toBeCloseTo(1.5);
+  });
+});
+
+describe('막대의 힘', () => {
+  it('표시의 가장자리에서 화살표가 가는 쪽으로 나가고, 더한 돌림힘은 상회전 쪽이다', () => {
+    for (const seq of [1, -1] as const) for (const slip of [0.03, 0.2, 1]) {
+      let torque = 0;
+      for (const th of around) {
+        const c = { x: 0.82 * Math.cos(th), y: 0.82 * Math.sin(th) };
+        const f = barForce(c, th, 0.7, turning({ slip, seq }));
+        const [dx, dy] = [f.from.x - c.x, f.from.y - c.y];
+        if (Math.abs(f.len) > 1e-9) expect((dx * f.dir.x + dy * f.dir.y) * Math.sign(f.len)).toBeCloseTo(MARK);
+        torque += (c.x * f.dir.y - c.y * f.dir.x) * f.len;
+      }
+      expect(Math.sign(torque)).toBe(seq);
+    }
   });
 });

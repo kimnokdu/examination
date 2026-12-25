@@ -62,6 +62,16 @@ export function wander(skin: Skin, u: number): { at: THREE.Vector3; force: THREE
   const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
   return { at: V(at[0], at[1] * s, at[1] * c).multiplyScalar(S), force: V(n[0], n[1] * s, n[1] * c).normalize() };
 }
+/** 힘 화살표의 길이(크기가 아니라 방향만 나타낸다)와 +1 C 의 반지름 */
+const [PUSH, BALL] = [0.8, 0.1];
+/**
+ * 힘 화살표의 꼬리. 보통은 공에서 떠난다. 공이 −전하나 −판을 가까이 바라볼 때는 화살표가 그것을 뚫고 나와 거꾸로 읽히므로,
+ * 공의 겉에서 끝나게 뒤로 물린다. 0 V 인 −판의 겉면에서도 화살표는 두 판 사이에 있다.
+ */
+function tail({ shape, volt }: SurfaceParams, at: THREE.Vector3, force: THREE.Vector3): THREE.Vector3 {
+  const near = shape === 'plates' ? volt < 30 : volt < 0;
+  return near ? at.clone().addScaledVector(force, -(PUSH + BALL)) : at;
+}
 /** 평행판 사이의 면 위에서 */
 const slide = (volt: number, u: number) => ({ at: V(PLATES.gap * (0.5 - volt / PLATES.volt), 1.1 * Math.sin(u * TAU), 1.1 * Math.sin(2 * u * TAU)), force: V(1, 0, 0) });
 
@@ -97,7 +107,7 @@ export default function equipotential(k: Kit): Scene3D<SurfaceParams> {
     return { name: name as Shape, g, all, darts };
   });
 
-  // 평행판: 고른 전계
+  // 평행판: 평등 전계
   const plates = new THREE.Group();
   const { gap, size } = PLATES;
   plates.add(box(0.1, size, size, k.mat(P.north, { rough: 0.4, opacity: 0.55 }), [-gap / 2 - 0.05, 0, 0]), box(0.1, size, size, k.mat(P.south, { rough: 0.4, opacity: 0.55 }), [gap / 2 + 0.05, 0, 0]));
@@ -125,7 +135,7 @@ export default function equipotential(k: Kit): Scene3D<SurfaceParams> {
     return m;
   });
 
-  const ball = k.mesh(new THREE.SphereGeometry(0.1, 24, 16), k.mat(P.north, { rough: 0.35, metal: 0 }));
+  const ball = k.mesh(new THREE.SphereGeometry(BALL, 24, 16), k.mat(P.north, { rough: 0.35, metal: 0 }));
   const push = k.arrow(P.force, 0.032, 0.18);
   const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 8, 6), k.mat(P.accent, { rough: 0.6 }), 90);
   dots.frustumCulled = false;
@@ -196,7 +206,7 @@ export default function equipotential(k: Kit): Scene3D<SurfaceParams> {
       plates.visible = p.shape === 'plates';
       const { at, force } = walk((t / TURN) % 1);
       ball.position.copy(at);
-      push.set3(at, force, 0.8);
+      push.set3(tail(p, at, force), force, PUSH);
     },
   };
 }

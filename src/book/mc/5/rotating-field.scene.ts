@@ -1,6 +1,6 @@
 import { arcPoints, Arrow3, extrude, ringShape, rod, slottedDisc, slottedRing, THREE, V, type Kit } from '../../../stage/kit';
 import type { Label, Scene3D } from '../../../stage/types';
-import { airGap, barCurrent, phaseCurrents, rotorAngle } from './rotating-field.math';
+import { barCurrent, barForce, phaseCurrents, rotorAngle } from './rotating-field.math';
 
 export interface FieldParams {
   /** 전류를 흘린 상 */
@@ -56,7 +56,7 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
       face.add(dot, cross);
       s.add(body, face);
       signs.push({ ph, dir, dot, cross, body });
-      if (n === 1) tags.push({ text: dir > 0 ? ph : `${ph}′`, at: [Math.cos(ang) * 1.42, Math.sin(ang) * 1.42, FRONT + 0.04], color: `--ph-${ph}`, show: (p) => p.poles === 2, facing: [0, 0, 1] });
+      if (n === 1) tags.push({ text: dir > 0 ? ph : `${ph}′`, at: [Math.cos(ang) * 1.42, Math.sin(ang) * 1.42, FRONT + 0.04], color: `--ph-${ph}`, show: (p) => p.poles === 2 && !p.cage, facing: [0, 0, 1] });
     }
     g.add(s);
     return { poles, group: s, signs, tags };
@@ -121,15 +121,16 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
     }
     spin.add(flux);
     const tags: Label<FieldParams>[] = [];
+    const marks: { o: THREE.Object3D; a: number }[] = [];
     for (let p = 0; p < 2 * n; p++) {
       const o = new THREE.Object3D();
       const a = (p * Math.PI) / n;
-      o.position.set(Math.cos(a) * (R_BORE - 0.15), Math.sin(a) * (R_BORE - 0.15), FRONT + 0.05);
+      marks.push({ o, a });
       spin.add(o);
       tags.push({ text: p % 2 ? 'N' : 'S', at: o, color: p % 2 ? '--pole-n' : '--pole-s', show: (q) => q.poles === poles && q.show.poles, facing: [0, 0, 1] });
     }
     g.add(spin);
-    return { poles, spin, ring, flux, tags };
+    return { poles, spin, ring, flux, tags, marks };
   });
 
   // 회전자
@@ -201,6 +202,9 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
         const on = f.poles === p.poles && all;
         f.spin.visible = on; f.spin.rotation.z = (p.seq * wt) / n;
         f.ring.visible = on && p.show.poles; f.flux.visible = on && p.show.flux;
+        // N, S 이름은 빈 원통일 때는 안쪽에, 농형 회전자를 보일 때는 도체를 가리지 않게 철심 위에 놓는다
+        const r = p.cage ? 1.3 : R_BORE - 0.15;
+        for (const m of f.marks) m.o.position.set(Math.cos(m.a) * r, Math.sin(m.a) * r, FRONT + 0.05);
       }
       const two = p.poles === 2;
       const axis = { a: 0, b: TAU / 3, c: (2 * TAU) / 3 };
@@ -215,7 +219,11 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
       sum.set3([0, 0, zA + 0.03], len > 1e-6 ? [sx, sy, 0] : [1, 0, 0], len * UNIT);
       sum.visible = sum.visible && p.show.sum && two;
       orbit.visible = p.show.sum && two && all;
-      tip.position.set(sx * UNIT * 1.22, sy * UNIT * 1.22 + 0.02, zA + 0.05);
+      // 이름은 화살표를 비켜 가운데 가까이에 둔다(끝에 두면 코일의 점과 × 를 덮는다).
+      // 상별 화살표는 합의 반대쪽을 향하지 않으므로 그때는 반대쪽에, N·S 이름이 앞뒤에 있을 때는 옆에 둔다
+      const [ux, uy] = len > 1e-6 ? [sx / len, sy / len] : [1, 0];
+      const [tx, ty] = p.show.each ? [-ux, -uy] : [-uy, ux];
+      tip.position.set(tx * 0.52, ty * 0.52, zA + 0.05);
 
       const th = rotorAngle(wt, p);
       rotor.rotation.z = p.cage ? th : 0;
@@ -223,10 +231,12 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
       if (p.cage) for (const b of bars) {
         const at = b.ang + th;
         const I = barCurrent(at, wt, p);
-        const B = airGap(at, wt, p);
         b.dot.visible = I > 0.04; b.cross.visible = I < -0.04;
         b.dot.scale.setScalar(0.3 + 0.9 * Math.abs(I)); b.cross.scale.setScalar(0.3 + 0.75 * Math.abs(I));
-        b.force.set3([Math.cos(b.ang) * (R_ROTOR - 0.1), Math.sin(b.ang) * (R_ROTOR - 0.1), FRONT + 0.2], [-Math.sin(b.ang), Math.cos(b.ang), 0], I * B * 0.56);
+        // 화살표는 고정자 좌표에서 막대의 처음 자리에 만들고, 도는 것은 rotor 가 맡는다
+        const c = { x: Math.cos(b.ang) * (R_ROTOR - 0.1), y: Math.sin(b.ang) * (R_ROTOR - 0.1) };
+        const f = barForce(c, at, wt, p);
+        b.force.set3([f.from.x, f.from.y, FRONT + 0.2], [f.dir.x, f.dir.y, 0], f.len);
       }
     },
   };

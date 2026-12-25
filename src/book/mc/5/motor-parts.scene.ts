@@ -159,7 +159,7 @@ export default function motorParts(k: Kit): Scene3D<MotorParams> {
     skins.push({ mesh: o, id: p.id, own, dim: Array.isArray(own) ? own.map(fade) : fade(own) });
   });
   // 공극: 고정자와 회전자 사이의 틈을 색으로 보인다
-  const air = new THREE.Mesh(extrude(ringShape(RR + 0.004, R + 0.016), L + 0.01), k.mat(P.force, { rough: 0.5, glow: 0.7, opacity: 0.85 }));
+  const air = new THREE.Mesh(extrude(ringShape(RR + 0.004, R + 0.016), L + 0.01), k.mat(P.accent, { rough: 0.5, glow: 0.7, opacity: 0.85 }));
   g.add(air);
 
   const anchor = (x: number, y: number, z: number, parent: THREE.Object3D) => { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); return o; };
@@ -167,8 +167,8 @@ export default function motorParts(k: Kit): Scene3D<MotorParams> {
   const labels: Label<MotorParams>[] = [
     { text: '고정자 권선', at: anchor(0, 1.22, L / 2 + 0.2, partOf('coil')), show: (p) => p.apart > 0.6 && !p.pick },
     { text: '농형 회전자', at: anchor(0, 1.2, 0, partOf('rotor', 'cage')), show: (p) => p.apart > 0.6 && !p.pick && p.kind === 'cage' },
-    { text: '권선형 회전자', at: anchor(0, 1.2, 0, partOf('rotor', 'wound')), show: (p) => p.apart > 0.6 && !p.pick && p.kind === 'wound' },
-    { text: '슬립링과 브러시', at: anchor(0, 0.9, -(L / 2 + 0.7), partOf('ring')), show: (p) => p.apart > 0.6 && !p.pick && p.kind === 'wound' },
+    { text: '권선형 회전자', at: anchor(0, 1.2, 0.4, partOf('rotor', 'wound')), off: [0, -6], show: (p) => p.apart > 0.6 && !p.pick && p.kind === 'wound' },
+    { text: '슬립링과 브러시', at: anchor(0, -0.36, -(L / 2 + 0.72), partOf('ring')), off: [0, 30], show: (p) => p.apart > 0.6 && !p.pick && p.kind === 'wound' },
     { text: '축받이판', at: anchor(0, 1.8, L / 2 + 0.58, parts.filter((p) => p.id === 'shield')[0].obj), show: (p) => p.apart > 0.6 && !p.pick },
     { text: '냉각팬', at: anchor(0, 1.35, -(L / 2 + 1.0), partOf('fan')), show: (p) => p.apart > 0.6 && !p.pick },
   ];
@@ -179,9 +179,11 @@ export default function motorParts(k: Kit): Scene3D<MotorParams> {
     labels,
     update(t, p) {
       const spin = t * 0.9;
+      // 권선형은 슬립링이 고정자 밖으로 나오게 회전자 묶음과 앞 축받이판을 더 뺀다
+      const far = (q: (typeof parts)[number]) => (p.kind !== 'wound' ? q.z : ['rotor', 'cage', 'ring', 'shaft'].includes(q.id) ? 3.9 : q.id === 'shield' && q.z > 0 ? 6.1 : q.z);
       for (const q of parts) {
         q.obj.visible = !q.kind || q.kind === p.kind;
-        q.obj.position.z = q.z * p.apart;
+        q.obj.position.z = far(q) * p.apart;
         if (q.id === 'rotor' || q.id === 'cage' || q.id === 'shaft' || q.id === 'fan') q.obj.rotation.z = spin;
         if (q.id === 'ring') q.obj.children.forEach((c, i) => { if (i % 2 === 0) c.rotation.z = spin; });
       }

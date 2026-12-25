@@ -1,5 +1,6 @@
 import { extrude, ringShape, rod, THREE, V, type Kit } from '../../../stage/kit';
 import type { Scene3D } from '../../../stage/types';
+import { current, force as push, forceLength } from './arago-disc.math';
 
 export interface AragoParams { slip: number }
 const TAU = Math.PI * 2;
@@ -33,6 +34,12 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
   for (const z of [-0.12, 0.12]) for (const x of [1.0, 1.2]) mag.add(k.arrow(P.accent, 0.014, 0.09).set3([x, h - 0.14, z], [0, -1, 0], 2 * h - 0.3));
   g.add(mag);
 
+  // 전류와 힘의 방향은 벡터곱으로 낸다
+  const J = V(...current(1)).normalize();
+  const F = V(...push(1)).normalize();
+  // 고리의 점은 바깥으로 흐르는 차례로 적었다. 셈이 반대로 나오면 뒤집는다
+  const way = Math.sign(J.x);
+
   // 맴돌이 전류: 자석 밑에서는 바깥으로, 양옆으로 돌아온다. 자석과 함께 움직인다.
   // 전류는 뒤처짐에 비례하므로 굵기가 다른 고리 다섯 벌 가운데 하나를 보인다
   const eddy = new THREE.Group();
@@ -43,15 +50,15 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
       const pts = [[0.5, 0.06], [0.9, 0.08], [1.24, 0.08], [1.26, 0.32], [1.02, 0.56], [0.7, 0.54], [0.48, 0.3]].map(([r, a]) => at(r, a * side, 0.06));
       o.add(k.tube(pts, 0.034 * level, loop, true, 120));
       const head = (r: number, a: number, dir: THREE.Vector3) => { const c = k.mesh(new THREE.ConeGeometry(0.035 + 0.04 * level, 0.13 + 0.05 * level, 16), loop); c.position.copy(at(r, a * side, 0.06)); c.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize()); o.add(c); };
-      head(0.8, 0.077, V(1, 0, 0));
+      head(0.8, 0.077, J.clone());
       const [p0, p1] = [at(1.02, 0.56 * side), at(0.7, 0.54 * side)];
-      head(0.86, 0.552, p1.sub(p0));
+      head(0.86, 0.552, p1.sub(p0).multiplyScalar(way));
     }
     eddy.add(o);
     return { level, o };
   });
-  const force = k.arrow(P.force, 0.045, 0.22);
-  eddy.add(force);
+  const arrow = k.arrow(P.force, 0.045, 0.22);
+  eddy.add(arrow);
   g.add(eddy);
 
   const tagN = new THREE.Object3D(); tagN.position.set(x1 + 0.13, h * 0.62, 0); mag.add(tagN);
@@ -62,19 +69,20 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
     object: g,
     labels: [
       { text: 'N', at: tagN, color: '--pole-n' }, { text: 'S', at: tagS, color: '--pole-s' },
-      { text: '힘', at: tagF, color: '--force', show: (p) => p.slip > 0.02 },
+      { text: '힘', at: tagF, color: '--force', show: (p) => p.slip > 0 },
     ],
     update(t, p) {
       const a = (TAU * t) / TURN;
       mag.rotation.y = a; eddy.rotation.y = a;
       disc.rotation.y = a * (1 - p.slip);
-      eddy.visible = p.slip > 0.02;
+      eddy.visible = p.slip > 0;
       const near = levels.reduce((m, x) => (Math.abs(x.level - p.slip) < Math.abs(m.level - p.slip) ? x : m));
       for (const x of levels) x.o.visible = x === near;
-      const len = 1.15 * p.slip; // 힘도 뒤처짐에 비례한다
+      const len = forceLength(p.slip);
       const from = at(1.08, 0, 0.07);
-      force.set3(from, at(1, Math.PI / 2), len);
-      tagF.position.copy(from.add(at(1, Math.PI / 2).multiplyScalar(len + 0.16)));
+      arrow.set3(from, F, len);
+      // 이름은 화살촉을 덮지 않게 끝에서 축 쪽으로 비켜 놓는다
+      tagF.position.copy(from.add(F.clone().multiplyScalar(len))).add(V(-0.34, 0.06, 0));
     },
   };
 }
