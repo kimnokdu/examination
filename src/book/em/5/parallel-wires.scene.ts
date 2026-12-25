@@ -46,7 +46,7 @@ const parallel: SceneFactory<ParallelParams> = (kit) => {
       track.position.x = -x;
       track.scale.set(2 * x, 1, 2 * x);
       field.set3([x, 0, 0], V(...f.B), FIELD * Math.hypot(...f.B));
-      tagB.position.set(x, 0, 0).addScaledVector(V(...f.B).normalize(), FIELD * Math.hypot(...f.B) + 0.4);
+      tagB.position.set(x, 0, 0).addScaledVector(V(...f.B).normalize(), FIELD * Math.hypot(...f.B) + 0.3).add(V(0.5, 0, 0));
       (gap.children as ReturnType<typeof kit.arrow>[]).forEach((a, i) => a.set3([0, -1.5, 0], [i ? 1 : -1, 0, 0], x - 0.07));
       tagF.position.set(x + 0.5, -0.85, 0);
     },

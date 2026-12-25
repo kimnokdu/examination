@@ -34,7 +34,9 @@ const wireScene: SceneFactory<WireForceParams> = (kit) => {
       wire.quaternion.setFromUnitVectors(V(0, 1, 0), d);
       // 전류 화살표는 도선 바로 위에 나란히 띄운다
       flow.set3(d.clone().multiplyScalar(0.18).add(V(0, 0.15, 0)), d, 0.95);
-      tagI.position.copy(d.clone().multiplyScalar(HALF + 0.75));
+      // 이름표는 자극 면 안쪽에 남긴다. 그래서 화살촉에 가까워지는 만큼 도선 아래로 내린다
+      const far = Math.min(HALF + 0.75, (FACE - 0.6) / Math.max(Math.abs(d.x), 1e-9));
+      tagI.position.copy(d).multiplyScalar(far).setY(-0.45 * (HALF + 0.75 - far));
       const f = V(...wireForce(p.theta, p.side)).multiplyScalar(LONG);
       const len = f.length();
       push.set3([0, 0, 0], len > 1e-9 ? f : V(0, 1, 0), len);
