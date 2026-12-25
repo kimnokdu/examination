@@ -17,13 +17,19 @@ export function phasors(s: number, m: Machine = DRAW) {
 /** 그림의 눈금: 1 V 와 1 A 의 길이 */
 export const [PV, PA] = [1.3, 3.6];
 export const ORIGIN: C = [22, 84];
+const [LIFT, ARC] = [7, 74];
 export interface Name { text: string; spot: Spot; color: string }
 
 export function layout(s: number, n: number) {
   const v = phasors(s);
   const at = (z: C, scale: number, from: C = ORIGIN): C => [from[0] + z[0] * scale, from[1] - z[1] * scale];
   const e1 = at(v.e1, PV);
-  const d2 = at(v.dr2, PV);
+  // 2차의 두 강하는 같은 방향의 전류에 덮이지 않게 전류의 아래쪽(시계 방향)으로 띄운다
+  const len = Math.hypot(v.i2[0], v.i2[1]);
+  const lift: C = [(LIFT * v.i2[1]) / len, (LIFT * v.i2[0]) / len];
+  const o2 = add(ORIGIN, lift);
+  const d2 = at(v.dr2, PV, o2);
+  const e2 = add(e1, lift);
   const d1 = at(v.dr1, PV, e1);
   const v1 = at(v.v1, PV);
   const i2 = at(v.i2, PA);
@@ -34,9 +40,14 @@ export function layout(s: number, n: number) {
   const o = ORIGIN;
   const seg = (a: C, b: C): Segment => [a[0], a[1], b[0], b[1]];
   const lines: Segment[] = [seg(o, e1), seg(o, i2)];
-  if (n >= 2) lines.push(seg(o, d2), seg(d2, e1));
+  if (n >= 2) lines.push(seg(o2, d2), seg(d2, e2));
   if (n >= 3) lines.push(seg(o, phi), seg(o, i0));
   if (n >= 4) lines.push(seg(i0, i1), seg(o, i1), seg(e1, d1), seg(d1, v1), seg(o, v1));
+
+  /** 늦은 각 θ₂ 의 표시(장면 1): 전류 방향의 보조선과 호 */
+  const ray = (r: number, k = 1): C => [o[0] + (r * k * v.i2[0]) / len, o[1] - (r * k * v.i2[1]) / len];
+  const arc = { r: ARC, from: [o[0] + ARC, o[1]] as C, to: ray(ARC), end: ray(ARC + 14) };
+  if (n === 1) lines.push(seg(o, arc.end), seg(arc.from, arc.to));
 
   const pick = spotPicker(lines, [[-99, -99, 1, 999], [359, -99, 999, 999], [-99, -99, 999, 2], [-99, 232, 999, 999]]);
   const names: Name[] = [];
@@ -54,9 +65,10 @@ export function layout(s: number, n: number) {
     const [x, y] = [o[0] + t * (to[0] - o[0]), o[1] + t * (to[1] - o[1])];
     return [[x, y - 7, 'middle'], [x, y + 17, 'middle'], [x + 9, y + 4, 'start'], [x - 9, y + 4, 'end']];
   });
+  if (n === 1) put('θ_2', 14, 'var(--muted)', [[o[0] + ARC + 8, o[1] + 16, 'start'], [o[0] + ARC + 8, arc.to[1] + 6, 'start'], ...around(arc.to), [o[0] + ARC, o[1] + 30, 'middle']]);
   put('E_1', 16, 'var(--text)', [...beside(e1), ...around(e1)]);
   put('I_2′', 18, 'var(--flow)', [...around(i2), ...beside(i2)]);
   if (n >= 3) { put('φ', 10, 'var(--ph-b)', around(phi)); put('I_0', 14, 'var(--flow)', [...around(i0), ...beside(i0)]); }
   if (n >= 4) { put('I_1', 14, 'var(--flow)', [...around(i1), ...beside(i1)]); put('V_1', 16, 'var(--text)', [...around(v1), ...beside(v1)]); }
-  return { e1, d2, d1, v1, i2, i0, i1, phi, names, lost };
+  return { arc, e1, o2, e2, d2, d1, v1, i2, i0, i1, phi, names, lost };
 }

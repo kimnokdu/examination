@@ -33,7 +33,7 @@ export default function TorqueCurve() {
           </svg>
           <div className="fig-body">
             <p className="legend-row"><span><i style={{ background: 'var(--muted)' }} />점선: 원래(1배, 100%)</span><span><i style={{ background: 'var(--force)' }} />지금</span></p>
-            <p className="fig-note" aria-live="polite">{htmlSub(`최대 토크 ${top.toFixed(0)}, 그때의 슬립 s_m = ${sm.toFixed(2)}${sm > 1 ? ' (1을 넘어 꼭대기가 그림 밖)' : ''}. 빈 점인 기동토크는 ${start.toFixed(0)}.`)}</p>
+            <p className="fig-note" style={{ minHeight: 0 }} aria-live="polite">{htmlSub(`최대 토크 ${top.toFixed(0)}, 그때의 슬립 s_m = ${sm.toFixed(2)}${sm > 1 ? ' (1을 넘어 꼭대기가 그림 밖)' : ''}. 빈 점인 기동토크는 ${start.toFixed(0)}.`)}</p>
             <Slider label="2차 저항" min={1} max={8} step={0.5} value={k} onChange={setK} format={(x) => `${x}배`} />
             <Slider label="전압" min={80} max={100} step={5} value={v} onChange={setV} format={(x) => `${x}%`} />
             <p className="fig-note">토크는 원래의 최대 토크를 100으로 본 값이다. 원래의 s<sub>m</sub> 은 0.2이고 2차 전압 E<sub>2</sub> 는 전원 전압에 비례한다고 보았다.</p>

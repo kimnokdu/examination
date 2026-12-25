@@ -49,10 +49,10 @@ export default function RunCurves() {
             <circle cx={sc.x(slip)} cy={sc.y(now)} r={5.5} fill="var(--bg)" stroke="var(--text)" strokeWidth={2} />
           </svg>
           <div className="fig-body">
-            <p className="fig-note" aria-live="polite">{htmlSub(`빈 점: s = ${slip.toFixed(2)} 에서 ${q.label} ${now.toFixed(q.digits)} ${q.unit}`)}</p>
+            <p className="fig-note" style={{ minHeight: 0 }} aria-live="polite">{htmlSub(`빈 점: s = ${slip.toFixed(2)} 에서 ${q.label} ${now.toFixed(q.digits)} ${q.unit}`)}</p>
             <Seg label="보는 양" options={(Object.keys(KINDS) as Kind[]).map((value) => ({ value, label: KINDS[value].label }))} value={kind} onChange={setKind} />
             <Slider label="슬립 s" min={0.01} max={1} step={0.01} value={slip} onChange={setSlip} format={(v) => v.toFixed(2)} />
-            <p className="fig-note">5-2절의 등가회로 모형(선간 380 V, 60 Hz, 4극)으로 셈했다. 효율은 기계손을 뺀 값이다.</p>
+            <p className="fig-note">5-2절의 등가회로 모형(선간 380 V, 60 Hz, 4극)으로 셈했다. 기계손은 셈에 넣지 않았으므로 실제 효율은 이보다 조금 낮다.</p>
           </div>
         </>
       )}

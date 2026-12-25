@@ -20,12 +20,12 @@ export default function MotorCircuit() {
     <g>
       <rect x={x - 20} y={TOP - 9} width={40} height={18} fill="var(--surface)" />
       <Sym kind={kind} x={x - 20} y={TOP} len={40} />
-      <text x={x} y={36} fontSize="13" textAnchor="middle">{svgSub(name)}</text>
-      <text x={x} y={78} fontSize="12" textAnchor="middle" fill="var(--accent)">{value}</text>
+      <text x={x} y={40} fontSize="13" textAnchor="middle">{svgSub(name)}</text>
+      <text x={x} y={78} fontSize="12" textAnchor="middle" fill="var(--muted)">{value}</text>
     </g>
   );
   return (
-    <FigFrame title="유도전동기의 등가회로(1상, 1차로 환산)">
+    <FigFrame title="1차로 환산한 등가회로(1상)">
       {() => (
         <>
           <svg className="viz-svg" viewBox="0 0 360 232" role="img" aria-label="전원, 1차 저항과 리액턴스, 여자 가지, 2차 리액턴스와 저항, 기계적 출력을 대표하는 저항 R">
@@ -59,13 +59,13 @@ export default function MotorCircuit() {
               </g>
             )}
             <text x={RIGHT - 14} y={110} fontSize="13" textAnchor="end">R</text>
-            <text x={RIGHT - 14} y={128} fontSize="12" textAnchor="end" fill="var(--accent)">{s === 0 ? '∞(끊김)' : `${num(R)} Ω`}</text>
-            <Arrow x1={28} y1={18} x2={60} y2={18} color="var(--flow)" width={2} head={8} />
-            <text x={66} y={23} fontSize="13" fill="var(--flow)">{svgSub('I_1')}</text>
+            <text x={RIGHT - 14} y={128} fontSize="12" textAnchor="end" fill="var(--muted)">{s === 0 ? '∞(끊김)' : `${num(R)} Ω`}</text>
+            <Arrow x1={28} y1={11} x2={60} y2={11} color="var(--flow)" width={2} head={8} />
+            <text x={66} y={16} fontSize="13" fill="var(--flow)">{svgSub('I_1')}</text>
             <Arrow x1={172} y1={64} x2={172} y2={90} color="var(--flow)" width={2} head={8} />
             <text x={172} y={160} fontSize="13" textAnchor="middle" fill="var(--flow)">{svgSub('I_0')}</text>
-            <Arrow x1={232} y1={18} x2={264} y2={18} color="var(--flow)" width={2} head={8} />
-            <text x={270} y={23} fontSize="13" fill="var(--flow)">{svgSub('I_2′')}</text>
+            <Arrow x1={232} y1={11} x2={264} y2={11} color="var(--flow)" width={2} head={8} />
+            <text x={270} y={16} fontSize="13" fill="var(--flow)">{svgSub('I_2′')}</text>
             <text x={LEFT} y={200} fontSize="12" fill="var(--flow)">{svgSub(`I_1 = ${i1.toFixed(1)} A`)}</text>
             <text x={172} y={200} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub(`I_0 = ${i0.toFixed(1)} A`)}</text>
             <text x={350} y={200} fontSize="12" textAnchor="end" fill="var(--flow)">{svgSub(`I_2′ = ${i2.toFixed(1)} A`)}</text>

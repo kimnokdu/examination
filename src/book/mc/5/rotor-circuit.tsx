@@ -30,7 +30,7 @@ export default function RotorCircuit() {
       <rect x={x - 24} y={TOP - 9} width={48} height={18} fill="var(--surface)" />
       <Sym kind={kind} x={x - 24} y={TOP} len={48} />
       <text x={x} y={28} fontSize="13" textAnchor="middle">{svgSub(name)}</text>
-      <text x={x} y={72} fontSize="12" textAnchor="middle" fill="var(--accent)">{`${num(ohm)} Ω`}</text>
+      <text x={x} y={72} fontSize="12" textAnchor="middle" fill="var(--muted)">{`${num(ohm)} Ω`}</text>
     </g>
   );
   return (
@@ -48,9 +48,9 @@ export default function RotorCircuit() {
                 <rect x={RIGHT - 9} y={75} width={18} height={50} fill="var(--surface)" />
                 <Sym kind="R" x={RIGHT} y={75} len={50} rot={90} />
                 <text x={RIGHT - 14} y={97} fontSize="13" textAnchor="end">R</text>
-                <text x={RIGHT - 14} y={115} fontSize="12" textAnchor="end" fill="var(--accent)">{`${num(c.R)} Ω`}</text>
+                <text x={RIGHT - 14} y={115} fontSize="12" textAnchor="end" fill="var(--muted)">{`${num(c.R)} Ω`}</text>
               </g>
-            ) : <text x={RIGHT - 10} y={104} fontSize="12" textAnchor="end" fill="var(--accent)">R = 0 Ω</text>)}
+            ) : <text x={RIGHT - 10} y={104} fontSize="12" textAnchor="end" fill="var(--muted)">R = 0 Ω</text>)}
             <text x={LEFT + 22} y={96} fontSize="13">{svgSub(`${view === 'real' ? 'sE_2' : 'E_2'} = ${num(c.E)} V`)}</text>
             <text x={LEFT + 22} y={115} fontSize="12" fill="var(--muted)">{`주파수 ${num(c.f)} Hz`}</text>
             <text x={177} y={175} fontSize="13" textAnchor="middle" fill="var(--flow)">{svgSub(`I_2 = ${num(c.I)} A`)}</text>

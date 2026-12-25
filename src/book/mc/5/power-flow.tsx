@@ -9,7 +9,7 @@ import { FigFrame } from '../../FigFrame';
 import { powers, shownPowers } from './induction.math';
 
 /** 1차 입력 띠의 폭(px), 위 가장자리, 손실이 빠지는 자리(내려가는 띠의 오른쪽 끝), 내려가는 끝 */
-const [W, TOP, D1, DI, D2, END] = [96, 52, 112, 168, 300, 176];
+const [W, TOP, D1, DI, GAP, D2, END] = [96, 52, 112, 182, 212, 300, 176];
 
 function Dots({ clock, lines }: { clock: Clock; lines: string[] }) {
   const t = useTime(clock);
@@ -41,7 +41,7 @@ export default function PowerFlow() {
       <text x={x} y={38} fontSize="13" textAnchor={anchor} fill={color}>{`${value.toFixed(2)} kW`}</text>
     </g>
   );
-  const lines = [line(8, D1, b0, c1), line(D1, DI, b1, ci), line(DI, D2, b2, c2), ...(o > 0.5 ? [`M8 ${TOP + o / 2}H346`] : [])];
+  const lines = [line(8, D1, b0, c1), line(D1, DI, b1, ci), line(GAP, D2, b2, c2), ...(o > 0.5 ? [`M8 ${TOP + o / 2}H346`] : [])];
   return (
     <FigFrame title="전력이 나뉘는 흐름(3상)" host={host}>
       {() => (
@@ -49,20 +49,21 @@ export default function PowerFlow() {
           <svg className="viz-svg" viewBox="0 0 360 218" role="img" aria-label="1차 입력에서 1차 동손과 철손이 빠진 것이 2차 입력이고, 2차 입력은 2차 동손과 기계적 출력으로 갈라진다">
             <path d={`M8 ${TOP}H${D1}V${b1}H8Z`} fill="var(--flow)" fillOpacity={0.35} />
             <path d={`M${D1} ${TOP}H${DI}V${b2}H${D1}Z`} fill="var(--flow)" fillOpacity={0.35} />
-            <path d={`M${DI} ${TOP}H${D2}V${TOP + o}H${DI}Z`} fill="var(--flow)" fillOpacity={0.35} />
+            <path d={`M${DI} ${TOP}H${GAP}V${b2}H${DI}Z`} fill="var(--flow)" fillOpacity={0.35} />
+            <path d={`M${GAP} ${TOP}H${D2}V${TOP + o}H${GAP}Z`} fill="var(--flow)" fillOpacity={0.35} />
             {o > 0.1 && <path d={`M${D2} ${TOP}H336V${TOP - 6}L354 ${TOP + o / 2}L336 ${TOP + o + 6}V${TOP + o}H${D2}Z`} fill="var(--force)" fillOpacity={0.55} />}
-            <path d={drop(8, D1, b0, c1)} fill="var(--ph-a)" fillOpacity={0.6} />
+            <path d={drop(8, D1, b0, c1)} fill="var(--muted)" fillOpacity={0.6} />
             <path d={drop(D1, DI, b1, ci)} fill="var(--ph-c)" fillOpacity={0.8} />
-            <path d={drop(DI, D2, b2, c2)} fill="var(--accent)" fillOpacity={0.75} />
+            <path d={drop(GAP, D2, b2, c2)} fill="var(--ph-a)" fillOpacity={0.75} />
             <path d={`M206 ${TOP - 4}V${END}`} stroke="var(--muted)" strokeDasharray="4 4" />
             <text x={212} y={END - 4} fontSize="12" fill="var(--muted)">공극</text>
             <Dots clock={clock} lines={lines} />
             {head(8, 'start', '1차 입력 P_1', q.P1, 'var(--text)')}
             {head(206, 'middle', '2차 입력 P_2', q.P2, 'var(--text)')}
             {head(354, 'end', '기계적 출력 P_o', q.Po, 'var(--force)')}
-            {loss(62, '1차 동손', q.Pc1, 'var(--ph-a)')}
-            {loss(156, '철손', q.Pi, 'var(--ph-c)')}
-            {loss(290, '2차 동손', q.Pc2, 'var(--accent)')}
+            {loss(D1 - c1 / 2, '1차 동손', q.Pc1, 'var(--muted)')}
+            {loss(DI - ci / 2, '철손', q.Pi, 'var(--ph-c)')}
+            {loss(Math.min(322, D2 - c2 / 2), '2차 동손', q.Pc2, 'var(--ph-a)')}
           </svg>
           <div className="fig-body">
             <TimeBar clock={clock} format={(x) => `${(x * 2).toFixed(1)}초`} />

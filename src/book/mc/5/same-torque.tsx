@@ -45,9 +45,9 @@ export default function SameTorque() {
         <Disc clock={clock} x={x} k={m} />
         <text x={x} y={160} fontSize="12" textAnchor="middle">{`s = ${(m * S0).toFixed(2)}, ${q.N.toFixed(0)} rpm`}</text>
         <rect x={x - W / 2} y={170} width={W - loss} height={16} fill="var(--force)" fillOpacity={0.55} />
-        <rect x={x + W / 2 - loss} y={170} width={loss} height={16} fill="var(--accent)" />
+        <rect x={x + W / 2 - loss} y={170} width={loss} height={16} fill="var(--ph-a)" />
         <text x={x - W / 2} y={202} fontSize="12" fill="var(--force)">{svgSub(`P_o ${(P2 - Pc2).toFixed(2)}`)}</text>
-        <text x={x + W / 2} y={202} fontSize="12" textAnchor="end" fill="var(--accent)">{svgSub(`P_{c2} ${Pc2.toFixed(2)}`)}</text>
+        <text x={x + W / 2} y={202} fontSize="12" textAnchor="end" fill="var(--ph-a)">{svgSub(`P_{c2} ${Pc2.toFixed(2)}`)}</text>
       </g>
     );
   };

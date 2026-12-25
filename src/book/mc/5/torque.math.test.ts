@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { M, powers, syncOmega } from './induction.math';
-import { BASE, meets, peak, rotorAt, running, simpleSm, simpleTmax, simpleTorque, slipAtMax, torquePercent } from './torque.math';
+import { BASE, extForStart, meets, peak, rotorAt, running, simpleSm, simpleTmax, simpleTorque, slipAtMax, torquePercent } from './torque.math';
 
 const grid = (f: (s: number) => number) => {
   let [s, v] = [0, 0];
@@ -42,6 +42,16 @@ describe('토크와 비례추이', () => {
     expect(m.s).toBeCloseTo(simpleSm(), 3);
     expect(m.v).toBeCloseTo(simpleTmax(), 4);
     expect(simpleTorque(0.04) * syncOmega(M)).toBeGreaterThan(0);
+  });
+  it('바깥 저항 √(r1²+X²) − r2′ 를 넣으면 간이 등가회로의 토크가 기동 때 최대가 된다', () => {
+    const m = { ...M, r2: M.r2 + extForStart() };
+    expect(simpleSm(m)).toBeCloseTo(1, 9);
+    expect(simpleTorque(1, m)).toBeCloseTo(simpleTmax(), 9);
+    expect(grid((s) => simpleTorque(s, m)).s).toBe(1);
+  });
+  it('부하 토크가 최대 토크보다 크면 어느 속도에서도 모터의 토크가 모자라 계속 느려진다', () => {
+    const load = 1.01 * peak().T;
+    for (let i = 1; i <= 1000; i++) expect(running(i / 1000).T).toBeLessThan(load);
   });
   it('부하 토크 60%는 최대 토크 앞뒤에서 한 번씩 만난다', () => {
     const top = peak();

@@ -26,6 +26,8 @@ export function simpleTorque(s: number, m: Machine = M) {
   return (3 * m.V1 ** 2 * (m.r2 / s)) / (a * a + (m.x1 + m.x2) ** 2) / syncOmega(m);
 }
 export const simpleSm = (m: Machine = M) => m.r2 / Math.hypot(m.r1, m.x1 + m.x2);
+/** 기동할 때 최대 토크를 내는 바깥 저항(1차로 환산) */
+export const extForStart = (m: Machine = M) => Math.hypot(m.r1, m.x1 + m.x2) - m.r2;
 export const simpleTmax = (m: Machine = M) => (3 * m.V1 ** 2) / (2 * syncOmega(m) * (m.r1 + Math.hypot(m.r1, m.x1 + m.x2)));
 
 /** 운전 특성: 5-2 의 T형 등가회로에서 구한 값 */
