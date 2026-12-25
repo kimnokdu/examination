@@ -10,7 +10,7 @@ import type { CoordParams } from './coords.scene';
 const scene = () => import('./coords.scene');
 const SYSTEMS = [{ value: 'rect', label: '직각좌표' }, { value: 'cyl', label: '원통좌표' }, { value: 'sph', label: '구좌표' }] as const;
 /** 좌표계마다 움직이는 좌표 둘. 나머지 하나는 고정한다 */
-const START = { rect: [1.25, 1.75], cyl: [2, 60], sph: [50, 60] } as const;
+const START = { rect: [1.25, 1.75], cyl: [2, 60], sph: [45, 60] } as const;
 const Z = 1.5;
 const R = 2.4;
 
@@ -26,8 +26,8 @@ export default function Coords() {
   const s = system === 'rect'
     ? [{ label: 'x', min: -2, max: 2, step: 0.25, f: num }, { label: 'y', min: -2, max: 2, step: 0.25, f: num }]
     : system === 'cyl'
-      ? [{ label: '축에서의 거리 r', min: 0.5, max: 2.25, step: 0.25, f: num }, { label: '돌아간 각 φ', min: 0, max: 360, step: 15, f: (x: number) => `${x}°` }]
-      : [{ label: 'z축에서의 각 θ', min: 30, max: 135, step: 15, f: (x: number) => `${x}°` }, { label: '돌아간 각 φ', min: 0, max: 360, step: 15, f: (x: number) => `${x}°` }];
+      ? [{ label: '축에서의 거리 r', min: 0.5, max: 2.25, step: 0.25, f: num }, { label: '돌아간 각 φ', min: 0, max: 345, step: 15, f: (x: number) => `${x}°` }]
+      : [{ label: 'z축에서의 각 θ', min: 30, max: 135, step: 15, f: (x: number) => `${x}°` }, { label: '돌아간 각 φ', min: 0, max: 345, step: 15, f: (x: number) => `${x}°` }];
   const rows: [System, string, string][] = [
     ['rect', '직각', `x ${num(a.x)}, y ${num(a.y)}, z ${num(a.z)}`],
     ['cyl', '원통', `r ${num(a.r)}, φ ${deg(a.phi)}, z ${num(a.z)}`],
@@ -49,8 +49,8 @@ export default function Coords() {
             </div>
             <p className="fig-note">
               {system === 'rect' ? 'z는 1.5에 두었다. 세 단위벡터는 P가 어디로 가든 같은 쪽을 본다.'
-                : system === 'cyl' ? 'z는 1.5에 두었다. φ를 바꾸면 r 방향과 φ 방향이 함께 돈다. 비치는 면은 r이 같은 원통이다.'
-                : 'R은 2.4에 두었다. θ와 φ를 바꾸면 세 방향이 모두 돈다. 비치는 면은 R이 같은 공이다.'} 단위벡터 화살표는 길이가 1로 같고 방향만 다르다.
+                : system === 'cyl' ? 'z는 1.5에 두었다. φ를 바꾸면 r 방향과 φ 방향이 함께 돌고 z 방향은 그대로다. 비치는 면은 r이 같은 원통이다.'
+                : 'R은 2.4에 두었다. φ를 바꾸면 세 방향이 모두 돌고, θ만 바꾸면 φ 방향은 그대로다. 비치는 면은 R이 같은 공이다.'} 단위벡터 화살표는 방향만 보이도록 길이를 모두 같게 그렸다.
             </p>
           </div>
         </>

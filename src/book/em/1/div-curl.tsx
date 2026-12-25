@@ -13,7 +13,7 @@ const FLOWS = [{ value: 'source', label: '솟는 샘' }, { value: 'spin', label:
 const NOTES: Record<Flow, string> = {
   source: '물감 조각이 커진다. 발산이 +다. 바람개비는 돌지 않는다.',
   spin: '조각은 크기 그대로 돌고, 바람개비도 시계 반대쪽으로 돈다. 회전이 +다.',
-  shear: '물은 곧게만 흐른다. 그래도 위아래의 빠르기가 달라 바람개비가 돈다. 회전이 있다.',
+  shear: '물은 곧게만 흐른다. 그래도 위로 갈수록 오른쪽 속도가 커서 바람개비가 돈다. 회전이 있다.',
   vortex: '조각은 둥글게 돌며 찌그러지지만 바람개비는 방향이 그대로다. 중심을 뺀 곳의 회전은 0이다.',
 };
 /** 화살표 1 m/s 를 그리는 길이(픽셀). 흐름마다 눈금이 다르다 */
@@ -74,7 +74,7 @@ export default function DivCurl() {
             <g clipPath="url(#em-1-1-pool)"><Patch clock={clock} flow={flow} x={x} y={y} /></g>
           </svg>
           <p className="legend-row"><span>발산 <strong>{num(divergence(flow))}</strong> /s</span><span>회전(z 성분) <strong>{num(curl(flow))}</strong> /s</span></p>
-          <p className="fig-note">{NOTES[flow]}</p>
+          <p className="fig-note">{NOTES[flow]} 화살표의 눈금은 흐름마다 달라, 길이는 한 흐름 안에서만 견준다.</p>
           <TimeBar clock={clock} format={(q) => `${(q * PERIOD).toFixed(1)}초`} />
           <Slider label="띄우는 자리 x" min={0.5} max={0.9} step={0.1} value={x} onChange={(v) => { setX(v); clock.seek(0); }} format={(v) => `${v.toFixed(1)} m`} />
           <Slider label="띄우는 자리 y" min={-0.4} max={0.4} step={0.2} value={y} onChange={(v) => { setY(v); clock.seek(0); }} format={(v) => `${minus(v.toFixed(1))} m`} />

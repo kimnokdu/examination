@@ -15,6 +15,16 @@ export function reach(x0: number, y0: number): number {
   }
   return lo;
 }
+/** 한 물길에 잇달아 떨어뜨리는 물방울 수 */
+export const DROPS = 4;
+/**
+ * k 번째 물방울이 떠난 지 얼마나 되었나. 모든 물길이 같은 시간 눈금 span 을 쓰므로 화면의 빠르기가 가파르기에 비례한다.
+ * 바깥 타원에 닿은 뒤(life 를 넘으면)에는 없다(null).
+ */
+export function age(phase: number, k: number, lag: number, span: number, life: number): number | null {
+  const t = ((phase + k / DROPS + lag) % 1) * span;
+  return t <= life ? t : null;
+}
 export const SPRINGS: [number, number][] = Array.from({ length: 12 }, (_, i) => {
   const a = ((i + 0.5) * Math.PI) / 6;
   return [0.2 * Math.cos(a), (0.2 / Math.SQRT2) * Math.sin(a)];

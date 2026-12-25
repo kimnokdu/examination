@@ -87,7 +87,8 @@ export default function coords(k: Kit): Scene3D<CoordParams> {
       // 단위벡터는 길이가 모두 같다(방향만)
       frame(p.system, p.at).forEach((u, i) => {
         unit[i].set3(P3, put(u), 0.75);
-        tags[i].position.copy(P3).addScaledVector(put(u), 1.05);
+        // 앞을 보는 첫 화살표는 화면에서 짧아 보여 이름표를 더 멀리 둔다
+        tags[i].position.copy(P3).addScaledVector(put(u), i === 0 && p.system === 'rect' ? 1.45 : 1.05);
       });
     },
   };

@@ -6,7 +6,7 @@ import { Arrow } from '../../../visuals/common/Arrow';
 import { minus } from '../../../visuals/common/geom';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { contour, grad, height, reach, slide, SPRINGS } from './grad-flow.math';
+import { age, contour, DROPS, grad, height, reach, slide, SPRINGS } from './grad-flow.math';
 
 const [OX, OY, U] = [180, 135, 52];
 const px = (x: number) => OX + U * x;
@@ -14,15 +14,16 @@ const py = (y: number) => OY - U * y;
 /** 기울기 1 을 그리는 길이(픽셀) */
 const PUSH = 9;
 const TIMES = SPRINGS.map(([x, y]) => reach(x, y));
-const PERIOD = 4;
+const SPAN = Math.max(...TIMES);
+const PERIOD = 6;
 
 function Drops({ clock }: { clock: Clock }) {
   useTime(clock);
   return (
     <g fill="var(--flow)">
-      {SPRINGS.flatMap(([x0, y0], i) => [0, 1, 2].map((k) => {
-        // 물방울의 시간은 실제 빠르기에 비례한다
-        const t = ((clock.phase + k / 3 + (i % 3) / 9) % 1) * TIMES[i];
+      {SPRINGS.flatMap(([x0, y0], i) => Array.from({ length: DROPS }, (_, k) => {
+        const t = age(clock.phase, k, (i % 3) / 12, SPAN, TIMES[i]);
+        if (t === null) return null;
         const [x, y] = slide(x0, y0, t);
         return <circle key={`${i}-${k}`} cx={px(x)} cy={py(y)} r={3.2} />;
       }))}
