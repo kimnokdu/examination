@@ -32,7 +32,7 @@ export default function CapacitanceCalc() {
           <Seg label="모양" options={SHAPES} value={shape} onChange={(v) => set(starts(v))} />
           <Slider label={first.name} min={first.min} max={first.max} step={first.step} value={x} onChange={(v) => set({ shape, x: v, y })} format={show(first)} />
           <Slider label={second.name} min={second.min} max={second.max} step={second.step} value={y} onChange={(v) => set({ shape, x, y: v })} format={show(second)} />
-          <p className="fig-note">처음 값({show(first)(first.start)}, {show(second)(second.start)})의 {short(base)} {spec.unit}에 견주어 {(c / base).toFixed(2)}배다.{x !== first.start && ` 점선은 ${first.name} = ${show(first)(first.start)}일 때의 곡선이다.`}</p>
+          <p className="fig-note">처음 값({show(first)(first.start)}, {show(second)(second.start)})의 {short(base)} {spec.unit}에 견주어 {(c / base).toFixed(2)}배다.{x !== first.start && ` 점선은 ${first.name} = ${show(first)(first.start)}일 때의 곡선이다.`}{shape === 'wires' && ' 본문의 식 그대로이고, d가 a보다 훨씬 클 때의 어림이다.'}</p>
         </div>
       )}
     </FigFrame>
