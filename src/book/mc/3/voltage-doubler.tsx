@@ -59,7 +59,7 @@ function Run({ clock, cycle, loaded }: { clock: Clock; cycle: readonly DoublerSa
       <div>
       <p className="legend-row">{lines.map((l) => <span key={l.name}><i className={l.dash ? 'dash' : undefined} style={{ background: l.color }} /><bdi>{htmlSub(l.name)}</bdi></span>)}</p>
       <p className="fig-note" aria-live="polite">
-        {htmlSub(`지금 출력은 √2E 의 ${out.toFixed(2)}배. ${x.d1 ? (x.dv1 > 0 ? 'D_1 이 켜져 C_1 을 채우고, C_2 는 부하에 전류를 준다.' : 'D_1 이 아직 켜져 있다. 꼭대기를 지나 C_1 도 C_2 와 함께 부하에 전류를 준다.') : x.d2 ? (x.dv2 > 0 ? 'D_2 가 켜져 C_2 를 채우고, C_1 은 부하에 전류를 준다.' : 'D_2 가 아직 켜져 있다. 꼭대기를 지나 C_2 도 C_1 과 함께 부하에 전류를 준다.') : loaded ? '두 다이오드가 막고, 콘덴서가 부하에 전류를 준다.' : '두 콘덴서가 다 차서 전류가 흐르지 않는다.'}`)}
+        {htmlSub(`지금 출력은 √2E 의 ${out.toFixed(2)}배. ${x.d1 ? (x.dv1 > 0 ? 'D_1 이 켜져 C_1 을 채우고, C_2 는 부하에 전류를 준다.' : 'D_1 이 켜진 채 C_1·C_2 가 함께 부하에 전류를 준다.') : x.d2 ? (x.dv2 > 0 ? 'D_2 가 켜져 C_2 를 채우고, C_1 은 부하에 전류를 준다.' : 'D_2 가 켜진 채 C_2·C_1 이 함께 부하에 전류를 준다.') : loaded ? '두 다이오드가 막고, 콘덴서가 부하에 전류를 준다.' : '두 콘덴서가 다 차서 전류가 흐르지 않는다.'}`)}
       </p>
       </div>
     </>
