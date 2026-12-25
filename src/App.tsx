@@ -4,6 +4,8 @@ import HomePage from './features/home/HomePage';
 import SubjectsPage from './features/subjects/SubjectsPage';
 import SubjectDetailPage from './features/subjects/SubjectDetailPage';
 import ConceptPage from './features/concept/ConceptPage';
+import BookPage from './features/book/BookPage';
+import BookSearchPage from './features/book/BookSearchPage';
 import QuizSetupPage from './features/quiz/QuizSetupPage';
 import QuizRunPage from './features/quiz/QuizRunPage';
 import MockExamPage from './features/mock/MockExamPage';
@@ -19,6 +21,8 @@ export default function App() {
         <Route path="subjects" element={<SubjectsPage />} />
         <Route path="subjects/:subjectId" element={<SubjectDetailPage />} />
         <Route path="concepts/:conceptId" element={<ConceptPage />} />
+        <Route path="book/search" element={<BookSearchPage />} />
+        <Route path="book/:subjectId/:pageId" element={<BookPage />} />
         <Route path="quiz" element={<QuizSetupPage />} />
         <Route path="quiz/run" element={<QuizRunPage />} />
         <Route path="mock" element={<MockExamPage />} />
