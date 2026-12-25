@@ -67,9 +67,9 @@ export default function FillTwo() {
             <g fontSize="12" fill="var(--text)">
               <text x={X - 10} y={Y + 2} textAnchor="end" fill="var(--pole-n)">+판</text>
               <text x={X - 10} y={Y + H + 7} textAnchor="end" fill="var(--pole-s)">−판</text>
-              <text x={X + W + 10} y={Y + 24} fill="var(--muted)">{series ? '위: 공기' : '왼쪽: 공기'}</text>
-              <text x={X + W + 10} y={Y + 64} fill="var(--accent)">{series ? '아래: 유전체' : '오른쪽:'}</text>
-              {!series && <text x={X + W + 10} y={Y + 80} fill="var(--accent)">유전체</text>}
+              {f < 1 && <text x={X + W + 10} y={Y + 24} fill="var(--muted)">{series ? '위: 공기' : '왼쪽: 공기'}</text>}
+              {f > 0 && <text x={X + W + 10} y={Y + 64} fill="var(--accent)">{series ? '아래: 유전체' : '오른쪽:'}</text>}
+              {f > 0 && !series && <text x={X + W + 10} y={Y + 80} fill="var(--accent)">유전체</text>}
               <text x={4} y={122} fill="var(--muted)">전계의 세기(빈 콘덴서가 1배)</text>
               {bars.map(([name, e, there], i) => (
                 <g key={name}>

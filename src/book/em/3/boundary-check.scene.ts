@@ -1,7 +1,7 @@
 import { THREE, V } from '../../../stage/kit';
 import { box, veil } from '../../../stage/parts';
 import type { SceneFactory } from '../../../stage/types';
-import { across } from './boundary.math';
+import { across, components } from './boundary.math';
 
 export type Show = 'field' | 'loop' | 'tangent' | 'box' | 'normal';
 export interface BoundaryParams { show: Show }
@@ -12,6 +12,10 @@ const { theta2, e, d } = across(T1, EPS1, EPS2);
 const RAD = Math.PI / 180;
 /** 1쪽의 E 와 D 를 나타내는 길이 */
 const [E1, D1] = [1.8, 1.4];
+/** 장면 2에서 고리와 겹치지 않게 비켜 그리는 두 전계를 줄이는 배수. 둘의 길이 비가 그대로라야 한다 */
+const AWAY = 0.8;
+/** 통과 고리의 화살표를 경계에서 띄우는 높이 */
+const [LIFT_T, LIFT_N] = [0.3, 0.1];
 const dir = (deg: number) => V(Math.sin(deg * RAD), -Math.cos(deg * RAD), 0);
 
 /** 두 유전체의 경계면. 가로지르는 가는 고리와 납작한 통으로 무엇이 이어지는지 따진다 */
@@ -61,16 +65,16 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
   };
   const tall = group('loop');
   loop(tall, 1.3);
-  add(tall, P.text, V(0, 0.9, 0).sub(e1.clone().multiplyScalar(0.6)), V(0, 0.9, 0).add(e1.clone().multiplyScalar(0.2)));
-  add(tall, P.text, V(0, -0.8, 0).sub(e2.clone().multiplyScalar(0.3)), V(0, -0.8, 0).add(e2.clone().multiplyScalar(0.6)));
+  add(tall, P.text, V(0, 0.9, 0).addScaledVector(e1, -AWAY * 0.75), V(0, 0.9, 0).addScaledVector(e1, AWAY * 0.25));
+  add(tall, P.text, V(0, -0.8, 0).addScaledVector(e2, -AWAY * 0.34), V(0, -0.8, 0).addScaledVector(e2, AWAY * 0.66));
 
   // 납작해진 고리와 접선 성분. 위아래의 화살표 길이가 같다
   const flat = group('tangent');
   loop(flat, 0.16);
   add(flat, P.text, e1.clone().negate(), o);
   add(flat, P.text, o, e2);
-  add(flat, P.accent, V(-e1.x, 0.3, 0), V(0, 0.3, 0));
-  add(flat, P.accent, V(0, -0.3, 0), V(e2.x, -0.3, 0));
+  const parts = components(T1, E1, D1);
+  for (const [from, to] of parts.tangent(LIFT_T)) add(flat, P.accent, V(...from), V(...to));
 
   // 통: 경계를 사이에 둔 납작한 원통
   const drum = (g: THREE.Group, h: number) => {
@@ -87,8 +91,8 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
   // 윗면과 아랫면을 지나는 법선 성분. 길이가 같다
   const thin = group('normal');
   drum(thin, 0.18);
-  add(thin, P.accent, V(0, -d1.y, 0), V(0, 0.1, 0));
-  add(thin, P.accent, V(0, -0.1, 0), V(0, d2.y - 0.1, 0));
+  const [upper, lower] = parts.normal(LIFT_N);
+  for (const [from, to] of [upper, lower]) add(thin, P.accent, V(...from), V(...to));
 
   const at = (v: THREE.Vector3): [number, number, number] => [v.x, v.y, v.z];
   const only = (...names: Show[]) => (p: BoundaryParams) => names.includes(p.show);
@@ -96,20 +100,20 @@ const boundaryCheck: SceneFactory<BoundaryParams> = (kit) => {
     view: { az: 16, el: 14, dist: 11 },
     object: root,
     labels: [
-      { text: '1쪽: ε₁', at: [2.1, 0.45, 1.3], facing: [0, 0, 1] },
+      { text: '1쪽: ε₁', at: [2.1, 1.25, 0], facing: [0, 0, 1] },
       { text: '2쪽: ε₂ = 3ε₁', at: [-1.7, -0.9, 1.3], facing: [0, 0, 1] },
       { text: 'E₁', at: at(e1.clone().negate()), off: [-18, 0], show: only('field', 'tangent') },
       { text: 'E₂', at: at(e2), off: [18, 6], show: only('field', 'tangent') },
-      { text: 'E₁', at: at(V(0, 0.9, 0).sub(e1.clone().multiplyScalar(0.6))), off: [-18, 0], show: only('loop') },
-      { text: 'E₂', at: at(V(0, -0.8, 0).add(e2.clone().multiplyScalar(0.6))), off: [18, 6], show: only('loop') },
+      { text: 'E₁', at: at(V(0, 0.9, 0).addScaledVector(e1, -AWAY * 0.75)), off: [-18, 0], show: only('loop') },
+      { text: 'E₂', at: at(V(0, -0.8, 0).addScaledVector(e2, AWAY * 0.66)), off: [18, 6], show: only('loop') },
       { text: '법선', at: [0, 1.6, 0], show: only('field') },
       { text: '고리', at: [-1.2, 0.65, 0], off: [-22, -6], show: only('loop'), color: '--force' },
-      { text: 'E₁ sin θ₁', at: [-e1.x / 2, 0.3, 0], off: [-10, -18], show: only('tangent'), color: '--accent' },
-      { text: 'E₂ sin θ₂', at: [e2.x / 2, -0.3, 0], off: [12, 20], show: only('tangent'), color: '--accent' },
+      { text: 'E₁ sin θ₁', at: [-e1.x / 2, LIFT_T, 0], off: [-10, -18], show: only('tangent'), color: '--accent' },
+      { text: 'E₂ sin θ₂', at: [e2.x / 2, -LIFT_T, 0], off: [12, 20], show: only('tangent'), color: '--accent' },
       { text: 'D₁', at: at(d1.clone().negate()), off: [-18, 0], show: only('box'), color: '--accent' },
       { text: 'D₂', at: at(d2), off: [18, 6], show: only('box'), color: '--accent' },
-      { text: 'D₁ cos θ₁', at: [0, -d1.y, 0], off: [-48, 0], show: only('normal'), color: '--accent' },
-      { text: 'D₂ cos θ₂', at: [0, d2.y, 0], off: [-48, 4], show: only('normal'), color: '--accent' },
+      { text: 'D₁ cos θ₁', at: upper[0], off: [-48, 0], show: only('normal'), color: '--accent' },
+      { text: 'D₂ cos θ₂', at: lower[1], off: [-48, 4], show: only('normal'), color: '--accent' },
     ],
     update(_, p) {
       for (const g of root.children) if (g.userData.on) g.visible = (g.userData.on as Show[]).includes(p.show);

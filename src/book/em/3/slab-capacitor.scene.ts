@@ -76,8 +76,8 @@ const slabCapacitor: SceneFactory<SlabParams> = (kit) => {
       { text: '+판', at: [-1.5, G / 2 + 0.6, 0], color: '--pole-n' },
       { text: '−판', at: [-1.2, -G / 2 - 0.95, 0], color: '--pole-s' },
       { text: '유전체', at: block, off: [0, -58], color: '--accent' },
-      { text: '전원', at: [wx + 0.1, -G / 2 - 0.95, 0], show: (p) => p.mode === 'V' },
-      { text: '전원 뗌', at: [wx + 0.1, -G / 2 - 0.95, 0], show: (p) => p.mode === 'Q' },
+      { text: '전원', at: [wx, -G / 2 - 0.95, 0], off: [-12, 16], show: (p) => p.mode === 'V' },
+      { text: '전원 뗌', at: [wx, -G / 2 - 0.95, 0], off: [-12, 16], show: (p) => p.mode === 'Q' },
     ],
     update(_, p) {
       const edge = W / 2 - W * p.f;

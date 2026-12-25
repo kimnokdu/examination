@@ -15,3 +15,21 @@ export function hits(x0: number, gap: number, lo: number, hi: number): number[] 
   for (let k = Math.ceil((lo - x0) / gap - 1e-9); x0 + k * gap <= hi + 1e-9; k++) out.push(x0 + k * gap);
   return out;
 }
+
+/** 옮기기 전과 뒤의 두 점 */
+export type Segment = [from: [number, number, number], to: [number, number, number]];
+
+/**
+ * 그림에서 "길이가 같다"고 가르치는 화살표 두 쌍. 한 쌍의 길이는 한 값에서 나온다.
+ * tangent: 고리 위아래의 접선 E(1쪽의 E1 sinθ1), normal: 통 위아래의 법선 D(D1 cosθ1). lift 는 경계에서 띄우는 높이
+ */
+export function components(theta1: number, e1: number, d1: number) {
+  const t = e1 * Math.sin((theta1 * Math.PI) / 180);
+  const n = d1 * Math.cos((theta1 * Math.PI) / 180);
+  const along = (y: number, x0: number): Segment => [[x0, y, 0], [x0 + t, y, 0]];
+  const through = (y0: number): Segment => [[0, y0, 0], [0, y0 - n, 0]];
+  return {
+    tangent: (lift: number) => [along(lift, -t), along(-lift, 0)] as const,
+    normal: (lift: number) => [through(n + lift), through(-lift)] as const,
+  };
+}
