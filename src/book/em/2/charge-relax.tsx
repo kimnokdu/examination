@@ -29,14 +29,14 @@ function Extra({ u }: { u: number }) {
   const arrow = (rr: number, a: number, key: string) => {
     const len = 34 * ballField(rr, u);
     const [x, y] = [CX + R * rr * Math.cos(a), CY - R * rr * Math.sin(a)];
-    return len < 2 ? null : <Arrow key={key} x1={x + (len / 2) * Math.cos(a)} y1={y - (len / 2) * Math.sin(a)} x2={x - (len / 2) * Math.cos(a)} y2={y + (len / 2) * Math.sin(a)} color="var(--accent)" width={1.8} head={7} />;
+    return len < 5 ? null : <Arrow key={key} x1={x + (len / 2) * Math.cos(a)} y1={y - (len / 2) * Math.sin(a)} x2={x - (len / 2) * Math.cos(a)} y2={y + (len / 2) * Math.sin(a)} color="var(--accent)" width={1.8} head={7} />;
   };
   return (
     <>
       <circle cx={CX} cy={CY} r={R} fill="var(--m-copper)" fillOpacity={0.22} stroke="var(--m-copper)" strokeWidth={2.5} />
+      {Array.from({ length: DOTS }, (_, i) => { const [x, y] = dotAt(i, u); return <Electron key={i} x={CX + R * x} y={CY - R * y} />; })}
       {around.map((a, i) => arrow(0.62, a, `in${i}`))}
       {around.map((a, i) => arrow(1.42, a, `out${i}`))}
-      {Array.from({ length: DOTS }, (_, i) => { const [x, y] = dotAt(i, u); return <Electron key={i} x={CX + R * x} y={CY - R * y} />; })}
       <text x={14} y={22} fontSize="13">속에 남은 전하 {Math.round(100 - 100 * onSurface(u))}%</text>
       <text x={14} y={42} fontSize="13">겉면에 모인 전하 {Math.round(100 * onSurface(u))}%</text>
       <text x={14} y={274} fontSize="12" fill="var(--accent)">화살표: 전계(길수록 세다)</text>

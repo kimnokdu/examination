@@ -12,8 +12,8 @@ const put = ([x, h]: Spot, deg: number) => { const a = (deg * Math.PI) / 180; re
 export default function shield(k: Kit): Scene3D<Setup> {
   const { P } = k;
   const root = new THREE.Group();
-  const metal = k.mat(P.steel, { metal: 0.3, rough: 0.5, side: THREE.DoubleSide, opacity: 0.3 });
-  // z ≤ 0 인 반쪽
+  const metal = k.mat(P.steel, { metal: 0.3, rough: 0.5, side: THREE.DoubleSide });
+  // z ≤ 0 인 반쪽. 불투명해야 뒤의 선과 전하가 전계 0 인 빈 곳에 비치지 않는다
   for (const r of [A, B]) root.add(k.mesh(new THREE.SphereGeometry(r, 64, 40, Math.PI, Math.PI), metal));
   root.add(k.mesh(new THREE.RingGeometry(A, B, 96), k.mat(P.steel, { metal: 0.45, rough: 0.55, side: THREE.DoubleSide })));
 
@@ -68,7 +68,7 @@ export default function shield(k: Kit): Scene3D<Setup> {
     view: { az: 20, el: 16, dist: 12.6 },
     object: root,
     labels: [
-      { text: (_, p) => (p.grounded ? '접지' : ''), at: [0.42, -2.1, 0], show: (p) => p.grounded },
+      { text: (_, p) => (p.grounded ? '접지' : ''), at: [0.8, -2.1, 0], show: (p) => p.grounded },
       { text: '속: 전계 0', at: [0, 0, 0], show: (p) => p.where === 'out' },
       { text: '+Q', at: q, color: '--pole-n', off: [0, -20] },
       { text: (_, p) => (p.where === 'in' && p.grounded ? '밖: 전계 0' : ''), at: [1.9, 1.2, 0], show: (p) => p.where === 'in' && p.grounded },
