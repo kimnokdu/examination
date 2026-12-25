@@ -68,9 +68,11 @@ export default function shield(k: Kit): Scene3D<Setup> {
     view: { az: 20, el: 16, dist: 12.6 },
     object: root,
     labels: [
-      { text: (_, p) => (p.grounded ? '접지' : ''), at: [0.8, -2.1, 0], show: (p) => p.grounded },
+      { text: (_, p) => (p.grounded ? '접지' : ''), at: [0, -2.1, 0], off: [44, 0], show: (p) => p.grounded },
       { text: '속: 전계 0', at: [0, 0, 0], show: (p) => p.where === 'out' },
-      { text: '+Q', at: q, color: '--pole-n', off: [0, -20] },
+      // 속의 전하는 돌려 보면 껍질에 가려지므로 이름표도 뒤에서 흐려지게 한다
+      { text: '+Q', at: q, color: '--pole-n', off: [0, -20], facing: [0, 0, 1], show: (p) => p.where === 'in' },
+      { text: '+Q', at: q, color: '--pole-n', off: [0, -20], show: (p) => p.where === 'out' },
       { text: (_, p) => (p.where === 'in' && p.grounded ? '밖: 전계 0' : ''), at: [1.9, 1.2, 0], show: (p) => p.where === 'in' && p.grounded },
     ],
     update(_, p) {
