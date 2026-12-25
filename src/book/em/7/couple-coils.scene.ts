@@ -27,7 +27,8 @@ const coupleCoils: SceneFactory<CoupleParams> = (kit) => {
   const second = winding(C2);
   two.add(kit.tube(second, WIRE, other, false, second.length * 2));
   // 코일 2 의 +축: 이 화살표 쪽으로 지나는 자속을 +로 센다
-  two.add(kit.arrow(P.steel, 0.07, 0.3).set3([0, 0, 0], [1, 0, 0], 0.92));
+  // 가는 대는 코일 1의 감긴 도선 사이로 빠져나가고(가운데에서 0.08 비켜), 촉은 코일 1 밖에 둔다. 어느 장면에서나 길이가 같다
+  two.add(kit.tube([V(0, 0.08, 0), V(1.2, 0.08, 0)], 0.025, other, false, 2), heads([V(1, 0.08, 0), V(1.6, 0.08, 0)], other, [0.5], 0.32));
   two.add(kit.mesh(new THREE.CircleGeometry(C2.radius - 0.02, 48).rotateY(Math.PI / 2), mat(P.b, { opacity: 0.16, side: THREE.DoubleSide })));
   root.add(two);
 
@@ -47,7 +48,7 @@ const coupleCoils: SceneFactory<CoupleParams> = (kit) => {
   }
 
   return {
-    view: { az: 14, el: 22, dist: 11.2, target: [0.6, 0, 0] },
+    view: { az: 14, el: 22, dist: 11.2, target: [0.75, 0, 0] },
     object: root,
     labels: [],
     update(_t, p) {

@@ -14,6 +14,8 @@ const SOL_R = 0.6;
 /** 왕복 전선의 자력선 고리 반지름. 간격이 좁으면 서로 닿지 않게 줄인다 */
 const LOOP = 0.26;
 const DIM = { y: -1.7, z: 2.1 };
+/** 솔레노이드는 가늘어서 치수선을 코일 가까이에 둔다(멀면 비스듬히 볼 때 옆으로 밀려 보인다) */
+const SOL_DIM_Z = 0.8;
 
 const shapes: SceneFactory<ShapeParams> = (kit) => {
   const { P, mat } = kit;
@@ -69,8 +71,10 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
   two.add(between);
   root.add(sol, co, two);
   // 길이 치수선: 솔레노이드는 감긴 길이, 나머지는 도체의 길이. 위에서 보아도 도체와 겹치지 않게 앞으로 뺀다
-  const span = (len: number) => dim(kit, V(-len / 2, DIM.y, DIM.z), V(len / 2, DIM.y, DIM.z), P.muted);
-  const [short, long] = [span(SOL_LEN), span(LEN)];
+  const span = (len: number, z: number) => dim(kit, V(-len / 2, DIM.y, z), V(len / 2, DIM.y, z), P.muted);
+  const [short, long] = [span(SOL_LEN, SOL_DIM_Z), span(LEN, DIM.z)];
+  // 감긴 길이의 양 끝에서 치수선까지 잇는 가는 선. 어느 쪽에서 보아도 무엇을 잰 것인지 보인다
+  for (const x of [-SOL_LEN / 2, SOL_LEN / 2]) short.add(kit.tube([V(x, -SOL_R, 0), V(x, DIM.y, SOL_DIM_Z)], 0.008, mat(P.muted), false, 2));
   root.add(short, long);
 
   const [tagA, tagB] = [new THREE.Object3D(), new THREE.Object3D()];
@@ -81,7 +85,8 @@ const shapes: SceneFactory<ShapeParams> = (kit) => {
     view: { az: -28, el: 18, dist: 11.5, target: [0, -0.45, 0] },
     object: root,
     labels: [
-      { text: '길이 l', at: [0, DIM.y, DIM.z], color: '--muted', off: [0, 14] },
+      { text: '길이 l', at: [0, DIM.y, SOL_DIM_Z], color: '--muted', off: [0, 14], show: (p) => p.kind === 'solenoid' },
+      { text: '길이 l', at: [0, DIM.y, DIM.z], color: '--muted', off: [0, 14], show: (p) => p.kind !== 'solenoid' },
       { text: '면 S', at: tagA, color: '--ph-b', show: (p) => p.kind === 'solenoid', off: [0, -16] },
     ],
     update(_t, p) {
