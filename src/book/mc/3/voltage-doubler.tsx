@@ -8,14 +8,8 @@ import { Nodes, Round, Sym, Wire } from '../../../visuals/common/symbols';
 import { htmlSub, svgSub } from '../../../visuals/common/sub';
 import { makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
-import { doublerCycle, STEPS_PER_CYCLE, type DoublerSample } from './voltage-doubler.math';
+import { doublerCycle, doublerPaths, STEPS_PER_CYCLE, type DoublerSample } from './voltage-doubler.math';
 
-/** 전원(가운데 점 m 과 a 사이) → D1 → C1 → 전원 */
-const CHARGE1 = 'M230 100L196 100M164 100L130 100L130 92L130 58L130 35L230 35L230 100';
-/** 전원 → C2 → D2 → 전원 */
-const CHARGE2 = 'M130 100L164 100M196 100L230 100L230 165L130 165L130 158L130 124L130 100';
-/** 부하 전류: C1 위 → R → C2 아래 → C2 → C1 */
-const LOAD = 'M230 35L310 35L310 65L310 135L310 165L230 165L230 100L230 35';
 const C_NAMES = ['C_1', 'C_2'] as const;
 
 function Run({ clock, cycle, loaded }: { clock: Clock; cycle: readonly DoublerSample[]; loaded: boolean }) {
@@ -54,9 +48,7 @@ function Run({ clock, cycle, loaded }: { clock: Clock; cycle: readonly DoublerSa
         {loaded ? <><Sym kind="R" x={310} y={65} rot={90} len={70} /><text x={322} y={104} fontSize="12" fill="var(--text)">R</text></> : <><circle cx={310} cy={65} r={3} fill="var(--surface)" stroke="currentColor" /><circle cx={310} cy={135} r={3} fill="var(--surface)" stroke="currentColor" /></>}
         <text x={310} y={25} fontSize="15" textAnchor="middle" fill="var(--pole-n)">+</text>
         <text x={310} y={187} fontSize="15" textAnchor="middle" fill="var(--pole-s)">−</text>
-        {x.d1 && <Flow d={CHARGE1} at={clock.t * 70} />}
-        {x.d2 && <Flow d={CHARGE2} at={clock.t * 70} />}
-        {loaded && <Flow d={LOAD} at={clock.t * 40} r={1.6} />}
+        {doublerPaths(x, loaded).map((f, k) => <Flow key={k} d={f.pts.map(([px, py], n) => `${n ? 'L' : 'M'}${px} ${py}`).join('')} at={clock.t * (f.load ? 40 : 70)} r={f.load ? 1.6 : undefined} />)}
       </svg>
       <svg className="viz-svg" viewBox="0 0 360 126" role="img" aria-label="전원, 두 콘덴서, 출력의 전압 파형">
         {[2, 1, 0].map((v) => <g key={v}><line x1={34} y1={s.y(v)} x2={346} y2={s.y(v)} stroke="var(--line)" /><text x={29} y={s.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v}</text></g>)}
@@ -67,7 +59,7 @@ function Run({ clock, cycle, loaded }: { clock: Clock; cycle: readonly DoublerSa
       <div>
       <p className="legend-row">{lines.map((l) => <span key={l.name}><i className={l.dash ? 'dash' : undefined} style={{ background: l.color }} /><bdi>{htmlSub(l.name)}</bdi></span>)}</p>
       <p className="fig-note" aria-live="polite">
-        {htmlSub(`지금 출력은 √2E 의 ${out.toFixed(2)}배. ${x.d1 ? 'D_1 이 열려 C_1 을 채운다.' : x.d2 ? 'D_2 가 열려 C_2 를 채운다.' : loaded ? '두 다이오드가 막고, 콘덴서가 부하에 전류를 준다.' : '두 콘덴서가 다 차서 전류가 흐르지 않는다.'}`)}
+        {htmlSub(`지금 출력은 √2E 의 ${out.toFixed(2)}배. ${x.d1 ? (x.dv1 > 0 ? 'D_1 이 켜져 C_1 을 채우고, C_2 는 부하에 전류를 준다.' : 'D_1 이 아직 켜져 있다. 꼭대기를 지나 C_1 도 C_2 와 함께 부하에 전류를 준다.') : x.d2 ? (x.dv2 > 0 ? 'D_2 가 켜져 C_2 를 채우고, C_1 은 부하에 전류를 준다.' : 'D_2 가 아직 켜져 있다. 꼭대기를 지나 C_2 도 C_1 과 함께 부하에 전류를 준다.') : loaded ? '두 다이오드가 막고, 콘덴서가 부하에 전류를 준다.' : '두 콘덴서가 다 차서 전류가 흐르지 않는다.'}`)}
       </p>
       </div>
     </>
@@ -88,7 +80,7 @@ export default function VoltageDoubler() {
             <Run clock={clock} cycle={cycle} loaded={load === 'yes'} />
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
             <Seg label="부하" options={[{ value: 'yes', label: '잇는다' }, { value: 'no', label: '없다' }]} value={load} onChange={setLoad} />
-            <p className="fig-note">파형의 세로 눈금은 전원의 최댓값 √2E를 1로 잰 것이다. 부하가 없으면 C₁과 C₂의 선이 1에서 겹친다. 부하를 이은 그림은 ωCR = 20으로 정해 셈했고, 처음 몇 주기가 지나 자리 잡은 모습이다.</p>
+            <p className="fig-note">파형의 세로 눈금은 전원의 최댓값 √2E를 1로 잰 것이다. 부하가 없으면 C₁과 C₂의 선이 1에서 겹친다. 큰 점은 콘덴서를 채우는 전류, 작은 점은 부하로 가는 전류다. 부하를 이은 그림은 ωCR = 20으로 정해 셈했고, 처음 몇 주기가 지나 자리 잡은 모습이다.</p>
           </div>
         </>
       )}

@@ -9,7 +9,7 @@ import { Sym, Wire } from '../../../visuals/common/symbols';
 import { svgSub } from '../../../visuals/common/sub';
 import { makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
-import { GATE, latchState, OPEN } from './thyristor-latch.math';
+import { GATE, latchState, latchText, OPEN } from './thyristor-latch.math';
 
 const LOOP = 'M50 80L50 35L90 35L140 35L170 35L220 35L300 35L300 60L300 120L300 140L50 140L50 110';
 
@@ -22,15 +22,7 @@ function Run({ clock, pulse }: { clock: Clock; pulse: boolean }) {
     { name: '애노드 전류 i', color: 'var(--flow)', y: 44, f: (v: number) => latchState(v, pulse).iA },
     { name: 'A와 K 사이의 전압', color: 'var(--ph-c)', y: 84, f: (v: number) => latchState(v, pulse).vAK },
   ];
-  const text = !s.closed
-    ? '스위치를 열어 전류가 끊겼다. 전류가 0이 되니 사이리스터가 꺼진다.'
-    : s.gate
-      ? (s.on ? '게이트에 잠깐 전류를 넣었다. 사이리스터가 켜진다.' : '')
-      : s.on
-        ? '게이트 전류를 없앴는데도 계속 켜져 있다.'
-        : u >= OPEN[1] && pulse
-          ? '전압이 다시 걸려도 꺼진 채다. 켜려면 게이트 펄스가 또 있어야 한다.'
-          : '순방향 전압이 걸려 있어도 게이트 신호가 없으면 막고 있다.';
+  const text = latchText(u, pulse);
   return (
     <>
       <svg className="viz-svg" viewBox="0 0 360 176" role="img" aria-label="직류 전원, 스위치, 사이리스터, 저항을 직렬로 이은 회로">
@@ -67,7 +59,7 @@ function Run({ clock, pulse }: { clock: Clock; pulse: boolean }) {
           );
         })}
         {rows.map((r) => <line key={r.name} x1={12 + u * 336} y1={r.y + 15} x2={12 + u * 336} y2={r.y + 37} stroke="var(--text)" strokeDasharray="3 3" />)}
-        <text x={12 + GATE[0] * 336} y={136} fontSize="12" textAnchor="middle" fill="var(--muted)">펄스</text>
+        {pulse && <text x={12 + GATE[0] * 336} y={136} fontSize="12" textAnchor="middle" fill="var(--muted)">펄스</text>}
         <text x={12 + ((OPEN[0] + OPEN[1]) / 2) * 336} y={136} fontSize="12" textAnchor="middle" fill="var(--muted)">S 열림</text>
       </svg>
       <div><p className="fig-note" aria-live="polite">{text}</p></div>

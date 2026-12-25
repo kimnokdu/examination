@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { averageDc, rectifiedSample } from '../../../visuals/math/rectifier';
 import { CIRCUITS, currentPath, sourceVoltage, type Circuit, type Pt } from './rectifier-circuit.math';
 import { conducting, diodeOneVoltage, figures, output, type DiodeRectifier } from './rectifier-waves.math';
-import { doublerCycle } from './voltage-doubler.math';
+import { doublerCycle, doublerPaths } from './voltage-doubler.math';
 
 const { PI, sqrt } = Math;
 const KINDS = Object.keys(CIRCUITS) as DiodeRectifier[];
@@ -102,5 +102,40 @@ describe('배전압', () => {
     expect(c.some((x) => x.d1 && x.d2)).toBe(false);
     // 다이오드가 막는 전압은 2√2E 를 넘지 않는다
     expect(Math.max(...c.map((x) => x.v1 - x.s))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('배전압의 전류 길', () => {
+  const cycle = doublerCycle(20);
+  /** 길이 x = 230 의 콘덴서 구간(y0~y1)을 지나는 방향. 아래로 +1, 위로 −1 */
+  const through = (paths: ReturnType<typeof doublerPaths>, y0: number, y1: number) =>
+    paths.flatMap(({ pts }) => pts.slice(1).flatMap((q, i) => {
+      const p = pts[i];
+      return p[0] === 230 && q[0] === 230 && Math.min(p[1], q[1]) <= y0 && Math.max(p[1], q[1]) >= y1 ? [Math.sign(q[1] - p[1])] : [];
+    }));
+  it('콘덴서마다 길 하나가 dV/dt 의 부호와 같은 쪽으로 지난다', () => {
+    for (const x of cycle) {
+      const paths = doublerPaths(x, true);
+      expect(through(paths, 35, 100)).toEqual([Math.sign(x.dv1)]);
+      expect(through(paths, 100, 165)).toEqual([Math.sign(x.dv2)]);
+    }
+  });
+  it('다이오드가 막으면 콘덴서 전류는 부하 전류, 켜지면 다이오드 전류가 0 이상', () => {
+    const dw = (2 * PI) / cycle.length;
+    for (const x of cycle) {
+      const io = x.v1 + x.v2;
+      const [i1, i2] = [(20 * x.dv1) / dw, (20 * x.dv2) / dw];
+      if (!x.d1) expect(i1).toBeCloseTo(-io, 1);
+      if (!x.d2) expect(i2).toBeCloseTo(-io, 1);
+      if (x.d1) expect(i1 + io).toBeGreaterThan(-0.05);
+      if (x.d2) expect(i2 + io).toBeGreaterThan(-0.05);
+    }
+  });
+  it('세 때가 모두 있고, 부하가 없으면 길이 없다', () => {
+    const count = (f: (x: (typeof cycle)[number]) => boolean) => cycle.filter(f).length;
+    expect(count((x) => x.d1 && x.dv1 > 0)).toBeGreaterThan(0);
+    expect(count((x) => x.d2 && x.dv2 > 0)).toBeGreaterThan(0);
+    expect(count((x) => !x.d1 && !x.d2)).toBeGreaterThan(0);
+    for (const x of doublerCycle(Infinity)) expect(doublerPaths(x, false)).toEqual([]);
   });
 });

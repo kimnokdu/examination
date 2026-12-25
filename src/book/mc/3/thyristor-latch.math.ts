@@ -22,3 +22,14 @@ export function latchState(u: number, pulse: boolean): LatchState {
   const on = pulse && u >= GATE[0] && u < OPEN[0];
   return { closed, gate, on, vAK: closed && !on ? 1 : 0, iA: on ? 1 : 0 };
 }
+
+/** 그림 아래의 설명. 고른 단추(pulse)와 그때까지 켜진 적이 있는지에 따라 정해진다 */
+export function latchText(u: number, pulse: boolean): string {
+  const s = latchState(u, pulse);
+  const fired = pulse && u >= GATE[0];
+  if (!s.closed) return fired ? '스위치를 열어 전류가 끊겼다. 전류가 0이 되니 사이리스터가 꺼진다.' : '스위치가 열려 전압도 걸리지 않는다. 사이리스터는 처음부터 켜진 적이 없다.';
+  if (s.gate) return '게이트에 잠깐 전류를 넣었다. 사이리스터가 켜진다.';
+  if (s.on) return '게이트 전류를 없앴는데도 계속 켜져 있다.';
+  if (fired) return '전압이 다시 걸려도 꺼진 채다. 켜려면 게이트 펄스가 또 있어야 한다.';
+  return '순방향 전압이 걸려 있어도 게이트 신호가 없으면 막고 있다.';
+}

@@ -153,15 +153,18 @@ function WaveView({ kind, wt, show }: { kind: DiodeRectifier; wt: number; show: 
   );
 }
 
-function Run({ clock, kind, show }: { clock: Clock; kind: DiodeRectifier; show: 'out' | 'diode' }) {
+function Run({ clock, kind, show, big }: { clock: Clock; kind: DiodeRectifier; show: 'out' | 'diode'; big: boolean }) {
   useTime(clock);
   const wt = clock.phase * TAU;
   const on = conducting(kind, wt);
   const f = figures(kind);
   return (
     <>
-      <CircuitView kind={kind} wt={wt} at={clock.t * 60} />
-      <WaveView kind={kind} wt={wt} show={show} />
+      {/* 크게 볼 때 폭이 넓으면 회로와 파형을 옆으로 놓는다 */}
+      <div style={big ? { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } : undefined}>
+        <div style={big ? { flex: '1 1 320px', minWidth: 0 } : undefined}><CircuitView kind={kind} wt={wt} at={clock.t * 60} /></div>
+        <div style={big ? { flex: '1 1 320px', minWidth: 0 } : undefined}><WaveView kind={kind} wt={wt} show={show} /></div>
+      </div>
       <div>
       <p className="legend-row">
         <span><i style={{ background: show === 'out' ? 'var(--flow)' : 'var(--accent)' }} /><bdi>{htmlSub(show === 'out' ? '부하 전압 e_d' : 'D_1 에 걸리는 전압')}</bdi></span>
@@ -170,7 +173,7 @@ function Run({ clock, kind, show }: { clock: Clock; kind: DiodeRectifier; show: 
       </p>
       <p className="fig-note" aria-live="polite">
         {htmlSub(show === 'out'
-          ? `E_d = ${f.average.toFixed(2)}E, 맥동률 약 ${Math.round(f.ripple * 100)}%, 전원 한 주기에 ${f.pulses}번 오르내린다.`
+          ? `E_d = ${f.average.toFixed(2)}E, 맥동률 ${kind === 'three-half' ? '약 17%(셈하면 18%)' : `약 ${Math.round(f.ripple * 100)}%`}, 전원 한 주기에 ${f.pulses}번 오르내린다.`
           : `첨두역전압 PIV = ${f.peakInverse.toFixed(2)}E = ${(f.peakInverse / f.average).toFixed(2)}E_d. 전압이 − 인 동안 D_1 은 막고 있다.`)}
       </p>
       </div>
@@ -185,10 +188,10 @@ export function RectifierFigure({ title, kinds, note }: { title: string; kinds: 
   const [show, setShow] = useState<'out' | 'diode'>('out');
   return (
     <FigFrame title={title} host={host}>
-      {() => (
+      {(big) => (
         <>
           <div className="fig-body">
-            <Run clock={clock} kind={kind} show={show} />
+            <Run clock={clock} kind={kind} show={show} big={big} />
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
             <Seg label="회로" options={kinds.map((k) => ({ value: k, label: NAME[k] }))} value={kind} onChange={setKind} />
             <Seg label="아래 파형" options={[{ value: 'out', label: '부하 전압' }, { value: 'diode', label: '다이오드 전압' }]} value={show} onChange={setShow} />
