@@ -69,7 +69,7 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
     object: g,
     labels: [
       { text: 'N', at: tagN, color: '--pole-n' }, { text: 'S', at: tagS, color: '--pole-s' },
-      { text: '힘', at: tagF, color: '--force', show: (p) => p.slip > 0 },
+      { text: '힘', at: tagF, color: '--force', show: (p) => p.slip >= 0.1 },
     ],
     update(t, p) {
       const a = (TAU * t) / TURN;

@@ -19,7 +19,7 @@ export interface FieldParams {
 export const PERIOD = 6;
 
 const R_BORE = 1, R_OUT = 1.62, R_SLOT = 1.2, R_ROTOR = 0.92, L = 1.5, FRONT = L / 2;
-const UNIT = 0.56; // 한 상의 최대 기자력 화살표 길이
+const UNIT = 0.56; // 한 상의 최대 자계 화살표 길이
 const TAU = Math.PI * 2;
 const BARS = 16;
 
@@ -219,11 +219,10 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
       sum.set3([0, 0, zA + 0.03], len > 1e-6 ? [sx, sy, 0] : [1, 0, 0], len * UNIT);
       sum.visible = sum.visible && p.show.sum && two;
       orbit.visible = p.show.sum && two && all;
-      // 이름은 화살표를 비켜 가운데 가까이에 둔다(끝에 두면 코일의 점과 × 를 덮는다).
-      // 상별 화살표는 합의 반대쪽을 향하지 않으므로 그때는 반대쪽에, N·S 이름이 앞뒤에 있을 때는 옆에 둔다
+      // 이름은 화살표의 반대쪽 가운데 가까이에 둔다(끝에 두면 코일의 점과 × 를 덮는다).
+      // 상별 화살표는 합의 반대쪽을 향하지 않으므로 겹치지 않는다
       const [ux, uy] = len > 1e-6 ? [sx / len, sy / len] : [1, 0];
-      const [tx, ty] = p.show.each ? [-ux, -uy] : [-uy, ux];
-      tip.position.set(tx * 0.52, ty * 0.52, zA + 0.05);
+      tip.position.set(-ux * 0.52, -uy * 0.52, zA + 0.05);
 
       const th = rotorAngle(wt, p);
       rotor.rotation.z = p.cage ? th : 0;

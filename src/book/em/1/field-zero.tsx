@@ -4,7 +4,7 @@ import { minus } from '../../../visuals/common/geom';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { readout, snap, zeroPoint } from './field-zero.math';
+import { hint, readout, snap, zeroPoint } from './field-zero.math';
 
 const D = 2;
 const PAIRS = { same: [4, 1], opposite: [4, -1], equal: [1, 1] } as const;
@@ -16,6 +16,15 @@ const [MIN, MAX] = [-1, 5.4];
 const SCALE = 5; // V/m 마다 5 눈금
 const COL = ['var(--ph-a)', 'var(--ph-b)'];
 const say = (e: number) => (Number.isNaN(e) ? '정할 수 없다' : Math.abs(e) < 0.005 ? '0' : `${e > 0 ? '→' : '←'} ${Math.abs(e).toFixed(2)} V/m`);
+
+/** 0점이 아닌 자리의 글 */
+const HINTS = {
+  opposed: '두 전하 사이에서는 두 전계가 서로 반대쪽이다. 크기가 같아지는 곳을 찾으면 된다.',
+  aligned: '여기서는 두 전계가 같은 쪽이다. 아무리 크기를 맞추어도 0이 되지 않는다.',
+  farther: '바깥에서는 두 전계가 반대쪽이다. 여기는 작은 전하의 전계가 더 크다. 작은 전하에서 더 멀어지면 같아지는 곳이 있다.',
+  closer: '바깥에서는 두 전계가 반대쪽이다. 크기까지 같아지려면 작은 전하에 더 가까워야 한다.',
+  none: '이쪽 바깥에는 0점이 없다. 작은 전하 쪽 바깥을 보자.',
+};
 
 /** 한 줄로 놓인 전계 화살표. 그림을 벗어나면 끝을 겹촉으로 표시한다 */
 function Bar({ x, y, e, color, width }: { x: number; y: number; e: number; color: string; width: number }) {
@@ -45,14 +54,11 @@ export default function FieldZero() {
   const [eased] = useEase([x], 0.5);
   const { at, found, e1, e2, sum } = readout(q1, q2, D, eased);
   const onCharge = [0, D].some((c) => Math.abs(at - c) < 0.3);
-  const where = at < 0 || at > D ? '바깥' : '사이';
   const note = onCharge
     ? '전하에 바짝 다가가면 전계가 한없이 커진다. 전하가 놓인 바로 그 자리에서는 세기를 정할 수 없다.'
     : found
     ? `여기서 두 전계의 크기가 같고 방향이 반대라 합이 0이다. 왼쪽 전하에서 ${zero.toFixed(2)} m인 자리다.`
-    : where === '사이'
-      ? q2 > 0 ? '두 전하 사이에서는 두 전계가 서로 반대쪽이다. 크기가 같아지는 곳을 찾으면 된다.' : '두 전하 사이에서는 두 전계가 같은 쪽이다. 아무리 옮겨도 0이 되지 않는다.'
-      : q2 > 0 ? '두 전하의 바깥에서는 두 전계가 같은 쪽이다. 0이 되지 않는다.' : '바깥에서는 두 전계가 반대쪽이다. 크기까지 같아지려면 작은 전하에 더 가까워야 한다.';
+    : HINTS[hint(q1, q2, D, at)];
   return (
     <FigFrame title="전계가 0이 되는 점 찾기">
       {() => (

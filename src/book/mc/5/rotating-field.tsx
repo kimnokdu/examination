@@ -28,11 +28,11 @@ const STEPS: Step[] = [
     text: '세 코일은 공간에서 120°씩 떨어져 있고, 전류도 시간으로 120°씩 늦다. 각 상의 화살표는 여전히 자기 축 위에서만 움직인다.' },
   { title: '세 화살표를 더한다', view: FRONT, p: { ...STILL, on: ON, poles: 2, seq: 1, show: { each: true, sum: true, flux: false, poles: false } },
     text: '벡터로 더하면 **길이가 늘 1.5배로 같고 방향만 도는** 화살표가 된다. 이것이 회전자계다. 아래 오른쪽 그림에서 세 화살표를 이어 붙여 확인할 수 있다.' },
-  { title: '자속과 자극으로 본다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: 1, show: { each: false, sum: true, flux: true, poles: true } },
+  { title: '자속과 자극으로 본다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: 1, show: { each: false, sum: false, flux: true, poles: true } },
     text: '자속은 고정자의 N극에서 나와 회전자를 지나 S극으로 들어간다. 코일은 움직이지 않는데 N극과 S극이 고정자 안쪽을 따라 돈다. **전류가 한 주기 변하면 2극 자계는 한 바퀴 돈다.**' },
   { title: '4극으로 바꾼다', view: TILT, p: { ...STILL, on: ON, poles: 4, seq: 1, show: { each: false, sum: false, flux: true, poles: true } },
     text: '코일을 두 배로 촘촘히 놓으면 자극이 네 개가 된다. 전류 한 주기 동안 N극은 옆의 N극 자리까지만, 곧 **반 바퀴**만 간다. 극수가 늘수록 자계는 느리게 돈다.' },
-  { title: '두 상을 바꾼다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: -1, show: { each: false, sum: true, flux: true, poles: true } },
+  { title: '두 상을 바꾼다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: -1, show: { each: false, sum: false, flux: true, poles: true } },
     text: 'b상과 c상의 전원선을 서로 바꾸면 자계가 **반대로** 돈다. 3상 전동기의 회전 방향을 바꿀 때 세 선 가운데 두 선만 바꾸는 까닭이다.' },
 ];
 
@@ -108,7 +108,7 @@ export default function RotatingField() {
                 <span>극수</span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px' }}>
                   <Seg label="극수" options={[{ value: 2, label: '2극' }, { value: 4, label: '4극' }, { value: 6, label: '6극' }]} value={p.poles} onChange={(poles) => change(withPoles(poles))} />
-                  <div className="seg"><button type="button" aria-pressed={p.seq === -1} onClick={() => change({ seq: p.seq === 1 ? -1 : 1 })}>두 선 바꿈</button></div>
+                  <div className="seg"><button type="button" aria-pressed={p.seq === -1} onClick={() => change({ seq: p.seq === 1 ? -1 : 1 })}>선 바꿈</button></div>
                 </div>
               </div>
               <p className="muted small">{motionNote(p, 60, 60 * PERIOD)}</p>

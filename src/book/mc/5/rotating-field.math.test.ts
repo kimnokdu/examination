@@ -13,6 +13,9 @@ describe('회전자계', () => {
       expect(r.y).toBeCloseTo(1.5 * Math.sin(seq * wt));
     }
   });
+  it('공극의 자속밀도 봉우리는 합이 도는 쪽으로 돈다', () => {
+    for (const seq of [1, -1] as const) expect(airGap(seq * 1, 1, turning({ seq }))).toBeCloseTo(1);
+  });
   it('전류 한 주기에 봉우리는 자극 한 쌍만큼 간다', () => {
     for (const poles of [2, 4, 6]) expect(airGap(TAU / (poles / 2), TAU, turning({ poles }))).toBeCloseTo(1);
     expect(syncSpeed(60, 4)).toBe(1800);

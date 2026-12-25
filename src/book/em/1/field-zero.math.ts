@@ -14,7 +14,11 @@ export function zeroPoint(q1: number, q2: number, d: number): number {
 }
 
 /** 막대를 0점 가까이(0.03 m 안)로 가져오면 0점에 붙인다. 0점에서 떠날 때는 붙이지 않는다(자판의 화살표로도 벗어날 수 있게) */
-export const snap = (v: number, prev: number, zero: number) => (prev !== zero && Math.abs(v - zero) < 0.03 ? zero : v);
+export const snap = (v: number, prev: number, zero: number) => {
+  // 벗어남은 자판의 한 눈금만 허용한다. 손가락으로 끌 때 조금 흔들려도 붙임이 풀리지 않게
+  const step = prev === zero && Math.abs(v - Math.round(zero * 100) / 100) <= 0.0101;
+  return !step && Math.abs(v - zero) < 0.03 ? zero : v;
+};
 
 const round = (e: number) => Math.round(e * 100) / 100;
 
@@ -28,4 +32,17 @@ export function readout(q1: number, q2: number, d: number, x: number) {
   const at = found ? zero : x;
   const [e1, e2] = fieldAt(q1, q2, d, at);
   return { at, found, e1, e2, sum: found ? 0 : round(round(e1) + round(e2)) };
+}
+
+/**
+ * 0점이 아닌 자리에서 다음에 할 말. 부호가 다르면 바깥에서만 두 전계가 반대쪽이므로 그때는 두 크기를 견주어
+ * 작은 전하에서 멀어질지(farther), 가까워질지(closer), 이쪽에는 0점이 없는지(none)를 가른다.
+ */
+export function hint(q1: number, q2: number, d: number, x: number): 'opposed' | 'aligned' | 'farther' | 'closer' | 'none' {
+  const [e1, e2] = fieldAt(q1, q2, d, x);
+  const between = x > 0 && x < d;
+  if (q1 * q2 > 0) return between ? 'opposed' : 'aligned';
+  if (between) return 'aligned';
+  if (x < 0) return 'none'; // 큰 전하 쪽 바깥: 큰 전하가 늘 더 세다
+  return Math.abs(e2) > Math.abs(e1) ? 'farther' : 'closer';
 }
