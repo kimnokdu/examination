@@ -82,7 +82,7 @@ function Wave({ kind, k, u }: { kind: ChopperKind; k: number; u: number }) {
   const vs = (x: number) => chopperAt(kind, k, x).vs;
   const iL = (x: number) => chopperAt(kind, k, x).iL;
   return (
-    <svg className="viz-svg" viewBox="0 0 360 186" role="img" aria-label="스위치 뒤 전압과 코일 전류의 파형">
+    <svg className="viz-svg" viewBox="0 0 360 186" role="img" aria-label={down ? '스위치 뒤 전압과 코일 전류의 파형' : '스위치 양 끝 전압과 코일 전류의 파형'}>
       {[s, c].map((p, i) => <line key={i} x1={34} y1={p.y(0)} x2={322} y2={p.y(0)} stroke="var(--line)" strokeWidth={1.4} />)}
       <path d={s.path(vs, 0, 2, 800)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
       <line x1={34} y1={s.y(1)} x2={322} y2={s.y(1)} stroke="var(--muted)" strokeDasharray="4 3" />
@@ -109,7 +109,7 @@ function Run({ clock, kind, k }: { clock: Clock; kind: ChopperKind; k: number })
       <Wave kind={kind} k={k} u={u} />
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--ph-c)' }} />스위치 뒤 전압</span>
+          <span><i style={{ background: 'var(--ph-c)' }} />{kind === 'down' ? '스위치 뒤 전압' : '스위치 양 끝 전압'}</span>
           <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('코일 전류 i_L')}</bdi></span>
           <span><bdi>{on ? '스위치 켜짐' : '스위치 꺼짐'}</bdi></span>
         </p>
@@ -133,7 +133,7 @@ export default function Chopper() {
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 200)}%`} label="시간" />
           <Slider label="통류율 k" min={0.2} max={0.75} step={0.05} value={k} onChange={setK} format={(v) => v.toFixed(2)} />
           <Seg label="회로" options={[{ value: 'down', label: '강압' }, { value: 'up', label: '승압' }]} value={kind} onChange={setKind} />
-          <p className="fig-note">이상적인 소자와 아주 큰 콘덴서로 본 모형이다. 전류의 출렁임은 평균에 견준 크기다.</p>
+          <p className="fig-note">{htmlSub('이상적인 소자와 큰 콘덴서의 모형이다. T_s·R/L = 0.6으로 두고, 전류는 k마다 평균을 1로 맞추었다.')}</p>
         </div>
       )}
     </FigFrame>

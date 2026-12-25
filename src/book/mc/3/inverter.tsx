@@ -130,7 +130,7 @@ export default function Inverter() {
           <Run clock={clock} load={load} />
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
           <Seg label="부하" options={[{ value: 'R', label: '저항 R' }, { value: 'L', label: '저항과 코일' }]} value={load} onChange={setLoad} />
-          <p className="fig-note">닫힌 스위치는 게이트 신호를 받은 것이다. 코일의 L/R은 출력 주기의 6분의 1로 둔 모형이다.</p>
+          <p className="fig-note">닫힌 스위치는 게이트 신호를 받은 것이다. 코일의 L/R은 출력 주기의 6분의 1로 둔 모형이다. 전류는 V/R을 1로 보고 그렸다.</p>
         </div>
       )}
     </FigFrame>

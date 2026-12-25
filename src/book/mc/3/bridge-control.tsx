@@ -35,9 +35,13 @@ function Circuit({ load, wt, alpha, at }: { load: Load; wt: number; alpha: numbe
   const on = conductingThyristors('full', load, wt, alpha);
   const lit = on.map((t) => t.replace('Th', 'Th_'));
   const e = Math.sin(wt);
+  // 큰 코일이고 α ≥ 90° 면 E_d 가 0 이하라, 일정한 전류를 아래로 밀어 줄 직류 전원(아래가 +)이 있어야 한다
+  const source = load === 'L' && alpha >= Math.PI / 2 - 1e-9;
+  // 전원을 넣을 때는 부하 가지를 위아래로 늘린다
+  const wires = source ? BRIDGE.wires.map((w) => w.map(([x, y]): Pt => [x, x === 310 && y === 65 ? 45 : x === 310 && y === 135 ? 165 : y])) : BRIDGE.wires;
   return (
     <svg className="viz-svg" viewBox="0 0 360 200" role="img" aria-label="사이리스터 넷으로 된 단상 브리지 정류회로와 지금 전류가 흐르는 길">
-      {BRIDGE.wires.map((w, i) => <Wire key={i} pts={w} />)}
+      {wires.map((w, i) => <Wire key={i} pts={w} />)}
       <g fill="none">
         <path d="M134 125H146" stroke="var(--surface)" strokeWidth={4} />
         <path d="M140 118V132" stroke="currentColor" strokeWidth={1.5} />
@@ -69,6 +73,18 @@ function Circuit({ load, wt, alpha, at }: { load: Load; wt: number; alpha: numbe
           <Sym kind="R" x={310} y={65} rot={90} len={70} />
           <text x={324} y={104} fontSize="12" fill="var(--text)">R</text>
         </>
+      ) : source ? (
+        <>
+          <Sym kind="R" x={310} y={45} rot={90} len={40} />
+          <Sym kind="L" x={310} y={85} rot={90} len={40} />
+          {/* 전지 기호는 긴 판(+)이 시작점 쪽이라 아래에서 위로 그린다 */}
+          <Sym kind="E" x={310} y={165} rot={270} len={40} />
+          <text x={324} y={69} fontSize="12" fill="var(--text)">R</text>
+          <text x={324} y={109} fontSize="12" fill="var(--text)">L</text>
+          <text x={294} y={149} fontSize="12" textAnchor="end" fill="var(--text)">직류 전원</text>
+          <text x={328} y={138} fontSize="15" fontWeight="700" fill="var(--pole-s)">−</text>
+          <text x={328} y={166} fontSize="15" fontWeight="700" fill="var(--pole-n)">+</text>
+        </>
       ) : (
         <>
           <Sym kind="R" x={310} y={65} rot={90} len={35} />
@@ -79,8 +95,8 @@ function Circuit({ load, wt, alpha, at }: { load: Load; wt: number; alpha: numbe
       )}
       {on.length > 0 && (
         <>
-          <Arrow x1={342} y1={80} x2={342} y2={120} color="var(--flow)" width={2.6} />
-          <text x={342} y={136} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub('i_d')}</text>
+          <Arrow x1={342} y1={source ? 60 : 80} x2={342} y2={source ? 100 : 120} color="var(--flow)" width={2.6} />
+          <text x={342} y={source ? 116 : 136} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub('i_d')}</text>
           <Flow d={pathOf(on)} at={at} />
         </>
       )}
@@ -105,9 +121,9 @@ function Wave({ load, wt, alpha }: { load: Load; wt: number; alpha: number }) {
       ))}
       <line x1={34} y1={s.y(mean)} x2={346} y2={s.y(mean)} stroke="var(--text)" strokeWidth={1.1} strokeDasharray="7 3" />
       <text x={29} y={Math.abs(mean) < 0.3 ? s.y(0) + (mean < -0.02 ? 19 : -11) : s.y(mean) + 4} fontSize="12" textAnchor="end" fill="var(--text)">{svgSub('E_d')}</text>
-      <path d={s.path(f, 0, TAU, 720)} fill="none" stroke="var(--flow)" strokeWidth={2.6} />
+      <path d={s.path(f, 0, TAU, 720)} fill="none" stroke="var(--text)" strokeWidth={2.6} />
       <line x1={s.x(wt)} y1={16} x2={s.x(wt)} y2={124} stroke="var(--text)" strokeDasharray="3 3" />
-      <circle cx={s.x(wt)} cy={s.y(f(wt))} r={4.5} fill="var(--flow)" stroke="var(--surface)" strokeWidth={1.5} />
+      <circle cx={s.x(wt)} cy={s.y(f(wt))} r={4.5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
       {[0, 180, 360].map((v) => <text key={v} x={s.x((v * Math.PI) / 180)} y={140} fontSize="11" textAnchor={v === 0 ? 'start' : v === 360 ? 'end' : 'middle'} fill="var(--muted)">{`${v}°`}</text>)}
     </svg>
   );
@@ -118,7 +134,7 @@ function note(load: Load, deg: number): string {
   if (deg === 0) return `${ed} 다이오드 브리지와 같은 파형이다.`;
   if (load === 'R') return `${ed} 전압이 0이 되면 전류도 0이 되어 꺼진다.`;
   if (deg < 90) return `${ed} 음인 토막이 있어도 평균은 +다.`;
-  if (deg === 90) return `${ed} +와 − 의 넓이가 같다.`;
+  if (deg === 90) return `${ed} 직류 전원이 있어야 전류가 이어진다.`;
   return `${ed} 부하 쪽 직류 전원이 전류를 밀어 준다.`;
 }
 
@@ -135,7 +151,7 @@ function Run({ clock, load, deg, big }: { clock: Clock; load: Load; deg: number;
       </div>
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('부하 전압 e_d')}</bdi></span>
+          <span><i style={{ background: 'var(--text)' }} /><bdi>{htmlSub('부하 전압 e_d')}</bdi></span>
           <span><i style={{ background: 'var(--ph-c)' }} />펄스</span>
           <span style={{ flexBasis: '100%' }}><bdi>{on.length ? htmlSub(`켜짐 ${on.map((t) => t.replace('Th', 'Th_')).join(', ')}`) : '모두 꺼짐'}</bdi></span>
         </p>
@@ -159,7 +175,7 @@ export default function BridgeControl() {
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
           <Slider label="점호각 α" min={0} max={150} step={5} value={deg} onChange={setDeg} format={(v) => `${v}°`} />
           <Seg label="부하" options={[{ value: 'R', label: '저항 R' }, { value: 'L', label: '저항과 큰 코일' }]} value={load} onChange={setLoad} />
-          <p className="fig-note">이상적인 소자로 그렸다. 코일은 아주 커서 전류가 끊기지 않고 일정하다고 본다.</p>
+          <p className="fig-note">이상적인 소자로 그렸다. 코일은 아주 커서 전류가 일정하다고 본다. α가 90° 이상이면 직류 전원을 넣는다.</p>
         </div>
       )}
     </FigFrame>

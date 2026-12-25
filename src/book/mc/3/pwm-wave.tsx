@@ -22,14 +22,14 @@ export default function PwmWave() {
           <svg className="viz-svg" viewBox="0 0 360 208" role="img" aria-label="지령 사인파와 삼각파, 그것을 견주어 만든 출력 펄스와 기본파">
             {[top, bot].map((s, i) => <line key={i} x1={34} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />)}
             <path d={top.path((w) => triangle((w / TAU) * n), 0, TAU, 1440)} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
-            <path d={top.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--accent)" strokeWidth={2.4} />
+            <path d={top.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--ph-a)" strokeWidth={2.4} />
             <path d={bot.path((w) => pwm(ma, n, w), 0, TAU, 2880)} fill="none" stroke="var(--ph-c)" strokeWidth={1.6} />
             <path d={bot.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--text)" strokeWidth={2.2} strokeDasharray="7 4" />
             {[1, -1].map((v) => <text key={v} x={29} y={bot.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v > 0 ? 'V' : '−V'}</text>)}
             {[0, 180, 360].map((d) => <text key={d} x={bot.x((d * Math.PI) / 180)} y={204} fontSize="11" textAnchor={d === 0 ? 'start' : d === 360 ? 'end' : 'middle'} fill="var(--muted)">{`${d}°`}</text>)}
           </svg>
           <p className="legend-row">
-            <span><i style={{ background: 'var(--accent)' }} />지령 사인파</span>
+            <span><i style={{ background: 'var(--ph-a)' }} />지령 사인파</span>
             <span><i style={{ background: 'var(--muted)' }} />삼각파</span>
             <span><i style={{ background: 'var(--ph-c)' }} />출력</span>
             <span><i className="dash" style={{ background: 'var(--text)' }} />출력의 기본파</span>

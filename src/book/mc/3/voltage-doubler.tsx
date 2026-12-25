@@ -23,7 +23,7 @@ function Run({ clock, cycle, loaded }: { clock: Clock; cycle: readonly DoublerSa
     { name: '전원', color: 'var(--muted)', dash: '4 3', f: (w: number) => at(w).s, width: 1.4 },
     { name: 'C_1 의 전압', color: 'var(--ph-a)', f: (w: number) => at(w).v1, width: 1.6 },
     { name: 'C_2 의 전압', color: 'var(--ph-c)', f: (w: number) => at(w).v2, width: 1.6 },
-    { name: '출력(C_1+C_2)', color: 'var(--flow)', f: (w: number) => at(w).v1 + at(w).v2, width: 2.8 },
+    { name: '출력(C_1+C_2)', color: 'var(--text)', f: (w: number) => at(w).v1 + at(w).v2, width: 2.8 },
   ];
   return (
     <>

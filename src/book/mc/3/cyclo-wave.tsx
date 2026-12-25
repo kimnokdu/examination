@@ -32,15 +32,15 @@ function Run({ clock, n }: { clock: Clock; n: number }) {
         })}
         <line x1={34} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />
         <path d={s.path((w) => Math.sin(w), 0, end, 720)} fill="none" stroke="var(--muted)" strokeWidth={1.1} strokeDasharray="3 3" />
-        <path d={s.path((w) => cyclo(n, w).v, 0, end - 1e-6, 1440)} fill="none" stroke="var(--accent)" strokeWidth={2.4} />
+        <path d={s.path((w) => cyclo(n, w).v, 0, end - 1e-6, 1440)} fill="none" stroke="var(--text)" strokeWidth={2.4} />
         <line x1={s.x(wt)} y1={22} x2={s.x(wt)} y2={132} stroke="var(--text)" strokeDasharray="3 3" />
-        <circle cx={s.x(wt)} cy={s.y(now.v)} r={4.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />
+        <circle cx={s.x(wt)} cy={s.y(now.v)} r={4.5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
         <text x={34} y={146} fontSize="11" fill="var(--muted)">0</text>
         <text x={346} y={146} fontSize="11" textAnchor="end" fill="var(--muted)">전원 6주기(0.1초)</text>
       </svg>
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--accent)' }} />출력 전압</span>
+          <span><i style={{ background: 'var(--text)' }} />출력 전압</span>
           <span><i className="dash" style={{ background: 'var(--muted)' }} />전원 60 Hz</span>
           <span>{`${now.group}조가 동작`}</span>
         </p>

@@ -136,7 +136,7 @@ function WaveView({ kind, wt, show }: { kind: DiodeRectifier; wt: number; show: 
   const refs = isThreePhase(kind)
     ? [0, 1, 2].map((i) => ({ color: PHASE_COLOR[i], f: (w: number) => phaseVoltages(kind, w)[i] }))
     : (kind === 'center' ? [1, -1] : [1]).map((sign) => ({ color: 'var(--muted)', f: (w: number) => sign * sourcePeak(kind) * Math.sin(w) }));
-  const color = show === 'out' ? 'var(--flow)' : 'var(--accent)';
+  const color = 'var(--text)';
   const mark = show === 'out' ? f.average : -f.peakInverse;
   return (
     <svg className="viz-svg" viewBox="0 0 360 126" role="img" aria-label={show === 'out' ? '전원 전압과 부하 전압의 파형' : '다이오드 D1에 걸리는 전압의 파형'}>
@@ -167,7 +167,7 @@ function Run({ clock, kind, show, big }: { clock: Clock; kind: DiodeRectifier; s
       </div>
       <div>
       <p className="legend-row">
-        <span><i style={{ background: show === 'out' ? 'var(--flow)' : 'var(--accent)' }} /><bdi>{htmlSub(show === 'out' ? '부하 전압 e_d' : 'D_1 에 걸리는 전압')}</bdi></span>
+        <span><i style={{ background: 'var(--text)' }} /><bdi>{htmlSub(show === 'out' ? '부하 전압 e_d' : 'D_1 에 걸리는 전압')}</bdi></span>
         <span><i className="dash" style={{ background: 'var(--muted)' }} />전원 전압</span>
         <span><bdi>{on.length ? htmlSub(`흐르는 다이오드 ${on.map((x) => `D_${x.slice(1)}`).join(', ')}`) : '흐르는 다이오드 없음'}</bdi></span>
       </p>

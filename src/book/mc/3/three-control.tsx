@@ -40,9 +40,9 @@ function Wave({ kind, load, deg, wt }: { kind: Three; load: Load; deg: number; w
       <text x={xb + 4} y={14} fontSize="12" fill="var(--text)">{`α = ${deg}° 뒤 펄스`}</text>
       <line x1={34} y1={s.y(mean)} x2={346} y2={s.y(mean)} stroke="var(--text)" strokeWidth={1.1} strokeDasharray="7 3" />
       <text x={29} y={Math.abs(mean) < 0.3 ? s.y(0) + (mean < -0.02 ? 19 : -11) : s.y(mean) + 4} fontSize="12" textAnchor="end" fill="var(--text)">{svgSub('E_d')}</text>
-      <path d={s.path(f, 0, TAU, 720)} fill="none" stroke="var(--flow)" strokeWidth={2.6} />
+      <path d={s.path(f, 0, TAU, 720)} fill="none" stroke="var(--text)" strokeWidth={2.6} />
       <line x1={s.x(wt)} y1={34} x2={s.x(wt)} y2={204} stroke="var(--text)" strokeDasharray="3 3" />
-      <circle cx={s.x(wt)} cy={s.y(f(wt))} r={4.5} fill="var(--flow)" stroke="var(--surface)" strokeWidth={1.5} />
+      <circle cx={s.x(wt)} cy={s.y(f(wt))} r={4.5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
       {[0, 180, 360].map((v) => <text key={v} x={s.x((v * Math.PI) / 180)} y={220} fontSize="11" textAnchor={v === 0 ? 'start' : v === 360 ? 'end' : 'middle'} fill="var(--muted)">{`${v}°`}</text>)}
     </svg>
   );
@@ -53,7 +53,7 @@ function note(kind: Three, load: Load, deg: number): string {
   const b = BOUNDARY[kind];
   if (deg <= b) return `${ed} ${b}°까지는 R과 코일의 값이 같다.`;
   if (load === 'R') return `${ed} 전압이 0이면 끊겨 음이 없다.`;
-  if (deg <= 90) return `${ed} 음의 토막만큼 평균이 준다.`;
+  if (deg < 90) return `${ed} 음의 토막만큼 평균이 준다.`;
   return `${ed} 부하 쪽 직류 전원이 필요하다.`;
 }
 
@@ -66,7 +66,7 @@ function Run({ clock, kind, load, deg }: { clock: Clock; kind: Three; load: Load
       <Wave kind={kind} load={load} deg={deg} wt={wt} />
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('부하 전압 e_d')}</bdi></span>
+          <span><i style={{ background: 'var(--text)' }} /><bdi>{htmlSub('부하 전압 e_d')}</bdi></span>
           <span><i className="dash" style={{ background: 'var(--muted)' }} />{kind === 'three-half' ? '상전압 a·b·c' : '선간전압 6개'}</span>
           <span style={{ flexBasis: '100%' }}><bdi>{on.length ? htmlSub(`켜짐 ${on.map((t) => t.replace('Th', 'Th_')).join(', ')}`) : '모두 꺼짐'}</bdi></span>
         </p>

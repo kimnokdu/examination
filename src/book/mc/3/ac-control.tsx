@@ -14,8 +14,8 @@ export default function AcControl() {
   const rms = acRms(alpha);
   const s = makeScale({ x0: 34, x1: 346, y0: 8, y1: 108 }, [0, TAU], [-1.12, 1.12]);
   const bars = [
-    { name: '실효값', v: rms, y: 136, color: 'var(--accent)' },
-    { name: '전력', v: rms * rms, y: 162, color: 'var(--flow)' },
+    { name: '실효값', v: rms, y: 136, color: 'var(--text)' },
+    { name: '전력', v: rms * rms, y: 162, color: 'var(--ph-c)' },
   ];
   return (
     <FigFrame title="교류 위상제어">
@@ -24,7 +24,7 @@ export default function AcControl() {
           <svg className="viz-svg" viewBox="0 0 360 182" role="img" aria-label="전원 전압과 부하 전압의 파형, 실효값과 전력의 비율">
             <line x1={34} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />
             <path d={s.path((w) => Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="4 3" />
-            <path d={s.path((w) => acOutput(w, alpha), 0, TAU - 1e-6, 720)} fill="none" stroke="var(--accent)" strokeWidth={2.6} />
+            <path d={s.path((w) => acOutput(w, alpha), 0, TAU - 1e-6, 720)} fill="none" stroke="var(--text)" strokeWidth={2.6} />
             {[0, 180, 360].map((d) => <text key={d} x={s.x((d * Math.PI) / 180)} y={120} fontSize="11" textAnchor={d === 0 ? 'start' : d === 360 ? 'end' : 'middle'} fill="var(--muted)">{`${d}°`}</text>)}
             {bars.map((b) => (
               <g key={b.name}>
@@ -36,7 +36,7 @@ export default function AcControl() {
             ))}
           </svg>
           <p className="legend-row">
-            <span><i style={{ background: 'var(--accent)' }} />부하 전압</span>
+            <span><i style={{ background: 'var(--text)' }} />부하 전압</span>
             <span><i className="dash" style={{ background: 'var(--muted)' }} />전원 전압</span>
           </p>
           <p className="fig-note" aria-live="polite">{htmlSub(`α = ${deg}°: 부하 전압의 실효값은 ${rms.toFixed(2)}E다.`)}</p>
