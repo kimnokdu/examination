@@ -84,7 +84,7 @@ function Wave({ kind, k, u }: { kind: ChopperKind; k: number; u: number }) {
   return (
     <svg className="viz-svg" viewBox="0 0 360 186" role="img" aria-label="스위치 뒤 전압과 코일 전류의 파형">
       {[s, c].map((p, i) => <line key={i} x1={34} y1={p.y(0)} x2={322} y2={p.y(0)} stroke="var(--line)" strokeWidth={1.4} />)}
-      <path d={s.path(vs, 0, 2, 800)} fill="none" stroke="var(--accent)" strokeWidth={2.4} />
+      <path d={s.path(vs, 0, 2, 800)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
       <line x1={34} y1={s.y(1)} x2={322} y2={s.y(1)} stroke="var(--muted)" strokeDasharray="4 3" />
       <line x1={34} y1={s.y(gain)} x2={322} y2={s.y(gain)} stroke="var(--text)" strokeWidth={1.2} strokeDasharray="8 3" />
       <text x={29} y={s.y(1) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{svgSub('V_i')}</text>
@@ -109,11 +109,11 @@ function Run({ clock, kind, k }: { clock: Clock; kind: ChopperKind; k: number })
       <Wave kind={kind} k={k} u={u} />
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--accent)' }} />스위치 뒤 전압</span>
+          <span><i style={{ background: 'var(--ph-c)' }} />스위치 뒤 전압</span>
           <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('코일 전류 i_L')}</bdi></span>
           <span><bdi>{on ? '스위치 켜짐' : '스위치 꺼짐'}</bdi></span>
         </p>
-        <p className="fig-note" aria-live="polite">{htmlSub(`통류율 k = ${k.toFixed(2)}이면 V_o = ${chopperGain(kind, k).toFixed(2)}V_i 다.`)}</p>
+        <p className="fig-note" aria-live="polite">{htmlSub(`통류율 k = ${k.toFixed(2)}이면 V_o = ${chopperGain(kind, k).toFixed(2)}V_i다.`)}</p>
       </div>
     </>
   );
@@ -130,7 +130,7 @@ export default function Chopper() {
       {() => (
         <div className="fig-body">
           <Run clock={clock} kind={kind} k={k} />
-          <TimeBar clock={clock} format={(q) => `${(2 * q).toFixed(2)}주기`} label="시간" />
+          <TimeBar clock={clock} format={(q) => `${Math.round(q * 200)}%`} label="시간" />
           <Slider label="통류율 k" min={0.2} max={0.75} step={0.05} value={k} onChange={setK} format={(v) => v.toFixed(2)} />
           <Seg label="회로" options={[{ value: 'down', label: '강압' }, { value: 'up', label: '승압' }]} value={kind} onChange={setKind} />
           <p className="fig-note">이상적인 소자와 아주 큰 콘덴서로 본 모형이다. 전류의 출렁임은 평균에 견준 크기다.</p>

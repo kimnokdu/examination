@@ -39,7 +39,7 @@ export default function AcControl() {
             <span><i style={{ background: 'var(--accent)' }} />부하 전압</span>
             <span><i className="dash" style={{ background: 'var(--muted)' }} />전원 전압</span>
           </p>
-          <p className="fig-note" aria-live="polite">{htmlSub(`α = ${deg}°: 부하 전압의 실효값은 ${rms.toFixed(2)}E 다.`)}</p>
+          <p className="fig-note" aria-live="polite">{htmlSub(`α = ${deg}°: 부하 전압의 실효값은 ${rms.toFixed(2)}E다.`)}</p>
           <Slider label="점호각 α" min={0} max={180} step={5} value={deg} onChange={setDeg} format={(v) => `${v}°`} />
           <p className="fig-note">트라이액과 저항 부하다. 막대는 α = 0°일 때를 100%로 본 값이다.</p>
         </div>

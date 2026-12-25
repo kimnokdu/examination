@@ -34,10 +34,10 @@ function Wave({ kind, load, deg, wt }: { kind: Three; load: Load; deg: number; w
       <text x={29} y={s.y(0) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">0</text>
       {sources(kind).map((r, i) => <path key={i} d={s.path(r.f, 0, TAU, 180)} fill="none" stroke={r.color} strokeWidth={1.2} strokeDasharray="4 3" opacity={0.75} />)}
       <line x1={xa} y1={18} x2={xa} y2={204} stroke="var(--muted)" strokeWidth={1.2} />
-      <line x1={xb} y1={18} x2={xb} y2={204} stroke="var(--accent)" strokeWidth={1.6} />
-      <line x1={xa} y1={24} x2={xb} y2={24} stroke="var(--accent)" strokeWidth={2} />
+      <line x1={xb} y1={18} x2={xb} y2={204} stroke="var(--text)" strokeWidth={1.6} />
+      <line x1={xa} y1={24} x2={xb} y2={24} stroke="var(--text)" strokeWidth={2} />
       <text x={xa - 3} y={14} fontSize="12" textAnchor="end" fill="var(--muted)">30°</text>
-      <text x={xb + 4} y={14} fontSize="12" fill="var(--accent)">{`α = ${deg}° 뒤 펄스`}</text>
+      <text x={xb + 4} y={14} fontSize="12" fill="var(--text)">{`α = ${deg}° 뒤 펄스`}</text>
       <line x1={34} y1={s.y(mean)} x2={346} y2={s.y(mean)} stroke="var(--text)" strokeWidth={1.1} strokeDasharray="7 3" />
       <text x={29} y={Math.abs(mean) < 0.3 ? s.y(0) + (mean < -0.02 ? 19 : -11) : s.y(mean) + 4} fontSize="12" textAnchor="end" fill="var(--text)">{svgSub('E_d')}</text>
       <path d={s.path(f, 0, TAU, 720)} fill="none" stroke="var(--flow)" strokeWidth={2.6} />

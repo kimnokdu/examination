@@ -34,7 +34,7 @@ export default function PwmWave() {
             <span><i style={{ background: 'var(--ph-c)' }} />출력</span>
             <span><i className="dash" style={{ background: 'var(--text)' }} />출력의 기본파</span>
           </p>
-          <p className="fig-note" aria-live="polite">{htmlSub(`변조율 m_a = ${ma.toFixed(1)}: 기본파의 최댓값은 약 ${ma.toFixed(1)}V 다.`)}</p>
+          <p className="fig-note" aria-live="polite">{htmlSub(`변조율 m_a = ${ma.toFixed(1)}: 기본파의 최댓값은 약 ${ma.toFixed(1)}V다.`)}</p>
           <Slider label="변조율 m_a" min={0.2} max={1} step={0.1} value={ma} onChange={setMa} format={(v) => v.toFixed(1)} />
           <Seg label="한 주기의 삼각파 수" options={(['9', '15', '21'] as const).map((v) => ({ value: v, label: `${v}개` }))} value={mf} onChange={setMf} />
           <p className="fig-note">사인파가 삼각파보다 크면 +V, 작으면 −V를 낸다.</p>

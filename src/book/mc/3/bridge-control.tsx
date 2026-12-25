@@ -99,8 +99,8 @@ function Wave({ load, wt, alpha }: { load: Load; wt: number; alpha: number }) {
       {[1, -1].map((sign) => <path key={sign} d={s.path((w) => sign * Math.SQRT2 * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="4 3" opacity={0.75} />)}
       {[alpha, alpha + Math.PI].map((g, i) => (
         <g key={i}>
-          <line x1={s.x(g)} y1={14} x2={s.x(g)} y2={124} stroke="var(--accent)" strokeWidth={1.4} />
-          <text x={s.x(g) + 3} y={11} fontSize="12" textAnchor="start" fill="var(--accent)">{svgSub(i ? 'Th_{3·4}' : 'Th_{1·2}')}</text>
+          <line x1={s.x(g)} y1={14} x2={s.x(g)} y2={124} stroke="var(--ph-c)" strokeWidth={1.4} />
+          <text x={s.x(g) + 3} y={11} fontSize="12" textAnchor="start" fill="var(--ph-c)">{svgSub(i ? 'Th_{3·4}' : 'Th_{1·2}')}</text>
         </g>
       ))}
       <line x1={34} y1={s.y(mean)} x2={346} y2={s.y(mean)} stroke="var(--text)" strokeWidth={1.1} strokeDasharray="7 3" />
@@ -136,7 +136,7 @@ function Run({ clock, load, deg, big }: { clock: Clock; load: Load; deg: number;
       <div>
         <p className="legend-row">
           <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('부하 전압 e_d')}</bdi></span>
-          <span><i style={{ background: 'var(--accent)' }} />펄스</span>
+          <span><i style={{ background: 'var(--ph-c)' }} />펄스</span>
           <span style={{ flexBasis: '100%' }}><bdi>{on.length ? htmlSub(`켜짐 ${on.map((t) => t.replace('Th', 'Th_')).join(', ')}`) : '모두 꺼짐'}</bdi></span>
         </p>
         <p className="fig-note" aria-live="polite">{htmlSub(note(load, deg))}</p>
