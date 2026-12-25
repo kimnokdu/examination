@@ -12,6 +12,8 @@ import { aim, eyeOf, type Eye } from './view';
  */
 let shared: { gl: THREE.WebGLRenderer; env: THREE.Texture } | undefined;
 const stages = new Set<{ rebuild(): void }>();
+/** 장치를 잃고 새로 만들기까지 기다리는 동안에는 그리지 않는다 */
+let waiting = false;
 
 function device() {
   if (shared) return shared;
@@ -21,10 +23,13 @@ function device() {
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   pm.dispose();
   gl.domElement.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    shared = undefined;
-    setTimeout(() => stages.forEach((s) => s.rebuild()), 300);
-  }, { once: true });
+    // three 가 이 알림을 받으면 장치를 되살려 달라고 한다. 새로 만들 것이므로 막고 치운다(되살아나면 장치가 둘이 된다)
+    e.stopImmediatePropagation();
+    gl.dispose();
+    if (shared?.gl === gl) shared = undefined;
+    waiting = true;
+    setTimeout(() => { waiting = false; stages.forEach((s) => s.rebuild()); }, 300);
+  }, { once: true, capture: true });
   shared = { gl, env };
   return shared;
 }
@@ -47,6 +52,8 @@ export class StageView<P> {
   private tags: { el: HTMLElement; w: number }[] = [];
   visible = true;
   onMoved?: (moved: boolean) => void;
+  /** 만든 뒤에 그리지 못하게 되었을 때. 부른 쪽이 치우고 안내를 보인다 */
+  onFail?: () => void;
 
   constructor(
     private canvas: HTMLCanvasElement, private overlay: HTMLElement, private factory: SceneFactory<P>,
@@ -82,7 +89,8 @@ export class StageView<P> {
     });
   }
   /** 테마가 바뀌거나 그래픽 장치가 끊겼을 때 다시 만든다. 보던 자리는 그대로다 */
-  rebuild() { this.free(); this.build(); this.touch(); }
+  rebuild() { this.guard(() => { this.free(); this.build(); this.touch(); }); }
+  private guard(work: () => void) { try { work(); } catch (e) { console.error(e); this.onFail?.(); } }
 
   setParams(p: P) { this.params = p; this.touch(); }
   setView(v: View) { this.home = eyeOf(v); this.fly(this.home); }
@@ -112,12 +120,12 @@ export class StageView<P> {
     if (w === this.w && h === this.h && dpr === this.dpr) return;
     this.w = w; this.h = h; this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
-    this.touch(); this.draw();
+    this.touch(); this.guard(() => this.draw());
   }
   touch() { this.dirty = true; wake(); }
 
   private frame(dt: number): boolean {
-    if (!this.visible || !this.w) return false;
+    if (!this.visible || !this.w || waiting) return false;
     let moving = false;
     if (this.goal) {
       const k = 1 - Math.exp(-dt * 6);
@@ -132,14 +140,14 @@ export class StageView<P> {
       if (Math.abs(this.spin.az) + Math.abs(this.spin.el) < 0.02) this.coasting = false;
       moving = true;
     }
-    if (moving || this.dirty) { this.dirty = false; this.draw(); return true; }
+    if (moving || this.dirty) { this.dirty = false; this.guard(() => this.draw()); return true; }
     return false;
   }
 
   draw() {
-    const { gl } = device();
     const { w, h, dpr } = this;
-    if (!w || !h) return;
+    if (!w || !h || waiting) return;
+    const { gl } = device();
     const t = this.clock?.t ?? 0;
     this.made.update(t, this.params);
     aim(this.camera, this.eye, w / h);
@@ -200,9 +208,10 @@ export class StageView<P> {
     this.world.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose?.();
+      if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
       const ms = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
       ms.forEach((x) => { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); });
     });
   }
-  dispose() { this.offs.forEach((f) => f()); stages.delete(this); this.free(); this.overlay.replaceChildren(); }
+  dispose() { this.offs.forEach((f) => f()); stages.delete(this); this.free(); this.overlay.replaceChildren(); this.canvas.width = this.canvas.height = 0; }
 }

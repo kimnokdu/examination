@@ -39,7 +39,10 @@ function loop(now: number) {
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
   let busy = false;
-  for (const j of [...jobs]) busy = j(dt) || busy;
+  for (const j of [...jobs]) {
+    // 던진 일만 뺀다. 여기서 멈추면 앱의 모든 그림이 다시 깨어나지 못한다
+    try { busy = j(dt) || busy; } catch (e) { jobs.delete(j); console.error(e); }
+  }
   idle = busy ? 0 : idle + 1;
   if (jobs.size > 0 && idle < 30) raf = requestAnimationFrame(loop);
   else { raf = 0; last = 0; }

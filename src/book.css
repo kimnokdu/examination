@@ -77,6 +77,8 @@
 .stage-tags { position: absolute; inset: 0; pointer-events: none; }
 .stage-tag { position: absolute; left: 0; top: 0; padding: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--text); font-size: 12.5px; font-weight: 700; line-height: 20px; white-space: nowrap; transition: opacity .2s; }
 .stage-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--muted); font-size: .9rem; text-align: center; }
+div.stage-note { align-content: center; gap: 10px; }
+.stage-note p { margin: 0; }
 .stage-hint { position: absolute; left: 8px; bottom: 8px; padding: 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--text) 78%, transparent); color: var(--bg); font-size: .82rem; line-height: 30px; white-space: nowrap; pointer-events: none; }
 .stage-btn { position: absolute; right: 8px; bottom: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--text); font-size: .82rem; }
 

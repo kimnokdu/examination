@@ -45,6 +45,18 @@ describe('그림의 시계', () => {
     expect(frames).toHaveLength(1);
     off();
   });
+  it('일 하나가 던져도 그 일만 빠지고 나머지는 계속 돈다', () => {
+    const noted = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let ran = 0;
+    const bad = vi.fn(() => { throw new Error('그리지 못했다'); });
+    const offs = [onFrame(bad), onFrame(() => { ran++; return true; })];
+    frame(16); frame(16); frame(16);
+    expect(bad).toHaveBeenCalledTimes(1);
+    expect(noted).toHaveBeenCalledTimes(1);
+    expect(ran).toBe(3);
+    offs.forEach((off) => off());
+    noted.mockRestore();
+  });
   it('오래 멈췄다 돌아와도 한 번에 0.1초까지만 간다', () => {
     let got = 0;
     const off = onFrame((dt) => { got += dt; return true; });
