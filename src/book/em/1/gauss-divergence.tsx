@@ -36,7 +36,7 @@ export default function GaussDivergence() {
   const zero = n.sum === 0;
   /** 네 변의 평균 통과량(길이당)을 화살표 길이로 */
   const flow = (v: number) => (v / h) * 130;
-  const color = (v: number) => (v >= 0 ? 'var(--accent)' : 'var(--ph-a)');
+  const color = (v: number) => (v >= 0 ? 'var(--ph-a)' : 'var(--accent)');
   const sides = [
     { v: f.right, at: [x + h / 2, 0], n: [1, 0] }, { v: f.left, at: [x - h / 2, 0], n: [-1, 0] },
     { v: f.top, at: [x, h / 2], n: [0, 1] }, { v: f.bottom, at: [x, -h / 2], n: [0, -1] },
@@ -63,8 +63,8 @@ export default function GaussDivergence() {
           </svg>
           <Slider label="상자의 자리(축에서)" min={0} max={2.4} step={0.05} value={x} onChange={setX} format={(v) => `${v.toFixed(2)}a`} />
           <p className="legend-row">
-            <span><i style={{ background: 'var(--accent)' }} />나감</span>
-            <span><i style={{ background: 'var(--ph-a)' }} />들어옴</span>
+            <span><i style={{ background: 'var(--ph-a)' }} />나감</span>
+            <span><i style={{ background: 'var(--accent)' }} />들어옴</span>
           </p>
           <div className="table-wrap">
             <table>

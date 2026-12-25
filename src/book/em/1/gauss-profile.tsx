@@ -52,8 +52,8 @@ export default function GaussProfile() {
               const head = Math.min(7, len);
               const at = (d: number, side = 0) => `${CX + a * d - b * side} ${CY - b * d - a * side}`;
               return (
-                <g key={i} fill="var(--accent)">
-                  <path d={`M${at(from)}L${at(from + len - head)}`} stroke="var(--accent)" strokeWidth={2} />
+                <g key={i} fill="var(--ph-a)">
+                  <path d={`M${at(from)}L${at(from + len - head)}`} stroke="var(--ph-a)" strokeWidth={2} />
                   <path d={`M${at(from + len)}L${at(from + len - head, head * 0.6)}L${at(from + len - head, -head * 0.6)}Z`} />
                 </g>
               );
@@ -69,9 +69,9 @@ export default function GaussProfile() {
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 122" role="img" aria-label="중심에서의 거리에 따른 전계 곡선">
             <Axes s={s} xTicks={[0, 1, 2, 3]} yTicks={[0, 0.5, 1]} yLabel="전계 E" xLabel="중심(축)에서의 거리 r" fmtX={(v) => (v === 0 ? '0' : v === 1 ? 'a' : `${v}a`)} />
-            {body === 'metal' && <path d={`M${s.x(1)} ${s.y(0)}V${s.y(1)}`} stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="3 3" fill="none" />}
-            <path d={curve(body)} fill="none" stroke="var(--accent)" strokeWidth={2.6} />
-            <circle cx={s.x(x)} cy={s.y(e)} r={5} fill="var(--accent)" />
+            {body === 'metal' && <path d={`M${s.x(1)} ${s.y(0)}V${s.y(1)}`} stroke="var(--ph-a)" strokeWidth={1.4} strokeDasharray="3 3" fill="none" />}
+            <path d={curve(body)} fill="none" stroke="var(--ph-a)" strokeWidth={2.6} />
+            <circle cx={s.x(x)} cy={s.y(e)} r={5} fill="var(--ph-a)" />
             <text x={340} y={17} fontSize="12" textAnchor="end" fill="var(--muted)">{svgSub(body === 'rod' ? '밖: 1/r' : '밖: 1/r²')}</text>
           </svg>
           <Slider label="가우스면의 반지름" min={0} max={3} step={0.05} value={x} onChange={setX} format={(v) => `${v.toFixed(2)}a`} />
