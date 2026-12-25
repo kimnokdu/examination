@@ -35,7 +35,7 @@ export default function MotorForce() {
     <FigFrame title="전기자가 받는 힘" host={host}>
       {(big) => (
         <>
-          <Stage scene={scene} params={p} clock={clock} view={step.view} big={big} aspect={0.74} label="N극과 S극 사이의 전기자 도체에 전류의 방향 표시와 힘 화살표를 그린 3D 그림" />
+          <Stage scene={scene} params={p} clock={clock} view={step.view} big={big} aspect={0.66} label="N극과 S극 사이의 전기자 도체에 전류의 방향 표시와 힘 화살표를 그린 3D 그림" />
           <div className="fig-body">
             <p className="legend-row"><span><i style={{ background: 'var(--flow)' }} />전류</span><span><i style={{ background: 'var(--ph-b)' }} />자속</span><span><i style={{ background: 'var(--force)' }} />힘</span></p>
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="전기자가 돈 각" />
@@ -43,7 +43,7 @@ export default function MotorForce() {
               <button type="button" aria-pressed={p.supply < 0} onClick={() => change({ supply: p.supply > 0 ? -1 : 1 })}>전류 뒤집기</button>
               <button type="button" aria-pressed={p.field < 0} onClick={() => change({ field: p.field > 0 ? -1 : 1 })}>자속 뒤집기</button>
             </div>
-            <p className="fig-note">합한 토크: {Math.abs(T) < 0.005 ? '0' : `${T > 0 ? '시계 반대' : '시계'} 방향 ${Math.abs(T).toFixed(2)}`} (처음 자리의 크기가 1)</p>
+            <p className="fig-note">합한 토크 {Math.abs(T) < 0.005 ? '0' : `${Math.abs(T).toFixed(2)}, ${T > 0 ? '시계 반대' : '시계'} 방향`}</p>
             <Guide {...guide} />
           </div>
         </>
