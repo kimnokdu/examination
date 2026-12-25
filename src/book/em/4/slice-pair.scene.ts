@@ -54,7 +54,7 @@ export default function slicePair(k: Kit): Scene3D<SliceParams> {
   cut.add(k.tube([V(0, -2.5, 0), V(0, 2.5, 0)], 0.016, equi, false, 2));
   for (const v of [-3, -2, -1, 1, 2, 3, 4].map((n) => (n * Math.PI) / 4)) {
     const path = Array.from({ length: 80 }, (_, i) => { const [x, y] = spot('pair', WIRE - (2 * WIRE * i) / 79, v); return V(x, y, 0); });
-    cut.add(k.tube(path, 0.013, line, false, 90), heads(path, line, [headAt(path)], 0.3));
+    cut.add(k.tube(path, 0.013, line, false, 90), heads(path, line, [headAt(path)], 0.22));
   }
   root.add(cut);
 

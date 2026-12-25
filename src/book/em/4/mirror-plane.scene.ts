@@ -111,7 +111,7 @@ export default function mirrorPlane(k: Kit): Scene3D<PlaneParams> {
     view: { az: 26, el: 17, dist: 14.6 },
     object: root,
     labels: [
-      { text: '+Q', at: real, color: '--pole-n', off: [30, -6] },
+      { text: '+Q', at: real, color: '--pole-n', off: [-22, -16] },
       { text: '−Q (영상)', at: ghost, color: '--pole-s', off: [48, 6], show: (p) => p.image },
       { text: 'F', at: push, color: '--force', off: [14, 4] },
       { text: 'd', at: mid, color: '--accent', off: [-13, 0] },
