@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import './theme.css';
+import './book.css';
 import App from './App';
 import { keepsStates } from './lib/keepState';
 import { ignoreSecondPress } from './lib/secondPress';
