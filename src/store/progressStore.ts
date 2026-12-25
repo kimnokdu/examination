@@ -12,6 +12,8 @@ export interface ProgressState {
   toggleBookmark(questionId: string): void;
   setExamDate(date: string | undefined): void;
   setLastConcept(conceptId: string): void;
+  setLastPage(pageId: string): void;
+  markRead(pageId: string, on: boolean): void;
   addMockResult(result: MockResult): void;
   replaceProgress(p: Progress): void;
   setSyncStatus(s: SyncStatus): void;
@@ -48,6 +50,10 @@ export function createProgressStore({ storage, now = Date.now }: { storage: Stor
         }),
       setLastConcept: (conceptId) =>
         update((p, t) => ({ ...p, lastConceptId: conceptId, lastConceptAt: stampAfter(t, p.lastConceptAt) })),
+      setLastPage: (pageId) =>
+        update((p, t) => ({ ...p, lastPageId: pageId, lastPageAt: stampAfter(t, p.lastPageAt) })),
+      markRead: (pageId, on) =>
+        update((p, t) => ({ ...p, read: { ...p.read, [pageId]: { on, at: stampAfter(t, p.read?.[pageId]?.at) } } })),
       addMockResult: (r) =>
         update((p) => ({ ...p, mockHistory: [r, ...p.mockHistory.filter((m) => m.id !== r.id)].sort((a, b) => b.at - a.at).slice(0, MOCK_HISTORY_LIMIT) })),
       replaceProgress: (p) => set({ progress: p }),

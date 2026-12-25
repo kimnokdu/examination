@@ -15,6 +15,8 @@ export interface QuestionRecord {
 }
 export interface MockSubjectResult { subject: SubjectId; correct: number; total: number; score: number }
 export interface MockResult { id: string; at: number; perSubject: MockSubjectResult[]; average: number; passed: boolean; durationSec: number }
+/** 기본서의 한 절을 읽었는지와 마지막으로 바꾼 시각 */
+export interface ReadMark { on: boolean; at: number }
 export interface Progress {
   version: 1;
   records: Record<string, QuestionRecord>;
@@ -23,6 +25,10 @@ export interface Progress {
   examDateAt?: number;
   lastConceptId?: string;
   lastConceptAt?: number;
+  /** 기본서: 읽은 절('mc/5-1')과 마지막으로 연 절 */
+  read?: Record<string, ReadMark>;
+  lastPageId?: string;
+  lastPageAt?: number;
   updatedAt: number;
 }
 
@@ -51,9 +57,14 @@ export function parseProgress(raw: unknown): Progress | null {
       isObj(m) && typeof m.id === 'string' && typeof m.at === 'number' && Number.isFinite(m.at) &&
       Array.isArray(m.perSubject) && m.perSubject.every((s) => isObj(s) && typeof s.score === 'number'),
   );
-  return { ...(p as Progress), records, mockHistory, updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : 0 };
+  const out: Progress = { ...(p as Progress), records, mockHistory, updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : 0 };
+  if (out.read !== undefined) {
+    const marks = Object.entries(isObj(out.read) ? out.read : {}).filter(([, m]) => isObj(m) && typeof m.on === 'boolean' && typeof m.at === 'number');
+    out.read = Object.fromEntries(marks);
+  }
+  return out;
 }
 
 export function isProgressEmpty(p: Progress): boolean {
-  return Object.keys(p.records).length === 0 && p.mockHistory.length === 0 && !p.examDate && !p.lastConceptId;
+  return Object.keys(p.records).length === 0 && p.mockHistory.length === 0 && !p.examDate && !p.lastConceptId && !p.lastPageId;
 }

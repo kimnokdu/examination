@@ -1,4 +1,4 @@
-import { MOCK_HISTORY_LIMIT, type MockResult, type Progress, type QuestionRecord } from './progress';
+import { MOCK_HISTORY_LIMIT, type MockResult, type Progress, type QuestionRecord, type ReadMark } from './progress';
 
 function mergeRecord(a: QuestionRecord, b: QuestionRecord): QuestionRecord {
   const base = b.lastAt > a.lastAt ? b : a;
@@ -24,6 +24,13 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   if (exam.examDateAt !== undefined) { out.examDateAt = exam.examDateAt; if (exam.examDate) out.examDate = exam.examDate; }
   const last = (b.lastConceptAt ?? 0) > (a.lastConceptAt ?? 0) ? b : a;
   if (last.lastConceptAt !== undefined) { out.lastConceptAt = last.lastConceptAt; if (last.lastConceptId) out.lastConceptId = last.lastConceptId; }
+  const page = (b.lastPageAt ?? 0) > (a.lastPageAt ?? 0) ? b : a;
+  if (page.lastPageAt !== undefined) { out.lastPageAt = page.lastPageAt; if (page.lastPageId) out.lastPageId = page.lastPageId; }
+  if (a.read || b.read) {
+    const read: Record<string, ReadMark> = { ...a.read };
+    for (const [id, m] of Object.entries(b.read ?? {})) if (!read[id] || m.at > read[id].at) read[id] = m;
+    out.read = read;
+  }
   return out;
 }
 

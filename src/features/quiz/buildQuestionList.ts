@@ -2,6 +2,7 @@ import type { Question, SubjectId } from '../../content/types';
 import { getConcept, getQuestion, getSubject, questionsByConcept, questionsBySubject, questionsByUnit } from '../../content';
 import type { QuestionRecord } from '../../lib/progress';
 import { shuffle, type Rng } from '../../lib/shuffle';
+import { pageInfo } from '../../book/outline';
 import { bookmarkedQuestionIds, dueQuestionIds, wrongQuestionIds } from '../../lib/spacedRepetition';
 
 export interface QuizList { title: string; questions: Question[]; backTo: string }
@@ -21,6 +22,10 @@ export function buildQuestionList(
     case 'concept': {
       const c = getConcept(params.get('id') ?? '');
       return c ? { title: c.title, questions: questionsByConcept(c.id), backTo: `/concepts/${c.id}` } : NOT_FOUND;
+    }
+    case 'page': {
+      const p = pageInfo(params.get('id') ?? '');
+      return p ? { title: `${p.page.id} ${p.page.title}`, questions: idsToQuestions(p.page.quiz), backTo: `/book/${p.id}` } : NOT_FOUND;
     }
     case 'unit': {
       const s = getSubject(params.get('subject') ?? '');

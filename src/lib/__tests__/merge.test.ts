@@ -39,6 +39,15 @@ describe('mergeProgress', () => {
     expect(m.examDateAt).toBe(20);
     expect(m.lastConceptId).toBe('c1');
   });
+  it('읽은 절은 절마다 나중에 바꾼 쪽, 마지막으로 연 절도 나중 쪽', () => {
+    const a = P({ read: { x: { on: true, at: 10 }, y: { on: true, at: 10 } }, lastPageId: 'x', lastPageAt: 30 });
+    const b = P({ read: { x: { on: false, at: 20 }, z: { on: true, at: 5 } }, lastPageId: 'z', lastPageAt: 20 });
+    for (const m of [mergeProgress(a, b), mergeProgress(b, a)]) {
+      expect(m.read).toEqual({ x: { on: false, at: 20 }, y: { on: true, at: 10 }, z: { on: true, at: 5 } });
+      expect(m).toMatchObject({ lastPageId: 'x', lastPageAt: 30 });
+    }
+    expect(mergeProgress(P({}), P({}))).not.toHaveProperty('read');
+  });
 });
 
 describe('비교·검증', () => {

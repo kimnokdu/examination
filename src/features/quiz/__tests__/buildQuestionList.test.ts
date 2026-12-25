@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildQuestionList } from '../buildQuestionList';
 import { questionsByConcept, questionsBySubject, questionsByUnit, allQuestions } from '../../../content';
+import { pageInfo } from '../../../book/outline';
 import { mulberry32 } from '../../../lib/shuffle';
 import type { QuestionRecord } from '../../../lib/progress';
 
@@ -13,6 +14,11 @@ describe('buildQuestionList', () => {
     const r = buildQuestionList(P('src=concept&id=em-gauss'), ctx());
     expect(r.questions.map((q) => q.id)).toEqual(questionsByConcept('em-gauss').map((q) => q.id));
     expect(r.backTo).toBe('/concepts/em-gauss');
+  });
+  it('기본서의 절', () => {
+    const r = buildQuestionList(P('src=page&id=mc/5-1'), ctx());
+    expect(r.questions.map((q) => q.id)).toEqual(pageInfo('mc/5-1')!.page.quiz);
+    expect(r).toMatchObject({ title: `5-1 ${pageInfo('mc/5-1')!.page.title}`, backTo: '/book/mc/5-1' });
   });
   it('단원별', () => {
     const r = buildQuestionList(P('src=unit&subject=em&unit=정전계'), ctx());
@@ -37,7 +43,7 @@ describe('buildQuestionList', () => {
     expect(buildQuestionList(P(`src=question&id=${b.id}`), ctx()).questions.map((q) => q.id)).toEqual([b.id]);
   });
   it('알 수 없는 요청은 빈 목록', () => {
-    for (const s of ['', 'src=concept&id=zz', 'src=subject&subject=zz', 'src=unit&subject=em&unit=없음', 'src=what']) {
+    for (const s of ['', 'src=concept&id=zz', 'src=page&id=mc/99-9', 'src=subject&subject=zz', 'src=unit&subject=em&unit=없음', 'src=what']) {
       const r = buildQuestionList(P(s), ctx());
       expect(r.questions).toEqual([]);
       expect(r.title).toBe('문제를 찾을 수 없음');

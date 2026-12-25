@@ -33,6 +33,16 @@ describe('progressStore', () => {
     expect(s.getState().progress.examDate).toBeUndefined();
     expect(s.getState().progress.examDateAt).toBeGreaterThan(T);
   });
+  it('기본서에서 연 절과 읽은 표시를 남기고, 표시는 지울 수 있다', () => {
+    const s = mk();
+    s.getState().setLastPage('mc/5-1');
+    s.getState().markRead('mc/5-1', true);
+    expect(s.getState().progress).toMatchObject({ lastPageId: 'mc/5-1', lastPageAt: T, read: { 'mc/5-1': { on: true, at: T } } });
+    s.getState().markRead('mc/5-1', false);
+    s.getState().markRead('mc/5-2', true);
+    expect(s.getState().progress.read).toEqual({ 'mc/5-1': { on: false, at: T + 1 }, 'mc/5-2': { on: true, at: T } });
+    expect(mk().getState().progress.read).toEqual(s.getState().progress.read);
+  });
   it('기기 시계가 뒤로 가도 새로 바꾼 것이 앞선 것보다 늦은 시각을 갖는다', () => {
     let t = T;
     const s = createProgressStore({ storage: localStorage, now: () => t });
@@ -41,12 +51,14 @@ describe('progressStore', () => {
       s.getState().toggleBookmark('q');
       s.getState().setExamDate('2027-03-01');
       s.getState().setLastConcept('c');
-      const { records: { q }, examDateAt, lastConceptAt } = s.getState().progress;
-      return [q.lastAt, q.bookmarkAt!, examDateAt!, lastConceptAt!];
+      s.getState().setLastPage('p');
+      s.getState().markRead('p', true);
+      const { records: { q }, examDateAt, lastConceptAt, lastPageAt, read } = s.getState().progress;
+      return [q.lastAt, q.bookmarkAt!, examDateAt!, lastConceptAt!, lastPageAt!, read!.p.at];
     };
-    expect(all()).toEqual([T, T, T, T]);
+    expect(new Set(all())).toEqual(new Set([T]));
     t = T - DAY;
-    expect(all()).toEqual([T + 1, T + 1, T + 1, T + 1]);
+    expect(new Set(all())).toEqual(new Set([T + 1]));
     expect(s.getState().progress.records.q.review!.dueAt).toBe(T); // 복습할 때는 지금 시계로 하루 뒤
   });
   it('모의고사 기록은 최신순 20개', () => {
