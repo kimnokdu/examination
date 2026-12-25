@@ -40,7 +40,7 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
   for (const c of comps) c.g.position.set(1.21 * Math.cos(c.at * RAD), 1.21 * Math.sin(c.at * RAD), FACE + 0.07);
 
   const [pn, ps, off] = [mat(P.north, { rough: 0.5 }), mat(P.south, { rough: 0.5 }), mat(P.iron, { rough: 0.6 })];
-  const inters = ([1, -1] as const).map((side) => { const m = box(0.34, 0.8, D, off, [0, side * 1.56, 0], 0.02); root.add(m); return { side, m }; });
+  const inters = ([1, -1] as const).map((side) => { const m = box(0.34, 0.58, D, off, [0, side * 1.45, 0], 0.02); root.add(m); return { side, m }; });
   for (const side of [1, -1]) root.add(box(0.2, 0.26, 0.3, mat(P.text, { rough: 0.9 }), [0, side * 1.0, FACE + 0.24], 0.01));
 
   // 도는 쪽을 나타내는 굽은 화살표
@@ -51,7 +51,7 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
   root.add(kit.tube(arc, 0.026, way, false, 60), tip);
 
   // 중성축: 기하학적인 것(제자리)과 전기적인 것
-  const plane = (color: string, opacity: number) => { const g = new THREE.Group(); g.add(veil(kit, new THREE.BoxGeometry(0.02, 3.7, D + 0.2), color, opacity), box(0.035, 3.7, 0.035, mat(color, { glow: 0.3 }), [0, 0, FACE + 0.12], 0)); root.add(g); return g; };
+  const plane = (color: string, opacity: number) => { const g = new THREE.Group(); g.add(veil(kit, new THREE.BoxGeometry(0.02, 3.5, D + 0.2), color, opacity), box(0.035, 3.5, 0.035, mat(color, { glow: 0.3 }), [0, 0, FACE + 0.12], 0)); root.add(g); return g; };
   plane(P.muted, 0.08);
   const axis = plane(P.a, 0.2);
 
@@ -66,8 +66,8 @@ const fluxScene: SceneFactory<ReactionParams> = (kit) => {
     labels: [
       { text: 'N', at: [-2.0, 0.85, FACE], color: '--pole-n', facing: [0, 0, 1] },
       { text: 'S', at: [2.0, 0.85, FACE], color: '--pole-s', facing: [0, 0, 1] },
-      { text: (_, p) => `보극 ${interPole(p) ?? '(꺼짐)'}`, at: [0.2, 1.7, FACE], show: (p) => p.inter, off: [34, 0], facing: [0, 0, 1] },
-      { text: (_, p) => { const q = interPole(p); return `보극 ${q ? (q === 'N' ? 'S' : 'N') : '(꺼짐)'}`; }, at: [0.2, -1.7, FACE], show: (p) => p.inter, off: [34, 0], facing: [0, 0, 1] },
+      { text: (_, p) => `보극 ${interPole(p) ?? '(꺼짐)'}`, at: [0.2, 1.55, FACE], show: (p) => p.inter, off: [34, 0], facing: [0, 0, 1] },
+      { text: (_, p) => { const q = interPole(p); return `보극 ${q ? (q === 'N' ? 'S' : 'N') : '(꺼짐)'}`; }, at: [0.2, -1.55, FACE], show: (p) => p.inter, off: [34, 0], facing: [0, 0, 1] },
     ],
     update(t, p) {
       const turn = (t / TURN) * 360;
