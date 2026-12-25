@@ -74,7 +74,7 @@ function Fig({ page, fig }: { page: string; fig: FigRef }) {
 
 /** 절의 끝: 읽었다는 표시, 이어지는 요점 카드와 문제, 앞뒤 절 */
 function PageEnd({ at }: { at: PageAt }) {
-  const read = useProgress((s) => s.progress.read?.[at.id]?.on ?? false);
+  const read = useProgress((s) => s.book.read[at.id]?.on ?? false);
   const i = allPages.indexOf(at);
   const [prev, next] = [allPages[i - 1], allPages[i + 1]].map((p) => (p?.subject === at.subject && hasPage(p.id) ? p : undefined));
   const cards = at.page.cards.flatMap((c) => getConcept(c) ?? []);

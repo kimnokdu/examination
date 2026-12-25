@@ -22,7 +22,7 @@ const press = (name: string | RegExp) => userEvent.click(screen.getByRole('butto
 const follow = (name: string | RegExp) => userEvent.click(screen.getByRole('link', { name }));
 const travel = (delta: number) => act(async () => { go(delta); });
 const title = () => screen.findByRole('heading', { level: 1 });
-const progress = () => progressStore.getState().progress;
+const marks = () => progressStore.getState().book;
 const scroll = vi.fn();
 const into = vi.fn();
 const PAGE = pageInfo('mc/5-1')!;
@@ -40,14 +40,14 @@ describe('기본서 목차', () => {
     expect(screen.getByRole('link', { name: /^5-1/ })).toHaveAttribute('href', '/book/mc/5-1');
   });
   it('고르지 않았으면 마지막에 본 쪽을 편다', () => {
-    const { unmount } = renderApp('/subjects/mc', { lastPageId: 'mc/5-1', lastPageAt: 20, lastConceptId: 'mc-im', lastConceptAt: 10 });
+    const { unmount } = renderApp('/subjects/mc', { lastConceptId: 'mc-im', lastConceptAt: 10 }, { lastPageId: 'mc/5-1', lastPageAt: 20 });
     expect(screen.getByRole('button', { name: '기본서' })).toHaveAttribute('aria-pressed', 'true');
     unmount();
-    renderApp('/subjects/mc', { lastPageId: 'mc/5-1', lastPageAt: 10, lastConceptId: 'mc-im', lastConceptAt: 20 });
+    renderApp('/subjects/mc', { lastConceptId: 'mc-im', lastConceptAt: 20 }, { lastPageId: 'mc/5-1', lastPageAt: 10 });
     expect(screen.getByRole('button', { name: '요점 카드' })).toHaveAttribute('aria-pressed', 'true');
   });
   it('읽은 절에 표시가 붙고 장마다 센다', () => {
-    renderApp('/subjects/mc?t=book', { read: { 'mc/5-1': { on: true, at: 1 }, 'mc/5-2': { on: false, at: 1 } } });
+    renderApp('/subjects/mc?t=book', {}, { read: { 'mc/5-1': { on: true, at: 1 }, 'mc/5-2': { on: false, at: 1 } } });
     expect(within(screen.getByRole('link', { name: /^5-1/ })).getByLabelText('읽음')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /^5장/ })).toHaveTextContent(`1/${PAGE.chapter.pages.length}`);
   });
@@ -67,9 +67,9 @@ describe('기본서의 한 절', () => {
     renderApp('/book/mc/5-1');
     expect(await title()).toHaveTextContent(`5-1 ${PAGE.page.title}`);
     await userEvent.click(await screen.findByRole('button', { name: '읽었어요' }));
-    expect(progress()).toMatchObject({ lastPageId: 'mc/5-1', read: { 'mc/5-1': { on: true } } });
+    expect(marks()).toMatchObject({ lastPageId: 'mc/5-1', read: { 'mc/5-1': { on: true } } });
     await press('✓ 읽었어요');
-    expect(progress().read!['mc/5-1'].on).toBe(false);
+    expect(marks().read['mc/5-1'].on).toBe(false);
   });
   it('차례를 누르면 그 소제목으로 간다', async () => {
     open('/book/mc/5-1');
@@ -94,6 +94,14 @@ describe('기본서의 한 절', () => {
     await screen.findByRole('button', { name: '읽었어요' });
     await follow('홈');
     expect(screen.getByRole('link', { name: `이어서 읽기: 5-1 ${PAGE.page.title}` })).toHaveAttribute('href', '/book/mc/5-1');
+  });
+  it('마지막으로 연 절이 없는 절이어도 홈이 열린다', () => {
+    for (const lastPageId of ['mc', 'mc/99-9', 'x/1-1']) {
+      const { unmount } = renderApp('/', {}, { lastPageId, lastPageAt: 1 });
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('홈');
+      expect(screen.queryByText(/이어서 읽기/)).toBeNull();
+      unmount();
+    }
   });
 });
 

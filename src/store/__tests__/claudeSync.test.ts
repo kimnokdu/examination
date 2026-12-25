@@ -13,7 +13,10 @@ function fakeDb() {
     async set(d) { writes.push(d); stored = d; },
     onSnapshot(next) { listeners.push(next); return () => {}; },
   };
-  const doc = vi.fn(() => ref);
+  // 기본서의 읽은 표시는 다른 문서다. 여기서는 늘 비어 있다
+  const none = { exists: false, data: () => undefined, metadata: { fromCache: false } };
+  const book: DocRefLike = { get: async () => none, set: async () => {}, onSnapshot(next) { next(none); return () => {}; } };
+  const doc = vi.fn((path: string) => (path.endsWith('/book') ? book : ref));
   return {
     db: { doc }, doc, ref, writes,
     emit(data: unknown | undefined, fromCache = false) {

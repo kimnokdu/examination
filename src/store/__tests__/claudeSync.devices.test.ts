@@ -1,57 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgressStore } from '../progressStore';
-import { startClaudeSync, type DocRefLike, type SnapLike } from '../claudeSync';
+import { startClaudeSync, type SnapLike } from '../claudeSync';
 import { emptyProgress, type Progress } from '../../lib/progress';
+import { memory, server } from './fakeServer';
 
-/** 문서 하나를 여러 기기가 함께 쓰는 서버 */
-function server() {
-  let doc: Progress | undefined;
-  let writes = 0;
-  const snap = (pending = false): SnapLike => {
-    const d = doc;
-    return { exists: d !== undefined, data: () => d, metadata: { fromCache: false, hasPendingWrites: pending } };
-  };
-  const devices = new Set<{ awake: boolean; next?: (s: SnapLike) => void }>();
-  return {
-    get records() { return Object.keys(doc?.records ?? {}).sort(); },
-    get doc() { return doc; },
-    get writes() { return writes; },
-    device() {
-      const me: { awake: boolean; next?: (s: SnapLike) => void; error?: (e: unknown) => void } = { awake: true };
-      const set = vi.fn(async (d: unknown) => {
-        writes++;
-        doc = d as Progress;
-        me.next?.(snap(true)); // 쓴 것은 저장되기 전에 먼저 되돌아온다
-        await Promise.resolve();
-        devices.forEach((d2) => { if (d2.awake) d2.next?.(snap()); });
-      });
-      const ref: DocRefLike = {
-        get: vi.fn(async () => snap()),
-        set,
-        onSnapshot(next, error) {
-          Object.assign(me, { next, error });
-          devices.add(me);
-          queueMicrotask(() => next(snap()));
-          return () => devices.delete(me);
-        },
-      };
-      return {
-        ref, set,
-        claude: { use: async (name: string) => (name === 'db' ? { doc: () => ref } : { id: async () => 'u' }) },
-        /** 서버의 문서를 이 기기에 알린다 */
-        tell() { me.next?.(snap()); },
-        /** 화면이 잠겨 새 소식을 못 받는다 */
-        sleep() { me.awake = false; },
-        /** 구독이 영영 끊긴다 */
-        disconnect() { devices.delete(me); me.error?.({ code: 'unavailable' }); },
-      };
-    },
-  };
-}
-const memory = () => {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } as unknown as Storage;
-};
 const later = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 describe('여러 기기의 동기화', () => {
@@ -254,6 +206,27 @@ describe('여러 기기의 동기화', () => {
     expect(phone.store.getState().progress.records.q).toMatchObject({ attempts: 3, correct: 2, lastResult: 'correct' });
     expect(srv.doc!.records.q).toEqual(phone.store.getState().progress.records.q);
     expect(phone.status()).toBe('synced');
+  });
+
+  it('읽은 표시는 다른 문서로 오가고, 그 문서가 막혀도 학습 기록은 저장된다', async () => {
+    const srv = server();
+    const phone = open(srv);
+    const pc = open(srv);
+    await later(10);
+    phone.store.getState().markRead('mc/5-1', true);
+    phone.answer('a');
+    await later(2000);
+    expect(pc.store.getState().book.read['mc/5-1'].on).toBe(true);
+    expect(srv.doc).not.toHaveProperty('read');
+    expect([srv.writes, srv.book.writes]).toEqual([1, 1]);
+    expect(phone.status()).toBe('synced');
+
+    phone.bookDevice.set.mockRejectedValue(new Error('permission-denied'));
+    phone.store.getState().markRead('mc/5-1', false);
+    phone.answer('b');
+    await later(2000);
+    expect(srv.records).toEqual(['a', 'b']);
+    expect(phone.status()).toBe('local');
   });
 
   it('사용자를 알 수 없으면 쓰지 않는다', async () => {

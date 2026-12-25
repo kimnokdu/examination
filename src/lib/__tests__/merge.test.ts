@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mergeProgress, sameProgress, stableStringify } from '../merge';
+import { mergeProgress, sameKnown, sameProgress, stableStringify } from '../merge';
 import { emptyProgress, parseProgress, isProgressEmpty, type MockResult, type Progress } from '../progress';
 
 const mock = (id: string, at: number): MockResult => ({ id, at, perSubject: [], average: 0, passed: false, durationSec: 0 });
@@ -39,14 +39,14 @@ describe('mergeProgress', () => {
     expect(m.examDateAt).toBe(20);
     expect(m.lastConceptId).toBe('c1');
   });
-  it('읽은 절은 절마다 나중에 바꾼 쪽, 마지막으로 연 절도 나중 쪽', () => {
-    const a = P({ read: { x: { on: true, at: 10 }, y: { on: true, at: 10 } }, lastPageId: 'x', lastPageAt: 30 });
-    const b = P({ read: { x: { on: false, at: 20 }, z: { on: true, at: 5 } }, lastPageId: 'z', lastPageAt: 20 });
-    for (const m of [mergeProgress(a, b), mergeProgress(b, a)]) {
-      expect(m.read).toEqual({ x: { on: false, at: 20 }, y: { on: true, at: 10 }, z: { on: true, at: 5 } });
-      expect(m).toMatchObject({ lastPageId: 'x', lastPageAt: 30 });
-    }
-    expect(mergeProgress(P({}), P({}))).not.toHaveProperty('read');
+  it('모르는 필드를 버리지 않고, 갈리면 바깥에서 온 쪽을 따른다', () => {
+    const a = { ...P({}), later: 1, mine: 1 } as Progress;
+    const b = { ...P({}), later: 2, theirs: 2 } as Progress;
+    expect(mergeProgress(a, b)).toMatchObject({ later: 1, mine: 1, theirs: 2 });
+    expect(mergeProgress(a, b, b)).toMatchObject({ later: 2, mine: 1, theirs: 2 });
+    expect(sameProgress(a, b)).toBe(false);
+    expect(sameKnown(a, b)).toBe(true);
+    expect(sameKnown(a, P({ examDateAt: 1 }))).toBe(false);
   });
 });
 

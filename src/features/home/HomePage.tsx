@@ -15,7 +15,8 @@ import { hasPage } from '../../book/registry';
 
 export default function HomePage() {
   const progress = useProgress((s) => s.progress);
-  const { records, examDate, lastConceptId, lastPageId } = progress;
+  const { records, examDate, lastConceptId } = progress;
+  const lastPageId = useProgress((s) => s.book.lastPageId);
   const now = useNow();
   const dday = examDate ? daysUntil(examDate, now) : null;
   const [run] = useState(() => openRun(getStorage()));
@@ -28,7 +29,8 @@ export default function HomePage() {
   );
   const totalAttempted = useMemo(() => accuracyFor(allQuestions.map((q) => q.id), records).attempted, [records]);
   const lastConcept = lastConceptId ? getConcept(lastConceptId) : undefined;
-  const lastPage = lastPageId && hasPage(lastPageId) ? pageInfo(lastPageId) : undefined;
+  const page = lastPageId ? pageInfo(lastPageId) : undefined;
+  const lastPage = page && hasPage(page.id) ? page : undefined;
 
   return (
     <section className="page two">

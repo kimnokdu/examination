@@ -7,13 +7,13 @@ import { useProgress } from '../../store/progressStore';
 
 /** 한 과목의 기본서 목차 */
 export default function BookList({ subject }: { subject: SubjectId }) {
-  const read = useProgress((s) => s.progress.read);
+  const read = useProgress((s) => s.book.read);
   return (
     <>
       <BookSearch />
       <div className="cards">
         {outline[subject].chapters.map((c) => {
-          const done = c.pages.filter((p) => read?.[`${subject}/${p.id}`]?.on).length;
+          const done = c.pages.filter((p) => read[`${subject}/${p.id}`]?.on).length;
           return (
             <section key={c.n} className="card book-chapter">
               <h2>{c.n}장 {c.title} <small className="muted">{done}/{c.pages.length}</small></h2>
@@ -24,7 +24,7 @@ export default function BookList({ subject }: { subject: SubjectId }) {
                   return (
                     <li key={p.id}>
                       {hasPage(id)
-                        ? <Link to={'/book/' + id}>{body}{read?.[id]?.on && <span className="read-mark" role="img" aria-label="읽음">✓</span>}</Link>
+                        ? <Link to={'/book/' + id}>{body}{read[id]?.on && <span className="read-mark" role="img" aria-label="읽음">✓</span>}</Link>
                         : <span className="todo">{body}<small>준비 중</small></span>}
                     </li>
                   );
