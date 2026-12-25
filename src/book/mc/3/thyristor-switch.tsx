@@ -70,7 +70,7 @@ function Run({ clock, pulse }: { clock: Clock; pulse: boolean }) {
         <text x={12 + GATE[0] * 336} y={136} fontSize="12" textAnchor="middle" fill="var(--muted)">펄스</text>
         <text x={12 + ((OPEN[0] + OPEN[1]) / 2) * 336} y={136} fontSize="12" textAnchor="middle" fill="var(--muted)">S 열림</text>
       </svg>
-      <div className="fig-body"><p className="fig-note" aria-live="polite">{text}</p></div>
+      <div><p className="fig-note" aria-live="polite">{text}</p></div>
     </>
   );
 }
@@ -84,8 +84,8 @@ export default function ThyristorSwitch() {
     <FigFrame title="사이리스터의 켜짐과 꺼짐" host={host}>
       {() => (
         <>
-          <Run clock={clock} pulse={gate === 'yes'} />
           <div className="fig-body">
+            <Run clock={clock} pulse={gate === 'yes'} />
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 100)}%`} label="때" />
             <Seg label="게이트 펄스" options={[{ value: 'yes', label: '준다' }, { value: 'no', label: '주지 않는다' }]} value={gate} onChange={setGate} />
           </div>
