@@ -3,12 +3,25 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** 기본서는 장마다 묶음 둘(글과 그림, 3D 장면)로 나누고 3D 부품을 따로 묶는다. 나머지는 한 묶음이다 */
+function bookChunk(id: string): string | null {
+  const file = id.replace(/\\/g, '/');
+  const m = /\/src\/book\/(em|pw|mc|cc|kec)\/(\d+)\//.exec(file);
+  if (m) return `${file.endsWith('.scene.ts') ? 'scene' : 'book'}-${m[1]}-${m[2]}`;
+  if (/\/node_modules\/three\/|\/src\/stage\/(kit|engine|parts)/.test(file)) return 'three';
+  if (/\/src\/(book|stage|motion|visuals)\//.test(file)) return 'index';
+  return null;
+}
+
 // production: 웹사이트(GitHub Pages). 서비스 워커로 오프라인에서도 열린다.
 // embed: Claude 아티팩트와 안드로이드 앱에 넣는 빌드. 파일이 이미 함께 들어 있어 서비스 워커를 쓰지 않는다.
 export default defineConfig(({ mode }) => ({
   base: './',
-  // 오프라인에서 쓰도록 처음에 통째로 받는 앱이라 묶음을 나누지 않는다
-  build: { outDir: mode === 'embed' ? 'dist-embed' : 'dist', chunkSizeWarningLimit: 1200 },
+  build: {
+    outDir: mode === 'embed' ? 'dist-embed' : 'dist',
+    chunkSizeWarningLimit: 1200,
+    rolldownOptions: { output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: bookChunk }] } } },
+  },
   plugins: [
     react(),
     VitePWA({
