@@ -4,8 +4,8 @@
 
 공통 제약은 `00-overview.md`의 Global Constraints를 따른다. 아티팩트 밖(PWA·APK)에서는 `window.claude`가 없으므로 기록은 기기 저장(동기화 배지 "기기에만 저장")이고, 이는 설계대로의 폴백이다.
 
-- 저장소 이름: `jeongi-gisa-dohae` → 주소 `https://kimnokdu.github.io/jeongi-gisa-dohae/`
-- APK 고정 주소: `https://github.com/kimnokdu/jeongi-gisa-dohae/releases/latest/download/dohae.apk`
+- 저장소 이름: `examination` → 주소 `https://kimnokdu.github.io/examination/`
+- APK 고정 주소: `https://github.com/kimnokdu/examination/releases/latest/download/dohae.apk`
 - 이 PC에는 Java·Android SDK가 없다. 설치하지 않는다. APK 빌드는 GitHub에서만 한다.
 - 워크플로 파일은 만들고 커밋만 한다. 저장소 생성·푸시·Pages 설정은 컨트롤러가 사용자 확인을 받은 뒤 한다.
 
@@ -395,7 +395,7 @@ git commit -m "feat: 홈 화면 앱 아이콘과 GitHub Pages 배포"
 
 - [ ] **Step 7(컨트롤러): 하위 경로 확인**
 
-`npx vite preview --base /jeongi-gisa-dohae/`로 열어 매니페스트·아이콘·서비스 워커 등록·오프라인 새로고침을 확인한다.
+`npx vite preview --base /examination/`로 열어 매니페스트·아이콘·서비스 워커 등록·오프라인 새로고침을 확인한다.
 
 ### Task 18: 안드로이드 앱(Capacitor)과 APK 자동 빌드
 
