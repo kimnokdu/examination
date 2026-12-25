@@ -6,8 +6,8 @@
 
 둘 중 하나를 고릅니다.
 
-1. **홈 화면 앱**: Chrome 에서 <https://kimnokdu.github.io/jeongi-gisa-dohae/> 를 열고, 메뉴(⋮) → "홈 화면에 추가" 또는 "앱 설치"를 누릅니다.
-2. **설치 파일(APK)**: <https://github.com/kimnokdu/jeongi-gisa-dohae/releases/latest/download/dohae.apk> 를 내려받아 설치합니다. 처음 한 번은 "출처를 알 수 없는 앱" 설치를 허용해야 합니다. 이 앱의 글자는 휴대폰의 글자 크기 설정을 따르지 않습니다(수식이 어긋나지 않게 하려는 것입니다). 크게 보려면 두 손가락으로 벌립니다.
+1. **홈 화면 앱**: Chrome 에서 <https://kimnokdu.github.io/examination/> 를 열고, 메뉴(⋮) → "홈 화면에 추가" 또는 "앱 설치"를 누릅니다.
+2. **설치 파일(APK)**: <https://github.com/kimnokdu/examination/releases/latest/download/dohae.apk> 를 내려받아 설치합니다. 처음 한 번은 "출처를 알 수 없는 앱" 설치를 허용해야 합니다. 이 앱의 글자는 휴대폰의 글자 크기 설정을 따르지 않습니다(수식이 어긋나지 않게 하려는 것입니다). 크게 보려면 두 손가락으로 벌립니다.
 
 ## 폴드, 태블릿, PC
 
@@ -40,7 +40,7 @@ npm run build   # 웹사이트 빌드(dist/)
 
 ## GitHub 에 처음 올릴 때
 
-1. GitHub 에 공개 저장소 `jeongi-gisa-dohae` 를 만듭니다. 이름을 바꾸면 위의 설치 주소도 함께 고칩니다.
+1. GitHub 에 공개 저장소 `examination` 을 만듭니다. 이름을 바꾸면 위의 설치 주소도 함께 고칩니다.
 2. `main` 브랜치를 먼저 올립니다.
 3. 저장소의 Settings → Pages → Source 를 "GitHub Actions" 로 바꾸고, Actions 탭에서 실패한 Pages 작업을 다시 돌립니다.
 4. Android APK 작업이 처음으로 끝나야 위의 APK 주소가 열립니다. 그 전에는 404 가 나옵니다.
