@@ -51,14 +51,20 @@ export default function FeederForms() {
               const cut = x.open?.includes(fault);
               const energized = !cut && on.has(x.a) && on.has(x.b);
               const tr = net.transformers.includes(x.id);
-              const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+              // 네트워크의 변압기는 둘째 회선과 만나는 자리를 피해 같은 높이에 놓는다
+              const [mx, my] = [(a[0] + b[0]) / 2, form === 'net' ? 86 : (a[1] + b[1]) / 2];
+              // 둘째 회선은 첫 회선에서 내려오는 선을 이어지지 않고 넘어간다
+              const hop = form === 'net' && x.id === 'tb' ? `H${net.nodes.a[0] - 8}A8 8 0 0 1 ${net.nodes.a[0] + 8} ${a[1]}` : '';
               return (
                 <g key={x.id}>
-                  <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={energized ? 'var(--text)' : 'var(--muted)'} strokeWidth={energized ? 2.4 : 1.4} strokeDasharray={energized ? undefined : '4 5'} />
+                  <path d={`M${a.join(' ')}${hop}L${b.join(' ')}`} fill="none" stroke={energized ? 'var(--text)' : 'var(--muted)'} strokeWidth={energized ? 2.4 : 1.4} strokeDasharray={energized ? undefined : '4 5'} />
                   {tr && [-5, 5].map((d) => <circle key={d} cx={mx} cy={my + d} r={8} fill="var(--surface)" stroke={energized ? 'var(--text)' : 'var(--muted)'} strokeWidth={1.6} />)}
                 </g>
               );
             })}
+            {Object.entries(net.nodes).filter(([id]) => net.edges.filter((x) => x.a === id || x.b === id).length > 2).map(([id, [x, y]]) => (
+              <circle key={id} cx={x} cy={y} r={3.5} fill={on.has(id) ? 'var(--text)' : 'var(--muted)'} />
+            ))}
             {net.sources.map((s) => {
               const [x, y] = net.nodes[s];
               return <rect key={s} x={x - 22} y={y - 12} width={22} height={24} rx={3} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.8} />;

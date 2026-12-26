@@ -45,15 +45,28 @@ export default function NeutralBreak() {
             <Txt x={94} y={N - 5}>n</Txt>
             <Sym kind="Z" x={296} y={A} rot={90} len={N - A} color="var(--ph-a)" />
             <Sym kind="Z" x={296} y={N} rot={90} len={B - N} color="var(--ph-a)" />
-            <Txt x={312} y={(A + N) / 2 - 4} anchor="start">{`${one(s.v1)} V`}</Txt>
-            <Txt x={312} y={(A + N) / 2 + 12} anchor="start" color="var(--muted)">{`${p1} kW`}</Txt>
-            <Txt x={312} y={(N + B) / 2 - 4} anchor="start">{`${one(s.v2)} V`}</Txt>
-            <Txt x={312} y={(N + B) / 2 + 12} anchor="start" color="var(--muted)">{`${p2} kW`}</Txt>
+            {[[(A + N) / 2, s.v1, p1, s.i1], [(N + B) / 2, s.v2, p2, s.i2]].map(([y, v, p, i]) => (
+              <g key={y}>
+                <Txt x={312} y={y - 12} anchor="start">{`${one(v)} V`}</Txt>
+                <Txt x={312} y={y + 4} anchor="start" color="var(--muted)">{`${p} kW`}</Txt>
+                <Txt x={312} y={y + 20} anchor="start" color="var(--flow)">{`${one(i)} A`}</Txt>
+              </g>
+            ))}
             {balancer && (
               <>
                 <Sym kind="L" x={216} y={A} rot={90} len={N - A} color="var(--ph-b)" />
                 <Sym kind="L" x={216} y={N} rot={90} len={B - N} color="var(--ph-b)" />
                 <Nodes at={[[216, A], [216, N], [216, B]]} />
+                {/* 두 권선의 전류: 위 부하가 크면 가운데 마디에서 바깥 선 쪽으로 */}
+                {([[(A + N) / 2, -1], [(N + B) / 2, 1]] as const).map(([y, out]) => {
+                  const d = out * (s.balance < 0 ? -12 : 12);
+                  return (
+                    <g key={y}>
+                      {Math.abs(s.balance) >= 0.05 && <Arrow x1={233} y1={y - d} x2={233} y2={y + d} color="var(--flow)" />}
+                      <Txt x={241} y={y + 4} anchor="start" color="var(--flow)">{`${one(Math.abs(s.balance))} A`}</Txt>
+                    </g>
+                  );
+                })}
                 <Txt x={204} y={(A + N) / 2 + 26} anchor="end" color="var(--ph-b)">밸런서</Txt>
               </>
             )}

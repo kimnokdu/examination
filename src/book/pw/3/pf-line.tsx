@@ -36,9 +36,9 @@ export default function PfLine() {
             <Txt x={plot.x(800)} y={18} color="var(--muted)">역률 1</Txt>
           </svg>
           <div className="fig-body">
-            <Slider label="Q_c" min={0} max={1400} step={50} value={qc} onChange={setQc} format={(v) => `${v} kvar`} />
+            <Slider label="Q_c [kvar]" min={0} max={1400} step={50} value={qc} onChange={setQc} />
             <p className="fig-note">
-              <strong>{`역률 ${s.pf.toFixed(3)}, 피상전력 ${Math.round(s.s / 1000)} kVA`}</strong><br />
+              <strong>{`역률 ${s.pf.toFixed(3)}${!done && s.q < 0 ? '(진상)' : ''}, 피상전력 ${Math.round(s.s / 1000)} kVA`}</strong><br />
               {`전류 ${s.i.toFixed(1)} A, 강하 ${minus(s.drop.toFixed(1))} V, 손실 ${(s.loss / 1000).toFixed(1)} kW`}<br />
               {state}<br />
               {`3상 선로. 수전단 ${LINE.v / 1000} kV, 선 하나 ${LINE.r} + j${LINE.x} Ω, 부하 ${LINE.p / 1000} kW, 지상 역률 ${LINE.pf}.`}

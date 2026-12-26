@@ -76,7 +76,8 @@ export default function Cascading() {
             <Slider label="평소의 부하" min={50} max={95} step={5} value={load} onChange={setLoad} format={(v) => `${v} %`} />
             <p className="fig-note">
               <strong>{`일하는 변압기 ${n}대`}</strong><br />
-              {say}<br />
+              {/* 문장이 바뀌어도 높이가 같게 두 줄을 잡아 둔다 */}
+              <span style={{ display: 'block', minHeight: '3.4em' }}>{say}</span>
               차례를 보이려고 느리게 그렸다.
             </p>
           </div>

@@ -24,4 +24,13 @@ describe('단상 3선식 중성선', () => {
     expect(s.outer[0]).toBeCloseTo(s.i1 - s.balance, 10);
     expect(s.outer[1]).toBeCloseTo(s.i2 + s.balance, 10);
   });
+  it('어느 상태에서나 세 마디의 전류가 맞는다', () => {
+    for (const broken of [false, true]) for (const bal of [false, true]) for (const [p1, p2] of [[2, 0.5], [0.5, 2], [1, 1]]) {
+      const s = threeWire(p1, p2, broken, bal);
+      // 위 마디, 가운데 마디(두 부하의 차 = 중성선 + 두 권선), 아래 마디
+      expect(s.outer[0] + s.balance).toBeCloseTo(s.i1, 10);
+      expect(s.i1 - s.i2).toBeCloseTo(s.neutral + 2 * s.balance, 10);
+      expect(s.i2 + s.balance).toBeCloseTo(s.outer[1], 10);
+    }
+  });
 });

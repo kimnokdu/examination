@@ -47,8 +47,9 @@ export default function LoadSpread() {
                 const a = (k + 0.5) / 10;
                 return <Arrow key={k} x1={px(a)} y1={38} x2={px(a)} y2={38 + 20 * density(shape, a)} color="var(--flow)" head={6} />;
               })}
-            <Txt x={180} y={20} color="var(--flow)">아래 화살표: 부하 전류</Txt>
+            <Txt x={180} y={20} color="var(--flow)">화살표: 부하의 분포</Txt>
             <path d={`${plot.path((v) => current(shape, v))}L${X1} 190L${X0} 190Z`} fill="var(--flow)" fillOpacity={0.12} stroke="none" />
+            {x > 0 && <path d={`${plot.path((v) => current(shape, v), 0, x)}L${px(x)} 190L${X0} 190Z`} fill="var(--flow)" fillOpacity={0.25} stroke="none" />}
             <path d={plot.path((v) => current(shape, v))} fill="none" stroke="var(--flow)" strokeWidth={2.2} />
             <path d={`M${X0} 110V190H${X1}`} fill="none" stroke="var(--muted)" />
             <Txt x={X0 + 6} y={108} anchor="start" color="var(--flow)">선로의 전류 I(x)</Txt>
@@ -66,7 +67,7 @@ export default function LoadSpread() {
             <p className="fig-note">
               <strong>{`x까지의 강하 ${two(drop)}, 손실 ${two(loss)}`}</strong><br />
               {`끝까지: 강하 ${two(all.drop)}, 손실 ${two(all.loss)}`}<br />
-              전류가 모두 끝에 모인 선로의 값을 1로 본다. 점은 전류가 클수록 빨리 간다.
+              전류가 모두 끝에 모인 선로의 값을 1로 본다. 진한 넓이가 x까지의 강하다. 화살표는 분포의 모양만, 점의 빠르기는 전류의 크기를 보인다.
             </p>
           </div>
         </>

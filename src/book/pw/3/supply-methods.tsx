@@ -26,17 +26,19 @@ export default function SupplyMethods() {
   const ys = YS[method];
   const [p, q] = MARK[method][basis];
   // 단면적에 비례하는 원(전선 무게를 견줄 때). 1선당 전력은 같은 전선을 쓴다
-  const radius = 10 * Math.sqrt(kind === 'weight' ? sameLoss(method, basis).area : 1);
+  const radius = 8 * Math.sqrt(kind === 'weight' ? sameLoss(method, basis).area : 1);
+  const same = basis === 'load' ? '부하 전압' : '최대 선간전압';
   const say = kind === 'weight'
-    ? `전력·거리·손실이 같다. 전선 한 가닥의 단면적 ${sameLoss(method, basis).area.toFixed(2)}배, ${WIRES[method]}가닥.`
-    : `전압과 전선 전류, 역률이 같다. 전력을 ${WIRES[method]}가닥으로 나눈 값.`;
+    ? `${same}·전력·거리·손실·역률이 같다. 전선 한 가닥의 단면적 ${sameLoss(method, basis).area.toFixed(2)}배, ${WIRES[method]}가닥.`
+    : `${same}·전선 전류·역률이 같다. 전력을 ${WIRES[method]}가닥으로 나눈 값.`;
   return (
     <FigFrame title="전기방식 비교">
       {() => (
         <>
           <svg className="viz-svg" viewBox="0 0 360 84" role="img" aria-label="고른 전기방식의 전선과 그 단면">
             {ys.map((y, i) => {
-              const color = PHASE[TAGS[method][i]] ?? 'var(--text)';
+              // 단상의 선은 3상의 상이 아니다
+              const color = (method === '33' || method === '34' ? PHASE[TAGS[method][i]] : undefined) ?? 'var(--text)';
               return (
                 <g key={y}>
                   <Wire pts={[[40, y], [230, y]]} color={color} width={1.8} />

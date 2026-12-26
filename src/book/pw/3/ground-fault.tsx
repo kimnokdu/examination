@@ -34,6 +34,11 @@ export default function GroundFault() {
   /** 전류의 위상대로 앞뒤로 흔드는 점 */
   const sway = (z: Complex) => -7 * Math.cos((t / 3) * 2 * Math.PI + (angleDeg(z) * Math.PI) / 180);
   const moving = (z: Complex) => magnitude(z) > 0.01;
+  /** 막대의 길이. 0.1배에서 0, 10배마다 34씩 는다(가장 큰 값도 들어가게 눌렀다) */
+  const bar = (v: number) => (v < 0.005 ? 0 : 34 * Math.log10(v / 0.1));
+  const times = (v: number) => (v < 0.005 ? '0' : v.toFixed(v < 1 ? 2 : v < 10 ? 1 : 0));
+  /** 평상시에 선 하나로 흐르는 충전전류 */
+  const charging = magnitude(solve(earth, false).cap[1]);
   const moved = Math.hypot(g[0] - n[0], g[1] - n[1]) > 6;
   return (
     <FigFrame title="1선 지락: 접지 방식에 따라" host={host}>
@@ -68,7 +73,7 @@ export default function GroundFault() {
             {fault && <Txt x={290} y={90} anchor="start" color="var(--bad)">지락</Txt>}
             {fault && moving(s.current) && <Flow d={`M64 ${LINE[0]}H278L268 60H280L272 ${GY}`} at={sway(s.current)} />}
             {fault && moving(s.neutral) && <Flow d={`M272 ${GY}H36V42`} at={sway(s.neutral)} />}
-            {fault && [1, 2].map((i) => moving(s.cap[i]) && <Flow key={i} d={`M${130 + 30 * i} ${GY}V${LINE[i]}H64`} at={sway(s.cap[i])} />)}
+            {[0, 1, 2].map((i) => moving(s.cap[i]) && <Flow key={i} d={`M${130 + 30 * i} ${GY}V${LINE[i]}H64`} at={sway(s.cap[i])} />)}
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 156" role="img" aria-label="대지에서 잰 세 상의 전압 벡터. 점선 삼각형은 처음의 선간전압">
             <path d={`M${at(EMF[0]).join(' ')}L${at(EMF[1]).join(' ')}L${at(EMF[2]).join(' ')}Z`} fill="none" stroke="var(--muted)" strokeDasharray="4 4" />
@@ -80,20 +85,22 @@ export default function GroundFault() {
             <Txt x={at(EMF[1])[0] + 10} y={at(EMF[1])[1] + 6} color="var(--ph-b)">b</Txt>
             <Txt x={at(EMF[2])[0] - 10} y={at(EMF[2])[1] + 6} color="var(--ph-c)">c</Txt>
             <g fontSize="12">
-              <text x={214} y={24}>○ 대지의 전위</text>
-              <text x={214} y={42}>● 처음 중성점 N</text>
-              <text x={214} y={70} fill="var(--ph-b)">{`b–대지 ${s.vb.toFixed(2)}배`}</text>
-              <text x={214} y={88} fill="var(--ph-c)">{`c–대지 ${s.vc.toFixed(2)}배`}</text>
-              <text x={214} y={116} fill="var(--flow)">{`지락전류 ${amps < 0.005 ? '0' : amps.toFixed(amps < 10 ? 1 : 0)}배`}</text>
+              <text x={214} y={20}>○ 대지의 전위</text>
+              <text x={214} y={36}>● 처음 중성점 N</text>
+              <text x={214} y={58} fill="var(--ph-b)">{`b–대지 ${s.vb.toFixed(2)}배`}</text>
+              <text x={214} y={74} fill="var(--ph-c)">{`c–대지 ${s.vc.toFixed(2)}배`}</text>
+              <text x={214} y={98} fill="var(--flow)">{`평상시 한 선 ${times(charging)}배`}</text>
+              <text x={214} y={128} fill="var(--flow)">{`지락전류 ${times(amps)}배`}</text>
             </g>
-            <rect x={214} y={124} width={(136 * amps) / magnitude(solve('solid', true).current)} height={10} fill="var(--flow)" />
-            <path d="M214 122V136" stroke="var(--muted)" />
+            <rect x={214} y={103} width={bar(charging)} height={9} fill="var(--flow)" fillOpacity={0.45} />
+            <rect x={214} y={133} width={bar(amps)} height={9} fill="var(--flow)" />
+            <path d="M214 101V144" stroke="var(--muted)" />
           </svg>
           <div className="fig-body">
             <TimeBar clock={clock} label="전류의 흐름" format={(q) => `${Math.round(q * 360)}°`} />
             <Seg label="접지 방식" options={EARTHS} value={earth} onChange={setEarth} />
             <Seg label="상태" options={STATES} value={fault} onChange={setFault} />
-            <p className="fig-note">전압은 평상시 상전압의, 지락전류는 3ωCE의 몇 배인지로 적었다. 점선 화살표는 대지에서 잰 N의 전압이다. 견주기 쉽게 고른 값이라 실제와 다르다.</p>
+            <p className="fig-note">전압은 평상시 상전압의, 전류는 3ωCE의 몇 배다. 막대는 10배마다 같은 길이를 더해 실제 비율이 아니다. 점은 전류의 길과 위상만 보인다. 점선 화살표는 대지에서 잰 N의 전압이다. 값은 견주려고 골랐다.</p>
           </div>
         </>
       )}

@@ -15,7 +15,7 @@ const n1 = (v: number) => minus((Math.abs(v) < 0.05 ? 0 : v).toFixed(1));
 export default function RingCurrent() {
   const [closed, setClosed] = useState(true);
   const [ib, setIb] = useState(60);
-  const [ic, setIc] = useState(40);
+  const [ic, setIc] = useState(80);
   const s = (closed ? ring : opened)(R, [ib, ic]);
   /** 구간 k 의 화살표: 양이면 A → B → C → A 쪽 */
   const flows = [
@@ -40,15 +40,15 @@ export default function RingCurrent() {
             <Txt x={40} y={38}>A (급전점)</Txt>
             <Txt x={300} y={38}>B</Txt>
             <Txt x={314} y={169}>C</Txt>
-            <Arrow x1={300} y1={50} x2={340} y2={20} color="var(--flow)" />
+            {ib > 0 && <Arrow x1={300} y1={50} x2={340} y2={20} color="var(--flow)" />}
             <Txt x={340} y={14} anchor="end" color="var(--flow)">{`${ib} A`}</Txt>
-            <Arrow x1={300} y1={174} x2={340} y2={204} color="var(--flow)" />
+            {ic > 0 && <Arrow x1={300} y1={174} x2={340} y2={204} color="var(--flow)" />}
             <Txt x={292} y={196} anchor="end" color="var(--flow)">{`${ic} A`}</Txt>
             {flows.map((f, k) => {
               const i = s.sections[k];
               const zero = Math.abs(i) < 0.05;
               const sign = i < 0 ? -1 : 1;
-              const len = 8 + Math.abs(i) * 0.4;
+              const len = 24;
               const [dx, dy] = [f.dx * sign * len / 2, f.dy * sign * len / 2];
               return (
                 <g key={k}>
@@ -66,7 +66,7 @@ export default function RingCurrent() {
             <Slider label="C의 부하" min={0} max={100} step={10} value={ic} onChange={setIc} format={(v) => `${v} A`} />
             <p className="fig-note">
               <strong>{`선 하나의 손실 ${Math.round(loss(R, s.sections))} W, 가장 큰 강하 ${Math.max(...s.drops).toFixed(1)} V`}</strong><br />
-              {`${low}의 전압이 가장 낮다. 모든 부하의 역률은 같고, 구간의 값은 선 하나의 저항이다.`}
+              {`${low}의 전압이 가장 낮다. 화살표는 방향만 보인다. 부하의 역률은 같고, 구간의 값은 선 하나의 저항이다.`}
             </p>
           </div>
         </>
