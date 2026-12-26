@@ -31,7 +31,7 @@ export default function Restrike() {
               <span><i style={{ background: 'var(--text)' }} />선로 전압<output>{num(now.v)}</output></span>
               <span><i className="dash" style={{ background: 'var(--muted)' }} />전원 전압<output>{num(now.e)}</output></span>
               <span><i style={{ background: 'var(--flow)' }} />충전전류</span>
-              <span>차단기 양단<output>{num(now.e - now.v)}</output></span>
+              <span>차단기 양단<output>{now.on ? '이어짐(0)' : num(now.across)}</output></span>
             </p>
             <svg className="viz-svg" viewBox="0 0 360 256" role="img" aria-label="전류가 0인 때에 끊으면 선로 전압이 최댓값에 머물고, 재점호할 때마다 반대쪽으로 크게 뛰는 그래프">
               {[-3, -1, 0, 1, 5].map((v) => (
@@ -53,7 +53,7 @@ export default function Restrike() {
             </svg>
             <TimeBar clock={clock} label="시간(주기)" format={(q) => num(T0 + (T1 - T0) * q)} />
             <Seg label="재점호 횟수" options={NAMES.map((label, value) => ({ value, label }))} value={n} onChange={setN} />
-            <p className="fig-note">세로는 전원의 최댓값을 1로 본 값이다. 손실이 없다고 본 이상적인 값이며, 급히 뛰는 부분은 실제보다 넓게 그렸다. 전류의 높이는 전압과 견주지 않는다.</p>
+            <p className="fig-note">세로는 전원의 최댓값을 1로 본 값이다. 손실이 없다고 본 이상적인 값이며, 급히 뛰는 부분은 실제보다 넓게 그렸다. 전류의 높이는 전압과 견주지 않고, 뛰는 동안의 고주파 전류는 그리지 않았다.</p>
           </div>
         </>
       )}

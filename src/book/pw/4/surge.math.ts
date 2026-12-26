@@ -62,19 +62,21 @@ export function trappedAfter(n: number): number {
 }
 /** 재점호의 급한 변화를 그림에서 차지하는 폭(주기 단위). 실제보다 훨씬 넓게 그린다 */
 export const SWING = 0.08;
-/** 주기 단위의 때 t 에서 전원 e, 선로 v, 전류 i(끊기 전) */
+/** 주기 단위의 때 t 에서 전원 e, 선로 v, 전류 i(끊기 전), 차단기 양단 across. 닫혔거나 아크로 이어진 동안(on)은 양단이 0 이다 */
 export function switching(t: number, restrikes: number) {
   const e = Math.cos(2 * Math.PI * t);
-  if (t < 0) return { e, v: e, i: -Math.sin(2 * Math.PI * t) };
+  if (t < 0) return { e, v: e, i: -Math.sin(2 * Math.PI * t), on: true, across: 0 };
   let v = 1;
+  let on = false;
   for (let k = 1; k <= restrikes; k++) {
     const at = k / 2;
     if (t < at) break;
     const [from, to] = [trappedAfter(k - 1), trappedAfter(k)];
     const u = Math.min(1, (t - at) / SWING);
     v = from + (to - from) * ((1 - Math.cos(Math.PI * u)) / 2);
+    on = u < 1;
   }
-  return { e, v, i: 0 };
+  return { e, v, i: 0, on, across: on ? 0 : e - v };
 }
 
 /** 1.2/50 μs 를 지수 두 개의 차로 나타낸 값(시간은 μs) */

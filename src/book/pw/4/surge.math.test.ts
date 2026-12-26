@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { impulse, impulseTimes, junction, parallel, pulse, switching, trappedAfter, waveAt } from './surge.math';
+import { SWING, impulse, impulseTimes, junction, parallel, pulse, switching, trappedAfter, waveAt } from './surge.math';
 
 const Z = [0, 30, 100, 400, 1600, Infinity];
 describe('이음매의 반사와 투과', () => {
@@ -44,6 +44,19 @@ describe('충전전류를 끊을 때', () => {
     expect(switching(0.9, 1).v).toBeCloseTo(-3, 12);
     expect(switching(1.4, 2).v).toBeCloseTo(5, 12);
     expect(switching(0.3, 2).v).toBe(1);
+  });
+  it('차단기 양단은 아크로 이어진 동안 0 이고, 끊긴 뒤에는 전원과 남은 전압의 차다', () => {
+    for (const k of [1, 2]) {
+      const at = k / 2;
+      for (const d of [0, SWING / 2, SWING - 1e-9]) expect(switching(at + d, 2)).toMatchObject({ on: true, across: 0 });
+      const after = switching(at + SWING + 1e-9, 2);
+      expect(after.on).toBe(false);
+      expect(after.across).toBeCloseTo(after.e - trappedAfter(k), 12);
+      // 점호 직전의 양단은 2배, 4배로 커지고, 다시 끊긴 순간의 회복 전압도 같다
+      expect(Math.abs(switching(at - 1e-9, 2).across)).toBeCloseTo(2 * k, 6);
+      expect(Math.abs(Math.cos(2 * Math.PI * at) - trappedAfter(k))).toBeCloseTo(2 * k, 12);
+    }
+    expect(switching(-0.2, 2).across).toBe(0);
   });
 });
 
