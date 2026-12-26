@@ -1,4 +1,4 @@
-/** 복소수와 페이저의 셈. 페이저는 크기가 실효값이고 각이 위상(도, 반시계가 +)인 복소수다 */
+/** 복소수와 페이저의 셈. 페이저는 크기가 실효값이고 각이 위상(도, 시계 반대 방향이 +)인 복소수다 */
 export interface Complex { re: number; im: number }
 export const DEG = Math.PI / 180;
 

@@ -11,7 +11,7 @@ import { PhasorWheel } from './parts/phasor-wheel';
 const [VM, IM] = [100, 10];
 const relation = (a: number) => (a === 0 ? '전압과 전류가 동상이다' : Math.abs(a) === 180 ? '전압과 전류가 반대 위상이다' : a < 0 ? `전류가 전압보다 ${-a}° 뒤진다` : `전류가 전압보다 ${a}° 앞선다`);
 
-/** 화살표가 반시계로 돌면 그 끝의 높이가 사인파를 그리고, 두 화살표 사이의 각이 곧 위상차다 */
+/** 화살표가 시계 반대 방향으로 돌면 그 끝의 높이가 사인파를 그리고, 두 화살표 사이의 각이 곧 위상차다 */
 export default function RotatingPhasor() {
   const host = useRef<HTMLElement>(null);
   const clock = useClock(6, host);
@@ -26,10 +26,10 @@ export default function RotatingPhasor() {
             <span><i style={{ background: 'var(--text)' }} />v<output>{minus((VM * Math.sin(wt * DEG)).toFixed(0))} V</output></span>
             <span><i style={{ background: 'var(--flow)' }} />i<output>{minus((IM * Math.sin((wt + phase) * DEG)).toFixed(1))} A</output></span>
           </p>
-          <PhasorWheel turn={clock.phase} label="반시계로 도는 전압과 전류의 화살표와 그 끝이 그리는 파형" spokes={[{ name: 'v', color: 'var(--text)', amp: 64, phase: 0 }, { name: 'i', color: 'var(--flow)', amp: 42, phase }]} />
+          <PhasorWheel turn={clock.phase} label="시계 반대 방향으로 도는 전압과 전류의 화살표와 그 끝이 그리는 파형" spokes={[{ name: 'v', color: 'var(--text)', amp: 64, phase: 0 }, { name: 'i', color: 'var(--flow)', amp: 42, phase }]} />
           <div className="fig-body">
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="ωt" />
-            <Slider label="전류의 위상 θ_i" min={-180} max={180} step={15} value={phase} onChange={setPhase} format={(a) => `${minus(String(a))}°`} />
+            <Slider label="위상 θ_i" min={-180} max={180} step={15} value={phase} onChange={setPhase} format={(a) => `${minus(String(a))}°`} />
             <p className="fig-note"><strong>{htmlSub(relation(phase))}.</strong> 긴 화살표가 전압, 짧은 것이 전류이고 길이는 최댓값(100 V, 10 A)이다. 전압과 전류는 눈금이 서로 다르고, 실제보다 아주 느리게 돌린다.</p>
           </div>
         </>

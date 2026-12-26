@@ -17,6 +17,8 @@ export function corrected(p: number, pf: number, qc: number) {
   const s = Math.hypot(p, q);
   return { q1, s1: p / pf, q, s, pf: p / s };
 }
+/** 부하가 받는 전력 ÷ 내부 저항과 부하가 함께 쓰는 전력 */
+export const loadEfficiency = (rg: number, rl: number) => rl / (rg + rl);
 /** 전원(실효값 v, 내부 임피던스 rg + jxg)에서 부하 rl + jxl 이 받는 유효전력 */
 export function loadPower(v: number, rg: number, xg: number, rl: number, xl: number) {
   const z = magnitude(addC(complex(rg, xg), complex(rl, xl)));

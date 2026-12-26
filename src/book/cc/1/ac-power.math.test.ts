@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { complex, DEG, fromPolar, instantOf } from './complex.math';
-import { complexPower, corrected, instantPower, loadPower } from './ac-power.math';
+import { complexPower, corrected, instantPower, loadEfficiency, loadPower } from './ac-power.math';
 
 describe('교류 전력', () => {
   it.each([-60, 0, 37, 90])('θ=%i°: 순시전력의 평균은 VI cosθ 이고 둘로 나눈 합과 같다', (theta) => {
@@ -25,6 +25,10 @@ describe('교류 전력', () => {
     expect(r.s).toBeCloseTo(15);
     expect(r.pf).toBeCloseTo(0.8);
     expect(7000 / (2 * Math.PI * 60 * 200 ** 2) * 1e6).toBeCloseTo(464.2, 1);
+  });
+  it('효율은 켤레로 맞추면 50%, 순저항 |Z_g| 면 13/18', () => {
+    expect(loadEfficiency(5, 5)).toBe(0.5);
+    expect(Math.round(loadEfficiency(5, Math.hypot(5, 12)) * 100)).toBe(72);
   });
   it('켤레 부하가 가장 크고, 순저항이면 |Z_g| 에서 가장 크다', () => {
     const best = loadPower(100, 5, 12, 5, -12);

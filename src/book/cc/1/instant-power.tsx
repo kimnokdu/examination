@@ -26,21 +26,23 @@ export default function InstantPower() {
   const Q = V * I * Math.sin(theta * DEG);
   const bottom = useMemo(() => {
     const p = (wt: number) => instantPower(V, I, theta, wt);
-    const mean = { label: 'P(평균)', color: 'var(--ph-b)', dash: true, f: () => V * I * Math.cos(theta * DEG) };
+    const mean = { label: 'P(평균)', color: 'var(--ph-a)', dash: true, f: () => V * I * Math.cos(theta * DEG) };
     return split
       ? [
-        { label: '유효분', color: 'var(--ph-b)', fill: true, f: (wt: number) => p(wt).active },
-        { label: '무효분', color: 'var(--ph-c)', fill: true, f: (wt: number) => p(wt).reactive },
+        { label: 'p', color: 'var(--ph-c)', f: (wt: number) => p(wt).total },
+        { label: '유효분', color: 'var(--ph-a)', fill: true, f: (wt: number) => p(wt).active },
+        { label: '무효분', color: 'var(--ph-b)', fill: true, f: (wt: number) => p(wt).reactive },
         { ...mean, label: 'P(평균)' },
       ]
-      : [{ label: 'p', color: 'var(--ph-a)', fill: true, f: (wt: number) => p(wt).total }, mean];
+      : [{ label: 'p', color: 'var(--ph-c)', fill: true, f: (wt: number) => p(wt).total }, mean];
   }, [theta, split]);
   return (
     <FigFrame title="순간의 전력" host={host}>
       {() => (
         <>
           {/* 범례의 첫 표시가 왼쪽 끝에 붙지 않게 안쪽으로 들인다 */}
-          <div style={{ padding: '0 6px' }}>
+          <div className="cc-power-waves">
+            <style>{'.cc-power-waves .legend-row { padding: 0 14px; }'}</style>
             <Waves clock={clock} waves={top} height={92} label="전압과 전류의 한 주기 파형" />
             <Waves clock={clock} waves={bottom} range={[-2100, 2100]} height={150} label="전력의 한 주기 파형" />
           </div>
@@ -51,7 +53,7 @@ export default function InstantPower() {
             <p className="fig-note">
               <strong>{`P = ${whole(P)} W, Q = ${whole(Q)} var, S = ${V * I} VA`}</strong><br />
               {theta === 0 ? '동상이다(저항 부하).' : theta > 0 ? `전류가 전압보다 ${theta}° 뒤진다(유도성).` : `전류가 전압보다 ${-theta}° 앞선다(용량성).`}<br />
-              V = 100 V, I = 10 A(실효값). v와 i는 높이의 눈금이 다르고, 아래 그래프의 위아래 끝은 ±2,100 W다.
+              i는 부하로 들어가는 쪽이 +이고, p가 +면 부하가 받는다. V = 100 V, I = 10 A(실효값). v와 i는 높이의 눈금이 다르고, 아래 그래프의 위아래 끝은 ±2,100 W다.
             </p>
           </div>
         </>

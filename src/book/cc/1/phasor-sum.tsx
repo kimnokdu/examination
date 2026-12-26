@@ -47,7 +47,7 @@ export default function PhasorSum() {
           <div className="fig-body">
             <Slider label="V_2의 크기" min={20} max={100} step={5} value={mag} onChange={setMag} format={(m) => `${m} V`} />
             <Slider label="V_2의 위상" min={-180} max={180} step={15} value={deg} onChange={setDeg} format={(d) => `${minus(String(d))}°`} />
-            <p className="fig-note"><strong>{none ? '합 V = 0 V (각은 정할 수 없다)' : `합 V = ${total.toFixed(1)} V ∠ ${minus((Math.abs(angleDeg(sum)) < 0.05 ? 0 : angleDeg(sum)).toFixed(1))}°`}</strong><br />{`V₁ = 100 V ∠ 0°. 크기만 더하면 ${100 + mag} V다. 값은 실효값이다.`}</p>
+            <p className="fig-note"><strong>{none ? '합 V = 0 V (각은 정할 수 없다)' : `합 V = ${total.toFixed(1)} V ∠ ${minus((Math.abs(angleDeg(sum)) < 0.05 ? 0 : angleDeg(sum)).toFixed(1))}°`}</strong><br />{`V₁ = 100 V ∠ 0°. 크기만 더하면 ${100 + mag} V다. 값은 실효값이고, 아래 파형은 순시값 v₁, v₂, v다.`}</p>
           </div>
         </>
       )}

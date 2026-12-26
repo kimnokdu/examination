@@ -35,24 +35,28 @@ export default function ElementPhase() {
     <FigFrame title="R, L, C 에 흐르는 전류" host={host}>
       {() => (
         <>
-          <svg className="viz-svg" viewBox="0 0 360 76" role="img" aria-label="교류 전원에 소자 하나를 이은 회로. 전류는 위 전선을 오른쪽으로 흐를 때를 +로 한다">
+          <svg className="viz-svg" viewBox="0 0 360 76" role="img" aria-label="교류 전원에 소자 하나를 이은 회로. 전류는 위 전선을 오른쪽으로 흐를 때가 +이고, 전원은 위쪽, 소자는 전류가 들어가는 왼쪽 단자가 +다">
             <Wire pts={[[60, 22], [60, 16], [150, 16]]} />
             <Round x={60} y={36} mark="~" label="v" lx={38} anchor="end" />
             <Sym kind={kind} x={150} y={16} len={80} label={kind} ly={38} />
             <Wire pts={[[230, 16], [290, 16], [290, 66], [60, 66], [60, 50]]} />
+            <Txt x={38} y={20}>+</Txt>
+            <Txt x={38} y={62}>−</Txt>
+            <Txt x={148} y={34}>+</Txt>
+            <Txt x={232} y={34}>−</Txt>
             <Arrow x1={92} y1={9} x2={124} y2={9} color="var(--flow)" />
             <Txt x={134} y={13} color="var(--flow)">i</Txt>
           </svg>
           <p className="legend-row" style={{ padding: '0 14px' }}>
-            <span><i style={{ background: 'var(--text)' }} />v<output>100 V</output></span>
-            <span><i style={{ background: 'var(--flow)' }} />i<output>{amps.toFixed(1)} A</output></span>
+            <span><i style={{ background: 'var(--text)' }} />전압 V<output>100 V</output></span>
+            <span><i style={{ background: 'var(--flow)' }} />전류 I<output>{amps.toFixed(1)} A</output></span>
           </p>
           <PhasorWheel turn={clock.phase} label="전압과 전류의 도는 화살표와 파형" spokes={[{ name: 'v', color: 'var(--text)', amp: 64, phase: 0 }, { name: 'i', color: 'var(--flow)', amp: 6 * amps, phase: angleDeg(i) }]} />
           <div className="fig-body">
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="ωt" />
             <Seg label="소자" options={[{ value: 'R', label: '저항 R' }, { value: 'L', label: '코일 L' }, { value: 'C', label: '콘덴서 C' }]} value={kind} onChange={setKind} />
             <Slider label="주파수(배)" min={0.5} max={2} step={0.25} value={k} onChange={setK} format={(x) => `${x}배`} />
-            <p className="fig-note">{TEXT[kind]} 기준 주파수에서 셋 다 20 Ω이고, v와 i 옆의 값은 실효값이다.</p>
+            <p className="fig-note">{TEXT[kind]} 긴 화살표가 전압, 짧은 것이 전류이고 길이는 최댓값이다. V와 I는 실효값이다. 전압과 전류는 눈금이 다르고, 기준 주파수에서 셋 다 20 Ω이다.</p>
           </div>
         </>
       )}

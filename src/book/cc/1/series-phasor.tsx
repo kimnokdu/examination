@@ -25,6 +25,8 @@ export default function SeriesPhasor() {
   const px = OX + vr * U;
   const top = OY - vl * U;
   const end = OY - x * I * U;
+  // 남는 리액턴스가 없으면 V 가 V_R 을 덮으므로 위로 벌려 둔다
+  const lift = x === 0 ? 9 : 0;
   return (
     <FigFrame title="직렬 회로의 전압 벡터">
       {() => (
@@ -59,14 +61,14 @@ export default function SeriesPhasor() {
                 <line x1={px} y1={end} x2={px + 14} y2={end} stroke="var(--muted)" strokeDasharray="3 3" />
               </>
             )}
-            <Arrow x1={OX} y1={OY} x2={px} y2={end} color="var(--text)" width={2.6} head={10} />
+            <Arrow x1={OX} y1={OY - lift} x2={px} y2={end - lift} color="var(--text)" width={2.6} head={10} />
           </svg>
           <div className="fig-body">
             <Slider label="X_L" min={0} max={80} step={5} value={xl} onChange={setXl} format={(a) => `${a} Ω`} />
             <Slider label="X_C" min={0} max={80} step={5} value={xc} onChange={setXc} format={(a) => `${a} Ω`} />
             <p className="fig-note">
               <strong>{`Z = 30 ${x < 0 ? '−' : '+'} j${Math.abs(x)} Ω, V = ${(I * size).toFixed(1)} V`}</strong><br />
-              {x === 0 ? '전압과 전류가 동상이다(직렬공진).' : x > 0 ? `전류가 전압보다 ${theta}° 뒤진다(유도성).` : `전류가 전압보다 ${minus(String(-theta))}° 앞선다(용량성).`}<br />
+              {xl === 0 && xc === 0 ? '저항만 남는다. 전압과 전류가 동상이다.' : x === 0 ? '전압과 전류가 동상이다(직렬공진).' : x > 0 ? `전류가 전압보다 ${theta}° 뒤진다(유도성).` : `전류가 전압보다 ${minus(String(-theta))}° 앞선다(용량성).`}<br />
               {htmlSub(`V_R = ${vr} V, V_L = ${vl} V, V_C = ${vc} V.`)} I = 2 A, R = 30 Ω이다. 전류 화살표는 전압과 눈금이 다르다.
             </p>
           </div>

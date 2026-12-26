@@ -6,7 +6,7 @@ export interface Spoke {
   color: string;
   /** 화살표 길이(px). 파형의 최댓값과 같다 */
   amp: number;
-  /** ωt = 0 때의 각(도, 반시계가 +) */
+  /** ωt = 0 때의 각(도, 시계 반대 방향이 +) */
   phase: number;
 }
 const [CX, CY, X0, X1] = [80, 92, 172, 350];
