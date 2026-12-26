@@ -3,7 +3,7 @@ import { ARC } from '../switching.math';
 
 /** 두 점 사이에 꺾이며 떨리는 아크. 시각 t 로만 모양이 정해진다 */
 export function makeArc(k: Kit, r = 0.03, n = 9) {
-  const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), k.mat(ARC, { glow: 0.9, rough: 0.4, metal: 0 }), n);
+  const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), k.mat(ARC, { glow: 0.45, rough: 0.4, metal: 0 }), n);
   mesh.frustumCulled = false;
   const up = V(0, 1, 0);
   const q = new THREE.Quaternion();
