@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addC, complex, mulC, type Complex } from '../../cc/1/complex.math';
-import { cascade, determinant, distributed, lineCurrent, noLoad, piCircuit, series, tCircuit, totals, twin, type Abcd } from './two-port.math';
+import { cascade, determinant, distributed, lineCurrent, noLoad, PER_KM, piCircuit, series, tCircuit, totals, twin, type Abcd } from './two-port.math';
 
 const near = (a: Complex, b: Complex, d = 9) => { expect(a.re).toBeCloseTo(b.re, d); expect(a.im).toBeCloseTo(b.im, d); };
 const Z = complex(20, 100);
@@ -47,6 +47,13 @@ describe('T회로와 π회로', () => {
     expect(err(100)).toBeLessThan(0.0035);
     expect(err(200)).toBeLessThan(0.012);
     expect(err(400)).toBeGreaterThan(0.03);
+  });
+  it('그림에 적은 1 km의 값으로 셈해도 표의 Z, Y 와 같다', () => {
+    for (let l = 50; l <= 400; l += 10) {
+      const { Z: z, Y: y } = totals(l);
+      expect((Number(PER_KM.x) * l).toFixed(1)).toBe(z.im.toFixed(1));
+      expect(((Number(PER_KM.b) * l) / 1000).toFixed(4)).toBe((y.im * 1000).toFixed(4));
+    }
   });
   it('2회선은 같은 선로 둘의 병렬: B 는 절반, C 는 두 배', () => {
     const m = piCircuit(Z, Y);

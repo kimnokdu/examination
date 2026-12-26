@@ -52,6 +52,8 @@ export function noLoad(m: Abcd, Es: Complex) {
 /** 그림에 쓰는 선로: 특성임피던스 400 Ω, 전파속도 3×10⁵ km/s, 60 Hz. 저항과 누설은 뺀다 */
 export const OMEGA = 2 * Math.PI * 60;
 export const LINE = { L: 400 / 3e5, C: 1 / (400 * 3e5) };
+/** 그림에 적는 1 km의 값: X [Ω], B [μS]. 이 자릿수로 곱해도 화면의 Z, Y 와 같아야 한다 */
+export const PER_KM = { x: '0.50265', b: '3.1416' };
 /** 길이 l [km] 의 Z = jωLl, Y = jωCl */
 export const totals = (l: number) => ({ Z: complex(0, OMEGA * LINE.L * l), Y: complex(0, OMEGA * LINE.C * l) });
 

@@ -7,7 +7,7 @@ import { complex } from '../../cc/1/complex.math';
 import { lineQ, loadQ, receivingCircle, receivingPoint } from './power-circle.math';
 
 const X = complex(0, 50);
-const C = receivingCircle(154, 154, X);
+const C = receivingCircle(161, 154, X);
 /** 가로세로가 같은 눈금 */
 const K = 0.32;
 const [OX, OY] = [48, 164];
@@ -61,7 +61,7 @@ export default function Compensator() {
           <div className="fig-body">
             <Slider label="상차각 δ" min={0} max={60} step={5} value={delta} onChange={setDelta} format={(v) => `${v}°`} />
             <Slider label="부하의 지상 역률" min={0.7} max={1} step={0.05} value={pf} onChange={(v) => setPf(Math.round(v * 100) / 100)} format={(v) => v.toFixed(2)} />
-            <p className="fig-note">양 끝 154 kV, X = 50 Ω, 저항 무시. 속이 빈 점이 부하, 채운 점이 선로가 주는 전력이다. 두 점 사이의 굵은 막대가 수전단에 달 조상용량이다.</p>
+            <p className="fig-note">송전단 161 kV, 수전단 154 kV, X = 50 Ω, 저항 무시. 속이 빈 점이 부하, 채운 점이 선로가 주는 전력이다. 두 점 사이의 굵은 막대가 수전단에 달 조상용량이다.</p>
           </div>
         </>
       )}

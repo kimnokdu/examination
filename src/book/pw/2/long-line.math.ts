@@ -25,12 +25,18 @@ export const riseApprox = (l: number) => (BETA * l) ** 2 / 2;
  * 고르게 퍼진 선로: E_s = (cos βl + q·βl·sin βl) E_r
  */
 export const receiving = (l: number, q: number) => 1 / (Math.cos(BETA * l) + q * BETA * l * Math.sin(BETA * l));
-/** π회로로 본 수전단: 뒤 절반의 콘덴서 전류에서 리액터 전류를 뺀 것만 X 를 지난다. drop = jX·I 의 크기 ÷ E_r */
-export function lumped(l: number, q: number) {
-  const t2 = (BETA * l) ** 2;
-  const cap = t2 / 2;
-  const reactor = t2 * q;
-  return { cap, reactor, drop: cap - reactor, ratio: 1 / (1 - (cap - reactor)) };
+/**
+ * 등가 π회로의 수전단. 직렬 jX 는 jZ0 sin βl, 수전단 쪽 병렬은 j·tan(βl/2)/Z0 이다.
+ * cap 과 reactor 는 그 콘덴서와 분로리액터의 서셉턴스 × Z0(전류의 크기에 비례), X 를 지나는 전류는 둘의 차다.
+ */
+export function equivalentPi(l: number, q: number) {
+  const t = BETA * l;
+  return { x: Math.sin(t), cap: Math.tan(t / 2), reactor: q * t };
+}
+/** 화면에 적는 E_r, jXI [E_s 의 %, 소수 한 자리]. jXI 는 반올림한 E_r 에서 100 을 빼서 그대로 더해지게 한다 */
+export function shownPercent(l: number, q: number) {
+  const er = Math.round(receiving(l, q) * 1000);
+  return { er: (er / 10).toFixed(1), drop: ((er - 1000) / 10).toFixed(1), es: '100' };
 }
 
 /** 고유송전용량 [MW]. V 는 선간전압 [kV] */
@@ -55,6 +61,8 @@ export function operating(qNet: number, n: number) {
   }
   return { v: lo / qNet, i: lo };
 }
+/** 자기여자의 조건 X_C ≤ X_s/n. 선로가 남긴 진상 용량이 발전기 n 대의 몫 n pu 에 닿으면 높은 전압으로 올라간다 */
+export const selfExcites = (qNet: number, n: number) => qNet > n - 1e-9;
 /** 잔류전압에서 시작해 전압이 전류를, 전류가 다시 전압을 키우는 차례 */
 export function climb(qNet: number, n: number, times = 40) {
   const pts: { i: number; v: number }[] = [{ i: 0, v: GEN.residual }];

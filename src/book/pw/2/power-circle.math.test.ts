@@ -49,6 +49,14 @@ describe('저항을 무시한 선로', () => {
   });
 });
 
+describe('조상설비 그림의 원(161 kV, 154 kV)', () => {
+  const c = receivingCircle(161, 154, complex(0, 50));
+  it('가벼운 부하에서는 리액터, 무거우면 콘덴서', () => {
+    expect(compensator(c, 0, 0.8)).toBeCloseTo(-21.56, 2);
+    expect(compensator(c, c.radius / 2, 0.8)).toBeGreaterThan(200);
+  });
+});
+
 describe('본문의 예', () => {
   it('Z = 30 + j40', () => {
     const c = receivingCircle(154, 154, complex(30, 40));

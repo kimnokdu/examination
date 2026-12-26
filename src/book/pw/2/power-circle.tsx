@@ -24,10 +24,10 @@ function Plot({ clock, r, both }: { clock: Clock; r: number; both: boolean }) {
   const k = both ? 0.12 : 0.228;
   const [ox, oy] = [both ? 180 : 198, both ? 140 : 40];
   const xy = (p: Complex) => [ox + p.re * k, oy - p.im * k] as const;
-  const arc = (point: (d: number) => Complex, to: number) => {
-    const n = Math.max(2, Math.ceil(to / 4));
+  const arc = (point: (d: number) => Complex, to: number, from = 0) => {
+    const n = Math.max(2, Math.ceil((to - from) / 4));
     return Array.from({ length: n + 1 }, (_, i) => {
-      const [x, y] = xy(point((i / n) * to));
+      const [x, y] = xy(point(from + (i / n) * (to - from)));
       return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
     }).join('');
   };
@@ -37,8 +37,9 @@ function Plot({ clock, r, both }: { clock: Clock; r: number; both: boolean }) {
     return (
       <g>
         <circle cx={cx} cy={cy} r={c.radius * k} fill="none" stroke="var(--line)" strokeWidth={1.2} />
-        {delta > 0 && <path d={arc(point, delta)} fill="none" stroke={color} strokeWidth={2.4} strokeDasharray={dash} />}
-        <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color="var(--muted)" width={1.4} head={7} />
+        {delta > 0 && <path d={arc(point, Math.min(delta, beta))} fill="none" stroke={color} strokeWidth={2.4} strokeDasharray={dash} />}
+        {delta > beta && <path d={arc(point, delta, beta)} fill="none" stroke={color} strokeWidth={1.2} strokeDasharray="2 4" />}
+        <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color="var(--muted)" width={3} head={9} />
         <Arrow x1={cx} y1={cy} x2={px} y2={py} color={color} width={1.8} head={8} />
         <circle cx={cx} cy={cy} r={3} fill={color} />
         <circle cx={px} cy={py} r={5} fill={color} />
@@ -64,7 +65,7 @@ function Plot({ clock, r, both }: { clock: Clock; r: number; both: boolean }) {
         </>
       )}
       <g fontSize="12" fill="var(--text)">
-        <text x={8} y={both ? 22 : 250}>수전단</text>
+        <text x={8} y={both ? 22 : 250}>{delta > beta ? '수전단(불안정)' : '수전단'}</text>
         <text x={8} y={both ? 38 : 266} fill="var(--ph-a)">{svgSub(`P_r = ${num(at.re)}`)}</text>
         <text x={8} y={both ? 54 : 282} fill="var(--ph-b)">{svgSub(`Q_r = ${num(at.im)}`)}</text>
         {both && (
@@ -94,7 +95,7 @@ export default function PowerCircle() {
             <TimeBar clock={clock} format={(q) => `δ ${Math.round(q * 360)}°`} label="상차각" />
             <Seg label="저항" options={[{ value: 0, label: '저항 무시' }, { value: 14, label: '저항 있음' }]} value={r} onChange={setR} />
             <Seg label="원" options={[{ value: false, label: '수전단 원' }, { value: true, label: '두 원' }]} value={both} onChange={setBoth} />
-            <p className="fig-note">{r ? '양 끝 154 kV, 한 선 14 + j48 Ω이다. ' : '양 끝 154 kV, 한 선 j50 Ω이다. '}원점에서 중심으로 가는 화살표는 그대로이고, 중심에서 나가는 화살표가 돈다. 원 전체를 보이려고 δ를 360°까지 돌렸다. 실제로 안정하게 운전하는 것은 최대 전력에 이르기 전까지다.</p>
+            <p className="fig-note">{r ? '양 끝 154 kV, 한 선 14 + j48 Ω이다. ' : '양 끝 154 kV, 한 선 j50 Ω이다. '}원점에서 중심으로 가는 화살표는 그대로이고, 중심에서 나가는 화살표가 돈다. 원 전체를 보이려고 δ를 360°까지 돌렸다. 안정하게 운전하는 것은 최대 전력까지(저항이 없으면 δ 90°, 있으면 약 74°)다. 그 너머의 불안정한 구간은 가는 점선이다.</p>
           </div>
         </>
       )}

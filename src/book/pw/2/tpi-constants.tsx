@@ -4,7 +4,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { Ground, Nodes, Sym, Txt, Wire } from '../../../visuals/common/symbols';
 import { svgSub } from '../../../visuals/common/sub';
 import { FigFrame } from '../../FigFrame';
-import { distributed, piCircuit, tCircuit, totals, type Abcd } from './two-port.math';
+import { distributed, PER_KM, piCircuit, tCircuit, totals, type Abcd } from './two-port.math';
 
 type Kind = 't' | 'pi';
 const series = (x: number, len: number, name: string) => <Sym kind="Z" x={x} y={30} len={len} label={name} />;
@@ -74,7 +74,7 @@ export default function TpiConstants() {
           <div className="fig-body">
             <Seg label="회로" options={[{ value: 'pi', label: 'π회로' }, { value: 't', label: 'T회로' }]} value={kind} onChange={(v) => setKind(v as Kind)} />
             <Slider label="선로 길이" min={50} max={400} step={10} value={l} onChange={setL} format={(v) => `${v} km`} />
-            <p className="fig-note">1 km에 1.33 mH, 0.0083 μF인 선로(60 Hz)를 정했고 저항과 누설은 뺐다. ‘고르게 퍼짐’은 다음 절의 식으로 셈한 값이다.</p>
+            <p className="fig-note">{`1 km에 j${PER_KM.x} Ω, j${PER_KM.b} μS인 선로(60 Hz, 약 1.33 mH와 0.0083 μF)를 정했고 저항과 누설은 뺐다.`} ‘고르게 퍼짐’은 다음 절의 식으로 셈한 값이다.</p>
           </div>
         </>
       )}

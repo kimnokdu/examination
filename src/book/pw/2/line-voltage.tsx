@@ -55,7 +55,7 @@ export default function LineVoltage() {
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
             <Seg label="부하" options={LOADS} value={k} onChange={setK} />
             <Slider label="선로 길이" min={100} max={MAX} step={20} value={l} onChange={setL} format={(v) => `${v} km`} />
-            <p className="fig-note">세로줄이 수전단이다. 굵은 선은 전압의 크기(실효값), 점선은 지금 순간의 모양(실효값 눈금에 맞춤), 옅은 선은 크기를 아래로 뒤집은 것이다. 무손실 선로, 60 Hz이고 부하는 저항이다. 고유부하의 ½과 2배를 가벼운, 무거운 부하로 정했다.</p>
+            <p className="fig-note">가로축은 송전단에서 잰 거리이고(본문의 x는 수전단에서 잰다), 세로줄이 수전단이다. 굵은 선은 전압의 크기(실효값), 점선은 지금 순간의 모양(실효값 눈금에 맞춤), 옅은 선은 크기를 아래로 뒤집은 것이다. 무손실 선로, 60 Hz이고 부하는 저항이다. 고유부하의 ½과 2배를 가벼운, 무거운 부하로 정했다.</p>
           </div>
         </>
       )}
