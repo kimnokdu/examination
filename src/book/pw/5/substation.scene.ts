@@ -192,7 +192,7 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
       { text: '전력량계', at: [-1.05, -0.9, 0.55], off: [0, 16], show: is('meter') },
       { text: '진공차단기', at: [-0.3, -0.7, 0], off: [0, 16], show: is('cb') },
       { text: '계기용 변압기', at: [-0.65, -0.1, 0.9], off: [-20, 20], facing: [0, 0, 1], show: is('cb') },
-      { text: '변류기', at: [0.15, HV + 0.12, 0], off: [-14, -16], show: is('cb') },
+      { text: '변류기', at: [0.15, HV + 0.12, 0], off: [0, -16], show: is('cb') },
       { text: '영상변류기', at: [0.45, HV + 0.52, 0], off: [22, -14], show: is('cb') },
       { text: '직렬리액터', at: [0.83, -0.25, -1.15], off: [0, -2], show: is('sc') },
       { text: '전력용 콘덴서', at: [0.83, -1.2, -1.15], off: [0, 16], show: is('sc') },

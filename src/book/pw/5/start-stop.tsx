@@ -55,26 +55,26 @@ export default function StartStop() {
             <Contact x={170} y={110} kind="b" closed={!p.off} live={c.trunk} label="정지" button pressed={p.off} />
             <Line d="M170 120L170 142" live={c.trunk} at={at} />
             <Line d="M170 142L170 154" live={c.button} at={at} />
-            <Line d="M170 142L230 142L230 154" live={c.hold} at={at} />
+            <Line d="M170 142L218 142L218 154" live={c.hold} at={at} />
             <Contact x={170} y={164} kind="a" closed={p.on} live={c.button} label="기동" button pressed={p.on} />
-            <Contact x={230} y={164} kind="a" closed={p.mc} live={c.hold} label="MC-a" />
+            <Contact x={218} y={164} kind="a" closed={p.mc} live={c.hold} label="MC-a" />
             <Line d="M170 174L170 190" live={c.button} at={at} />
-            <Line d="M230 174L230 190L170 190" live={c.hold} at={at} />
+            <Line d="M218 174L218 190L170 190" live={c.hold} at={at} />
             <Line d="M170 190L170 217" live={c.trunk} at={at} />
             <Coil x={170} y={232} live={c.trunk} label="MC" />
             <Line d="M170 247L170 272" live={c.trunk} at={at} />
-            <Line d="M272 24L272 100" live={c.red} at={at} />
-            <Contact x={272} y={110} kind="a" closed={p.mc} live={c.red} label="MC-a" side="left" />
-            <Line d="M272 120L272 218" live={c.red} at={at} />
-            <Lamp x={272} y={232} on={c.red} color="var(--bad)" label="RL" />
-            <Line d="M272 246L272 272" live={c.red} at={at} />
-            <Line d="M332 24L332 100" live={c.green} at={at} />
-            <Contact x={332} y={110} kind="b" closed={!p.mc} live={c.green} label="MC-b" side="left" />
-            <Line d="M332 120L332 218" live={c.green} at={at} />
-            <Lamp x={332} y={232} on={c.green} color="var(--ok)" label="GL" />
-            <Line d="M332 246L332 272" live={c.green} at={at} />
-            <text x={272} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">운전</text>
-            <text x={332} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">정지</text>
+            <Line d="M260 24L260 100" live={c.red} at={at} />
+            <Contact x={260} y={110} kind="a" closed={p.mc} live={c.red} label="MC-a" />
+            <Line d="M260 120L260 218" live={c.red} at={at} />
+            <Lamp x={260} y={232} on={c.red} color="var(--bad)" label="RL" />
+            <Line d="M260 246L260 272" live={c.red} at={at} />
+            <Line d="M318 24L318 100" live={c.green} at={at} />
+            <Contact x={318} y={110} kind="b" closed={!p.mc} live={c.green} label="MC-b" />
+            <Line d="M318 120L318 218" live={c.green} at={at} />
+            <Lamp x={318} y={232} on={c.green} color="var(--ok)" label="GL" />
+            <Line d="M318 246L318 272" live={c.green} at={at} />
+            <text x={260} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">운전</text>
+            <text x={318} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">정지</text>
           </svg>
           <div className="chips">
             <button type="button" aria-pressed={p.on} onClick={() => press('on')}>기동 누름</button>
