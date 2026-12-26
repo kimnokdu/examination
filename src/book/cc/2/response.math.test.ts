@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { damping, first, overshoot, peakTime, poles, second, settleRule, times, zetaFromOvershoot } from './response.math';
+import { damping, first, overshoot, peakTime, percent, poles, second, settleRule, times, zetaFromOvershoot } from './response.math';
 
 /** y'' + 2ζy' + y = 1 을 룽게-쿠타로 푼다(ω_n = 1) */
 function numeric(z: number, end: number, h = 0.002) {
@@ -55,6 +55,17 @@ describe('표준 2차계', () => {
     expect(times(0.707, 1, 0.05).settle).toBeCloseTo(2.9, 1);
     expect(settleRule(0.707, 1, 0.05)).toBeCloseTo(4.2, 1);
     expect(times(0.707, 1, 0.05).settle).toBeLessThan(times(1, 1, 0.05).settle);
+  });
+  it.each([[0.02, 0.78, 3.6, 5.8], [0.05, 0.69, 2.9, 4.7]])('±%s 에서 가장 먼저 정정하는 감쇠비는 %s', (band, best, fast, critical) => {
+    const all = Array.from({ length: 301 }, (_, i) => 0.6 + i * 0.001).map((z) => ({ z, t: times(z, 1, band).settle }));
+    const min = all.reduce((a, b) => (b.t < a.t ? b : a));
+    expect(min.z).toBeCloseTo(best, 2);
+    expect(min.t).toBeCloseTo(fast, 1);
+    expect(times(1, 1, band).settle).toBeCloseTo(critical, 1);
+    if (band === 0.02) expect(times(0.7, 1, band).settle).toBeGreaterThan(times(1, 1, band).settle);
+  });
+  it('1 % 보다 작은 오버슈트는 0.0 으로 적지 않는다', () => {
+    expect([overshoot(0.95), overshoot(0.5), overshoot(1)].map(percent)).toEqual(['0.007', '16.3', '0.0']);
   });
   it('극점과 꼴의 이름', () => {
     expect(poles(0.6, 5)).toEqual([[-3, 4], [-3, -4]]);

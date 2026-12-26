@@ -33,6 +33,8 @@ export function poles(z: number, wn: number): [number, number][] {
 export const dampedFrequency = (z: number, wn: number) => (z < 1 ? wn * Math.sqrt(1 - z * z) : null);
 /** 최대 오버슈트(끝값 1에 대한 비). ζ ≥ 1 이면 0 */
 export const overshoot = (z: number) => (z >= 1 ? 0 : Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)));
+/** 오버슈트를 퍼센트로 적은 글. 1 % 보다 작으면 0.0 으로 뭉개지 않게 한 자리를 남긴다 */
+export const percent = (mp: number) => (mp > 0 && mp < 0.01 ? (mp * 100).toPrecision(1) : (mp * 100).toFixed(1));
 /** 첫 꼭대기의 시각. ζ ≥ 1 이면 꼭대기가 없다 */
 export const peakTime = (z: number, wn: number) => (z >= 1 ? null : Math.PI / (wn * Math.sqrt(1 - z * z)));
 /** 오버슈트 M_p(0~1) 를 내는 감쇠비 */

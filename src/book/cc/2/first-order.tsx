@@ -8,7 +8,7 @@ import { first, testInput, type Test } from './response.math';
 
 const END = 6;
 const SAY: Record<Test, (tau: number) => string> = {
-  impulse: (tau) => `처음 값이 1/τ = ${(1 / tau).toFixed(2)}에서 시작해 사라진다. 곡선 아래 넓이는 τ와 상관없이 1이다.`,
+  impulse: (tau) => `처음 값이 1/τ = ${(1 / tau).toFixed(2)}에서 시작해 사라진다. 곡선 아래 넓이는 τ와 상관없이 1이다. 화살표의 높이는 크기를 뜻하지 않는다.`,
   step: (tau) => `t = τ = ${tau} s에서 끝값의 63.2 %에 이른다. 처음 기울기로 곧장 가면 τ초에 1에 닿는다.`,
   ramp: (tau) => `한참 뒤에는 입력과 같은 빠르기로 오르지만 τ = ${tau} s만큼 뒤처진다.`,
 };
@@ -34,7 +34,7 @@ export default function FirstOrder() {
             <circle cx={s.x(tau)} cy={s.y(first(kind, tau, tau))} r={4.5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <p className="legend-row">
-            <span><i className="dash" style={{ background: 'var(--text)' }} />{kind === 'impulse' ? '입력(t = 0의 충격)' : '입력'}</span>
+            <span><i className={kind === 'impulse' ? undefined : 'dash'} style={{ background: 'var(--text)' }} />{kind === 'impulse' ? '입력(t = 0의 충격)' : '입력'}</span>
             <span><i style={{ background: 'var(--ph-a)' }} />출력</span>
           </p>
           <p className="fig-note" aria-live="polite" style={{ minHeight: '3.2em' }}>{htmlSub(SAY[kind](tau))}</p>

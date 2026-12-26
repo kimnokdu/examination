@@ -4,7 +4,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { Axes, makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
 import { Guide, useGuided } from '../../Guide';
-import { overshoot, peakTime, second, times } from './response.math';
+import { overshoot, peakTime, percent, second, times } from './response.math';
 
 type Mark = 'delay' | 'rise' | 'peak' | 'settle2' | 'settle5' | 'ratio';
 const STEPS = [
@@ -12,8 +12,8 @@ const STEPS = [
   { title: '상승시간', text: '10 %에서 90 %까지 올라가는 데 걸린 시간이다. 얼마나 가파르게 오르는가를 본다.', p: { mark: 'rise' as Mark, zeta: 0.3 } },
   { title: '첨두시간과 오버슈트', text: '첫 꼭대기의 시각이 첨두시간, 그때 끝값을 넘은 양이 최대 오버슈트다.', p: { mark: 'peak' as Mark, zeta: 0.3 } },
   { title: '정정시간 ±2 %', text: '끝값의 ±2 % 띠 안에 들어가 **다시는 나오지 않는** 때다. 처음 지나가는 때가 아니다.', p: { mark: 'settle2' as Mark, zeta: 0.3 } },
-  { title: '정정시간 ±5 %', text: '띠를 ±5 %로 넓히면 같은 곡선이라도 정정시간이 짧아지거나 같다. 그래서 어느 띠인지 꼭 밝힌다.', p: { mark: 'settle5' as Mark, zeta: 0.3 } },
-  { title: '꼭대기끼리의 비', text: '둘째 오버슈트를 첫째(최대) 오버슈트로 나눈 값이 줄어드는 빠르기다. 그 사이의 골은 세지 않는다.', p: { mark: 'ratio' as Mark, zeta: 0.3 } },
+  { title: '정정시간 ±5 %', text: '띠를 ±5 %로 넓히면 같은 곡선이라도 정정시간이 짧아진다. 그래서 어느 띠인지 꼭 밝힌다.', p: { mark: 'settle5' as Mark, zeta: 0.3 } },
+  { title: '꼭대기끼리의 비', text: '둘째 오버슈트를 첫째(최대) 오버슈트로 나눈 값이다. **작을수록 흔들림이 빨리 사라진다.** 사이의 골은 세지 않는다.', p: { mark: 'ratio' as Mark, zeta: 0.3 } },
 ];
 /** 고유각주파수는 2 rad/s 로 고정한다 */
 const WN = 2;
@@ -44,7 +44,7 @@ export default function Metrics() {
   );
   const say = mark === 'delay' ? `t_d = ${t.delay.toFixed(2)} s`
     : mark === 'rise' ? `t_r = ${t.r90.toFixed(2)} − ${t.r10.toFixed(2)} = ${(Number(t.r90.toFixed(2)) - Number(t.r10.toFixed(2))).toFixed(2)} s`
-      : mark === 'peak' ? (tp === null ? '꼭대기가 없어 첨두시간을 정하지 않는다. 오버슈트는 0이다.' : `t_p = ${tp.toFixed(2)} s,  M_p = ${(mp * 100).toFixed(1)} %`)
+      : mark === 'peak' ? (tp === null ? '꼭대기가 없어 첨두시간을 정하지 않는다. 오버슈트는 0이다.' : `t_p = ${tp.toFixed(2)} s,  M_p = ${percent(mp)} %`)
         : settling ? `±${band * 100} %: t_s = ${t.settle.toFixed(2)} s`
           : tp === null ? '꼭대기가 없어 비를 정하지 않는다.' : `M_p = ${mp.toFixed(3)}, 둘째 ${(mp ** 3).toFixed(3)}, 비 ${(mp * mp).toFixed(3)}${3 * tp > END ? ' (둘째는 그림 밖)' : ''}`;
   return (

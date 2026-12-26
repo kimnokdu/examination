@@ -9,11 +9,13 @@ import { closed } from './blocks.math';
 import { Block, Signal, Sum, Takeoff } from './parts/diagram';
 
 const num = (v: number) => minus(Number(v.toFixed(3)));
+/** 막대 눈금의 끝 */
+const TOP = 6;
 
 /** 전향 이득 G 를 키우면 C/R 가 1/H 에 다가가고, 정궤환은 GH 가 1에 가까워질수록 걷잡을 수 없이 커진다는 것을 알게 된다 */
 export default function FeedbackLoop() {
   const [sign, setSign] = useState<-1 | 1>(-1);
-  const [G, setG] = useState(8);
+  const [G, setG] = useState(2);
   const [H, setH] = useState(0.5);
   const loop = G * H;
   const gone = sign === 1 && loop >= 1 - 1e-9;
@@ -22,7 +24,7 @@ export default function FeedbackLoop() {
   const B = C === null ? null : H * C;
   const E = B === null ? null : 1 + sign * B;
   const val = (v: number | null) => (v === null ? '?' : num(v));
-  const bar = (v: number) => 40 + (Math.min(v, 12) / 12) * 280;
+  const bar = (v: number) => 40 + (Math.min(v, TOP) / TOP) * 280;
   return (
     <FigFrame title="궤환 접속에 신호를 넣어 보기">
       {() => (
@@ -46,21 +48,26 @@ export default function FeedbackLoop() {
           </svg>
           <p className="fig-note" style={{ textAlign: 'center', minHeight: '3.6em' }} aria-live="polite">
             <RichText text={gone
-              ? `$GH=${num(loop)}$ 이 1 이상이다. 돌아온 신호가 보탠 것보다 더 커져 신호가 멎지 않는다.`
+              ? `$GH=${num(loop)}$ 이 1 이상이다. 돌아온 신호가 보탠 것보다 더 커져 신호가 멎지 않는다. G를 1로 낮추고 H를 키워 보자.`
               : `$GH=${num(loop)},\\quad \\dfrac CR=\\dfrac{${G}}{1${sign < 0 ? '+' : '-'}${num(loop)}}=${num(T!)}$`} />
           </p>
           <svg className="viz-svg" viewBox="0 0 360 74" role="img" aria-label="C/R의 크기를 G, 1/H와 견주는 막대">
             <line x1={40} y1={8} x2={40} y2={48} stroke="var(--muted)" />
             {T !== null && <rect x={40} y={20} width={bar(T) - 40} height={18} fill="var(--ph-b)" />}
-            {T !== null && T > 12 && <path d="M322 20L332 29L322 38Z" fill="var(--ph-b)" />}
-            <line x1={bar(1 / H)} y1={10} x2={bar(1 / H)} y2={48} stroke="var(--text)" strokeWidth={2} strokeDasharray="5 3" />
-            <Txt x={bar(1 / H)} y={62}>{`1/H = ${num(1 / H)}`}</Txt>
+            {T !== null && T > TOP && <path d="M322 20L332 29L322 38Z" fill="var(--ph-b)" />}
+            {sign < 0 && (
+              <g>
+                <line x1={bar(1 / H)} y1={10} x2={bar(1 / H)} y2={48} stroke="var(--text)" strokeWidth={2} strokeDasharray="5 3" />
+                <Txt x={bar(1 / H)} y={62}>{`1/H = ${num(1 / H)}`}</Txt>
+              </g>
+            )}
             <Txt x={32} y={33} anchor="end">C/R</Txt>
-            {[0, 12].map((v) => <Txt key={v} x={bar(v)} y={72} color="var(--muted)">{String(v)}</Txt>)}
+            <Txt x={32} y={13} anchor="end" color="var(--muted)">0</Txt>
+            <Txt x={bar(TOP)} y={72} color="var(--muted)">{String(TOP)}</Txt>
           </svg>
           <Seg label="궤환" options={[{ value: -1, label: '부궤환' }, { value: 1, label: '정궤환' }]} value={sign} onChange={setSign} />
           <Slider label="전향 이득 G" min={1} max={40} step={1} value={G} onChange={setG} />
-          <Slider label="궤환 이득 H" min={0.1} max={1} step={0.1} value={H} onChange={(v) => setH(Number(v.toFixed(1)))} />
+          <Slider label="궤환 이득 H" min={0.2} max={1} step={0.1} value={H} onChange={(v) => setH(Number(v.toFixed(1)))} />
         </div>
       )}
     </FigFrame>
