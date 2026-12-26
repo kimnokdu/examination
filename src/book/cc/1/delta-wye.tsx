@@ -25,6 +25,7 @@ export default function DeltaWye() {
   const [bc, setBc] = useState(30);
   const y = wye(ab, bc, CA);
   const seen = (ab * (bc + CA)) / (ab + bc + CA);
+  const rounded = [y.a, y.b, y.c, seen].some((v) => Math.abs(v - Math.round(v)) > 1e-9);
   const [A, B, C] = [[90, 24], [28, 130], [152, 130]] as const;
   const [a, b, c, o] = [[270, 24], [208, 130], [332, 130], [270, 92]] as const;
   return (
@@ -59,8 +60,8 @@ export default function DeltaWye() {
             <Slider label="R_{ab}" min={10} max={90} step={10} value={ab} onChange={setAb} format={(v) => `${v} Ω`} />
             <Slider label="R_{bc}" min={10} max={90} step={10} value={bc} onChange={setBc} format={(v) => `${v} Ω`} />
             <p className="fig-note">
-              <strong>a-b 사이의 저항은 두 회로 모두 {num(seen)} Ω</strong>이다(c는 열어 둔다).<br />
-              R<sub>ca</sub>는 30 Ω으로 고정했다. {ab === CA && bc === CA ? '세 저항이 같으면 Y는 3분의 1이다.' : '저항이 다르면 셋을 따로 셈한다.'}
+              <strong>a-b 사이의 저항은 두 회로 모두 {rounded ? '약 ' : ''}{num(seen)} Ω</strong>이다(c는 열어 둔다).<br />
+              R<sub>ca</sub>는 30 Ω으로 고정했다. {ab === CA && bc === CA ? '세 저항이 같으면 Y는 3분의 1이다.' : '저항이 다르면 셋을 따로 셈한다.'}{rounded ? ' 소수 셋째 자리에서 반올림해 끝자리가 1쯤 다를 수 있다.' : ''}
             </p>
           </div>
         </>

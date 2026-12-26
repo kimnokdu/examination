@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Vectors, type Vec } from '../../../motion/Vectors';
 import { Seg } from '../../../visuals/common/Seg';
 import { htmlSub } from '../../../visuals/common/sub';
-import { abs, arg, type C } from '../../mc/4/connection.math';
+import { addC, angleDeg, complex, fromPolar, magnitude, mulC, type Complex } from './complex.math';
 import { FigFrame } from '../../FigFrame';
-import { add, mul, polar } from './three-phase.math';
+import { sum as total } from './three-phase.math';
 import { CASES, PICK, VOLTS, type CaseName } from './sequence.math';
 
 const COLORS = ['var(--ph-a)', 'var(--ph-b)', 'var(--ph-c)'];
@@ -16,19 +16,19 @@ const U = 0.56;
 export default function SeqExtract() {
   const [name, setName] = useState<CaseName>('lost');
   const [j, setJ] = useState(1);
-  const turned = VOLTS[name].map((z, k) => mul(PICK[j][k], z));
-  const sum = add(...turned);
-  const size = Math.round((abs(sum) / 3) * 10) / 10;
+  const turned = VOLTS[name].map((z, k) => mulC(PICK[j][k], z));
+  const sum = total(...turned);
+  const size = Math.round((magnitude(sum) / 3) * 10) / 10;
   // 이어 붙인 꺾은선이 가운데에 오게 처음 점을 정한다
-  const path = turned.reduce<C[]>((p, z) => [...p, add(p[p.length - 1], z)], [[0, 0]]);
-  const mid = (i: 0 | 1) => (Math.max(...path.map((p) => p[i])) + Math.min(...path.map((p) => p[i]))) / 2;
-  const [cx, cy] = [180 - mid(0) * U, 100 + mid(1) * U];
+  const path = turned.reduce<Complex[]>((p, z) => [...p, addC(p[p.length - 1], z)], [complex(0)]);
+  const mid = (i: 're' | 'im') => (Math.max(...path.map((p) => p[i])) + Math.min(...path.map((p) => p[i]))) / 2;
+  const [cx, cy] = [180 - mid('re') * U, 100 + mid('im') * U];
   const list: Vec[] = [];
   turned.forEach((z, k) => {
-    if (abs(z) < 0.5) return;
-    list.push({ label: TERMS[j][k], color: COLORS[k], len: abs(z) * U, deg: arg(z), from: list[list.length - 1]?.label });
+    if (magnitude(z) < 0.5) return;
+    list.push({ label: TERMS[j][k], color: COLORS[k], len: magnitude(z) * U, deg: angleDeg(z), from: list[list.length - 1]?.label });
   });
-  const third = polar(abs(sum) / 3, arg(sum));
+  const third = fromPolar(magnitude(sum) / 3, angleDeg(sum));
   return (
     <FigFrame title="대칭분 하나를 골라내기">
       {() => (
@@ -40,7 +40,7 @@ export default function SeqExtract() {
           <svg className="viz-svg" viewBox="0 0 360 88" role="img" aria-label="이어 붙인 합을 3으로 나눈 것">
             <text x={12} y={18} fontSize="13">합 ÷ 3</text>
             {size < 0.5 ? <><circle cx={180} cy={44} r={3} fill="var(--text)" /><text x={192} y={49} fontSize="13">0</text></>
-              : <Vectors cx={180 - (third[0] * U) / 2} cy={44 + (third[1] * U) / 2} list={[{ label: `V_${j}`, color: 'var(--text)', len: abs(third) * U, deg: arg(third), width: 3 }]} />}
+              : <Vectors cx={180 - (third.re * U) / 2} cy={44 + (third.im * U) / 2} list={[{ label: `V_${j}`, color: 'var(--text)', len: magnitude(third) * U, deg: angleDeg(third), width: 3 }]} />}
           </svg>
           <div className="fig-body">
             <Seg label="구할 대칭분" options={PARTS} value={j} onChange={setJ} />

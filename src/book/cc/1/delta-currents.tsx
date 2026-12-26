@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Vectors, type Vec } from '../../../motion/Vectors';
-import { abs, arg, type C } from '../../mc/4/connection.math';
+import { angleDeg, magnitude, type Complex } from './complex.math';
 import { Arrow } from '../../../visuals/common/Arrow';
 import { minus } from '../../../visuals/common/geom';
 import { Slider } from '../../../visuals/common/Slider';
@@ -16,12 +16,12 @@ const F = 'var(--flow)';
 export default function DeltaCurrents() {
   const [theta, setTheta] = useState(30);
   const { ab, ca, a } = deltaCurrents(theta, U);
-  const vec = (label: string, z: C, more: Partial<Vec>): Vec => ({ label, color: F, len: abs(z), deg: arg(z), ...more });
+  const vec = (label: string, z: Complex, more: Partial<Vec>): Vec => ({ label, color: F, len: magnitude(z), deg: angleDeg(z), ...more });
   const list: Vec[] = [
     { label: 'V_{ab}', color: 'var(--text)', len: 84, deg: 0, width: 1.6 },
     vec('I_{ab}', ab, { dash: true }),
     vec('I_{ca}', ca, { dash: true }),
-    vec('−I_{ca}', [-ca[0], -ca[1]], { from: 'I_{ab}', dash: true, width: 1.6 }),
+    vec('−I_{ca}', { re: -ca.re, im: -ca.im }, { from: 'I_{ab}', dash: true, width: 1.6 }),
     vec('I_a', a, { width: 3.4 }),
   ];
   return (

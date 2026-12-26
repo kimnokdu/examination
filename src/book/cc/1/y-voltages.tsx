@@ -22,10 +22,10 @@ function Picture({ clock, seq }: { clock: Clock; seq: Seq }) {
   const list: Vec[] = ['V_a', 'V_b', 'V_c'].map((label, k) => ({ label, color: COLORS[k], len: U, deg: deg[k] }));
   list.push({ label: 'V_{ab}', color: 'var(--text)', len: U * size, deg: turn + lead, dash: true });
   return (
-    <svg className="viz-svg" viewBox="0 0 360 240" role="img" aria-label="120도씩 벌어진 상전압 세 화살표와 선간전압 V_ab 화살표가 함께 돈다">
-      <circle cx={180} cy={120} r={U} fill="none" stroke="var(--line)" />
-      <circle cx={180} cy={120} r={U * size} fill="none" stroke="var(--line)" strokeDasharray="3 4" />
-      <Vectors cx={180} cy={120} list={list} />
+    <svg className="viz-svg" viewBox="0 0 360 227" role="img" aria-label="120도씩 벌어진 상전압 세 화살표와 선간전압 V_ab 화살표가 함께 돈다">
+      <circle cx={180} cy={113} r={U} fill="none" stroke="var(--line)" />
+      <circle cx={180} cy={113} r={U * size} fill="none" stroke="var(--line)" strokeDasharray="3 4" />
+      <Vectors cx={180} cy={113} list={list} />
     </svg>
   );
 }
@@ -36,25 +36,25 @@ export default function YVoltages() {
   const clock = useClock(12, host);
   const [seq, setSeq] = useState<Seq>('abc');
   const circuit = useMemo(() => (
-    <svg className="viz-svg" viewBox="0 0 360 104" role="img" aria-label="세 상의 임피던스가 중성점 n에 모인 Y결선. 상전압 V_a는 a가 +, n이 −이고 선간전압 V_ab는 a가 +, b가 −다">
-      <Wire pts={[[60, 16], [180, 16]]} />
-      <Sym kind="Z" x={180} y={16} len={70} color={COLORS[0]} />
-      <Wire pts={[[250, 16], [300, 16], [300, 52]]} />
-      <Wire pts={[[60, 52], [180, 52]]} />
-      <Sym kind="Z" x={180} y={52} len={70} color={COLORS[1]} />
-      <Wire pts={[[250, 52], [300, 52], [300, 88]]} />
-      <Wire pts={[[60, 88], [180, 88]]} />
-      <Sym kind="Z" x={180} y={88} len={70} color={COLORS[2]} />
-      <Wire pts={[[250, 88], [300, 88]]} />
-      <Nodes at={[[300, 52]]} />
-      <Txt x={50} y={20}>a</Txt><Txt x={50} y={56}>b</Txt><Txt x={50} y={92}>c</Txt>
-      <Txt x={312} y={56}>n</Txt>
-      <Txt x={90} y={12}>+</Txt>
-      <Txt x={90} y={66}>−</Txt>
-      <Txt x={90} y={39}>{'V_{ab}'}</Txt>
-      <Txt x={160} y={12} color={COLORS[0]}>+</Txt>
-      <Txt x={215} y={39} color={COLORS[0]}>V_a</Txt>
-      <Txt x={285} y={12} color={COLORS[0]}>−</Txt>
+    <svg className="viz-svg" viewBox="0 0 360 118" role="img" aria-label="세 상의 임피던스가 중성점 n에 모인 Y결선. 상전압 V_a는 a가 +, n이 −이고 선간전압 V_ab는 a가 +, b가 −다">
+      <Wire pts={[[60, 30], [180, 30]]} />
+      <Sym kind="Z" x={180} y={30} len={70} color={COLORS[0]} />
+      <Wire pts={[[250, 30], [300, 30], [300, 66]]} />
+      <Wire pts={[[60, 66], [180, 66]]} />
+      <Sym kind="Z" x={180} y={66} len={70} color={COLORS[1]} />
+      <Wire pts={[[250, 66], [300, 66], [300, 102]]} />
+      <Wire pts={[[60, 102], [180, 102]]} />
+      <Sym kind="Z" x={180} y={102} len={70} color={COLORS[2]} />
+      <Wire pts={[[250, 102], [300, 102]]} />
+      <Nodes at={[[300, 66]]} />
+      <Txt x={50} y={34}>a</Txt><Txt x={50} y={70}>b</Txt><Txt x={50} y={106}>c</Txt>
+      <Txt x={312} y={70}>n</Txt>
+      <Txt x={90} y={26}>+</Txt>
+      <Txt x={90} y={80}>−</Txt>
+      <Txt x={90} y={53}>{'V_{ab}'}</Txt>
+      <Txt x={160} y={26} color={COLORS[0]}>+</Txt>
+      <Txt x={215} y={16} color={COLORS[0]}>V_a</Txt>
+      <Txt x={285} y={26} color={COLORS[0]}>−</Txt>
     </svg>
   ), []);
   return (

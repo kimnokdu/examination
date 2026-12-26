@@ -34,12 +34,12 @@ export default function StarLines() {
             <Arrow x1={OX} y1={OY} x2={moved[0]} y2={moved[1]} color="var(--text)" width={1.4} dashed head={8} />
             <path d={arcPath(OX, OY, 30, 0, lead)} fill="none" stroke="var(--text)" strokeWidth={1.3} />
             <g fontSize="13">
-              <text x={232} y={40} fill="var(--ph-a)">{svgSub('상전압 V_a = 1')}</text>
-              <text x={232} y={62} fill="var(--text)">{svgSub('선간 V_{ab} (점선)')}</text>
-              <text x={232} y={96}>크기</text>
-              <text x={232} y={116} fontSize="15">{`${size.toFixed(3)}배`}</text>
-              <text x={232} y={148}>앞선 각</text>
-              <text x={232} y={168} fontSize="15">{`${Math.round(lead)}°`}</text>
+              <text x={248} y={40} fill="var(--ph-a)">{svgSub('상전압 V_a = 1')}</text>
+              <text x={248} y={62} fill="var(--text)">{svgSub('선간 V_{ab} (점선)')}</text>
+              <text x={248} y={96}>크기</text>
+              <text x={248} y={116} fontSize="15">{`${size.toFixed(3)}배`}</text>
+              <text x={248} y={148}>앞선 각</text>
+              <text x={248} y={168} fontSize="15">{`${Math.round(lead)}°`}</text>
             </g>
           </svg>
           <div className="fig-body">
