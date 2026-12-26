@@ -159,7 +159,7 @@ export default function arcQuench(k: Kit): Scene3D<QuenchParams> {
       { text: '금속 증기 차폐통', at: [0, -0.45, 0], off: [82, 4], show: (p) => p.kind === 'vacuum' },
       { text: '벨로스', at: [0, -1.4, 0], off: [52, 4], show: (p) => p.kind === 'vacuum' },
       { text: '노즐', at: [0, -0.3, 0], off: [62, 6], show: (p) => p.kind === 'gas' },
-      { text: '압축 실린더', at: can, off: [50, 6], show: (p) => p.kind === 'gas' },
+      { text: '압축 실린더', at: can, off: [50, 6], facing: [0.6, 0, 0.8], show: (p) => p.kind === 'gas' },
       { text: '고정 피스톤', at: [-0.53, PISTON.y, 0], off: [-48, 2], show: (p) => p.kind === 'gas' },
       { text: (t) => (now(t) >= SEP && now(t) < END + 0.5 ? '절연유와 수소 기포' : '절연유'), at: [0, -0.5, 0], off: [86, 4], show: (p) => p.kind === 'oil' },
     ],
