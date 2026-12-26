@@ -68,18 +68,19 @@ const strike: SceneFactory<StrikeParams> = (kit) => {
 
   // 뇌전류의 길: 가공지선 양쪽과 철탑, 땅속
   const flows = new THREE.Group();
-  const beads = (pts: THREE.Vector3[], n: number, r = 0.055) => {
+  const beads = (pts: THREE.Vector3[], n: number, r = 0.055, at = [0.55]) => {
     const b = new Beads(pts, current, { n, r });
-    const h = heads(pts, current, [0.55], 0.2);
+    const h = heads(pts, current, at, 0.2);
     const g = new THREE.Group();
     g.add(b, h); flows.add(g);
     return { g, b };
   };
   const down = V(0, TOP, 0);
-  const foot = V(0, G, 0);
-  const common = [beads([hit, V(0, TOP, END)], 6), beads([hit, down, V(0, TOP, -END)], 9), beads([down, foot], 9)];
-  const deepFlows = rods.map((pts) => beads([foot, ...pts], 6));
-  const shallow = short.map((pts) => beads([foot, ...pts], 2, 0.045));
+  const common = [beads([hit, V(0, TOP, END)], 6), beads([hit, down, V(0, TOP, -END)], 9)];
+  // 탑에서는 네 다리(주주재)를 타고 내려가 그대로 땅속으로 이어진다. 화살촉은 다리와 땅속의 쇠 위에 둔다
+  const legs = (pts: THREE.Vector3[]) => [down, V(Math.sign(pts[0].x) * 0.12, TOP, Math.sign(pts[0].z) * 0.12), ...pts];
+  const deepFlows = rods.map((pts) => beads(legs(pts), 11, 0.05, [0.4, 0.86]));
+  const shallow = short.map((pts) => beads(legs(pts), 8, 0.05, [0.5, 0.96]));
   root.add(flows);
 
   // 역섬락: a 상 애자련을 건너뛰는 불꽃과, 전선을 타고 퍼지는 서지
@@ -96,15 +97,15 @@ const strike: SceneFactory<StrikeParams> = (kit) => {
   root.add(arc);
 
   return {
-    view: { az: 52, el: 14, dist: 12.6, target: [0, 0.15, 0] },
+    view: { az: 52, el: 14, dist: 14, target: [0, 0.1, 0] },
     object: root,
     labels: [
       { text: '가공지선', at: [0, TOP, -2.5], off: [0, -12] },
-      ...PHASES.map((p, k) => ({ text: `${p.name}상`, at: [p.x, G + p.y - DROP, 2.7] as [number, number, number], color: `--ph-${'abc'[k]}`, off: [0, 14] as [number, number] })),
+      ...PHASES.map((p, k) => ({ text: `${p.name}상`, at: [p.x, G + p.y - DROP, p.name === 'b' ? -2.7 : 2.7] as [number, number, number], color: `--ph-${'abc'[k]}`, off: [0, p.name === 'b' ? -14 : 14] as [number, number] })),
       { text: '철탑', at: [0.5, G + 0.55, 0.5], off: [20, 0] },
-      { text: '매설지선', at: [0.6, deep, 1.9], show: (p) => p.buried, off: [0, 16] },
+      { text: '매설지선', at: [0.6, deep, 1.45], show: (p) => p.buried, off: [0, 16] },
       { text: '짧은 기초', at: [0.6, deep, 0.6], show: (p) => !p.buried, off: [12, 16] },
-      { text: (_t, p) => `탑 전위 ${towerPotential(p.buried).toLocaleString('en-US')} kV`, at: [0, TOP, 0], show: (p) => p.strike, off: [-62, -16] },
+      { text: (_t, p) => `탑 전위 ${towerPotential(p.buried).toLocaleString('en-US')} kV`, at: [0, G + 2.2, 0], show: (p) => p.strike, off: [64, 0] },
       { text: '역섬락', at: [a.x, G + a.y - DROP / 2, 0], show: (p) => p.strike && flashesOver(p.buried), off: [-34, 0] },
     ],
     update(t, p) {

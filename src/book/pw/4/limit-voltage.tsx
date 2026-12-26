@@ -14,7 +14,7 @@ export default function LimitVoltage() {
   const [ei, setEi] = useState(600);
   const [kind, setKind] = useState<Element>('zno');
   // 화면의 수끼리 맞도록 전류를 먼저 반올림하고 전압은 식으로 낸다
-  const i = Math.round(operating(ei, kind).i * 100) / 100;
+  const i = Math.round(operating(ei, kind).i * 1000) / 1000;
   const v = Math.round(2 * ei - LINE * i);
   const normal = elementCurrent(NORMAL, kind);
   return (
@@ -34,11 +34,11 @@ export default function LimitVoltage() {
             <circle cx={s.x(0)} cy={s.y(2 * ei)} r={4} fill="var(--muted)" />
             <text x={s.x(5)} y={s.y(1700)} fontSize="12" textAnchor="end" fill="var(--muted)">{`피뢰기가 없으면 ${2 * ei} kV`}</text>
           </svg>
-          <p className="legend-row"><span>단자전압<output>{`${v} kV`}</output></span><span>방전전류<output>{`${i.toFixed(2)} kA`}</output></span></p>
-          <p className="legend-row"><span>평소 전압 {Math.round(NORMAL)} kV일 때의 전류<output>{normal < 0.001 ? '거의 0' : `${normal.toFixed(2)} kA`}</output></span></p>
+          <p className="legend-row"><span>단자전압<output>{`${v} kV`}</output></span><span>방전전류<output>{`${i.toFixed(3)} kA`}</output></span></p>
+          <p className="legend-row"><span>평소 전압 {Math.round(NORMAL)} kV(154 kV 계통의 대지전압 최댓값)일 때의 전류<output>{normal < 0.001 ? '거의 0' : `${normal.toFixed(2)} kA`}</output></span></p>
           <Seg label="저항 소자" options={[{ value: 'zno', label: '비직선 저항' }, { value: 'linear', label: '보통 저항 100 Ω' }] as const} value={kind} onChange={setKind} />
           <Slider label="침입파 e_i" min={300} max={900} step={50} value={ei} onChange={setEi} format={(n) => `${n} kV`} />
-          <p className="fig-note">선로 400 Ω의 끝(변압기 앞)에 단 것으로 본다. 직선은 v = 2e − 400i 다(e는 침입파, v는 kV, i는 kA). 수는 예로 든 값이다.</p>
+          <p className="fig-note">선로 400 Ω의 끝(변압기 앞)에 단 것으로 본다. 직선은 e<sub>a</sub> = 2e<sub>i</sub> − 400i<sub>a</sub> 다(e<sub>a</sub>는 단자전압, e<sub>i</sub>는 침입파로 kV, i<sub>a</sub>는 방전전류로 kA). 수는 예로 든 값이다.</p>
         </div>
       )}
     </FigFrame>
