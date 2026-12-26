@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RichText } from '../../../components/RichText';
+import { Arrow } from '../../../visuals/common/Arrow';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { Round, Sym, Txt, Wire } from '../../../visuals/common/symbols';
@@ -29,9 +30,17 @@ export default function CircuitTransfer() {
     <FigFrame title="출력을 뽑는 자리와 전달함수">
       {() => (
         <div className="fig-body">
-          <svg className="viz-svg" viewBox="0 0 360 112" role="img" aria-label={`입력 전원에 ${top}과 ${down}를 직렬로 잇고 ${down}의 양 끝에서 출력을 뽑는 회로`}>
+          <svg className="viz-svg" viewBox="0 0 360 112" role="img" aria-label={`계단 전원에 ${top}과 ${down}를 직렬로 잇고 ${down}의 양 끝에서 출력을 뽑는 회로. 전류는 위 전선을 오른쪽으로 흐를 때가 +, 전원은 위쪽, 소자는 전류가 들어가는 쪽이 +다`}>
             <Wire pts={[[52, 40], [52, 18], [110, 18]]} />
-            <Round x={52} y={56} r={16} mark="~" label="v_i" lx={30} anchor="end" />
+            {/* 1 V 계단 전원. 1-5~1-7과 같이 전원은 위쪽, 소자는 전류가 들어가는 쪽이 + 다 */}
+            <Round x={52} y={56} r={16} mark="" label="v_i" lx={30} anchor="end" />
+            <path d="M44 62H52V50H60" fill="none" stroke="currentColor" strokeWidth={1.8} />
+            <Txt x={38} y={36}>+</Txt>
+            <Txt x={38} y={84}>−</Txt>
+            <Arrow x1={68} y1={10} x2={96} y2={10} color="var(--flow)" />
+            <Txt x={104} y={13} color="var(--flow)">i</Txt>
+            <Txt x={110} y={36}>+</Txt>
+            <Txt x={190} y={36}>−</Txt>
             <Sym kind={top} x={110} y={18} len={80} label={top} ly={40} />
             <Wire pts={[[190, 18], [290, 18]]} />
             <Sym kind={down} x={240} y={18} rot={90} len={76} />

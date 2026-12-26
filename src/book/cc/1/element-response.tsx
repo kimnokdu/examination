@@ -8,9 +8,9 @@ import { Slider } from '../../../visuals/common/Slider';
 import { Axes, makeScale } from '../../../visuals/common/plot';
 import { minus } from '../../../visuals/common/geom';
 import { FigFrame } from '../../FigFrame';
-import { input, output, WN, type Element, type Input } from './transfer.math';
+import { input, output, SLOPE, WN, type Element, type Input } from './transfer.math';
 
-const INPUTS: { kind: Input; name: string }[] = [{ kind: 'step', name: '계단 입력' }, { kind: 'ramp', name: '램프 입력' }];
+const INPUTS: { kind: Input; name: string }[] = [{ kind: 'step', name: '계단 입력' }, { kind: 'ramp', name: '램프 입력 0.5t' }];
 const END = 6;
 const TOP = 3;
 const num = (v: number) => String(Number(v.toFixed(2)));
@@ -34,6 +34,7 @@ export default function ElementResponse() {
   const v = values[el] ?? e.init;
   const t = clock.phase * END;
   const s = makeScale({ x0: 30, x1: 340, y0: 24, y1: 110 }, [0, END], [-0.3, TOP]);
+  const clipped = INPUTS.some(({ kind }) => output(el, kind, v, END) > TOP);
   return (
     <FigFrame title="요소의 입력과 출력" host={host}>
       {() => (
@@ -75,7 +76,7 @@ export default function ElementResponse() {
           <TimeBar clock={clock} format={(q) => `${(q * END).toFixed(1)} s`} label="시각" />
           <Seg label="요소" options={(Object.keys(ELEMENTS) as Element[]).map((k) => ({ value: k, label: ELEMENTS[k].name }))} value={el} onChange={setEl} />
           <Slider label={e.label} min={e.min} max={e.max} step={e.step} value={v} onChange={(n) => setValues((m) => ({ ...m, [el]: n }))} format={(n) => (el === 'dead' || el === 'lag1' ? `${num(n)} s` : num(n))} />
-          <p className="fig-note">{`가로는 시각(s)이다. 1차, 2차, 부동작 요소의 이득은 1이다. ${el === 'diff' ? '임펄스 화살표의 높이는 크기가 아니다.' : '눈금 위로 넘으면 선을 끊었다.'}`}</p>
+          <p className="fig-note">{`가로는 시각(s)이다. 램프의 기울기는 ${SLOPE}다. 1차, 2차, 부동작 요소의 이득은 1이다.${el === 'diff' ? ' 임펄스 화살표의 높이는 크기가 아니다.' : ''}${clipped ? ` 선은 눈금 ${TOP}에서 잘랐다. 출력은 그 뒤에도 계속 커진다.` : ''}`}</p>
         </div>
       )}
     </FigFrame>

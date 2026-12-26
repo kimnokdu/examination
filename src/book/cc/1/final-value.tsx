@@ -7,10 +7,18 @@ import { FigFrame } from '../../FigFrame';
 import { FINALS, usable, type FinalCase } from './laplace.math';
 
 const VERDICT: Record<FinalCase, string> = {
-  settle: '극점이 왼쪽에 있다. f(t)가 2.5로 다가가고, 정리의 값도 2.5다. 맞다.',
-  ring: '복소수 극점도 왼쪽이면 된다. 출렁이다가 2에 멎는다. 정리의 값과 같다.',
-  swing: '극점이 세로축 위에 있다. 끝없이 흔들려 끝값이 없다. 식이 주는 0은 틀린 답이다.',
-  grow: '극점이 오른쪽에 있다. f(t)는 끝없이 커진다. 식이 주는 −1은 틀린 답이다.',
+  settle: '극점이 왼쪽에 있다. f(t)가 2.5에 다가가 머문다. 정리의 값도 2.5다.',
+  ring: '복소수 극점도 왼쪽이면 된다. 출렁이다가 2에 다가가 머문다. 정리의 값과 같다.',
+  swing: '극점이 세로축 위에 있다. 0을 지나치기만 하고 머물지 않아 끝값이 없다. 식이 주는 0은 틀린 답이다.',
+  grow: '극점이 오른쪽에 있다. f(t)는 점선에서 멀어지며 끝없이 커진다. 식이 주는 −1은 틀린 답이다.',
+};
+
+/** × 옆에 적는 극점의 값과 자리. 켤레인 것은 위쪽과 아래쪽에 따로 적는다 */
+const POLE_NAMES: Record<FinalCase, readonly (readonly [string, number, number])[]> = {
+  settle: [['−2', -2, 0]],
+  ring: [['−1+j√3', -1, Math.sqrt(3)], ['−1−j√3', -1, -Math.sqrt(3)]],
+  swing: [['+j3', 0, 3], ['−j3', 0, -3]],
+  grow: [['1', 1, 0]],
 };
 
 /** 최종값 정리는 sF(s) 의 극점이 모두 왼쪽에 있을 때만 실제 끝값을 준다는 것을 알게 된다 */
@@ -37,6 +45,9 @@ export default function FinalValue() {
             {c.poles.map(([re, im]) => (
               <path key={`${re},${im}`} d={`M${p.x(re) - 5} ${p.y(im) - 5}L${p.x(re) + 5} ${p.y(im) + 5}M${p.x(re) - 5} ${p.y(im) + 5}L${p.x(re) + 5} ${p.y(im) - 5}`} fill="none" stroke="var(--text)" strokeWidth={2.6} />
             ))}
+            {POLE_NAMES[kind].map(([name, re, im]) => (
+              <text key={name} x={im === 0 ? p.x(re) : p.x(re) - 8} y={im === 0 ? p.y(0) - 10 : p.y(im) + 4} fontSize="12" textAnchor={im === 0 ? 'middle' : 'end'} fill="var(--text)">{name}</text>
+            ))}
             <text x={304} y={28} fontSize="12" textAnchor="middle" fill="var(--text)">sF(s)의 극점</text>
             <text x={p.x(-1.5)} y={158} fontSize="12" textAnchor="middle" fill="var(--muted)">왼쪽</text>
           </svg>
@@ -45,7 +56,7 @@ export default function FinalValue() {
             <span><i className="dash" style={{ background: 'var(--ph-c)' }} />sF(s)에서 s를 0으로<output>{minus(c.limit)}</output></span>
           </p>
           <p className="fig-note" aria-live="polite">{`${usable(c) ? '쓸 수 있다. ' : '쓸 수 없다. '}${VERDICT[kind]}`}</p>
-          <Seg label="보기" options={[{ value: 'settle', label: '멎는다' }, { value: 'ring', label: '출렁인다' }, { value: 'swing', label: '안 멎는다' }, { value: 'grow', label: '커진다' }]} value={kind} onChange={setKind} />
+          <Seg label="보기" options={[{ value: 'settle', label: '멎는다' }, { value: 'ring', label: '출렁이다 멎는다' }, { value: 'swing', label: '계속 흔들린다' }, { value: 'grow', label: '커진다' }]} value={kind} onChange={setKind} />
         </div>
       )}
     </FigFrame>

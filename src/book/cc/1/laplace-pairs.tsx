@@ -27,7 +27,7 @@ export default function LaplacePairs() {
   const [w, setW] = useState(4);
   const sig = { base, a, w };
   const wave = base === 'sin' || base === 'cos';
-  const t = makeScale({ x0: 34, x1: 340, y0: 20, y1: 118 }, [0, 6], base === 'ramp' ? [0, 4] : [-1.2, 1.2]);
+  const t = makeScale({ x0: 34, x1: 340, y0: 20, y1: 118 }, [0, 6], base === 'ramp' ? [0, 6] : [-1.2, 1.2]);
   const p = makeScale({ x0: 34, x1: 340, y0: 18, y1: 130 }, [-3, 1], [-7, 7]);
   const text = formula(base, a, w);
   return (
@@ -35,7 +35,7 @@ export default function LaplacePairs() {
       {() => (
         <div className="fig-body">
           <svg className="viz-svg" viewBox="0 0 360 150" role="img" aria-label="고른 시간함수의 그래프">
-            <Axes s={t} xTicks={[0, 1, 2, 3, 4, 5, 6]} yTicks={base === 'ramp' ? [0, 2, 4] : [-1, 0, 1]} yLabel="f(t)" xLabel="t (s)" />
+            <Axes s={t} xTicks={[0, 1, 2, 3, 4, 5, 6]} yTicks={base === 'ramp' ? [0, 2, 4, 6] : [-1, 0, 1]} yLabel="f(t)" xLabel="t (s)" />
             <path d={t.path((x) => value(sig, x), 0, 6, 480)} fill="none" stroke="var(--ph-a)" strokeWidth={2.6} />
           </svg>
           <p className="fig-note" aria-live="polite" style={{ textAlign: 'center', minHeight: '3.2em' }}>
