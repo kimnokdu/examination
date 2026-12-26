@@ -37,7 +37,7 @@ export default function SelfExcitation() {
             <Seg label="분로리액터" options={[{ value: false, label: '리액터 없음' }, { value: true, label: '리액터 50%' }]} value={reactor} onChange={setReactor} />
             <p className="fig-note">
               {high ? '계자를 주지 않았는데 전압이 높이 올라간다(자기여자).'
-                : qNet > 0 ? '점선이 발전기 곡선보다 가팔라 낮은 곳에서 멈춘다. 다만 두 선이 가까울수록 남는 전압이 커진다.'
+                : qNet > 0 ? '점선이 발전기 곡선보다 가팔라 자기여자의 조건은 아니다. 다만 두 선이 거의 겹치면 남는 전압이 꽤 커지므로 여유를 둔다.'
                   : '진상 전류가 남지 않아 전압이 잔류전압에 머문다.'}
               {' %는 발전기 1대의 정격용량에 견준 값이다. 굵은 곡선은 발전기(동기리액턴스 1 pu, 잔류전압 2%), 계단은 전압과 전류가 서로 키우는 차례다. 곡선은 보기 위해 정한 것이다.'}
             </p>
