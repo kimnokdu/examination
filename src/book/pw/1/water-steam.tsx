@@ -42,7 +42,7 @@ export default function WaterSteam() {
             <path d={line([...ISOBAR[p].filter((r) => r[0] < at.h).map((r): Pt => [r[1], r[2]]), [at.s, at.T]])} fill="none" stroke="var(--ph-a)" strokeWidth={3.5} />
             <circle cx={s.x(start.s)} cy={s.y(start.T)} r={3} fill="var(--ph-a)" />
             {sat && [sat.f, sat.g].map((r, i) => <circle key={i} cx={s.x(r[1])} cy={s.y(r[2])} r={3.5} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.5} />)}
-            <circle cx={s.x(at.s)} cy={s.y(at.T)} r={6} fill={at.phase === 'water' || at.phase === 'satWater' || (at.phase === 'dense' && at.T < 373.95) ? 'var(--pole-s)' : 'var(--ph-c)'} stroke="var(--text)" strokeWidth={1.8} />
+            <circle cx={s.x(at.s)} cy={s.y(at.T)} r={6} fill={at.phase === 'water' || at.phase === 'satWater' || at.phase === 'liquid' ? 'var(--pole-s)' : 'var(--ph-c)'} stroke="var(--text)" strokeWidth={1.8} />
           </svg>
           <Slider label="열을 준다" min={Math.ceil(lo)} max={Math.floor(hi)} step={5} value={Math.round(Math.min(hi, Math.max(lo, h)))} onChange={setH} format={() => `${at.h.toFixed(0)} kJ/kg`} />
           <p className="fig-note">

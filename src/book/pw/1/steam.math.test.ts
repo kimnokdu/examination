@@ -39,7 +39,13 @@ describe('물과 증기의 값', () => {
     expect(mid.T).toBeCloseTo(sat.f[2], 6);
     expect(stateAt('10', 500).phase).toBe('water');
     expect(stateAt('10', 3400).phase).toBe('super');
-    expect(stateAt('25', 2000).phase).toBe('dense');
+    // 압력과 온도가 둘 다 임계값을 넘어야 초임계다
+    expect(stateAt('25', 108).phase).toBe('liquid');
+    expect(stateAt('25', 1600).phase).toBe('liquid');
+    expect(stateAt('25', 3000).phase).toBe('dense');
+    expect(stateAt('22.064', snap('22.064', 2070)).phase).toBe('critical');
+    expect(stateAt('22.064', 105).phase).toBe('liquid');
+    expect(stateAt('22.064', 3000).phase).toBe('dense');
     expect(saturated('22.064')).toBeNull();
     expect(snap('10', sat.f[0] + 10)).toBe(sat.f[0]);
     for (const p of Object.keys(ISOBAR) as Pressure[]) expect(stateAt(p, heatRange(p)[1]).T).toBeCloseTo(600, 0);

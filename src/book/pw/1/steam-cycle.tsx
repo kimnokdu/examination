@@ -5,7 +5,7 @@ import type { Clock } from '../../../motion/clock';
 import { Seg } from '../../../visuals/common/Seg';
 import { makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
-import { along, boilPlace, SF10, legAt, legs, PIPE, RESULT, type Leg, type Mode } from './cycle.math';
+import { along, SF10, stateOn, legAt, legs, PIPE, RESULT, type Leg, type Mode } from './cycle.math';
 import { SAT } from './steam.data';
 
 const WATER = 'var(--pole-s)';
@@ -42,7 +42,7 @@ const PUMP = (x: number) => (
 );
 
 /** 장치 그림 */
-function Plant({ mode, dot, side }: { mode: Mode; dot: { at: Pt; color: string }; side: Pt | null }) {
+function Plant({ mode, dot, side }: { mode: Mode; dot: { at: Pt; color: string }; side: { at: Pt; color: string } | null }) {
   const reheat = mode === 'reheat';
   const regen = mode === 'regen';
   return (
@@ -95,14 +95,14 @@ function Plant({ mode, dot, side }: { mode: Mode; dot: { at: Pt; color: string }
 
       <rect x={266} y={94} width={62} height={24} rx={4} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.5} />
       <text x={258} y={111} fontSize="12" textAnchor="end">복수기</text>
-      <path d="M328 106 H352 M346 101 L353 106 L346 111" fill="none" stroke={WATER} strokeWidth={2.5} />
-      <text x={356} y={128} fontSize="12" textAnchor="end" fill={WATER}>버리는 열</text>
+      <path d="M328 106 H352 M346 101 L353 106 L346 111" fill="none" stroke={HEAT} strokeWidth={2.5} />
+      <text x={356} y={90} fontSize="12" textAnchor="end" fill={HEAT}>버리는 열</text>
       <path d="M80 62 H42 M48 57 L41 62 L48 67" fill="none" stroke={HEAT} strokeWidth={2.5} />
       <text x={62} y={49} fontSize="12" textAnchor="middle" fill={HEAT}>받는 열</text>
       <text x={54} y={120} fontSize="12" textAnchor="middle">보일러</text>
       <text x={62} y={19} fontSize="12" textAnchor="middle">과열기</text>
 
-      {side && <circle cx={side[0]} cy={side[1]} r={4.5} fill={STEAM} stroke="var(--text)" strokeWidth={1.5} />}
+      {side && <circle cx={side.at[0]} cy={side.at[1]} r={4.5} fill={side.color} stroke="var(--text)" strokeWidth={1.5} />}
       <circle cx={dot.at[0]} cy={dot.at[1]} r={6} fill={dot.color} stroke="var(--text)" strokeWidth={1.8} />
     </svg>
   );
@@ -121,15 +121,18 @@ function Moving({ clock, mode }: { clock: Clock; mode: Mode }) {
   const list = useMemo(() => legs(mode), [mode]);
   const { index, u } = legAt(list, t / PERIOD);
   const leg = list[index];
-  const here = along(onChart(leg.ts), u);
-  // 보일러에서는 끓기 시작하는 때에 점이 관의 색이 바뀌는 자리(28, 80)를 지난다
-  const boil = leg.id === 'boil' ? boilPlace(leg.ts, leg.plant, u, s.x(1) - s.x(0), s.y(1) - s.y(0), [28, 80]) : null;
-  const color = (boil ? boil.steam : leg.fluid === 'steam') ? STEAM : WATER;
-  const plantAt = along(leg.plant, boil ? boil.plantU : u);
-  const sideAt = leg.side ? along(onChart(leg.side.ts), u) : null;
+  const [sx, sy] = [s.x(1) - s.x(0), s.y(1) - s.y(0)];
+  // 선도의 점은 장치 그림의 점이 장치 안에 있을 때만 움직인다
+  const { q, pipe } = stateOn(leg, u, sx, sy);
+  const here = along(onChart(leg.ts), q);
+  const boiled = leg.id === 'boil' && here[0] > s.x(SF10) + 0.1;
+  const color = leg.fluid === 'steam' || boiled ? STEAM : WATER;
+  const side = leg.side && { ...leg.side, q: stateOn(leg.side, u, sx, sy).q };
+  const sideAt = side && (side.ts.length > 1 ? along(onChart(side.ts), side.q) : onChart(side.ts)[0]);
+  const sideColor = side && side.q > 0.999 ? WATER : STEAM;
   return (
     <>
-      <Plant mode={mode} dot={{ at: plantAt, color }} side={leg.side ? along(leg.side.plant, u) : null} />
+      <Plant mode={mode} dot={{ at: along(leg.plant, u), color }} side={side ? { at: along(side.plant, u), color: sideColor } : null} />
       <svg className="viz-svg" viewBox="0 0 360 184" role="img" aria-label="온도와 엔트로피의 선도 위에서 사이클을 도는 점">
         <path d={`M34 16 V150 H348`} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
         {[100, 300, 500].map((v) => <text key={v} x={29} y={s.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v}</text>)}
@@ -138,17 +141,17 @@ function Moving({ clock, mode }: { clock: Clock; mode: Mode }) {
         <text x={348} y={180} fontSize="12" textAnchor="end" fill="var(--muted)">엔트로피 s [kJ/(kg·K)]</text>
         <path d={DOME} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="4 3" />
         {list.map((l) => (
-          <g key={l.id} fill="none" strokeWidth={l.id === leg.id ? 4.5 : 2}>
+          <g key={l.id} fill="none" strokeWidth={(l.id === leg.id ? 4.5 : 2) * (l.part ? 0.55 : 1)}>
             <path d={line(onChart(l.id === 'boil' ? l.ts.filter(([a]) => a <= SF10 + 1e-3) : l.ts))} stroke={l.fluid === 'steam' ? STEAM : WATER} />
             {l.id === 'boil' && <path d={line(onChart(l.ts.filter(([a]) => a >= SF10 - 1e-3)))} stroke={STEAM} />}
           </g>
         ))}
-        {list.map((l) => l.side && <path key="side" d={line(onChart(l.side.ts))} fill="none" stroke={STEAM} strokeWidth={2} strokeDasharray="5 3" />)}
+        {list.map((l) => l.id === 'heater' && l.side && <path key="side" d={line(onChart(l.side.ts))} fill="none" stroke={STEAM} strokeWidth={2} strokeDasharray="5 3" />)}
         {marks(list, mode).map(([name, [a, T], dx, dy]) => <text key={name} x={s.x(a) + dx} y={s.y(T) + dy} fontSize="12" fontWeight={700} textAnchor={dx < 0 ? 'end' : 'start'}>{name}</text>)}
-        {sideAt && <circle cx={sideAt[0]} cy={sideAt[1]} r={4.5} fill={STEAM} stroke="var(--text)" strokeWidth={1.5} />}
+        {sideAt && <circle cx={sideAt[0]} cy={sideAt[1]} r={4.5} fill={sideColor} stroke="var(--text)" strokeWidth={1.5} />}
         <circle cx={here[0]} cy={here[1]} r={6} fill={color} stroke="var(--text)" strokeWidth={1.8} />
       </svg>
-      <p className="fig-note"><strong>{leg.name}.</strong> {leg.text}</p>
+      <p className="fig-note"><strong>{leg.name}.</strong> {leg.text}{pipe && <em> 지금은 장치 밖의 관이라 상태가 그대로다.</em>}</p>
     </>
   );
 }
@@ -165,7 +168,7 @@ export default function SteamCycle() {
         <div className="fig-body">
           <Seg label="사이클" options={[{ value: 'rankine', label: '랭킨' }, { value: 'reheat', label: '재열' }, { value: 'regen', label: '재생' }]} value={mode} onChange={setMode} />
           <p className="legend-row">
-            <span><i style={{ background: WATER }} />물</span><span><i style={{ background: STEAM }} />증기</span>
+            <span><i style={{ background: WATER }} />물</span><span><i style={{ background: STEAM }} />증기</span><span><i style={{ background: HEAT }} />열(화살표)</span>
             <span>열효율 <output>{(r.eta * 100).toFixed(1)} %</output></span>
           </p>
           <Moving clock={clock} mode={mode} />

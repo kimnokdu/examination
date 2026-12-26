@@ -10,25 +10,28 @@ type Pt = readonly [number, number];
 const line = (pts: readonly Pt[]) => pts.map(([a, t], i) => `${i ? 'L' : 'M'}${s.x(a).toFixed(1)} ${s.y(t).toFixed(1)}`).join(' ');
 const DOME = line([...SAT.map(([T, f]): Pt => [f, T]), ...[...SAT].reverse().map(([T, , g]): Pt => [g, T])]);
 const BASE = line(outline(10, 500, 5));
-type P = 5 | 10 | 15;
-type T = 400 | 500 | 600;
-type C = 5 | 20 | 100;
+type Which = 'p' | 'T' | 'pc';
+const BASE_AT = { p: 10, T: 500, pc: 5 } as const;
+const VALUES = { p: [5, 10, 15], T: [400, 500, 600], pc: [5, 20, 100] } as const;
+const UNIT: Record<Which, string> = { p: 'MPa', T: '℃', pc: 'kPa' };
 
-/** 증기의 압력과 온도를 올리고 복수기의 압력을 낮추면 효율이 오르지만, 압력만 올리면 터빈 끝이 더 젖는다 */
+/** 증기의 압력과 온도를 올리고 복수기의 압력을 낮추면 효율이 오르지만, 압력을 올리거나 복수기 압력을 낮추면 터빈 끝이 더 젖는다 */
 export default function CycleImprove() {
-  const [p, setP] = useState<P>(10);
-  const [t, setT] = useState<T>(500);
-  const [pc, setPc] = useState<C>(5);
+  const [which, setWhich] = useState<Which>('p');
+  const [value, setValue] = useState<number>(10);
+  const at = { ...BASE_AT, [which]: value } as { p: 5 | 10 | 15; T: 400 | 500 | 600; pc: 5 | 20 | 100 };
+  const { p, T: t, pc } = at;
   const now = improved(p, t, pc);
   const base = improved(10, 500, 5);
   const diff = (now.eta - base.eta) * 100;
+  // 바꿀 것을 새로 고르면 나머지는 점선의 조건으로 돌아간다
+  const pick = (w: Which) => { setWhich(w); setValue(BASE_AT[w]); };
   return (
     <FigFrame title="무엇을 바꾸면 효율이 오를까">
       {() => (
         <div className="fig-body">
-          <div className="fig-row"><span>보일러</span><Seg label="보일러 압력" options={([5, 10, 15] as P[]).map((v) => ({ value: v, label: `${v} MPa` }))} value={p} onChange={setP} /></div>
-          <div className="fig-row"><span>증기 온도</span><Seg label="증기 온도" options={([400, 500, 600] as T[]).map((v) => ({ value: v, label: `${v} ℃` }))} value={t} onChange={setT} /></div>
-          <div className="fig-row"><span>복수기</span><Seg label="복수기 압력" options={([5, 20, 100] as C[]).map((v) => ({ value: v, label: `${v} kPa` }))} value={pc} onChange={setPc} /></div>
+          <div className="fig-row"><span>바꿀 것</span><Seg label="바꿀 것" options={[{ value: 'p', label: '압력' }, { value: 'T', label: '온도' }, { value: 'pc', label: '진공' }]} value={which} onChange={pick} /></div>
+          <div className="fig-row"><span>{which === 'p' ? '보일러' : which === 'T' ? '증기' : '복수기'} [{UNIT[which]}]</span><Seg label="값" options={VALUES[which].map((v) => ({ value: v as number, label: `${v}` }))} value={value} onChange={setValue} /></div>
           <svg className="viz-svg" viewBox="0 0 360 196" role="img" aria-label={`열효율 ${(now.eta * 100).toFixed(1)} 퍼센트`}>
             <path d="M34 18 V162 H348" fill="none" stroke="var(--muted)" strokeWidth={1.2} />
             {[100, 300, 500].map((v) => <text key={v} x={29} y={s.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v}</text>)}
@@ -45,7 +48,7 @@ export default function CycleImprove() {
             <span>터빈 출구 습분 <output>{(100 - now.x * 100).toFixed(1)} %</output></span>
           </p>
           <p className="fig-note">
-            {Math.abs(diff) < 0.05 ? '점선과 같은 조건이다. 단추를 눌러 하나씩 바꿔 보자.' : `점선의 조건보다 효율이 ${Math.abs(diff).toFixed(1)} %p ${diff > 0 ? '높다' : '낮다'}. 복수 온도는 ${now.Tc.toFixed(0)} ℃다.`}
+            {Math.abs(diff) < 0.05 ? '점선과 같은 조건이다. 색칠한 넓이가 증기 1 kg이 하는 알짜 일이다.' : `점선의 조건보다 효율이 ${Math.abs(diff).toFixed(1)} %p ${diff > 0 ? '높다' : '낮다'}. 복수 온도는 ${now.Tc.toFixed(0)} ℃다. 색칠한 넓이가 1 kg의 알짜 일이다.`}
           </p>
         </div>
       )}

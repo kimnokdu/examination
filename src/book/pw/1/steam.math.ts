@@ -2,7 +2,7 @@
 import { ISOBAR, SAT } from './steam.data';
 
 export type Pressure = keyof typeof ISOBAR;
-export const CRITICAL = { p: 22.064, T: 373.95, s: 4.412 };
+export const CRITICAL = { p: 22.064, T: 373.95, s: 4.412, h: 2087.5 };
 /** 1 kcal = 4.186 kJ */
 export const KCAL = 4.186;
 /** 1 kWh 를 kJ 와 kcal 로 */
@@ -31,9 +31,9 @@ export function saturated(p: Pressure): { f: Row; g: Row } | null {
   return { f: r[i], g: r[i + 1] };
 }
 
-export type Phase = 'water' | 'satWater' | 'wet' | 'satSteam' | 'super' | 'dense';
+export type Phase = 'water' | 'satWater' | 'wet' | 'satSteam' | 'super' | 'liquid' | 'critical' | 'dense';
 export const PHASE_NAME: Record<Phase, string> = {
-  water: '포화온도 아래의 물(압축수)', satWater: '포화수', wet: '습증기(물과 증기)', satSteam: '건포화증기', super: '과열증기', dense: '초임계(물·증기의 구별 없음)',
+  water: '포화온도 아래의 물(압축수)', satWater: '포화수', wet: '습증기(물과 증기)', satSteam: '건포화증기', super: '과열증기', liquid: '물(압축수)', critical: '임계점', dense: '초임계 유체(물·증기의 구별 없음)',
 };
 
 /** 압력 p 에서 엔탈피 h 인 상태 */
@@ -46,7 +46,11 @@ export function stateAt(p: Pressure, h: number): { h: number; s: number; T: numb
   const u = (hh - a[0]) / (b[0] - a[0] || 1);
   const at = { h: hh, s: a[1] + (b[1] - a[1]) * u, T: a[2] + (b[2] - a[2]) * u };
   const sat = saturated(p);
-  if (!sat) return { ...at, x: null, phase: 'dense' };
+  // 임계압력부터는 끓지 않는다. 압력과 온도가 둘 다 임계값을 넘어야 초임계다
+  if (!sat) {
+    if (p === '22.064' && Math.abs(at.T - CRITICAL.T) <= 0.3) return { ...at, x: null, phase: 'critical' };
+    return { ...at, x: null, phase: at.T < CRITICAL.T ? 'liquid' : 'dense' };
+  }
   const x = (hh - sat.f[0]) / (sat.g[0] - sat.f[0]);
   if (Math.abs(hh - sat.f[0]) < 0.5) return { ...at, x: 0, phase: 'satWater' };
   if (Math.abs(hh - sat.g[0]) < 0.5) return { ...at, x: 1, phase: 'satSteam' };
@@ -64,6 +68,8 @@ export function heatRange(p: Pressure): [number, number] {
 /** 막대의 값 h 를 포화수·건포화증기 가까이에서 그 점에 붙인다 */
 export function snap(p: Pressure, h: number, within = 30): number {
   const sat = saturated(p);
+  // 임계압력에서는 임계점에 붙인다
+  if (p === '22.064' && Math.abs(h - CRITICAL.h) <= within) return CRITICAL.h;
   if (!sat) return h;
   for (const [at] of [sat.f, sat.g]) if (Math.abs(h - at) <= within) return at;
   return h;

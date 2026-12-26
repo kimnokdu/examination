@@ -21,7 +21,7 @@ export default function CoalUse() {
     <FigFrame title="발전소는 석탄을 얼마나 먹는가">
       {() => (
         <div className="fig-body">
-          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label={`출력 ${P} MW, 열효율 ${eta} 퍼센트에서 한 시간에 ${num(perHour)} 톤`}>
+          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label={`출력 ${P} MW, 열효율 ${eta} 퍼센트에서 한 시간에 ${perHour.toFixed(1)} 톤`}>
             <path d="M44 20 V150 H348" fill="none" stroke="var(--muted)" strokeWidth={1.2} />
             {[0, 300, 600, 900].map((v) => <text key={v} x={39} y={s.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v}</text>)}
             {[25, 30, 35, 40, 45].map((v) => <text key={v} x={s.x(v)} y={165} fontSize="11" textAnchor="middle" fill="var(--muted)">{v}</text>)}
@@ -32,7 +32,7 @@ export default function CoalUse() {
             <circle cx={s.x(eta)} cy={s.y(perHour)} r={5.5} fill="var(--accent)" stroke="var(--bg)" strokeWidth={1.5} />
           </svg>
           <p className="legend-row">
-            <span>1시간 <output>{num(perHour)} t</output></span>
+            <span>1시간 <output>{perHour.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} t</output></span>
             <span>하루 <output>{num(perHour * 24)} t</output></span>
             <span>1 kWh에 <output>{(perHour / P).toFixed(3)} kg</output></span>
           </p>
