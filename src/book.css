@@ -1,7 +1,7 @@
 /* 기본서: 글, 상자, 그림, 3D 무대 */
-:root { --ph-a: #d9480f; --ph-b: #099268; --ph-c: #6741d9; --pole-n: #e03131; --pole-s: #1c7ed6; --force: #d6336c; --flow: #1d2bd8; --m-steel: #9ea9b9; --m-iron: #7f8b9c; --m-copper: #c0693a; --m-alu: #dfe4ea; --m-paint: #4a6da8; --stage-1: #ffffff; --stage-2: #e3e8f0; }
-:root[data-theme=dark] { --ph-a: #f76707; --ph-b: #12b886; --ph-c: #9775fa; --pole-n: #ff6b6b; --pole-s: #4dabf7; --force: #f783ac; --flow: #a9b4ff; --m-steel: #6d788c; --m-iron: #566074; --m-copper: #d98a5b; --m-alu: #a9b3c2; --m-paint: #5377b5; --stage-1: #262a45; --stage-2: #141627; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ph-a: #f76707; --ph-b: #12b886; --ph-c: #9775fa; --pole-n: #ff6b6b; --pole-s: #4dabf7; --force: #f783ac; --flow: #a9b4ff; --m-steel: #6d788c; --m-iron: #566074; --m-copper: #d98a5b; --m-alu: #a9b3c2; --m-paint: #5377b5; --stage-1: #262a45; --stage-2: #141627; } }
+:root { --ph-a: #d9480f; --ph-b: #099268; --ph-c: #6741d9; --pole-n: #e03131; --pole-s: #1c7ed6; --force: #d6336c; --m-steel: #9ea9b9; --m-iron: #7f8b9c; --m-copper: #c0693a; --m-alu: #dfe4ea; --m-paint: #4a6da8; --stage-1: #ffffff; --stage-2: #e3e8f0; }
+:root[data-theme=dark] { --ph-a: #f76707; --ph-b: #12b886; --ph-c: #9775fa; --pole-n: #ff6b6b; --pole-s: #4dabf7; --force: #f783ac; --m-steel: #6d788c; --m-iron: #566074; --m-copper: #d98a5b; --m-alu: #a9b3c2; --m-paint: #5377b5; --stage-1: #262a45; --stage-2: #141627; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ph-a: #f76707; --ph-b: #12b886; --ph-c: #9775fa; --pole-n: #ff6b6b; --pole-s: #4dabf7; --force: #f783ac; --m-steel: #6d788c; --m-iron: #566074; --m-copper: #d98a5b; --m-alu: #a9b3c2; --m-paint: #5377b5; --stage-1: #262a45; --stage-2: #141627; } }
 
 .book { font-size: 1.03rem; line-height: 1.78; }
 .book a, .page .book-hits a { color: var(--accent); }
