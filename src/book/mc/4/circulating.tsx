@@ -49,7 +49,7 @@ export default function Circulating() {
   const waves = useMemo<Wave[]>(() => [
     { label: 'A의 기전력', color: 'var(--ph-a)', f: emfA },
     { label: 'B의 기전력', color: 'var(--ph-c)', f: emfB(c), dash: true },
-    { label: '둘의 차', color: 'var(--accent)', f: (wt) => emfA(wt) - emfB(c)(wt) },
+    { label: '둘의 차', color: 'var(--text)', f: (wt) => emfA(wt) - emfB(c)(wt) },
   ], [c]);
   const i = circulating(c);
   return (

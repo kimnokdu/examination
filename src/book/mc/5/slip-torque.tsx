@@ -31,19 +31,19 @@ export default function SlipTorque() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={VIEW} big={big} aspect={0.76} label="회전하는 자극 안에서 농형 회전자 도체의 전류와 힘을 보여 주는 3D 그림" />
           <div className="fig-body">
-            <p className="legend-row"><span><i style={{ background: 'var(--m-copper)' }} />전류(점은 앞으로, ×는 뒤로)</span><span><i style={{ background: 'var(--force)' }} />힘</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--flow)' }} />전류(점은 앞으로, ×는 뒤로)</span><span><i style={{ background: 'var(--force)' }} />힘</span></p>
             <Slider label="슬립 s" min={0} max={1} step={0.01} value={slip} onChange={setSlip} format={(v) => v.toFixed(2)} />
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="전류의 위상 ωt" />
             <svg className="viz-svg" viewBox="0 0 360 168" role="img" aria-label="회전속도에 따른 토크와 2차 전류">
               <line x1={X0} y1={Y0} x2={X1} y2={Y0} stroke="var(--line)" strokeWidth={1.2} />
               <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 6} stroke="var(--line)" strokeWidth={1.2} />
-              <path d={CUR} fill="none" stroke="var(--m-copper)" strokeWidth={2} strokeDasharray="6 4" />
+              <path d={CUR} fill="none" stroke="var(--flow)" strokeWidth={2} strokeDasharray="6 4" />
               <path d={CURVE} fill="none" stroke="var(--force)" strokeWidth={2.4} />
               <line x1={xOf(SM)} y1={yOf(1)} x2={xOf(SM)} y2={Y0} stroke="var(--line)" strokeDasharray="4 3" />
               <line x1={xOf(slip)} y1={Y1 - 6} x2={xOf(slip)} y2={Y0} stroke="var(--text)" strokeWidth={1} strokeDasharray="3 3" />
-              <circle cx={xOf(slip)} cy={yOf(current(slip))} r={4.5} fill="var(--m-copper)" stroke="var(--bg)" strokeWidth={1.5} />
+              <circle cx={xOf(slip)} cy={yOf(current(slip))} r={4.5} fill="var(--flow)" stroke="var(--bg)" strokeWidth={1.5} />
               <circle cx={xOf(slip)} cy={yOf(torqueRatio(slip))} r={5} fill="var(--force)" stroke="var(--bg)" strokeWidth={1.5} />
-              <text x={X0 - 6} y={yOf(1) + 4} fontSize="12" textAnchor="end" fill="var(--m-copper)">2차 전류</text>
+              <text x={X0 - 6} y={yOf(1) + 4} fontSize="12" textAnchor="end" fill="var(--flow)">2차 전류</text>
               <text x={X0 - 6} y={yOf(torqueRatio(1)) + 4} fontSize="12" textAnchor="end" fill="var(--force)">토크</text>
               <text x={X0} y={Y0 + 16} fontSize="12" fill="var(--muted)">기동 (s = 1)</text>
               <text x={xOf(SM)} y={Y0 + 16} fontSize="12" textAnchor="middle" fill="var(--muted)">최대 토크</text>

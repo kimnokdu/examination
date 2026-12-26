@@ -57,7 +57,7 @@ export default function ReferCircuit() {
               <g key={p.key}>
                 <Sym kind={p.key[0] === 'r' ? 'R' : 'L'} x={p.x - 20} y={TOP} len={40} />
                 <text x={p.x} y={22} fontSize="13" textAnchor="middle">{svgSub(p.name)}</text>
-                <text x={p.x} y={70} fontSize="12" textAnchor="middle" fill="var(--accent)">{`${num(p.ohm)} Ω`}</text>
+                <text x={p.x} y={70} fontSize="12" textAnchor="middle" fill="var(--muted)">{`${num(p.ohm)} Ω`}</text>
               </g>
             ))}
             <Sym kind="R" x={LOAD} y={68} len={60} rot={90} />
