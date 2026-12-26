@@ -16,8 +16,11 @@ describe('선로정수의 상수', () => {
 });
 describe('등가선간거리', () => {
   it('정삼각형, 수평 일직선, 네 도체', () => {
-    expect(spacing(2, Math.sqrt(3) * 2).De).toBeCloseTo(4, 10);
+    expect(spacing(2, 60).De).toBeCloseTo(2, 10);
     expect(spacing(2, 0).De).toBeCloseTo(Math.cbrt(2) * 2, 10);
+    // 가운데 선을 올려도 이웃한 두 선의 거리는 D 이고, D_e 는 줄어든다
+    for (const deg of [0, 20, 40, 60]) spacing(2, deg).d.slice(0, 2).forEach((v) => expect(v).toBeCloseTo(2, 10));
+    expect(spacing(2, 60).De).toBeLessThan(spacing(2, 0).De);
     const s = 3;
     expect(gmd(s, s, s, s, Math.SQRT2 * s, Math.SQRT2 * s)).toBeCloseTo(2 ** (1 / 6) * s, 10);
   });

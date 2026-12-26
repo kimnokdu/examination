@@ -41,8 +41,10 @@ export default function bundleField(k: Kit): Scene3D<FieldParams> {
   const edge = new THREE.Object3D();
   g.add(peak, edge);
   const labels: Label<FieldParams>[] = [
-    { text: (_t, p) => `가장 센 곳 ${maxField(p.n, phaseVolt(p.kv)).toFixed(1)}`, at: peak, color: '--ph-a', off: [0, -62] },
-    { text: (_t, p) => `한계 ${limitOf(p.rain).toFixed(1)}`, at: edge, off: [0, 12] },
+    // 가장 센 곳의 이름표: 한 가닥은 화살표 오른쪽 위에, 여러 가닥은 위에 둔다
+    { text: (_t, p) => `겉면 g ${maxField(p.n, phaseVolt(p.kv)).toFixed(1)}`, at: peak, color: '--ph-a', off: [34, -28], show: (p) => p.n === 1 },
+    { text: (_t, p) => `가장 센 곳 g ${maxField(p.n, phaseVolt(p.kv)).toFixed(1)}`, at: peak, color: '--ph-a', off: [0, -44], show: (p) => p.n !== 1 },
+    { text: (_t, p) => `한계 g ${limitOf(p.rain).toFixed(1)}`, at: edge, off: [0, 12] },
   ];
 
   return {

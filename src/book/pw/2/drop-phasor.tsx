@@ -38,7 +38,7 @@ function Diagram({ clock, I, theta }: { clock: ReturnType<typeof useClock>; I: n
       {g[4] >= 1 && <path d={`M${p.es[0]} ${p.es[1]} V156`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />}
       {g[0] >= 1 && <path d={`M${p.er[0]} ${oy} V156`} fill="none" stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />}
       {g[4] >= 1 && <path d={`M${p.er[0]} 150 H${p.es[0]}`} fill="none" stroke="var(--ok)" strokeWidth={3} />}
-      {g[4] >= 1 && <text x={Math.min(p.er[0], p.es[0]) - 8} y={154} fontSize="12" textAnchor="end" fill="var(--ok)">{p.es[0] >= p.er[0] ? '어림한 강하' : '짧아진 몫'}</text>}
+      {g[4] >= 1 && <text x={Math.min(p.er[0], p.es[0]) - 8} y={154} fontSize="12" textAnchor="end" fill="var(--ok)">{p.along >= 0 ? '어림한 강하' : '어림한 강하(음)'}</text>}
     </svg>
   );
 }
@@ -84,6 +84,7 @@ export default function DropPhasor() {
               <span>{`차 ${minus(p.exact.toFixed(0))} V`}</span>
               <span>{`어림 I(R cosθ + X sinθ) ${minus(approx.toFixed(0))} V`}</span>
             </p>
+            {p.along < 0 && p.exact > 0 && <p className="fig-note">{htmlSub(`부호가 갈린다. 실제로는 E_s 가 E_r 보다 ${p.exact.toFixed(0)} V 길다. 가로 몫이 0에 가까워 어림에서 버린 직각 몫이 더 크게 듣기 때문이다.`)}</p>}
             <Slider label="부하전류 I" min={0} max={150} step={10} value={I} onChange={setI} format={(v) => `${v} A`} />
             <Slider label="역률각 θ" min={-60} max={60} step={1} value={theta} onChange={setTheta} format={(v) => (v === 0 ? '0° (역률 1)' : v > 0 ? `${v}° 지상` : `${-v}° 진상`)} />
             <p className="fig-note">{`R = ${R} Ω, X = ${X} Ω, 상전압 기준이다. 전압 화살표는 실제 비율로, 전류의 길이는 따로 정한 눈금으로 그렸다.`}</p>

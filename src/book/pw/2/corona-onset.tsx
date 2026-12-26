@@ -34,7 +34,7 @@ export default function CoronaOnset() {
           <div className="fig-body">
             <p className="legend-row">
               <span><i style={{ background: 'var(--ph-a)' }} /><b style={{ fontWeight: 400 }}>{htmlSub(`임계전압 E_0 = ${E0.toFixed(0)} kV`)}</b></span>
-              <span><i className="dash" style={{ background: 'var(--text)' }} />{`운전 상전압 ${E.toFixed(1)} kV`}</span>
+              <span><i className="dash" style={{ background: 'var(--text)' }} />{`운전 상전압 E = ${E.toFixed(1)} kV`}</span>
               <span style={{ color: on ? 'var(--bad)' : 'var(--ok)' }}>{on ? `코로나가 생긴다. 손실 ${loss.toFixed(2)} kW/km(선 하나)` : '코로나가 없다. 손실 0'}</span>
             </p>
             <Seg label="전선의 겉면" options={[{ value: 1, label: '매끈한 단선' }, { value: 0.85, label: '연선' }]} value={m0} onChange={setM0} />

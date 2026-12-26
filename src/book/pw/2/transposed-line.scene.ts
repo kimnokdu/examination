@@ -48,7 +48,7 @@ export default function transposedLine(k: Kit): Scene3D<LineParams> {
     // 뒤쪽 끝에는 연가했으면 옮겨 앉은 자리에 적는다
     for (const transposed of [true, false]) labels.push({ text: name, at: [SLOT_X[slot(p, 2, transposed)], WIRE_Y, Z_EDGE[3] - 0.25], color: `--ph-${name}`, show: (q) => q.transposed === transposed });
   });
-  for (const i of [0, 1, 2]) labels.push({ text: `${i + 1}구간`, at: [POST + 0.4, -0.45, (Z_EDGE[i] + Z_EDGE[i + 1]) / 2], facing: [1, 0, 0] });
+  for (const i of [0, 1, 2]) labels.push({ text: `${i + 1}구간`, at: [POST + 0.4, -0.45, (Z_EDGE[i] + Z_EDGE[i + 1]) / 2], facing: [1, 1, 0] });
 
   return {
     view: { az: 40, el: 30, dist: 13 },

@@ -20,10 +20,13 @@ export const gmd = (...d: number[]) => Math.exp(d.reduce((s, v) => s + Math.log(
 export type P2 = readonly [number, number];
 export const dist = (p: P2, q: P2) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
-/** 세 도체의 자리: 바깥 두 도체는 바닥에서 2D 떨어지고, 가운데 도체는 그 사이에서 h 만큼 올라간다 */
-export const places = (D: number, h: number): [P2, P2, P2] => [[-D, 0], [0, h], [D, 0]];
-export function spacing(D: number, h: number) {
-  const [a, b, c] = places(D, h);
+/** 세 도체의 자리. 이웃한 두 선의 거리 D 는 그대로이고, 가운데 선을 deg 만큼 기울여 올리면 바깥 두 선이 모인다(0° 수평, 60° 정삼각형) */
+export function places(D: number, deg: number): [P2, P2, P2] {
+  const t = (deg * Math.PI) / 180;
+  return [[-D * Math.cos(t), 0], [0, D * Math.sin(t)], [D * Math.cos(t), 0]];
+}
+export function spacing(D: number, deg: number) {
+  const [a, b, c] = places(D, deg);
   const d = [dist(a, b), dist(b, c), dist(c, a)] as const;
   return { d, De: gmd(...d) };
 }

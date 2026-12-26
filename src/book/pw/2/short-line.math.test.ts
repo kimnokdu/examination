@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineDrop, lineLoss, sendingEnd, stepUp } from './short-line.math';
+import { lineDrop, lineLoss, NOTE, rowsOf, sendingEnd, stepUp, type Keep, type Row } from './short-line.math';
 
 describe('단거리 선로', () => {
   it('복소수로 셈한 송전단 전압과 같다', () => {
@@ -35,5 +35,52 @@ describe('전압을 n 배로', () => {
     const a = stepUp(3, 'power');
     expect(a.power).toBe(9);
     expect(a.lossRate).toBeCloseTo(1, 12);
+  });
+});
+
+/** 전류와 단면적에서 따로 셈한 배수: 20 kV, 1000 kW, 선 하나 2 Ω, 역률 0.8 의 선로 */
+function physical(n: number, keep: Keep) {
+  const [V0, P0, R0, pf] = [20000, 1e6, 2, 0.8];
+  const run = (V: number, P: number, A: number) => {
+    const I = P / (Math.sqrt(3) * V * pf);
+    const IR = I * (R0 / A);
+    const loss = 3 * I * IR;
+    return { power: P, area: A, rDrop: IR, rDropRate: IR / V, loss, lossRate: loss / P };
+  };
+  const base = run(V0, P0, 1);
+  const now = keep === 'same' ? run(n * V0, P0, 1) : keep === 'wire' ? run(n * V0, P0, 1 / (n * n)) : run(n * V0, n * n * P0, 1);
+  return Object.fromEntries(Object.keys(base).map((k) => [k, now[k as keyof typeof now] / base[k as keyof typeof base]]));
+}
+
+describe('막대와 글의 배수', () => {
+  /** 글의 말, 그 말이 가리키는 막대, n 의 지수 */
+  const CLAIMS: Record<Keep, [string, Row, number][]> = {
+    same: [['강하는 1/n,', 'drop', -1], ['강하율과 손실률은 1/n²', 'dropRate', -2], ['강하율과 손실률은 1/n²', 'lossRate', -2]],
+    wire: [['단면적을 1/n²', 'area', -2], ['손실률이 같다', 'lossRate', 0], ['저항 강하 IR 은 n 배', 'rDrop', 1]],
+    power: [['전력이 n² 배', 'power', 2], ['강하는 n 배', 'drop', 1], ['강하율은 그대로', 'dropRate', 0], ['손실률을 그대로', 'lossRate', 0]],
+  };
+  it('세 조건마다 글과 막대가 같고, 저항 몫은 전류와 단면적에서 셈한 값과 같다', () => {
+    for (const keep of ['same', 'wire', 'power'] as const) for (const n of [0.5, 1, 2, 3, 4]) {
+      const v = stepUp(n, keep);
+      for (const [words, row, k] of CLAIMS[keep]) {
+        expect(NOTE[keep]).toContain(words);
+        expect(rowsOf(keep)).toContain(row);
+        expect(v[row]).toBeCloseTo(n ** k, 10);
+      }
+      const real = physical(n, keep);
+      for (const key of ['power', 'area', 'rDrop', 'rDropRate', 'loss', 'lossRate'] as const) expect(v[key]).toBeCloseTo(real[key], 10);
+      for (const row of rowsOf(keep)) expect(v[row]).not.toBeNull();
+    }
+  });
+  it('전선을 바꾸면 전체 강하의 배수는 R:X 에 달려 있어 보이지 않는다', () => {
+    const ratio = (R: number, X: number) => lineDrop(50, 4 * R, X, 37) / lineDrop(100, R, X, 37);
+    expect(Math.abs(ratio(10, 1) - ratio(1, 10))).toBeGreaterThan(0.5);
+    expect(stepUp(2, 'wire').drop).toBeNull();
+    expect(rowsOf('wire')).not.toContain('drop');
+  });
+  it('어림과 실제의 부호가 갈리는 자리가 있다', () => {
+    const a = sendingEnd(13200, 100, 10, 20, -30);
+    expect(a.along).toBeLessThan(0);
+    expect(a.exact).toBeGreaterThan(0);
   });
 });

@@ -6,8 +6,8 @@ import { FigFrame } from '../../FigFrame';
 import { workingC } from './line-constants.math';
 
 const [CS, CM] = [0.005, 0.0013];
-const CS_C = 'var(--ph-b)';
-const CM_C = 'var(--ph-c)';
+const CS_C = 'var(--cc)';
+const CM_C = 'var(--force)';
 const dot = (x: number, y: number, name: string, color = 'var(--m-copper)') => (
   <g>
     <circle cx={x} cy={y} r={7} fill={color} />

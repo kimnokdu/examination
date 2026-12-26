@@ -2,26 +2,17 @@ import { useState } from 'react';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { stepUp, type Keep } from './short-line.math';
+import { NOTE, rowsOf, stepUp, type Keep, type Row } from './short-line.math';
 
-const ROWS = [
-  { key: 'power', name: '보내는 전력' },
-  { key: 'area', name: '전선 단면적' },
-  { key: 'drop', name: '전압강하' },
-  { key: 'dropRate', name: '전압강하율' },
-  { key: 'loss', name: '손실 전력' },
-  { key: 'lossRate', name: '손실률' },
-] as const;
+const ROW_NAME: Record<Row, string> = {
+  power: '보내는 전력', area: '전선 단면적', drop: '전압강하', dropRate: '전압강하율',
+  rDrop: '저항 강하 IR', rDropRate: '저항 강하율', loss: '손실 전력', lossRate: '손실률',
+};
 const KEEP: { value: Keep; label: string }[] = [
   { value: 'same', label: '전선·전력 그대로' },
   { value: 'wire', label: '전력·손실률 그대로' },
   { value: 'power', label: '전선·손실률 그대로' },
 ];
-const NOTE: Record<Keep, string> = {
-  same: '같은 전선으로 같은 전력을 보낸다. 전류가 1/n 이 되어 강하는 1/n, 강하율과 손실률은 1/n² 이 된다.',
-  wire: '같은 전력을 같은 손실률로 보낸다. 전류가 1/n 이라 전선 단면적을 1/n² 로 줄여도 된다. 저항은 n² 배가 되어 강하도 n 배다.',
-  power: '같은 전선에서 손실률을 그대로 두면 보낼 수 있는 전력이 n² 배가 된다. 전류는 n 배다.',
-};
 /** 막대가 시작하는 자리, 한 칸(1배)의 길이(px). n² 은 최대 16 */
 const [BX, W] = [86, 236];
 
@@ -30,7 +21,8 @@ export default function VoltageStep() {
   const [n, setN] = useState(2);
   const [keep, setKeep] = useState<Keep>('same');
   const v = stepUp(n, keep);
-  const top = Math.max(1, ...ROWS.map((r) => v[r.key]));
+  const rows = rowsOf(keep).map((key) => ({ key, name: ROW_NAME[key], x: v[key] ?? 0 }));
+  const top = Math.max(1, ...rows.map((r) => r.x));
   const unit = W / top;
   const show = (x: number) => `${+x.toFixed(x >= 1 ? 2 : 3)}배`;
   return (
@@ -38,9 +30,9 @@ export default function VoltageStep() {
       {() => (
         <>
           <svg className="viz-svg" viewBox="0 0 360 196" role="img" aria-label="전압을 올렸을 때 처음에 견준 배수">
-            {ROWS.map((r, i) => {
+            {rows.map((r, i) => {
               const y = 10 + i * 30;
-              const x = v[r.key];
+              const x = r.x;
               return (
                 <g key={r.key}>
                   <text x={BX - 6} y={y + 13} fontSize="12" textAnchor="end">{r.name}</text>
