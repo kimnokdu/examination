@@ -14,6 +14,8 @@ const INPUTS: { kind: Input; name: string }[] = [{ kind: 'step', name: '계단 �
 const END = 6;
 const TOP = 3;
 const num = (v: number) => String(Number(v.toFixed(2)));
+/** 두 자리로 적되 −0.00 은 0.00 으로 */
+const two = (v: number) => minus((Math.abs(v) < 0.005 ? 0 : v).toFixed(2));
 const ELEMENTS: Record<Element, { name: string; label: string; min: number; max: number; step: number; init: number; tex: (v: number) => string }> = {
   gain: { name: '비례', label: '이득 K', min: 0.5, max: 2, step: 0.25, init: 1.5, tex: (v) => `${num(v)}` },
   diff: { name: '미분', label: '이득 K', min: 0.5, max: 2, step: 0.25, init: 1.5, tex: (v) => `${num(v)}s` },
@@ -56,7 +58,7 @@ export default function ElementResponse() {
                 <svg className="viz-svg" viewBox="0 0 360 128" role="img" aria-label={`${name}의 입력과 출력을 같은 시간축에 그린 그래프`}>
                   <Axes s={s} xTicks={[0, 1, 2, 3, 4, 5, 6]} yTicks={[0, 1, 2, 3]} />
                   <text x={30} y={14} fontSize="12" fill="var(--text)">{name}</text>
-                  <text x={340} y={14} fontSize="12" textAnchor="end" fill="var(--text)">{`입력 ${minus(x(t).toFixed(2))}, 출력 ${minus(y.toFixed(2))}`}</text>
+                  <text x={340} y={14} fontSize="12" textAnchor="end" fill="var(--text)">{`입력 ${two(x(t))}, 출력 ${two(y)}`}</text>
                   <line x1={30} y1={s.y(0)} x2={340} y2={s.y(0)} stroke="var(--muted)" />
                   <path d={s.path(x, 0, END, 600)} fill="none" stroke="var(--text)" strokeWidth={1.8} strokeDasharray="6 4" />
                   <path d={s.path(out, 0, END, 600)} fill="none" stroke="var(--ph-a)" strokeWidth={2.8} />
@@ -73,10 +75,10 @@ export default function ElementResponse() {
               </div>
             );
           })}
-          <TimeBar clock={clock} format={(q) => `${(q * END).toFixed(1)} s`} label="시각" />
+          <TimeBar clock={clock} format={(q) => `${(q * END).toFixed(1)} s`} label="시간" />
           <Seg label="요소" options={(Object.keys(ELEMENTS) as Element[]).map((k) => ({ value: k, label: ELEMENTS[k].name }))} value={el} onChange={setEl} />
           <Slider label={e.label} min={e.min} max={e.max} step={e.step} value={v} onChange={(n) => setValues((m) => ({ ...m, [el]: n }))} format={(n) => (el === 'dead' || el === 'lag1' ? `${num(n)} s` : num(n))} />
-          <p className="fig-note">{`가로는 시각(s)이다. 램프의 기울기는 ${SLOPE}다. 1차, 2차, 부동작 요소의 이득은 1이다.${el === 'diff' ? ' 임펄스 화살표의 높이는 크기가 아니다.' : ''}${clipped ? ` 선은 눈금 ${TOP}에서 잘랐다. 출력은 그 뒤에도 계속 커진다.` : ''}`}</p>
+          <p className="fig-note">{`가로는 시간(s)이다. 램프의 기울기는 ${SLOPE}다. 1차, 2차, 부동작 요소의 이득은 1이다.${el === 'diff' ? ' 임펄스 화살표의 높이는 크기가 아니다.' : ''}${clipped ? ` 선은 눈금 ${TOP}에서 잘랐다. 출력은 그 뒤에도 계속 커진다.` : ''}`}</p>
         </div>
       )}
     </FigFrame>

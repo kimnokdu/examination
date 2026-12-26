@@ -32,9 +32,9 @@ export default function LcSwing() {
   const heat = one(rest - coil);
   const bars = [
     { name: '전원이 준 일', v: source, color: 'var(--muted)' },
-    { name: '콘덴서', v: cap, color: 'var(--ph-a)' },
+    { name: '콘덴서', v: cap, color: 'var(--ph-c)' },
     { name: '코일', v: coil, color: 'var(--ph-b)' },
-    { name: '저항의 열', v: heat, color: 'var(--ph-c)' },
+    { name: '저항의 열', v: heat, color: 'var(--ph-a)' },
   ];
   return (
     <FigFrame title="두 배까지 오르는 콘덴서 전압" host={host}>

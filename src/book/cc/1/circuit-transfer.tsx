@@ -10,6 +10,8 @@ import { circuitStep, lowPass, tau, type Circuit } from './transfer.math';
 
 const num = (v: number) => String(Number(v.toFixed(3)));
 const END = 2;
+/** 소자의 색: 책의 다른 회로 그림과 같다 */
+const COLOR = { R: 'var(--ph-a)', L: 'var(--ph-b)', C: 'var(--ph-c)' } as const;
 
 /** 같은 직렬 회로라도 출력을 어느 소자에서 뽑는가에 따라 전달함수의 꼴과 계단 응답이 거꾸로 된다는 것을 알게 된다 */
 export default function CircuitTransfer() {
@@ -50,7 +52,7 @@ export default function CircuitTransfer() {
             <circle cx={292} cy={94} r={3} fill="var(--surface)" stroke="currentColor" />
             <Txt x={304} y={30}>+</Txt>
             <Txt x={304} y={92}>−</Txt>
-            <Txt x={320} y={60} color="var(--ph-a)">v_o</Txt>
+            <Txt x={320} y={60} color={COLOR[down]}>v_o</Txt>
           </svg>
           <p className="fig-note" style={{ textAlign: 'center', minHeight: '3.2em' }} aria-live="polite">
             <RichText text={`$\\tau=${num(T)}\\ \\mathrm{s},\\quad G(s)=${G}$`} />
@@ -58,15 +60,15 @@ export default function CircuitTransfer() {
           <svg className="viz-svg" viewBox="0 0 360 158" role="img" aria-label="1 V 계단을 넣었을 때의 출력과 나머지 소자의 전압">
             <Axes s={s} xTicks={[0, 0.5, 1, 1.5, 2]} yTicks={[0, 0.5, 1]} yLabel="전압 (V)" xLabel="t (s)" />
             <line x1={34} y1={s.y(1)} x2={340} y2={s.y(1)} stroke="var(--text)" strokeWidth={1.8} strokeDasharray="6 4" />
-            <path d={s.path((t) => 1 - circuitStep(kind, R, t), 0, END, 300)} fill="none" stroke="var(--ph-b)" strokeWidth={1.8} />
-            <path d={s.path((t) => circuitStep(kind, R, t), 0, END, 300)} fill="none" stroke="var(--ph-a)" strokeWidth={3} />
+            <path d={s.path((t) => 1 - circuitStep(kind, R, t), 0, END, 300)} fill="none" stroke={COLOR[top]} strokeWidth={1.8} />
+            <path d={s.path((t) => circuitStep(kind, R, t), 0, END, 300)} fill="none" stroke={COLOR[down]} strokeWidth={3} />
             <line x1={s.x(T)} y1={20} x2={s.x(T)} y2={126} stroke="var(--muted)" strokeDasharray="3 3" />
-            <circle cx={s.x(T)} cy={s.y(circuitStep(kind, R, T))} r={4.5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
+            <circle cx={s.x(T)} cy={s.y(circuitStep(kind, R, T))} r={4.5} fill={COLOR[down]} stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <p className="legend-row">
             <span><i className="dash" style={{ background: 'var(--text)' }} />입력 1 V</span>
-            <span><i style={{ background: 'var(--ph-a)' }} />{`출력(${down})`}</span>
-            <span><i style={{ background: 'var(--ph-b)', height: 3 }} />{`나머지(${top})`}</span>
+            <span><i style={{ background: COLOR[down] }} />{`출력(${down})`}</span>
+            <span><i style={{ background: COLOR[top], height: 3 }} />{`나머지(${top})`}</span>
           </p>
           <Seg label="회로" options={[{ value: 'rc', label: 'RC 직렬' }, { value: 'rl', label: 'RL 직렬' }]} value={net} onChange={setNet} />
           <Seg label="출력" options={[{ value: 'R', label: 'R에서' }, { value: 'X', label: `${other}에서` }]} value={at} onChange={setAt} />

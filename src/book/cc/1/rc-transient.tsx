@@ -29,6 +29,7 @@ export default function RcTransient() {
   const moved = C * (now.vC - (mode === 'charge' ? 0 : E));
   const vC = Math.round(now.vC * 10) / 10;
   const vR = (mode === 'charge' ? E : 0) - vC;
+  const mA = now.i * 1000;
   const curve = (x: number) => rcSeries(mode, E, r, C, x);
   return (
     <FigFrame title="콘덴서의 충전과 방전" host={host}>
@@ -41,14 +42,15 @@ export default function RcTransient() {
             <line x1={s.box.x0} y1={s.y(0)} x2={s.box.x1} y2={s.y(0)} stroke="var(--muted)" />
             <line x1={s.x(now.tau)} y1={s.box.y0} x2={s.x(now.tau)} y2={s.box.y1} stroke="var(--muted)" strokeDasharray="4 3" />
             <text x={s.x(now.tau)} y={s.box.y0 - 6} fontSize="12" textAnchor="middle" fill="var(--muted)">τ</text>
-            <path d={s.path((x) => curve(x).vC / E, 0, SPAN, 300)} fill="none" stroke="var(--ph-a)" strokeWidth={2.4} />
+            {/* 콘덴서의 보라와 전류의 파랑이 가까워 선의 모양으로도 가른다 */}
+            <path d={s.path((x) => curve(x).vC / E, 0, SPAN, 300)} fill="none" stroke="var(--ph-c)" strokeWidth={2.8} strokeDasharray="8 4" />
             <path d={s.path((x) => curve(x).i / (E / r), 0, SPAN, 300)} fill="none" stroke="var(--flow)" strokeWidth={2.4} />
-            <circle cx={s.x(t)} cy={s.y(now.vC / E)} r={5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
+            <circle cx={s.x(t)} cy={s.y(now.vC / E)} r={5} fill="var(--ph-c)" stroke="var(--surface)" strokeWidth={1.5} />
             <circle cx={s.x(t)} cy={s.y(now.i / (E / r))} r={5} fill="var(--flow)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <p className="legend-row" style={{ padding: '0 14px' }}>
-            <span><i style={{ background: 'var(--ph-a)' }} />콘덴서 전압<output>{`${vC.toFixed(1)} V`}</output></span>
-            <span><i style={{ background: 'var(--flow)' }} />전류 i<output>{`${minus((now.i * 1000).toFixed(2))} mA`}</output></span>
+            <span><i className="dash" style={{ background: 'var(--ph-c)' }} />콘덴서 전압<output>{`${vC.toFixed(1)} V`}</output></span>
+            <span><i style={{ background: 'var(--flow)' }} />전류 i<output>{`${minus((Math.abs(mA) < 0.005 ? 0 : mA).toFixed(2))} mA`}</output></span>
           </p>
           <div className="fig-body">
             <TimeBar clock={clock} format={(q) => `${(q * SPAN).toFixed(2)} s`} label="시간" />

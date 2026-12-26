@@ -15,7 +15,7 @@ export default function Resonance() {
   const r = resonance(zeta);
   const wb = bandwidth(zeta) * wn;
   return (
-    <FigFrame title="2차계의 주파수응답과 계단응답">
+    <FigFrame title="2차계의 주파수응답과 계단 응답">
       {() => (
         <div className="fig-body">
           <p className="legend-row" aria-live="polite">
@@ -33,7 +33,7 @@ export default function Resonance() {
             {r && <circle cx={fs.x(r.u * wn)} cy={fs.y(r.peak)} r={4.5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />}
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 148" role="img" aria-label="같은 계의 단위 계단 응답">
-            <Axes s={ts} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 1]} yLabel="계단응답" xLabel="t (s)" />
+            <Axes s={ts} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 1]} yLabel="계단 응답" xLabel="t (s)" />
             <line x1={34} y1={ts.y(1)} x2={346} y2={ts.y(1)} stroke="var(--muted)" strokeDasharray="5 4" />
             <path d={ts.path((t) => second(zeta, wn * t), 0, 8, 400)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
           </svg>
