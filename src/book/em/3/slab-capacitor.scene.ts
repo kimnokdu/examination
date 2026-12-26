@@ -50,7 +50,7 @@ const slabCapacitor: SceneFactory<SlabParams> = (kit) => {
 
   // 전계: 판의 앞쪽에 세운다. 유전체에 가리지 않는다
   const spots = [-1.5, -0.5, 0.5, 1.5];
-  const arrows = spots.map(() => { const a = kit.arrow(P.text, 0.05, 0.22); root.add(a); return a; });
+  const arrows = spots.map(() => { const a = kit.arrow(P.a, 0.05, 0.22); root.add(a); return a; });
 
   // 왼쪽의 전원과 도선. 떼면 가운데가 끊긴다
   const wire = mat(P.copper, { metal: 0.5, rough: 0.4 });

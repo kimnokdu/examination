@@ -98,7 +98,7 @@ export default function potentialHill(k: Kit): Scene3D<HillParams> {
     const paths = linesOn(list).map((l) => {
       const up = l.map((p) => lift(list, p));
       const thin = k.tube(up.filter((_, i) => i % 4 === 0 || i === up.length - 1), 0.011, k.mat(P.muted, { rough: 0.7 }), false, 48);
-      const beads = new Beads(l.map((p) => lift(list, p, 0.03)), k.mat(P.accent, { glow: 0.5 }), { n: Math.max(2, Math.round(l.length / 28)), r: 0.04 });
+      const beads = new Beads(l.map((p) => lift(list, p, 0.03)), k.mat(P.a, { glow: 0.5 }), { n: Math.max(2, Math.round(l.length / 28)), r: 0.04 });
       g.add(thin, beads);
       return { thin, beads, len: l.length / 28 };
     });

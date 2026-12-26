@@ -36,7 +36,7 @@ export default function SlabCapacitor() {
               {rows.map(([name, v], i) => (
                 <g key={name} fontSize="12">
                   <text x={4} y={17 + i * 23} fill="var(--text)">{svgSub(name)}</text>
-                  <rect x={86} y={7 + i * 23} width={v * ONE} height={12} fill="var(--accent)" />
+                  <rect x={86} y={7 + i * 23} width={v * ONE} height={12} fill={name === '전계 E' ? 'var(--ph-a)' : 'var(--accent)'} />
                   <text x={356} y={17 + i * 23} textAnchor="end" fill="var(--text)">{`${num(v)}배`}</text>
                 </g>
               ))}

@@ -76,7 +76,7 @@ export default function FillTwo() {
                   <text x={4} y={142 + i * 22}>{name}</text>
                   {there ? (
                     <>
-                      <rect x={52} y={132 + i * 22} width={e * 40} height={12} fill="var(--accent)" />
+                      <rect x={52} y={132 + i * 22} width={e * 40} height={12} fill="var(--ph-a)" />
                       <text x={58 + e * 40} y={142 + i * 22}>{`${num(e)}배`}</text>
                     </>
                   ) : <text x={52} y={142 + i * 22} fill="var(--muted)">없다</text>}

@@ -145,7 +145,7 @@ export default function MyFigure() {
 }
 ```
 
-`const scene = () => import('./my-figure.scene');` 는 컴포넌트 밖에 둔다. `view` 도 `STEPS` 나 밖에 둔 상수에서 가져온다. 안에서 만들면 그릴 때마다 장면을 새로 짓거나 돌려 둔 자리가 되돌아간다(검사가 막는다). 시계로 움직이는 3D에는 멈출 수 있게 `TimeBar` 를 꼭 단다. 같은 그림을 한 절에서 두 번 부르지 않는다. 크게 보기가 둘 다 열린다. `useClock` 을 쓰면 `FigFrame` 에 `host` 를 넘긴다. 막대나 단추로 `change` 하면 안내의 글 대신 "이 장면으로 되돌리기"가 나오고, 장면을 넘기면 바꾼 값이 지워진다. 그래서 글과 그림이 어긋나지 않는다. 안내가 없는 그림은 `useState` 로 충분하고, 장면에 넘기는 값은 `useMemo` 로 묶는다. 안내가 있는 그림에서 조작이 곁다리이면 `<details className="fig-more"><summary>직접 바꿔 보기</summary>…</details>` 안에 넣는다. 2D 그림은 `<svg className="viz-svg" viewBox="0 0 360 높이" role="img" aria-label="…">`, 높이는 290까지. `svg` 를 둘로 나누면 둘을 더해 345까지. 제목부터 마지막 단추까지 휴대폰에서 700 px 안에 들어야 조작하면서 그림을 볼 수 있다. 그림 아래 한두 문장은 `<p className="fig-note">`, 색 풀이는 `<p className="legend-row">`.
+`const scene = () => import('./my-figure.scene');` 는 컴포넌트 밖에 둔다. 그림의 `.tsx` 는 `.scene.ts` 에서 값을 불러오지 않는다(시험은 통과해도 빌드한 앱에서 그 절이 열리지 않는다). 함께 쓰는 값은 `.math.ts` 에 두고, 장면에서는 `import type` 만 쓴다. `view` 도 `STEPS` 나 밖에 둔 상수에서 가져온다. 안에서 만들면 그릴 때마다 장면을 새로 짓거나 돌려 둔 자리가 되돌아간다(검사가 막는다). 시계로 움직이는 3D에는 멈출 수 있게 `TimeBar` 를 꼭 단다. 같은 그림을 한 절에서 두 번 부르지 않는다. 크게 보기가 둘 다 열린다. `useClock` 을 쓰면 `FigFrame` 에 `host` 를 넘긴다. 막대나 단추로 `change` 하면 안내의 글 대신 "이 장면으로 되돌리기"가 나오고, 장면을 넘기면 바꾼 값이 지워진다. 그래서 글과 그림이 어긋나지 않는다. 안내가 없는 그림은 `useState` 로 충분하고, 장면에 넘기는 값은 `useMemo` 로 묶는다. 안내가 있는 그림에서 조작이 곁다리이면 `<details className="fig-more"><summary>직접 바꿔 보기</summary>…</details>` 안에 넣는다. 2D 그림은 `<svg className="viz-svg" viewBox="0 0 360 높이" role="img" aria-label="…">`, 높이는 290까지. `svg` 를 둘로 나누면 둘을 더해 345까지. 제목부터 마지막 단추까지 휴대폰에서 700 px 안에 들어야 조작하면서 그림을 볼 수 있다. 그림 아래 한두 문장은 `<p className="fig-note">`, 색 풀이는 `<p className="legend-row">`.
 
 ### 3D 장면
 

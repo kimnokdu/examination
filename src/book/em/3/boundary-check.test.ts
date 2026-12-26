@@ -10,12 +10,12 @@ const length = (a: Arrow3) => {
   return head.position.y + head.scale.y / 2;
 };
 
-/** 한 장면에서 보이는 강조색 화살표의 길이 */
+/** 한 장면에서 보이는 전계 색 화살표의 길이 */
 function accents(show: Show) {
   const kit = makeKit(readPalette(document.body));
   const scene = boundaryCheck(kit);
   scene.update(0, { show });
-  const accent = kit.mat(kit.P.accent, { rough: 0.45, metal: 0, glow: 0.25 });
+  const accent = kit.mat(kit.P.a, { rough: 0.45, metal: 0, glow: 0.25 });
   return (scene.object.children as Object3D[])
     .filter((g): g is Group => g.visible && !!g.userData.on)
     .flatMap((g) => g.children)

@@ -34,8 +34,8 @@ export default function GaussBag() {
           <Stage scene={scene} params={p} view={step.view} big={big} aspect={0.82} label="점전하에서 나온 전기력선이 닫힌 면을 뚫고 지나가는 3D 그림" />
           <div className="fig-body">
             <p className="legend-row">
-              <span><i style={{ background: 'var(--accent)' }} />나감<output>{c.out}</output></span>
-              <span><i style={{ background: 'var(--ph-a)' }} />들어옴<output>{c.back}</output></span>
+              <span><i style={{ background: 'var(--ph-a)' }} />나감<output>{c.out}</output></span>
+              <span><i style={{ background: 'var(--accent)' }} />들어옴<output>{c.back}</output></span>
               <span>나감 − 들어옴<output>{c.net}</output></span>
             </p>
             <Guide {...guide} />
