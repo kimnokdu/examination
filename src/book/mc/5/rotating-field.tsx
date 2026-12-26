@@ -29,7 +29,7 @@ const STEPS: Step[] = [
   { title: '세 화살표를 더한다', view: FRONT, p: { ...STILL, on: ON, poles: 2, seq: 1, show: { each: true, sum: true, flux: false, poles: false } },
     text: '벡터로 더하면 **길이가 늘 1.5배로 같고 방향만 도는** 화살표가 된다. 이것이 회전자계다. 아래 오른쪽 그림에서 세 화살표를 이어 붙여 확인할 수 있다.' },
   { title: '자속과 자극으로 본다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: 1, show: { each: false, sum: false, flux: true, poles: true } },
-    text: '자속은 고정자의 N극에서 나와 회전자를 지나 S극으로 들어간다. 코일은 움직이지 않는데 N극과 S극이 고정자 안쪽을 따라 돈다. **전류가 한 주기 변하면 2극 자계는 한 바퀴 돈다.**' },
+    text: '화살촉이 달린 가는 선이 자속이다. 고정자의 N극에서 나와 회전자를 지나 S극으로 들어간다. 코일은 움직이지 않는데 N극과 S극이 고정자 안쪽을 따라 돈다. **전류가 한 주기 변하면 2극 자계는 한 바퀴 돈다.**' },
   { title: '4극으로 바꾼다', view: TILT, p: { ...STILL, on: ON, poles: 4, seq: 1, show: { each: false, sum: false, flux: true, poles: true } },
     text: '코일을 두 배로 촘촘히 놓으면 자극이 네 개가 된다. 전류 한 주기 동안 N극은 옆의 N극 자리까지만, 곧 **반 바퀴**만 간다. 극수가 늘수록 자계는 느리게 돈다.' },
   { title: '두 상을 바꾼다', view: TILT, p: { ...STILL, on: ON, poles: 2, seq: -1, show: { each: false, sum: false, flux: true, poles: true } },

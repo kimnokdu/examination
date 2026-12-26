@@ -40,13 +40,13 @@ export default function Polarity() {
             <text x={112} y={176} fontSize="13" textAnchor="end">V</text>
             <text x={228} y={34} fontSize="13">{upper}</text>
             <text x={228} y={176} fontSize="13">{lower}</text>
-            <Arrow x1={98} y1={150} x2={98} y2={50} color="var(--accent)" width={2.4} />
-            <text x={91} y={104} fontSize="13" textAnchor="end" fill="var(--accent)">{svgSub('V_1')}</text>
+            <Arrow x1={98} y1={150} x2={98} y2={50} color="var(--ph-a)" width={2.4} />
+            <text x={91} y={104} fontSize="13" textAnchor="end" fill="var(--ph-a)">{svgSub('V_1')}</text>
             <Arrow x1={244} y1={sub ? 118 : 82} x2={244} y2={sub ? 82 : 118} color="var(--ph-c)" width={2.4} />
             <text x={251} y={104} fontSize="13" fill="var(--ph-c)">{svgSub('V_2')}</text>
             <text x={180} y={224} fontSize="14" textAnchor="middle">{`전압계 ${read} V`}</text>
-            <Arrow x1={70} y1={top} x2={70 + V1 * K} y2={top} color="var(--accent)" width={3} />
-            <text x={62} y={top + 4} fontSize="12" textAnchor="end" fill="var(--accent)">{svgSub('V_1')}</text>
+            <Arrow x1={70} y1={top} x2={70 + V1 * K} y2={top} color="var(--ph-a)" width={3} />
+            <text x={62} y={top + 4} fontSize="12" textAnchor="end" fill="var(--ph-a)">{svgSub('V_1')}</text>
             <Arrow x1={70 + V1 * K} y1={top + 14} x2={70 + read * K} y2={top + 14} color="var(--ph-c)" width={3} head={7} />
             <text x={62} y={top + 18} fontSize="12" textAnchor="end" fill="var(--ph-c)">{svgSub(sub ? '−V_2' : '+V_2')}</text>
             <Arrow x1={70} y1={top + 28} x2={70 + read * K} y2={top + 28} color="var(--text)" width={3} />

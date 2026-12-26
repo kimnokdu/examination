@@ -26,17 +26,17 @@ export default function LoadEfficiency() {
             <Axes s={loss} yTicks={[0, 100, 200, 300]} yLabel="손실 [W]" />
             <Axes s={eta} xTicks={[0, 0.25, 0.5, 0.75, 1, 1.25]} yTicks={[94, 96, 98, 100]} yLabel="효율 [%]" xLabel="부하율 m" />
             {[loss, eta].map((g) => <path key={g.box.y0} d={`M${g.x(best)} ${g.box.y0} V${g.box.y1}`} stroke="var(--ok)" strokeDasharray="5 3" strokeWidth={1.4} />)}
-            <path d={loss.path(() => pi)} fill="none" stroke="var(--ph-a)" strokeWidth={2.4} />
-            <path d={loss.path((x) => copperAt(PC, x))} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
+            <path d={loss.path(() => pi)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
+            <path d={loss.path((x) => copperAt(PC, x))} fill="none" stroke="var(--ph-a)" strokeWidth={2.4} />
             <path d={eta.path(at, 0.02)} fill="none" stroke="var(--accent)" strokeWidth={2.4} />
             {[loss, eta].map((g) => <line key={g.box.y0} x1={g.x(m)} y1={g.box.y0} x2={g.x(m)} y2={g.box.y1} stroke="var(--text)" strokeDasharray="3 3" />)}
-            <circle cx={loss.x(m)} cy={loss.y(pi)} r={4.5} fill="var(--ph-a)" />
-            <circle cx={loss.x(m)} cy={loss.y(copperAt(PC, m))} r={4.5} fill="var(--ph-c)" />
+            <circle cx={loss.x(m)} cy={loss.y(pi)} r={4.5} fill="var(--ph-c)" />
+            <circle cx={loss.x(m)} cy={loss.y(copperAt(PC, m))} r={4.5} fill="var(--ph-a)" />
             {at(m) >= 94 && <circle cx={eta.x(m)} cy={eta.y(at(m))} r={4.5} fill="var(--accent)" />}
             <text x={350} y={12} fontSize="12" textAnchor="end" fill="var(--ok)">{svgSub(`초록 점선: P_i = m²P_c 인 m = ${best.toFixed(2)}`)}</text>
           </svg>
           <div className="fig-body">
-            <p className="legend-row"><span><i style={{ background: 'var(--ph-a)' }} />철손</span><span><i style={{ background: 'var(--ph-c)' }} />동손</span><span><i style={{ background: 'var(--accent)' }} />효율</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--ph-c)' }} />철손</span><span><i style={{ background: 'var(--ph-a)' }} />동손</span><span><i style={{ background: 'var(--accent)' }} />효율</span></p>
             <Slider label="부하율 m" min={0.05} max={1.25} step={0.05} value={m} onChange={setM} format={(v) => v.toFixed(2)} />
             <Slider label="철손" min={50} max={200} step={2} value={pi} onChange={setPi} format={(v) => `${v} W`} />
             <Seg label="부하의 역률" options={[{ value: 1, label: '역률 1' }, { value: 0.8, label: '역률 0.8' }, { value: 0.6, label: '역률 0.6' }]} value={pf} onChange={setPf} />
