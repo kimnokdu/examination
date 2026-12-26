@@ -103,7 +103,7 @@ function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; s
       )}
       {/* 누전차단기의 영상변류기: L1 과 N(PEN)을 함께 감싼다 */}
       <ellipse cx={170} cy={(YL + YN) / 2} rx={9} ry={34} fill="none" stroke={system === 'TN-C' ? 'var(--muted)' : 'var(--accent)'} strokeWidth={3} strokeDasharray={system === 'TN-C' ? '4 4' : undefined} />
-      <text x={170} y={15} fontSize="12" textAnchor="middle" fill="var(--text)">{`변류기의 합 ${amps(r.residual)}`}</text>
+      <text x={170} y={15} fontSize="12" textAnchor="middle" fill="var(--text)">{`누전차단기가 보는 합 ${amps(r.residual)}`}</text>
       <Case x={C1} w={it ? 62 : 70} hot={hot} />
       {it && <Case x={310} w={36} hot={hot} />}
       <text x={C1 + 40} y={26} fontSize="12" textAnchor="middle" fill={hot ? 'var(--bad)' : 'var(--text)'}>외함</text>

@@ -43,6 +43,7 @@ export default function PenBreak() {
             <Sym kind="Z" x={266} y={YL} rot={90} len={YN - YL} />
             <Line kind="PEN" d={`M216 ${YN}V118H232`} />
             <text x={265} y={20} fontSize="12" textAnchor="middle" fill="var(--text)">외함과 부하</text>
+            <text x={330} y={74} fontSize="12" textAnchor="middle" fill="var(--text)">사람</text>
             {/* 외함에 손을 댄 사람 */}
             <g stroke="var(--text)" strokeWidth={2} fill="none">
               <circle cx={330} cy={92} r={8} />
