@@ -47,3 +47,6 @@ export const resonantRatio = (n: number) => 1 / (n * n);
 export const branchReactance = (ratio: number, n: number) => ratio * n - 1 / n;
 /** 직렬리액터를 넣으면 콘덴서 단자전압은 모선 전압의 1/(1 − ratio) 배 */
 export const capacitorVoltage = (ratio: number) => 1 / (1 - ratio);
+
+/** 손실계수의 어림값. F는 부하율, alpha는 부하의 모양에 따른 계수(대략 0.1~0.4) */
+export const lossFactor = (F: number, alpha: number) => alpha * F + (1 - alpha) * F * F;

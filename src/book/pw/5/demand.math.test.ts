@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchReactance, capacitorVoltage, load, resonantRatio, summary, total, transformerKva } from './demand.math';
+import { branchReactance, capacitorVoltage, load, resonantRatio, summary, total, transformerKva, lossFactor } from './demand.math';
 
 describe('하루 부하', () => {
   it('출렁임과 시각 차를 바꾸어도 평균은 70 kW', () => {
@@ -43,4 +43,18 @@ describe('직렬리액터', () => {
     expect(resonantRatio(3)).toBeCloseTo(0.111, 3);
   });
   it('6 %를 넣으면 콘덴서 전압이 약 1.064 배', () => expect(capacitorVoltage(0.06)).toBeCloseTo(1.064, 3));
+});
+
+describe('손실계수의 어림식', () => {
+  it('F^2와 F 사이에 있고 양 끝에서 두 값이 된다', () => {
+    for (let F = 0; F <= 1.0001; F += 0.05) {
+      for (const a of [0.1, 0.2, 0.3, 0.4]) {
+        expect(lossFactor(F, a)).toBeGreaterThanOrEqual(F * F - 1e-12);
+        expect(lossFactor(F, a)).toBeLessThanOrEqual(F + 1e-12);
+      }
+      expect(lossFactor(F, 0)).toBeCloseTo(F * F);
+      expect(lossFactor(F, 1)).toBeCloseTo(F);
+    }
+    expect(lossFactor(0.6, 0.3)).toBeCloseTo(0.432);
+  });
 });
