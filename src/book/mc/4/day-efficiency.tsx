@@ -29,7 +29,7 @@ function Day({ clock, unit }: { clock: Clock; unit: keyof typeof UNITS }) {
         <line x1={top.x(hour)} y1={14} x2={top.x(hour)} y2={82} stroke="var(--text)" strokeDasharray="3 3" />
         <circle cx={top.x(hour)} cy={top.y(loadAt(hour))} r={4.5} fill="var(--accent)" />
         <text x={8} y={116} fontSize="12">{`${hour}시까지 잃은 전력량`}</text>
-        {([['철손', iron, 'var(--ph-a)', 124], ['동손', cu, 'var(--ph-c)', 150]] as const).map(([name, v, color, y]) => (
+        {([['철손', iron, 'var(--ph-c)', 124], ['동손', cu, 'var(--ph-a)', 150]] as const).map(([name, v, color, y]) => (
           <g key={name}>
             <text x={54} y={y + 13} fontSize="12" textAnchor="end">{name}</text>
             <rect x={60} y={y} width={v * K} height={18} rx={2} fill={color} />

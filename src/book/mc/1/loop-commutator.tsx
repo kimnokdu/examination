@@ -28,8 +28,8 @@ export default function LoopCommutator() {
   const clock = useClock(TURN, host);
   const { step, p, guide } = useGuided(STEPS);
   const waves = useMemo(() => [
-    { label: '코일의 기전력', color: 'var(--accent)', f: coilEmf, dash: true },
-    { label: '브러시 사이의 전압', color: 'var(--text)', f: (wt: number) => brushEmf(wt, p.kind), off: !p.show.load },
+    { label: '코일의 기전력', color: 'var(--text)', f: coilEmf, dash: true },
+    { label: '브러시 사이의 전압', color: 'var(--ph-a)', f: (wt: number) => brushEmf(wt, p.kind), off: !p.show.load },
   ], [p.kind, p.show.load]);
   return (
     <FigFrame title="코일 하나와 정류자" host={host}>
@@ -38,7 +38,7 @@ export default function LoopCommutator() {
           <Stage scene={scene} params={p} clock={clock} view={step.view} big={big} aspect={0.74} label="N극과 S극 사이에서 도는 코일, 그 끝의 정류자와 브러시, 바깥 회로를 보여 주는 3D 그림" />
           <div className="fig-body">
             <p className="legend-row"><span><i style={{ background: 'var(--m-copper)' }} />도체 1</span><span><i style={{ background: 'var(--m-iron)' }} />도체 2</span>
-              {p.show.way && <span><i style={{ background: 'var(--ph-c)' }} />속도</span>}{p.show.emf && <span><i style={{ background: 'var(--accent)' }} />기전력</span>}
+              {p.show.way && <span><i style={{ background: 'var(--ph-c)' }} />속도</span>}{p.show.emf && <span><i style={{ background: 'var(--text)' }} />기전력</span>}
               {p.show.load && <span><i style={{ background: 'var(--flow)' }} />전류</span>}<span><i style={{ background: 'var(--ph-b)' }} />자계</span></p>
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="코일이 돈 각" />
             <Waves clock={clock} waves={waves} height={104} label="코일의 기전력과 브러시 사이의 전압" />

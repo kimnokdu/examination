@@ -80,7 +80,7 @@ const loopScene: SceneFactory<LoopParams> = (kit) => {
   root.add(load);
 
   const ways = ([1, 2] as const).map((side) => ({ side, arrow: kit.arrow(P.c, 0.035, 0.2) }));
-  const emfs = ([1, 2] as const).map((side) => ({ side, arrow: kit.arrow(P.accent, 0.045, 0.22) }));
+  const emfs = ([1, 2] as const).map((side) => ({ side, arrow: kit.arrow(P.text, 0.045, 0.22) }));
   root.add(...ways.map((w) => w.arrow), ...emfs.map((w) => w.arrow));
 
   return {
