@@ -48,7 +48,7 @@ export default function FeedbackLoop() {
           </svg>
           <p className="fig-note" style={{ textAlign: 'center', minHeight: '3.6em' }} aria-live="polite">
             <RichText text={gone
-              ? `$GH=${num(loop)}$ 이 1 이상이다. 돌아온 신호가 보탠 것보다 더 커져 신호가 멎지 않는다. G를 1로 낮추고 H를 키워 보자.`
+              ? `$GH=${num(loop)}$ 이 1 이상이다. 한 바퀴 돌아온 신호가 줄지 않아 끝없이 쌓인다. ${G === 1 ? 'H를 0.9 아래로 낮춰 보자.' : 'G를 1로 두고 H를 0.5에서 0.9까지 키워 보자.'}`
               : `$GH=${num(loop)},\\quad \\dfrac CR=\\dfrac{${G}}{1${sign < 0 ? '+' : '-'}${num(loop)}}=${num(T!)}$`} />
           </p>
           <svg className="viz-svg" viewBox="0 0 360 74" role="img" aria-label="C/R의 크기를 G, 1/H와 견주는 막대">
@@ -63,6 +63,7 @@ export default function FeedbackLoop() {
             )}
             <Txt x={32} y={33} anchor="end">C/R</Txt>
             <Txt x={32} y={13} anchor="end" color="var(--muted)">0</Txt>
+            <line x1={bar(TOP)} y1={52} x2={bar(TOP)} y2={60} stroke="var(--muted)" />
             <Txt x={bar(TOP)} y={72} color="var(--muted)">{String(TOP)}</Txt>
           </svg>
           <Seg label="궤환" options={[{ value: -1, label: '부궤환' }, { value: 1, label: '정궤환' }]} value={sign} onChange={setSign} />

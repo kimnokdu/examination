@@ -55,7 +55,7 @@ export default function DampingFigure() {
             <Txt x={OX + 16} y={OY - 3.6 * U + 10} color="var(--muted)">jω</Txt>
             {zeta <= 1 && <path d={`M${OX} ${OY - wn * U}A${wn * U} ${wn * U} 0 0 0 ${OX} ${OY + wn * U}`} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />}
             {zeta < 1 && ps.map(([re, im]) => <line key={im} x1={OX} y1={OY} x2={OX + re * U} y2={OY - im * U} stroke="var(--muted)" />)}
-            {kind === 'under' && <Txt x={OX - wn * U - 5} y={OY - 6} anchor="end">−ω_n</Txt>}
+            {kind === 'under' && <Txt x={OX - wn * U - 9} y={OY - 6} anchor="end">−ω_n</Txt>}
             {kind === 'under' && wn >= 2 && theta >= 0.5 && (
               <g>
                 <path d={`M${OX - 13} ${OY}A13 13 0 0 1 ${OX - 13 * zeta} ${OY - 13 * Math.sin(theta)}`} fill="none" stroke="var(--text)" strokeWidth={1.2} />
