@@ -17,7 +17,7 @@ type Kind = QuenchParams['kind'];
 const KINDS: { value: Kind; label: string }[] = [{ value: 'vacuum', label: '진공' }, { value: 'gas', label: '가스(SF₆)' }, { value: 'oil', label: '유입' }];
 const HOW: Record<Kind, string> = {
   vacuum: '진공에는 아크를 이어 줄 기체가 거의 없다. 접점의 금속 증기가 사방으로 퍼져 차폐통에 붙으면 틈이 곧 절연을 되찾는다.',
-  gas: '움직이는 실린더가 SF₆를 눌러 노즐로 아크에 뿜는다. SF₆는 열을 빼앗고 전자를 붙잡아 틈의 절연을 빨리 되살린다.',
+  gas: '가동 접점과 함께 내려오는 실린더와 고정 피스톤 사이에서 SF₆가 눌려 노즐로 뿜어 나간다. 열을 빼앗고 전자를 붙잡아 절연을 빨리 되살린다.',
   oil: '아크의 열이 기름을 분해해 수소 기포가 생긴다. 열을 잘 나르는 수소가 아크를 식히고, 기름이 다시 틈을 메운다.',
 };
 const END = extinction(SEP);

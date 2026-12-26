@@ -4,7 +4,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { makeScale } from '../../../visuals/common/plot';
 import { Txt } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
-import { HALF, at, breaking, type Kind } from './fuse.math';
+import { HALF, at, breaking, shown, type Kind } from './fuse.math';
 import { ARC } from './switching.math';
 
 const END = 0.012;
@@ -17,8 +17,7 @@ export default function CurrentLimit() {
   const [kind, setKind] = useState<Kind>('limiting');
   const [rms, setRms] = useState(15);
   const b = breaking(kind, rms);
-  const melt = Number((b.tm * 1000).toFixed(2));
-  const arc = Number((b.arc * 1000).toFixed(2));
+  const { melt, arc, total } = shown(kind, rms);
   const full = Math.SQRT2 * rms;
   const xm = top.x(b.tm);
   const xe = top.x(b.te);
@@ -50,7 +49,7 @@ export default function CurrentLimit() {
             <span><i style={{ background: ARC }} />아크시간</span>
           </p>
           <p className="fig-note" style={{ minHeight: '6.4em' }}>
-            용단 {melt.toFixed(2)} + 아크 {arc.toFixed(2)} = 차단 <strong>{(melt + arc).toFixed(2)} ms</strong>. 통과전류의 파고값은 <strong>{(b.peak * full).toFixed(1)} kA</strong>, 예상은 {full.toFixed(1)} kA다.
+            용단 {melt.toFixed(2)} + 아크 {arc.toFixed(2)} = 전차단 <strong>{total.toFixed(2)} ms</strong>. 통과전류의 파고값은 <strong>{(b.peak * full).toFixed(1)} kA</strong>, 예상은 {full.toFixed(1)} kA다.
             {kind === 'expulsion' ? ' 전류 0점에서 꺼진다.' : b.peak < 1 ? ' 파고값이 되기 전에 꺾인다.' : ' 전류가 작아 파고값이 지난 뒤에 녹는다.'}
           </p>
         </div>

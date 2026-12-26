@@ -70,3 +70,13 @@ export function fuseStage(phase: number) {
     heat: stage === 'heating' ? (phase - FUSE_FAULT) / (FUSE_MELT - FUSE_FAULT) : stage === 'arc' ? 1 : 0,
   };
 }
+/** 넓은 띠가 좁은 목에 견주어 달아오르는 정도 */
+export const WIDE_HEAT = 0.2;
+
+/** 화면에 적는 시간 [ms]. 전차단시간을 먼저 반올림하고 아크시간은 그 차로 내어, 적은 값끼리 셈이 맞게 한다 */
+export function shown(kind: Kind, rms: number) {
+  const b = breaking(kind, rms);
+  const melt = Math.round(b.tm * 1e5);
+  const total = Math.round(b.te * 1e5);
+  return { melt: melt / 100, arc: (total - melt) / 100, total: total / 100 };
+}

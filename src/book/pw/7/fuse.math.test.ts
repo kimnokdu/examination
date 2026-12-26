@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FUSE_CLEAR, FUSE_MELT, HALF, MELT, at, breaking, fuseStage, heat, melting } from './fuse.math';
+import { FUSE_CLEAR, FUSE_MELT, HALF, MELT, at, breaking, fuseStage, heat, melting, shown } from './fuse.math';
 
 describe('전력퓨즈', () => {
   it('용단시간에서 ∫i²dt 가 정한 값이고, 전류가 클수록 빨리 녹는다', () => {
@@ -50,6 +50,16 @@ describe('3D 퓨즈의 차례', () => {
       expect(n.flows).toBe(p < FUSE_CLEAR);
       expect(n.heat).toBeGreaterThanOrEqual(0);
       expect(n.heat).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('화면에 적는 시간', () => {
+  it('용단 + 아크 = 전차단이고, 비한류형의 전차단시간은 늘 반주기 8.33 ms다', () => {
+    for (let k = 2; k <= 25; k++) for (const kind of ['limiting', 'expulsion'] as const) {
+      const n = shown(kind, k);
+      expect(n.melt + n.arc).toBeCloseTo(n.total, 9);
+      if (kind === 'expulsion') expect(n.total).toBe(8.33);
     }
   });
 });

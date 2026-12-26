@@ -1,7 +1,7 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { Beads, box, grid, struts } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
-import { fuseStage } from './fuse.math';
+import { WIDE_HEAT, fuseStage } from './fuse.math';
 import { makeArc } from './parts/arc';
 
 export interface FuseParams { kind: 'fuse' }
@@ -45,6 +45,8 @@ export default function powerFuse(k: Kit): Scene3D<FuseParams> {
 
   // 은 소자: 넓은 띠와 좁은 목
   const silver = k.mat('#e8edf5', { metal: 0.65, rough: 0.25, glow: 0.15 }).clone();
+  // 목은 물감을 따로 써서 넓은 띠보다 먼저, 훨씬 붉게 달아오른다
+  const thin = silver.clone();
   const hot = silver.color.clone();
   const red = new THREE.Color('#c2410c');
   const Z = 0.12;
@@ -54,6 +56,7 @@ export default function powerFuse(k: Kit): Scene3D<FuseParams> {
     for (let i = 0; i < edges.length; i += 2) g.add(box(edges[i + 1] - edges[i], 0.18, 0.04, silver, [(edges[i] + edges[i + 1]) / 2, y, Z], 0));
     for (const x of NECKS) {
       const neck = box(0.28, 0.045, 0.04, silver, [x, y, Z], 0);
+      neck.material = thin;
       necks.push(neck);
       g.add(neck);
     }
@@ -86,9 +89,11 @@ export default function powerFuse(k: Kit): Scene3D<FuseParams> {
     update(t) {
       const phase = (((t / PERIOD) % 1) + 1) % 1;
       const n = fuseStage(phase);
-      silver.color.copy(hot).lerp(red, n.heat);
-      silver.emissive.copy(red);
-      silver.emissiveIntensity = 0.6 * n.heat + 0.05;
+      for (const [mat, part] of [[thin, 1], [silver, WIDE_HEAT]] as const) {
+        mat.color.copy(hot).lerp(red, n.heat * part);
+        mat.emissive.copy(red);
+        mat.emissiveIntensity = 0.6 * n.heat * part + 0.05;
+      }
       for (const neck of necks) neck.visible = !n.melted;
       for (const l of lumps) l.visible = n.melted;
       for (const { a, x, y } of arcs) {
@@ -102,7 +107,7 @@ export default function powerFuse(k: Kit): Scene3D<FuseParams> {
       { text: '자기(사기) 통', at: [-0.9, 0.85, 0], off: [0, -14] },
       { text: '단자 캡', at: [-1.85, -0.9, 0], off: [0, 18] },
       { text: (t) => { const n = fuseStage((((t / PERIOD) % 1) + 1) % 1); return n.arc ? '아크' : n.melted ? '녹아 붙은 규사' : '은 소자의 좁은 목'; }, at: [0, 0.3, Z], off: [6, -30], facing: [0, 0, 1] },
-      { text: '규사(모래)', at: [0.45, -0.62, -0.1], off: [0, 22], facing: [0, 0, 1] },
+      { text: '규사(모래)', at: [0.75, -0.72, -0.35], off: [0, 26], facing: [0.28, 0, 0.96] },
       { text: '동작 표시 핀', at: [2.2, 0.55, -0.1], off: [-6, -22] },
     ],
   };

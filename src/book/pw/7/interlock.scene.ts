@@ -106,15 +106,16 @@ export default function interlock(k: Kit): Scene3D<InterlockParams> {
       });
       for (const f of fixed) { f.visible = on; f.move(t * 0.25); }
     },
-    // 옆에서 보면 한 줄에 서므로 높이를 서로 엇갈리게 하고, 먼 쪽 이름은 흐려지게 한다
+    // 단로기 이름은 받침 위, 두 애자 사이에 두어 날과 아크를 가리지 않는다. 아크 이름에는 어느 단로기인지 적는다
     labels: [
-      { text: '전원 쪽 DS1', at: [-1.7, 1.68, 0], facing: [-0.75, 0, 0.66] },
-      { text: '부하 쪽 DS2', at: [1.7, 1.62, 0], facing: [0.75, 0, 0.66] },
-      { text: '차단기 CB', at: [0, -0.82, 0.4], off: [0, 14], facing: [0, 0, 1] },
+      { text: '전원 쪽 DS1', at: [-1.7, -0.42, 0.2], facing: [-0.75, 0, 0.66] },
+      { text: '부하 쪽 DS2', at: [1.7, -0.58, 0.2], facing: [0.75, 0, 0.66] },
+      // 옆에서는 흐려지게 앞을 좁게 본다
+      { text: '차단기 CB', at: [0, -0.82, 0.4], off: [0, 14], facing: [0.28, 0, 0.96] },
       { text: '모선', at: [-2.9, 0.42, -0.6], off: [0, -14], facing: [-0.75, 0, -0.66] },
       { text: '부하', at: [3.0, -0.55, 0.36], facing: [0.75, 0, 0.66] },
-      { text: '아크', at: [-1.95, Y - 0.42, 0.15], color: '--text', show: (p) => p.board.arc === 'ds1' },
-      { text: '아크', at: [1.45, Y - 0.42, 0.15], color: '--text', show: (p) => p.board.arc === 'ds2' },
+      { text: '아크(DS1)', at: [-1.9, 1.5, 0], color: '--text', show: (p) => p.board.arc === 'ds1' },
+      { text: '아크(DS2)', at: [1.5, 1.5, 0], color: '--text', show: (p) => p.board.arc === 'ds2' },
     ],
   };
 }

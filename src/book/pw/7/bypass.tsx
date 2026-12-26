@@ -12,7 +12,7 @@ const STEPS = [
   { title: '평소', text: '전류는 DS1, 차단기, DS2를 지난다. 바이패스 단로기 BS는 열려 있다. 이제 차단기를 점검하려 한다.', p: { k: 0 } },
   { title: '바이패스를 넣는다', text: 'BS의 양 끝은 차단기를 거쳐 이미 이어져 전압 차가 거의 없다. 그래서 단로기로 넣어도 된다. 전류가 두 길로 갈린다.', p: { k: 1 } },
   { title: '차단기를 연다', text: '전류는 바이패스로 모두 옮겨 간다. 부하는 정전되지 않는다. 바이패스에는 이 동안 차단기의 보호가 없다.', p: { k: 2 } },
-  { title: '부하 쪽 DS2를 연다', text: '차단기가 열려 있어 DS2에는 전류가 없다. 부하 쪽이 먼저다.', p: { k: 3 } },
+  { title: '부하 쪽 DS2를 연다', text: '차단기가 열려 있어 DS2에는 전류가 없다. 절차를 맞추려고 부하 쪽부터 연다.', p: { k: 3 } },
   { title: '전원 쪽 DS1을 연다', text: '차단기의 양쪽이 전원에서 떨어졌다. 검전하고 접지한 뒤 점검한다.', p: { k: 4 } },
   { title: '되돌리기', text: '접지를 푼 뒤 DS1, DS2의 차례로 넣는다. 차단기가 열려 있으니 전류가 흐르지 않는다.', p: { k: 6 } },
   { title: '차단기를 넣고 BS를 연다', text: '차단기를 넣으면 다시 두 길이 된다. 그 뒤 BS를 열면 전류는 차단기 길로 옮겨 가고 처음 상태가 된다.', p: { k: 8 } },
@@ -48,7 +48,7 @@ export default function Bypass() {
             {sw(52, Y, s.ds1, 'DS1', true)}
             <Wire pts={[[96, Y], [143, Y]]} {...live(st.live.A)} />
             {sw(143, Y, s.cb, 'CB', st.live.A || st.live.B)}
-            <rect x={153} y={Y - 17} width={24} height={30} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
+            <rect x={153} y={Y - 22} width={24} height={30} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
             <Wire pts={[[187, Y], [234, Y]]} {...live(st.live.B)} />
             {sw(234, Y, s.ds2, 'DS2', st.live.B || st.live.L)}
             <Wire pts={[[278, Y], [318, Y]]} {...live(st.live.L)} />

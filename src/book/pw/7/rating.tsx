@@ -37,14 +37,14 @@ export default function Rating() {
             <rect x={x(b.opening)} y={s.y(1.15)} width={x(total) - x(b.opening)} height={s.y(-1.15) - s.y(1.15)} fill={ARC} opacity={0.25} />
             <line x1={x(0)} y1={s.y(0)} x2={x(3.2)} y2={s.y(0)} stroke="var(--line)" />
             <path d={s.path((c) => (c <= total + 1e-9 ? h * current0(b.trip + c) : 0), 0, 3.2, 640)} fill="none" stroke="var(--flow)" strokeWidth={2.2} />
-            {[0, b.opening, total].map((c, i) => <line key={i} x1={x(c)} y1={s.y(1.15)} x2={x(c)} y2={132} stroke="var(--muted)" />)}
+            {[0, b.opening, total].map((c, i) => <line key={i} x1={x(c)} y1={s.y(1.15)} x2={x(c)} y2={122} stroke="var(--muted)" />)}
             <line x1={x(RATED_CYCLES)} y1={s.y(1.15)} x2={x(RATED_CYCLES)} y2={154} stroke="var(--text)" strokeDasharray="4 3" />
             <rect x={x(0)} y={112} width={x(b.opening) - x(0)} height={8} fill="var(--muted)" />
             <rect x={x(b.opening)} y={112} width={x(total) - x(b.opening)} height={8} fill={ARC} />
             <Txt x={(x(0) + x(b.opening)) / 2} y={108}>개극시간 2.00</Txt>
-            <Txt x={x(b.opening) - 2} y={134} anchor="end">{`아크시간 ${arc.toFixed(2)}`}</Txt>
-            <line x1={x(0)} y1={140} x2={x(total)} y2={140} stroke="var(--text)" strokeWidth={2} />
-            <Txt x={(x(0) + x(total)) / 2} y={155}>{`차단시간 ${total.toFixed(2)}사이클`}</Txt>
+            <Txt x={x(b.opening)} y={134} anchor="start">{`아크시간 ${arc.toFixed(2)}`}</Txt>
+            <line x1={x(0)} y1={143} x2={x(total)} y2={143} stroke="var(--text)" strokeWidth={2} />
+            <Txt x={(x(0) + x(total)) / 2} y={158}>{`차단시간 ${total.toFixed(2)}사이클`}</Txt>
             <Txt x={x(RATED_CYCLES) - 3} y={167} anchor="end">{`정격 ${RATED_CYCLES}`}</Txt>
             <Txt x={x(0) + 2} y={13} anchor="start">트립 지령</Txt>
           </svg>

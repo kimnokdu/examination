@@ -10,7 +10,7 @@ export type Fault = 'passing' | 'branch' | 'trunk';
 /** 리클로저가 닫혀 고장전류가 흐르는 시간(앞 둘은 순시, 뒤 둘은 지연)과 열려 있는 시간 */
 const ON = [1, 1, 2, 2];
 const OFF = 1.2;
-const LEAD = 1;
+export const LEAD = 1;
 export const END = 14;
 
 export interface Span {
@@ -66,3 +66,6 @@ export function at(kind: Fault, t: number): Now {
     locked: kind === 'trunk' && trips >= SHOTS,
   };
 }
+
+/** 그림에 고장 자리를 표시하는가: 고장이 난 뒤부터이고, 순간고장은 첫 차단과 함께 사라진다 */
+export const faultShown = (kind: Fault, t: number) => t >= LEAD && (kind !== 'passing' || at(kind, t).trips === 0);

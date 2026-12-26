@@ -9,6 +9,8 @@ import type { FuseParams } from './power-fuse.scene';
 import { ARC } from './switching.math';
 
 const scene = () => import('./power-fuse.scene');
+/** 크게 보기는 화면이 세로로 길어 양끝 단자가 잘리므로 조금 물러서서 본다 */
+const WIDE = { az: 14, el: 16, dist: 11.6, target: [0, -0.05, 0] as [number, number, number] };
 const PARAMS: FuseParams = { kind: 'fuse' };
 const TEXT: Record<FuseStage, string> = {
   normal: '평소의 전류는 은 소자를 지나며 조금 뜨거울 뿐이다.',
@@ -39,7 +41,7 @@ export default function PowerFuse() {
     <FigFrame title="전력퓨즈의 속" host={host}>
       {(big) => (
         <>
-          <Stage scene={scene} params={PARAMS} clock={clock} big={big} aspect={0.74} label="반으로 가른 전력퓨즈의 3D 그림. 통 속에 좁은 목이 있는 은 소자가 있고 규사가 채워져 있다" />
+          <Stage scene={scene} params={PARAMS} clock={clock} big={big} view={big ? WIDE : undefined} aspect={0.74} label="반으로 가른 전력퓨즈의 3D 그림. 통 속에 좁은 목이 있는 은 소자가 있고 규사가 채워져 있다" />
           <div className="fig-body">
             <Status clock={clock} />
             <p className="legend-row">

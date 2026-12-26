@@ -98,7 +98,7 @@ export default function contactor(k: Kit): Scene3D<ContactorParams> {
       { text: (t) => (state(phaseOf(t)).coil ? '코일(전류 있음)' : '코일(전류 없음)'), at: [0, -0.8, 0.38], off: [0, 14] },
       { text: '고정 철심', at: [0, -1.3, 0.34], off: [70, 16] },
       { text: '가동 철심', at: armature, off: [-78, -6] },
-      { text: '복귀 스프링', at: [0, -0.7, 0], off: [86, -8] },
+      { text: '복귀 스프링', at: [0.55, -0.72, 0], off: [56, -8], facing: [0.75, 0, 0.66] },
       { text: (t) => { const n = state(phaseOf(t)); return n.arc ? '아크' : n.touch ? '주접점(닿음)' : '주접점(떨어짐)'; }, at: [0, FIXED + 0.2, 0.2], off: [0, -32] },
     ],
   };

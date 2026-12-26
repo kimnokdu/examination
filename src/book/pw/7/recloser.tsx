@@ -5,7 +5,7 @@ import { useClock, useTime } from '../../../motion/useClock';
 import { Seg } from '../../../visuals/common/Seg';
 import { Txt, Wire } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
-import { COUNT, END, SHOTS, at, spans, type Fault } from './recloser.math';
+import { COUNT, END, SHOTS, at, faultShown, spans, type Fault } from './recloser.math';
 
 const KINDS: { value: Fault; label: string }[] = [
   { value: 'passing', label: '분기선 순간고장' },
@@ -29,8 +29,7 @@ function Picture({ clock, kind }: { clock: Clock; kind: Fault }) {
   const t = clock.phase * END;
   const n = at(kind, t);
   const list = spans(kind);
-  // 순간고장은 첫 번째로 끊긴 동안 사라진다
-  const there = kind !== 'passing' || n.trips === 0;
+  const there = faultShown(kind, t);
   const trunk = n.recloser;
   const branch = n.recloser && n.sectionalizer;
   const line = (live: boolean) => ({ color: live ? 'var(--text)' : 'var(--muted)', dash: live ? undefined : '5 4', width: live ? 2.4 : 1.4 });
