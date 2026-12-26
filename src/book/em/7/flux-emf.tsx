@@ -28,19 +28,19 @@ function Graphs({ clock, shape, k }: { clock: Clock; shape: FluxShape; k: number
     <>
       <p className="legend-row">
         <span><i style={{ background: 'var(--ph-b)' }} />자속 Φ<output>{minus(Number(mWb.toFixed(1)) || 0)} mWb</output></span>
-        <span><i style={{ background: 'var(--accent)' }} />기전력 e<output>{minus(Math.round(e) || 0)} V</output></span>
+        <span><i style={{ background: 'var(--text)' }} />기전력 e<output>{minus(Math.round(e) || 0)} V</output></span>
       </p>
       <svg className="viz-svg" viewBox="0 0 360 272" role="img" aria-label="위는 자속, 아래는 기전력의 파형. 기전력은 자속의 기울기에 비례하고 부호가 반대다">
         <defs><clipPath id="flux-emf-top"><rect x={14} y={16} width={332} height={98} /></clipPath></defs>
         <text x={14} y={13} fontSize="12" fill="var(--ph-b)">자속 Φ (굵은 토막이 기울기)</text>
-        <text x={14} y={133} fontSize="12" fill="var(--accent)">기전력 e</text>
+        <text x={14} y={133} fontSize="12" fill="var(--text)">기전력 e</text>
         {[UP, LOW].map((s) => <line key={s.box.y0} x1={14} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />)}
         <path d={top} fill="none" stroke="var(--ph-b)" strokeWidth={2} />
-        <path d={low} fill="none" stroke="var(--accent)" strokeWidth={2} />
-        {[UP, LOW].map((s) => <line key={s.box.y1} x1={x} y1={s.box.y0} x2={x} y2={s.box.y1} stroke="var(--text)" strokeWidth={1} strokeDasharray="3 3" />)}
+        <path d={low} fill="none" stroke="var(--text)" strokeWidth={2} />
+        {[UP, LOW].map((s) => <line key={s.box.y1} x1={x} y1={s.box.y0} x2={x} y2={s.box.y1} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />)}
         <g clipPath="url(#flux-emf-top)"><line x1={x - n * dx} y1={y - n * dy} x2={x + n * dx} y2={y + n * dy} stroke="var(--text)" strokeWidth={3.4} strokeLinecap="round" /></g>
         <circle cx={x} cy={y} r={4.5} fill="var(--ph-b)" stroke="var(--surface)" strokeWidth={1.5} />
-        <circle cx={x} cy={LOW.y(e)} r={4.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />
+        <circle cx={x} cy={LOW.y(e)} r={4.5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
         {[0, 50, 100].map((t) => <text key={t} x={UP.x(t / 100)} y={267} fontSize="12" textAnchor={t === 0 ? 'start' : t === 100 ? 'end' : 'middle'} fill="var(--muted)">{t === 0 ? '0' : `${t} ms`}</text>)}
       </svg>
     </>

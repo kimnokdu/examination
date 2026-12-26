@@ -36,9 +36,9 @@ const coil: SceneFactory<SpinCoilParams> = (kit) => {
     turn.add(r, bar(V(0, y, h), V(0, y, z)));
   }
   // 두 변의 기전력. 변 바로 바깥에 나란히 띄우고 길이가 크기다
-  const emfs = [1, -1].map((d) => { const a = kit.arrow(P.accent, 0.045, 0.22); turn.add(a); return { a, d }; });
+  const emfs = [1, -1].map((d) => { const a = kit.arrow(P.text, 0.045, 0.22); turn.add(a); return { a, d }; });
   root.add(turn);
-  const normal = kit.arrow(P.text, 0.03, 0.18);
+  const normal = kit.arrow(P.muted, 0.03, 0.18);
   const speeds = [kit.arrow(P.c, 0.04, 0.2), kit.arrow(P.c, 0.04, 0.2)];
   root.add(normal, ...speeds);
   const [tagV, tagE] = [new THREE.Object3D(), new THREE.Object3D()];
@@ -51,7 +51,7 @@ const coil: SceneFactory<SpinCoilParams> = (kit) => {
       { text: 'S', at: [2.05, 1.05, 0], color: '--pole-s' },
       // 두 변 가운데 하나에만 단다
       { text: 'v', at: tagV, color: '--ph-c' },
-      { text: (t, p) => (Math.abs(sideEmf(t, p.speed)) > TINY ? 'e' : 'e = 0'), at: tagE, color: '--flow' },
+      { text: (t, p) => (Math.abs(sideEmf(t, p.speed)) > TINY ? 'e' : 'e = 0'), at: tagE, color: '--text' },
     ],
     update(t, p) {
       const a = angleAt(t, p.speed);

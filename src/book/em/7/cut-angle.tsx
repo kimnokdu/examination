@@ -31,12 +31,12 @@ export default function CutAngle() {
             {theta !== 90 && roomy && <line x1={CX} y1={y} x2={x} y2={y} stroke="var(--muted)" strokeWidth={1} strokeDasharray="2 3" />}
             <Arrow x1={start(1)[0]} y1={start(1)[1]} x2={x} y2={y} color="var(--ph-c)" width={3.4} head={12} />
             <circle cx={CX} cy={CY} r={R} fill="var(--surface)" stroke="var(--m-copper)" strokeWidth={3} />
-            {share > 0.001 && <path d={`M${CX - 6} ${CY - 6} L${CX + 6} ${CY + 6} M${CX + 6} ${CY - 6} L${CX - 6} ${CY + 6}`} stroke="var(--accent)" strokeWidth={2.4} fill="none" />}
+            {share > 0.001 && <path d={`M${CX - 6} ${CY - 6} L${CX + 6} ${CY + 6} M${CX + 6} ${CY - 6} L${CX - 6} ${CY + 6}`} stroke="var(--text)" strokeWidth={2.4} fill="none" />}
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 46" role="img" aria-label="기전력의 크기">
-            <text x={14} y={12} fontSize="12" fill="var(--accent)">기전력</text>
+            <text x={14} y={12} fontSize="12" fill="var(--text)">기전력</text>
             <rect x={14} y={20} width={332} height={14} rx={3} fill="none" stroke="var(--line)" />
-            {share > 0.001 && <rect x={14} y={20} width={332 * share} height={14} rx={3} fill="var(--accent)" />}
+            {share > 0.001 && <rect x={14} y={20} width={332 * share} height={14} rx={3} fill="var(--text)" />}
           </svg>
           <Slider label="각 θ" min={0} max={180} step={10} value={theta} onChange={setTheta} format={(v) => `${v}°`} />
           <p className="fig-note">

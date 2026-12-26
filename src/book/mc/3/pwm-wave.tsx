@@ -23,16 +23,16 @@ export default function PwmWave() {
             {[top, bot].map((s, i) => <line key={i} x1={34} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />)}
             <path d={top.path((w) => triangle((w / TAU) * n), 0, TAU, 1440)} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
             <path d={top.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--ph-a)" strokeWidth={2.4} />
-            <path d={bot.path((w) => pwm(ma, n, w), 0, TAU, 2880)} fill="none" stroke="var(--ph-c)" strokeWidth={1.6} />
-            <path d={bot.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--text)" strokeWidth={2.2} strokeDasharray="7 4" />
+            <path d={bot.path((w) => pwm(ma, n, w), 0, TAU, 2880)} fill="none" stroke="var(--text)" strokeWidth={1.6} />
+            <path d={bot.path((w) => ma * Math.sin(w), 0, TAU, 180)} fill="none" stroke="var(--ph-c)" strokeWidth={2.2} strokeDasharray="7 4" />
             {[1, -1].map((v) => <text key={v} x={29} y={bot.y(v) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{v > 0 ? 'V' : '−V'}</text>)}
             {[0, 180, 360].map((d) => <text key={d} x={bot.x((d * Math.PI) / 180)} y={204} fontSize="11" textAnchor={d === 0 ? 'start' : d === 360 ? 'end' : 'middle'} fill="var(--muted)">{`${d}°`}</text>)}
           </svg>
           <p className="legend-row">
             <span><i style={{ background: 'var(--ph-a)' }} />지령 사인파</span>
             <span><i style={{ background: 'var(--muted)' }} />삼각파</span>
-            <span><i style={{ background: 'var(--ph-c)' }} />출력</span>
-            <span><i className="dash" style={{ background: 'var(--text)' }} />출력의 기본파</span>
+            <span><i style={{ background: 'var(--text)' }} />출력</span>
+            <span><i className="dash" style={{ background: 'var(--ph-c)' }} />출력의 기본파</span>
           </p>
           <p className="fig-note" aria-live="polite">{htmlSub(`변조율 m_a = ${ma.toFixed(1)}: 기본파의 최댓값은 약 ${ma.toFixed(1)}V다.`)}</p>
           <Slider label="변조율 m_a" min={0.2} max={1} step={0.1} value={ma} onChange={setMa} format={(v) => v.toFixed(1)} />

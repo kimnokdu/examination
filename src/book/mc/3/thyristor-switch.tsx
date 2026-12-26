@@ -27,7 +27,7 @@ function Run({ clock, pulse }: { clock: Clock; pulse: boolean }) {
     <>
       <svg className="viz-svg" viewBox="0 0 360 176" role="img" aria-label="직류 전원, 스위치, 사이리스터, 저항을 직렬로 이은 회로">
         <Sym kind="E" x={50} y={80} rot={90} len={30} />
-        <text x={36} y={99} fontSize="12" textAnchor="end" fill="var(--text)">E</text>
+        <text x={36} y={99} fontSize="12" textAnchor="end" fill="var(--text)">V</text>
         <text x={62} y={82} fontSize="14" fill="var(--pole-n)">+</text>
         <Wire pts={[[50, 80], [50, 35], [90, 35]]} />
         <Sym kind={s.closed ? 'ON' : 'S'} x={90} y={35} len={50} />

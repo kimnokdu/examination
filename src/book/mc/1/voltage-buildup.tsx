@@ -33,15 +33,15 @@ function Plot({ clock, p }: { clock: Clock; p: P }) {
   const x = S.x(now.i);
   return (
     <>
-      <p className="legend-row"><span><i style={{ background: 'var(--ph-a)' }} />무부하 포화곡선</span><span><i style={{ background: 'var(--accent)' }} />계자저항선</span><span><i style={{ background: 'var(--ph-b)' }} />전압을 올리는 여유</span></p>
+      <p className="legend-row"><span><i style={{ background: 'var(--ph-a)' }} />무부하 포화곡선</span><span><i style={{ background: 'var(--text)' }} />계자저항선</span><span><i style={{ background: 'var(--ok)' }} />전압을 올리는 여유</span></p>
       <svg className="viz-svg" viewBox="0 0 360 222" role="img" aria-label="무부하 포화곡선과 계자저항선, 그 사이를 따라 올라가는 전압">
         <Axes s={S} xTicks={p.reversed ? [0, 0.05, 0.1] : [0, 1, 2, 3]} yTicks={p.reversed ? [0, 5] : [0, 50, 100]} xLabel="계자전류 I_f [A]" yLabel="전압 [V]" />
         <clipPath id={id}><rect x={40} y={24} width={304} height={162} /></clipPath>
         <g clipPath={`url(#${id})`} fill="none">
           <path d={S.path((i) => (criticalResistance(p.speed) * i))} stroke="var(--muted)" strokeDasharray="4 4" strokeWidth={1.3} />
-          <path d={S.path((i) => p.r * i)} stroke="var(--accent)" strokeWidth={2} />
+          <path d={S.path((i) => p.r * i)} stroke="var(--text)" strokeWidth={2} />
           <path d={S.path(emf, 0, p.reversed ? RESIDUAL / SLOPE : 3)} stroke="var(--ph-a)" strokeWidth={2.4} />
-          <line x1={x} y1={S.y(now.e)} x2={x} y2={S.y(line)} stroke="var(--ph-b)" strokeWidth={5} />
+          <line x1={x} y1={S.y(now.e)} x2={x} y2={S.y(line)} stroke="var(--ok)" strokeWidth={5} />
         </g>
         <circle cx={x} cy={S.y(now.e)} r={5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
       </svg>

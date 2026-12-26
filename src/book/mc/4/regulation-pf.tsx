@@ -46,9 +46,9 @@ function Graphs({ clock, q }: { clock: Clock; q: number }) {
       <svg className="viz-svg" viewBox="0 0 360 136" role="img" aria-label="역률각에 따른 전압변동률 그래프">
         <Axes s={s} xTicks={[-90, -45, 0, 45, 90]} yTicks={[-4, 0, 4]} yLabel="ε [%] (근사식)" fmtX={(v) => (v === 0 ? '역률 1' : `${v < 0 ? '진상' : '지상'} ${Math.abs(v)}°`).replace(/^(진상|지상) 45°$/, '45°')} />
         <line x1={34} y1={s.y(0)} x2={322} y2={s.y(0)} stroke="var(--muted)" />
-        <path d={s.path((t) => regulation(P, q, t))} fill="none" stroke="var(--accent)" strokeWidth={2.4} />
-        <circle cx={s.x(maxAngle(P, q))} cy={s.y(regulation(P, q, maxAngle(P, q)))} r={4} fill="var(--surface)" stroke="var(--accent)" strokeWidth={2} />
-        <circle cx={s.x(zeroAngle(P, q))} cy={s.y(0)} r={4} fill="var(--surface)" stroke="var(--accent)" strokeWidth={2} />
+        <path d={s.path((t) => regulation(P, q, t))} fill="none" stroke="var(--ok)" strokeWidth={2.4} />
+        <circle cx={s.x(maxAngle(P, q))} cy={s.y(regulation(P, q, maxAngle(P, q)))} r={4} fill="var(--surface)" stroke="var(--ok)" strokeWidth={2} />
+        <circle cx={s.x(zeroAngle(P, q))} cy={s.y(0)} r={4} fill="var(--surface)" stroke="var(--ok)" strokeWidth={2} />
         <line x1={s.x(theta)} y1={16} x2={s.x(theta)} y2={104} stroke="var(--text)" strokeDasharray="3 3" />
         <circle cx={s.x(theta)} cy={s.y(regulation(P, q, theta))} r={4.5} fill="var(--ok)" />
         <text x={34} y={134} fontSize="11" fill="var(--muted)">← 진상</text>
