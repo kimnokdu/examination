@@ -82,10 +82,10 @@ export default function spliceScene(k: Kit): Scene3D<SpliceParams> {
     },
     // 전선을 따라 바라보면 이름이 앞쪽 피복에 겹치므로 흐려진다
     labels: [
-      { text: '심선(도체)', at: [-1.1, -0.14, 0], off: [0, 18], facing: [0, 0, 1], show: (p) => p.q >= 0.6 && p.q < 1.4 },
+      { text: '심선(도체)', at: [-1.1, -0.14, 0], off: [0, 18], facing: [0.3, -0.3, 1], show: (p) => p.q >= 0.6 && p.q < 1.4 },
       { text: '절연 피복', at: [1.8, -R.insulation, 0], off: [0, 18], facing: [0.7, 0.2, 0.7] },
       { text: '접속관', at: [0, R.sleeve, 0], off: [8, -20], facing: [0, 0, 1], show: (p) => p.q > 1 && (p.q <= 3 || p.inside) },
-      { text: '눌러 붙인 자리', at: [0.36, -R.dent, 0], off: [0, 20], facing: [0, 0, 1], show: (p) => p.q >= 3 && (p.q <= 3 || p.inside) },
+      { text: '눌러 붙인 자리', at: [0.36, -R.dent, 0], off: [0, 20], facing: [0.3, -0.3, 1], show: (p) => p.q >= 3 && (p.q <= 3 || p.inside) },
       { text: '절연 테이프', at: [-0.95, R.tape, 0], off: [-6, -14], facing: [0, 0, 1], show: (p) => p.q > 3.2 },
     ],
   };
