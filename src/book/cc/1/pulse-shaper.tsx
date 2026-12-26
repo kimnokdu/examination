@@ -67,7 +67,7 @@ export default function PulseShaper() {
             <Slider label="τ ÷ T_w" min={-1.3} max={1} step={0.1} value={log} onChange={(v) => setLog(Math.round(v * 10) / 10)} format={() => times} />
             <p className="fig-note">
               <strong>{htmlSub(`${kind}: τ = ${times} T_w`)}</strong><br />
-              {what} {htmlSub('T_w')}는 펄스 하나의 폭이고, 같은 길이만큼 쉰다. 오래 되풀이한 뒤의 파형이다.{onR ? '' : ` 흔들리는 폭은 입력 높이의 ${capacitorSwing(k).toFixed(2)}배다.`}
+              {what} {htmlSub('T_w')}는 펄스 하나의 폭이고, 같은 길이만큼 쉰다. 오래 되풀이한 뒤의 파형이다.{onR ? '' : ` 흔들리는 폭은 입력 높이의 ${capacitorSwing(k).toFixed(2)}배다.${zoom > 1 ? ' τ에 따라 세로 눈금이 바뀌니 크기는 눈금으로 읽는다.' : ''}`}
             </p>
           </div>
         </>
