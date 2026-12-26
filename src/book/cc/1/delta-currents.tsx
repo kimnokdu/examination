@@ -9,7 +9,7 @@ import { FigFrame } from '../../FigFrame';
 import { deltaCurrents } from './three-phase.math';
 
 /** 상전류의 화살표 길이 */
-const U = 54;
+const U = 50;
 const F = 'var(--flow)';
 
 /** 부하의 각을 바꾸면 전류가 모두 함께 돌 뿐, 선전류는 늘 상전류의 √3배이고 30도 뒤진다 */
