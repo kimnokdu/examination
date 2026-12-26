@@ -16,7 +16,7 @@ const S = makeScale({ x0: 40, x1: 346, y0: 24, y1: 141 }, [0, 10], [0, 20]);
 
 function Drawing({ clock, through, err, inside }: { clock: Clock; through: number; err: number; inside: boolean }) {
   useTime(clock);
-  const d = diffAt(clock.phase, through, err / 100, inside, 'ratio');
+  const d = diffAt(clock.phase, through, err / 100, inside);
   const { i1, i2, id, ires } = d.shown;
   const num = (v: number) => String(v).replace('-', '−');
   const at = clock.phase * PERIOD * 40;
@@ -62,7 +62,7 @@ function Drawing({ clock, through, err, inside }: { clock: Clock; through: numbe
 
 function State({ clock, through, err, inside }: { clock: Clock; through: number; err: number; inside: boolean }) {
   useTime(clock);
-  const d = diffAt(clock.phase, through, err / 100, inside, 'ratio');
+  const d = diffAt(clock.phase, through, err / 100, inside);
   const need = d.limit > MIN_PICK ? `억제전류 ${d.ires}의 30 %인 ${d.limit}` : `최소 동작값 ${MIN_PICK}`;
   return (
     <p className="fig-note" style={{ minHeight: '8em' }}>

@@ -49,7 +49,7 @@ export default function Zones() {
           <div className="fig-body">
             <Slider label="고장점" min={1} max={5} step={1} value={spot} onChange={setSpot} format={(v) => SPOTS[v - 1]} />
             <Seg label="구간의 경계" options={STATES} value={overlap} onChange={setOverlap} />
-            <p className="fig-note" style={{ minHeight: '4.8em' }}>
+            <p className="fig-note" style={{ minHeight: '6.4em' }}>
               <strong>{opened ? `${opened}가 열린다.` : '어느 구간에도 들지 않는다.'}</strong><br />
               {!opened ? '어느 주보호도 동작하지 않는다. 시간이 긴 후비보호가 끊을 때까지 고장이 이어진다.'
                 : z.bus && z.line ? '겹친 곳의 고장은 두 구간이 함께 끊는다. 정전은 넓어지지만 놓치지 않는다.'

@@ -3,7 +3,7 @@ import { Beads, box, turned } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
 import { closed, driveSense, EDDY, fluxAmp, fluxLen, forceLen, FULL_TRAVEL, poleFlux, POLES, travel } from './relay.math';
 
-export interface RelayParams { m: number; lever: number; inside?: boolean }
+export interface RelayParams { m: number; lever: number; inside?: boolean; top?: boolean }
 const D = Math.PI / 180;
 /** 원판의 반지름과 두 자극의 자리([x, z]). 앞(+z)이 전자석, 뒤가 제동자석 */
 const R = 1.55;
@@ -135,7 +135,7 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
     object: g,
     labels: [
       { text: '전류 코일', at: [0, -0.5, back + 0.3], off: [-34, 4], facing: [0, 0, 1] },
-      { text: '셰이딩 코일', at: [SHADED[0] + 0.2, 0.53, Z], off: [34, -14], facing: [0, 0, 1], show: (p) => !!p.inside },
+      { text: '셰이딩 코일', at: [SHADED[0] + 0.2, 0.53, Z], off: [34, -14], facing: [0, 0, 1], show: (p) => !!p.inside && !p.top },
       { text: '제동자석', at: at(1.75, 68 * D, 0.42).toArray(), off: [8, -14] },
       { text: '원판', at: at(R - 0.12, 200 * D).toArray(), off: [-10, 6] },
       { text: '스프링', at: [0, 1.55, 0], off: [0, -12] },
@@ -164,11 +164,10 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
       const current = Math.sin(w) * 0.05 * Math.min(p.m, 6) / 3;
       flows[0].move(current);
       flows[1].move(-current);
-      eddy.scale.set(1, 1, 1);
       eddy.visible = amp > 0.05;
       // 화살표는 이동자계가 가는 쪽. 길이는 전자력(전류의 제곱, 포화 위에서는 일정)에 비례
       const len = forceLen(p.m);
-      push.set3([(-SENSE * len) / 2, 0.09, 0.72], [SENSE, 0, 0], len);
+      push.set3([(-SENSE * len) / 2, 0.09, 0.35], [SENSE, 0, 0], len);
     },
   };
 }

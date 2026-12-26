@@ -33,9 +33,9 @@ describe('비율차동', () => {
     }
   });
   it('차단기가 열리면 전류가 남지 않고, 동작하지 않으면 그대로다', () => {
-    expect(diffAt(0.8, 5, 0.1, true, 'ratio').shown).toEqual({ i1: 0, i2: 0, id: 0, ires: 0 });
-    expect(diffAt(0.8, 5, 0.1, false, 'ratio').shown.i1).toBe(5);
-    expect(diffAt(0.2, 5, 0.1, true, 'ratio').open).toBe(false);
+    expect(diffAt(0.8, 5, 0.1, true).shown).toEqual({ i1: 0, i2: 0, id: 0, ires: 0 });
+    expect(diffAt(0.8, 5, 0.1, false).shown.i1).toBe(5);
+    expect(diffAt(0.2, 5, 0.1, true).open).toBe(false);
   });
 });
 describe('변압기 예제', () => {

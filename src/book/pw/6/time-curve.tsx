@@ -30,15 +30,11 @@ export default function TimeCurve() {
           <svg className="viz-svg" viewBox="0 0 360 244" role="img" aria-label="가로축은 탭 배수, 세로축은 동작 시간인 그래프">
             <Axes s={S} xTicks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} yTicks={[0, 2, 4, 6, 8, 10]} xLabel="탭 배수" yLabel="동작 시간(초)" />
             <line x1={S.x(1)} y1={24} x2={S.x(1)} y2={208} stroke="var(--muted)" strokeDasharray="3 3" />
+            <line x1={S.x(m)} y1={24} x2={S.x(m)} y2={208} stroke="var(--line)" strokeWidth={2} />
+            {t !== null && !above && <line x1={S.x(0)} y1={S.y(t)} x2={S.x(m)} y2={S.y(t)} stroke="var(--line)" strokeWidth={2} />}
             {KINDS.filter((k) => k.value !== kind).map((k) => <path key={k.value} d={curve(k.value)} fill="none" stroke="var(--muted)" strokeWidth={1.3} strokeDasharray={DASH[k.value]} />)}
             <path d={curve(kind)} fill="none" stroke="var(--text)" strokeWidth={3} />
-            <line x1={S.x(m)} y1={24} x2={S.x(m)} y2={208} stroke="var(--line)" strokeWidth={2} />
-            {t !== null && !above && (
-              <>
-                <line x1={S.x(0)} y1={S.y(t)} x2={S.x(m)} y2={S.y(t)} stroke="var(--line)" strokeWidth={2} />
-                <circle cx={S.x(m)} cy={S.y(t)} r={5} fill="var(--text)" />
-              </>
-            )}
+            {t !== null && !above && <circle cx={S.x(m)} cy={S.y(t)} r={5} fill="var(--text)" />}
             {above && <path d={`M${S.x(m) - 6} 34 L${S.x(m)} 24 L${S.x(m) + 6} 34 Z`} fill="var(--text)" />}
           </svg>
           <div className="fig-body">

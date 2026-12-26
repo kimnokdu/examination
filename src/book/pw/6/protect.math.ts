@@ -37,9 +37,9 @@ export function diff(through: number, err: number, inside: boolean): Diff {
 }
 /** 그림의 때(0~1)에 따른 상태: 0.5에서 차단기가 연다. 열리면 전류가 없다 */
 export const TRIP_AT = 0.5;
-export function diffAt(phase: number, through: number, err: number, inside: boolean, rule: 'ratio' | 'plain') {
+export function diffAt(phase: number, through: number, err: number, inside: boolean) {
   const d = diff(through, err, inside);
-  const trip = d[rule];
+  const trip = d.ratio;
   const open = trip && phase >= TRIP_AT;
   return { ...d, trip, open, shown: open ? { i1: 0, i2: 0, id: 0, ires: 0 } : { i1: d.i1, i2: d.i2, id: d.id, ires: d.ires } };
 }
