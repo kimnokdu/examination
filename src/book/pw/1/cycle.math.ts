@@ -144,7 +144,7 @@ export function legs(mode: Mode): Leg[] {
     ];
   }
   const g = regen();
-  const bleedTs = isobarBetween('1', S.fwOut.s, S.ex.s).reverse();
+  const bleedTs: Pt[] = [at(S.ex), ...isobarBetween('1', S.fwOut.s, S.ex.s).reverse().slice(1)];
   const waiting = { ts: [at(S.ex)], plant: [[172, 120], [172, 120]] as Pt[], gates: [] as Gate[] };
   const list: Leg[] = [
     pump(),

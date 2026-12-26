@@ -44,6 +44,10 @@ describe('물과 증기의 값', () => {
     expect(stateAt('25', 1600).phase).toBe('liquid');
     expect(stateAt('25', 3000).phase).toBe('dense');
     expect(stateAt('22.064', snap('22.064', 2070)).phase).toBe('critical');
+    // 임계점은 한 점이다. 막대가 가까이 오면 그 점에 붙고, 그 밖에서는 임계점이라 하지 않는다
+    for (const h of [2060, 2090, 2115]) expect(snap('22.064', h)).toBe(CRITICAL.h);
+    expect(stateAt('22.064', 2050).phase).toBe('liquid');
+    expect(stateAt('22.064', 2125).phase).toBe('dense');
     expect(stateAt('22.064', 105).phase).toBe('liquid');
     expect(stateAt('22.064', 3000).phase).toBe('dense');
     expect(saturated('22.064')).toBeNull();

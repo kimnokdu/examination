@@ -48,7 +48,7 @@ export function stateAt(p: Pressure, h: number): { h: number; s: number; T: numb
   const sat = saturated(p);
   // 임계압력부터는 끓지 않는다. 압력과 온도가 둘 다 임계값을 넘어야 초임계다
   if (!sat) {
-    if (p === '22.064' && Math.abs(at.T - CRITICAL.T) <= 0.3) return { ...at, x: null, phase: 'critical' };
+    if (p === '22.064' && Math.abs(at.h - CRITICAL.h) < 0.5) return { ...at, x: null, phase: 'critical' };
     return { ...at, x: null, phase: at.T < CRITICAL.T ? 'liquid' : 'dense' };
   }
   const x = (hh - sat.f[0]) / (sat.g[0] - sat.f[0]);

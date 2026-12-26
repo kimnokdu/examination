@@ -151,7 +151,14 @@ function Moving({ clock, mode }: { clock: Clock; mode: Mode }) {
         {sideAt && <circle cx={sideAt[0]} cy={sideAt[1]} r={4.5} fill={sideColor} stroke="var(--text)" strokeWidth={1.5} />}
         <circle cx={here[0]} cy={here[1]} r={6} fill={color} stroke="var(--text)" strokeWidth={1.8} />
       </svg>
-      <p className="fig-note"><strong>{leg.name}.</strong> {leg.text}{pipe && <em> 지금은 장치 밖의 관이라 상태가 그대로다.</em>}</p>
+      {/* 모든 구간의 글을 한자리에 겹쳐 두어, 도는 동안 높이가 가장 긴 글에 맞춰져 아래 단추가 움직이지 않는다 */}
+      <div style={{ display: 'grid' }}>
+        {list.map((l) => (
+          <p key={l.id} className="fig-note" style={{ gridArea: '1 / 1', visibility: l.id === leg.id ? 'visible' : 'hidden' }}>
+            <strong>{l.name}.</strong> {l.text}<em style={{ visibility: l.id === leg.id && pipe ? 'inherit' : 'hidden' }}> 지금은 장치 밖의 관이라 상태가 그대로다.</em>
+          </p>
+        ))}
+      </div>
     </>
   );
 }

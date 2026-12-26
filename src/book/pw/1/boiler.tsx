@@ -37,7 +37,7 @@ export default function Boiler() {
             </p>
             <TimeBar clock={clock} format={(q) => `${(q * 12).toFixed(1)}초`} />
             <Guide {...guide} />
-            <p className="fig-note">크기와 자리는 줄여 그렸고, 굴뚝 앞의 유인 송풍기와 석탄 분쇄기는 뺐다. 실제 과열기와 재열기는 여러 단으로 나뉘어 섞여 놓이기도 한다.</p>
+            <p className="fig-note">크기와 자리는 줄여 그렸고, 굴뚝 앞의 유인 송풍기와 석탄 분쇄기는 뺐다. 실제 과열기와 재열기는 여러 단으로 나뉘어 섞여 놓이기도 한다. 바로 옆에서 보면 장치가 앞뒤로 겹치니, 이름은 앞이나 비스듬한 쪽에서 보자.</p>
           </div>
         </>
       )}

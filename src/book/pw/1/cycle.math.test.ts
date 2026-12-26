@@ -77,6 +77,21 @@ describe('사이클', () => {
       }
     }
   });
+  it('재생: 추기는 터빈의 증기에서 갈라져 급수가열기 안에서만 급수와 같은 상태가 된다', () => {
+    const list = legs('regen');
+    const leg = (id: string) => list.find((l) => l.id === id)!;
+    const [main, heater] = [leg('turb2'), leg('heater')];
+    // 갈라지는 자리와 상태
+    expect(main.side!.plant[0]).toEqual(main.plant[0]);
+    expect(main.side!.ts[0]).toEqual(main.ts[0]);
+    // 상태가 바뀌는 길은 가열기 상자(x 148~196, y 120~148) 안에 있다
+    for (const [x, y] of heater.side!.plant) expect(x >= 148 && x <= 196 && y >= 120 && y <= 148).toBe(true);
+    expect(heater.side!.ts[0]).toEqual(main.ts[0]);
+    // 만날 때는 가열기를 나가는 급수와 같은 상태다
+    const [a, b] = [heater.side!.ts.at(-1)!, heater.ts.at(-1)!];
+    expect(Math.abs(a[0] - b[0])).toBeLessThan(0.02);
+    expect(Math.abs(a[1] - b[1])).toBeLessThan(0.5);
+  });
   it('보일러에서 끓기 시작하는 때에 점이 관의 색이 바뀌는 자리에 온다', () => {
     const boil = legs('rankine')[1];
     const u = shareTo(boil.plant, [28, 80]);

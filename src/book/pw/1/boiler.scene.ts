@@ -62,7 +62,7 @@ export default function boiler(k: Kit): Scene3D<BoilerParams> {
   // 과열기, 재열기, 절탄기
   const shPts = [V(-2.0, 2.05, 0), V(-0.3, 1.75, -0.42), ...hanging(-0.3, 0.72, 1.28, -0.42, 0.42, 7), V(-0.3, 1.75, 0.42), V(-0.3, 2.35, 0.42)];
   g.add(line(k, shPts, 0.035, steam));
-  const rhPts = [V(0.75, 2.35, -0.42), V(0.25, 1.75, -0.42), ...hanging(0.25, 0.72, 1.28, -0.42, 0.42, 7), V(0.25, 1.75, 0.42), V(1.35, 1.95, 0.6)];
+  const rhPts = [V(0.75, 2.35, -0.42), V(0.25, 1.75, -0.42), ...hanging(0.25, 0.72, 1.28, -0.42, 0.42, 7), V(0.25, 1.75, 0.42), V(1.75, 1.8, 0.6)];
   g.add(line(k, rhPts, 0.035, steam));
   const ecoPts = [V(1.6, -0.02, 0.75), V(0.47, -0.02, 0.3), ...lying(0.47, 1.03, -0.02, 0.44, 0.3, 6), V(0.47, 0.44, 0.3), V(0.47, 0.44, -0.75), V(0.2, 0.55, -0.75), V(0.0, 1.82, -0.75), V(-2.0, 1.82, -0.65)];
   g.add(line(k, ecoPts, 0.035, water), line(k, lying(0.47, 1.03, -0.02, 0.44, -0.3, 6), 0.035, water));
@@ -134,13 +134,13 @@ export default function boiler(k: Kit): Scene3D<BoilerParams> {
       { text: '버너', at: [-1.45, -1.32, 0.1], off: [0, 18], show: is('furnace') },
       { text: '압입 송풍기', at: [-0.15, -0.45, 0.9], off: [0, -26], facing: [0, 0, 1], show: is('furnace') },
       { text: '드럼', at: [-2.0, 2.1, 0], off: [0, -10], show: is('all', 'drum') },
-      { text: '강수관', at: [-2.55, -0.9, 0.6], show: is('drum') },
+      { text: '강수관', at: [-2.55, -0.9, 0.6], facing: [-0.42, 0.87, 0.27], show: is('drum') },
       { text: '수냉벽', at: [-1.4, 0.9, -0.54], show: is('drum') },
       { text: '과열기', at: [-0.3, 0.72, 0], off: [0, 14], show: is('all', 'super') },
       { text: '터빈으로', at: [-0.3, 2.35, 0.42], off: [0, -12], color: '--ph-c', show: is('super') },
       { text: '재열기', at: [0.25, 1.35, 0], off: [0, -12], show: is('all', 'reheat') },
       { text: '고압터빈에서', at: [0.75, 2.35, -0.42], off: [0, -12], color: '--ph-c', show: is('reheat') },
-      { text: '저압터빈으로', at: [1.35, 1.95, 0.6], off: [6, -12], color: '--ph-c', show: is('reheat') },
+      { text: '저압터빈으로', at: [1.75, 1.8, 0.6], off: [0, 14], color: '--ph-c', show: is('reheat') },
       { text: '절탄기', at: [0.75, 0.2, 0.3], show: is('all', 'eco') },
       { text: '급수', at: [1.6, -0.02, 0.75], off: [0, -12], color: '--pole-s', show: is('eco') },
       { text: '공기예열기', at: [0.75, -0.8, 0.4], show: is('all', 'eco') },
