@@ -81,7 +81,7 @@ function Picture({ clock, name, phase }: { clock: Clock; name: CaseName; phase: 
       <svg className="viz-svg" viewBox="0 0 360 198" role="img" aria-label="원래의 세 전압과, 고른 상의 대칭분 셋을 머리에서 꼬리로 이은 것">
         <circle cx={180} cy={99} r={2.5} fill="var(--text)" />
         {v.map((z, k) => { const [x, y] = polar(180, 99, magnitude(z) * BIG, angleDeg(z) + turn); return magnitude(z) < 0.5 ? null : <Arrow key={k} x1={180} y1={99} x2={x} y2={y} color={COLORS[k]} width={4.5} head={12} />; })}
-        {inLine(s, phase) && shifted.slice(1).map((c, i) => <line key={c.j} x1={shifted[i].to[0]} y1={shifted[i].to[1]} x2={c.from[0]} y2={c.from[1]} stroke="var(--line)" />)}
+        {inLine(s, phase) && shifted.slice(1).map((c, i) => <line key={c.j} x1={shifted[i].to[0]} y1={shifted[i].to[1]} x2={c.from[0]} y2={c.from[1]} stroke="var(--muted)" />)}
         {shifted.map((c) => <Arrow key={c.j} x1={c.from[0]} y1={c.from[1]} x2={c.to[0]} y2={c.to[1]} color={LINK[c.j].color} dashed={LINK[c.j].dash} width={1.6} head={8} />)}
       </svg>
     </>

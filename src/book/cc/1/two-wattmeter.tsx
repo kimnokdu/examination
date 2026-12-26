@@ -17,7 +17,7 @@ export default function TwoWattmeter() {
   const m = twoMeters(VL, IL, theta);
   const [w1, w2] = [int(m.w1), int(m.w2)];
   const p = w1 + w2;
-  const q = int(Math.sqrt(3) * (w1 - w2));
+  const q = int(Math.sqrt(3) * (m.w1 - m.w2));
   const rows = [
     { name: 'W_1', value: w1, y: 24, color: 'var(--ph-a)' },
     { name: 'W_2', value: w2, y: 58, color: 'var(--ph-b)' },
