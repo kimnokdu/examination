@@ -33,13 +33,17 @@ export default function TimeConstant() {
             <text x={s.x(1.4)} y={s.y(level) - 6} fontSize="12" textAnchor="middle" fill="var(--ph-b)">{rise ? '10→90 %: 2.2τ' : '90→10 %: 2.2τ'}</text>
             <path d={s.path(f, 0, 5, 300)} fill="none" stroke="var(--muted)" strokeWidth={1.4} />
             <path d={s.path(f, 0, Math.max(x, 0.001), 200)} fill="none" stroke="var(--text)" strokeWidth={2.8} />
-            {[1, 2, 3, 4, 5].map((n) => (
-              <g key={n} opacity={x >= n - 0.02 ? 1 : 0.55}>
-                <circle cx={s.x(n)} cy={s.y(f(n))} r={3.5} fill="var(--ph-a)" />
-                {/* 2τ 의 값은 오른쪽의 세로 점선을 피해 점의 왼쪽에 적는다 */}
-                <text x={s.x(n) + (n === 2 || n === 5 ? -5 : 5)} y={s.y(f(n)) + (n === 2 ? (rise ? -6 : 16) : rise ? 16 : -6)} fontSize="12" textAnchor={n === 2 || n === 5 ? 'end' : 'start'} fill="var(--ph-a)">{pct(f(n))}</text>
-              </g>
-            ))}
+            {[1, 2, 3, 4, 5].map((n) => {
+              // 2τ 는 오른쪽의 세로 점선을 피해 왼쪽에, 4τ 는 5τ 의 값과 붙어 읽히지 않게 점의 위 가운데에 적는다
+              const left = n === 2 || n === 5;
+              const dy = n === 4 ? -8 : n === 2 ? (rise ? -6 : 16) : rise ? 16 : -6;
+              return (
+                <g key={n}>
+                  <circle cx={s.x(n)} cy={s.y(f(n))} r={3.5} fill="var(--ph-a)" opacity={x >= n - 0.02 ? 1 : 0.45} />
+                  <text x={s.x(n) + (n === 4 ? 0 : left ? -5 : 5)} y={s.y(f(n)) + dy} fontSize="12" textAnchor={n === 4 ? 'middle' : left ? 'end' : 'start'} fill="var(--ph-a)">{pct(f(n))}</text>
+                </g>
+              );
+            })}
             <circle cx={s.x(x)} cy={s.y(y)} r={5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <div className="fig-body">

@@ -56,7 +56,7 @@ export default function AcSwitch() {
             <Seg label="회로" options={[{ value: 'RL', label: 'RL 직렬' }, { value: 'RLC', label: 'RLC 직렬' }]} value={kind} onChange={(v) => { setKind(v); clock.seek(0); }} />
             <Slider label="투입 위상 θ" min={0} max={180} step={5} value={deg} onChange={setDeg} format={(a) => `${a}°`} />
             <p className="fig-note">
-              <strong>{none ? '과도분이 없다' : `과도분의 가장 큰 값: 정상분의 ${biggest.toFixed(2)}배`}</strong><br />
+              <strong>{none ? '과도분이 없다' : `과도분의 가장 큰 값: 정상분 최댓값의 ${biggest.toFixed(2)}배`}</strong><br />
               {htmlSub(`전압 V_m sin(ωt + θ)를 t = 0에 넣는다. 임피던스각 φ = ${Math.round(phi / DEG) < 0 ? '−' : ''}${Math.abs(Math.round(phi / DEG))}°. ${kind === 'RL' ? 'ωL은 R의 3.73배다.' : 'R : ωL : 1/ωC = 0.6 : 1 : 4다. 콘덴서는 비어 있다.'} 전압은 높이의 눈금이 다르다.`)}
             </p>
           </div>

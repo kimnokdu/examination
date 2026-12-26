@@ -51,9 +51,9 @@ export default function DampingCompare() {
           <svg className="viz-svg" viewBox="0 0 360 120" role="img" aria-label={`특성방정식의 두 근: ${rootText}`}>
             <line x1={10} y1={sy(0)} x2={350} y2={sy(0)} stroke="var(--muted)" />
             <line x1={sx(0)} y1={8} x2={sx(0)} y2={112} stroke="var(--muted)" />
-            <path d={`M${sx(0)} ${sy(W0)}A${W0 * PX} ${W0 * PX} 0 0 0 ${sx(0)} ${sy(-W0)}`} fill="none" stroke="var(--line)" strokeDasharray="4 3" />
+            <path d={`M${sx(0)} ${sy(W0)}A${W0 * PX} ${W0 * PX} 0 0 0 ${sx(0)} ${sy(-W0)}`} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />
             <text x={sx(0) + 9} y={13} fontSize="12" fill="var(--muted)">허수</text>
-            <text x={10} y={sy(0) + 16} fontSize="12" fill="var(--muted)">실수</text>
+            <text x={10} y={sy(0) + 20} fontSize="12" fill="var(--muted)">실수</text>
             <text x={10} y={16} fontSize="12" fill="var(--text)">{`특성근 s: ${rootText}`}</text>
             {(kind === 'critical' ? [a] : [a, b]).map(([re, im]) => (
               <path key={`${re} ${im}`} d={`M${sx(re) - 5} ${sy(im) - 5}L${sx(re) + 5} ${sy(im) + 5}M${sx(re) - 5} ${sy(im) + 5}L${sx(re) + 5} ${sy(im) - 5}`} stroke="var(--text)" strokeWidth={2.4} fill="none" />
@@ -64,7 +64,7 @@ export default function DampingCompare() {
             <Slider label="저항 R" min={0} max={80} step={1} value={r} onChange={setR} format={(x) => `${x} Ω`} />
             <p className="fig-note">
               <strong>{r === 0 ? '저항이 없다: 잦아들지 않고 흔들린다' : NAME[kind]}</strong><br />
-              {htmlSub(`α = R/2L = ${Math.round(alpha)}, 2√(L/C) = ${Math.round(critical)} Ω. E = 10 V, L = 10 mH, C = 100 μF. 아래는 근의 자리(단위 1/s)다.`)}
+              {htmlSub(`α = R/2L = ${Math.round(alpha)}, 2√(L/C) = ${Math.round(critical)} Ω. E = 10 V, L = 10 mH, C = 100 μF. 아래는 근의 자리(단위 1/s)이고 점선 호의 반지름은 ω_0 = 1000이다.`)}
             </p>
           </div>
         </>

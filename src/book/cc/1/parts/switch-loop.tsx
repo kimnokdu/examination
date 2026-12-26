@@ -14,6 +14,13 @@ export function SwitchLoop({ kind, toSource, at, live, e, signs, label }: {
     <svg className="viz-svg" viewBox="0 0 360 100" role="img" aria-label={label}>
       <Wire pts={[[36, 36], [36, 24], [84, 24]]} />
       <Round x={36} y={50} mark="E" label={e} lx={56} ly={54} />
+      {/* 1-17 과 같이 전원은 위쪽, 소자는 전류(화살표 쪽)가 들어가는 쪽이 + 다 */}
+      <Txt x={14} y={42}>+</Txt>
+      <Txt x={14} y={68}>−</Txt>
+      <Txt x={134} y={46}>+</Txt>
+      <Txt x={188} y={46}>−</Txt>
+      <Txt x={240} y={46}>+</Txt>
+      <Txt x={298} y={46}>−</Txt>
       <Wire pts={[[36, 64], [36, 88], [326, 88], [326, 24], [304, 24]]} />
       <Wire pts={[[108, 88], [108, 54]]} />
       <line x1={126} y1={24} x2={toSource ? 86 : 108} y2={toSource ? 24 : 52} stroke="currentColor" strokeWidth={2.2} />

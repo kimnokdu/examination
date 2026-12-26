@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstOrder, firstOrderArea, pulseResponse, rcSeries, riseTime, rlDivider, rlSeries, timeToReach } from './transient.math';
+import { capacitorSwing, capacitorZoom, firstOrder, firstOrderArea, pulseResponse, rcSeries, riseTime, rlDivider, rlSeries, timeToReach } from './transient.math';
 
 /** 1차 미분방정식 dx/dt = f(x) 를 룽게-쿠타로 푼다 */
 function rk4(f: (x: number, t: number) => number, x0: number, t: number, n = 2000) {
@@ -70,5 +70,17 @@ describe('1차 과도현상', () => {
     expect(pulseResponse(0.05, 1.000001).vR).toBeCloseTo(-1, 4);
     const k = 20;
     expect(pulseResponse(k, 1).vC - pulseResponse(k, 0).vC).toBeCloseTo(0.5 / k, 3);
+  });
+  it('콘덴서 출력의 세로 늘림: 파형이 그래프 안에 있고, τ 가 길어도 납작해지지 않는다', () => {
+    for (let log = -13; log <= 10; log++) {
+      const k = 10 ** (log / 10);
+      const m = capacitorZoom(k);
+      const values = Array.from({ length: 401 }, (_, n) => pulseResponse(k, n / 200).vC);
+      const [lo, hi] = [Math.min(...values), Math.max(...values)];
+      expect(hi - lo).toBeCloseTo(capacitorSwing(k), 6);
+      expect(lo).toBeGreaterThanOrEqual(0.5 - 1.1 / m);
+      expect(hi).toBeLessThanOrEqual(0.5 + 1.1 / m);
+      expect((m * (hi - lo)) / 2.2).toBeGreaterThan(0.3);
+    }
   });
 });

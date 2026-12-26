@@ -37,7 +37,7 @@ export default function RcTransient() {
           <SwitchLoop kind="C" toSource={mode === 'charge'} e="10 V" at={6e5 * moved} live={Math.abs(now.i) > 0.01 * (E / r)} signs={Math.round((now.vC / E) * 4)} label={`전원, 바꿈 스위치, 저항, 콘덴서의 직렬 회로. 지금 ${mode === 'charge' ? '충전' : '방전'} 중이다`} />
           <svg className="viz-svg" viewBox="0 0 360 186" role="img" aria-label="시간에 따른 콘덴서 전압과 전류">
             <Axes s={s} xTicks={[0, 0.1, 0.2, 0.3, 0.4, 0.5]} yTicks={[-1, -0.5, 0, 0.5, 1]} xLabel="t [s]" />
-            <text x={s.box.x1} y={s.box.y0 - 7} fontSize="11" textAnchor="end" fill="var(--muted)">끝값에 대한 비</text>
+            <text x={s.box.x1} y={s.box.y0 - 7} fontSize="11" textAnchor="end" fill="var(--muted)">최댓값에 대한 비</text>
             <line x1={s.box.x0} y1={s.y(0)} x2={s.box.x1} y2={s.y(0)} stroke="var(--muted)" />
             <line x1={s.x(now.tau)} y1={s.box.y0} x2={s.x(now.tau)} y2={s.box.y1} stroke="var(--muted)" strokeDasharray="4 3" />
             <text x={s.x(now.tau)} y={s.box.y0 - 6} fontSize="12" textAnchor="middle" fill="var(--muted)">τ</text>

@@ -56,3 +56,9 @@ export function pulseResponse(k: number, t: number) {
   const vC = on ? firstOrder(low, 1, k, phase) : firstOrder(high, 0, k, phase - 1);
   return { vi, vC, vR: vi - vC };
 }
+
+/** 오래 되풀이한 뒤 콘덴서 전압이 흔들리는 폭(입력 높이 = 1). 펄스와 쉼의 길이가 같다 */
+export const capacitorSwing = (k: number) => Math.tanh(1 / (2 * k));
+
+/** 콘덴서 출력의 세로를 저항 출력(폭 2.2)의 몇 배로 늘릴지. 파형이 그래프 높이의 82 % 를 넘지 않는 가장 큰 배수다 */
+export const capacitorZoom = (k: number) => [20, 10, 5, 2].find((m) => m * capacitorSwing(k) <= 1.8) ?? 1;
