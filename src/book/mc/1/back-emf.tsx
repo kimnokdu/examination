@@ -30,12 +30,12 @@ export default function BackEmf() {
             <Round x={280} y={70} r={22} mark="E" />
             <text x={170} y={56} fontSize={13} textAnchor="middle" fill="var(--text)">{svgSub(`R_a = ${BENCH.Ra} Ω`)}</text>
             <text x={40} y={74} fontSize={13} textAnchor="end" fill="var(--text)">{`${BENCH.V} V`}</text>
-            <text x={318} y={74} fontSize={13} textAnchor="start" fill="var(--accent)">{`${E} V`}</text>
+            <text x={318} y={74} fontSize={13} textAnchor="start" fill="var(--text)">{`${E} V`}</text>
             {Ia > 0 && <><Arrow x1={88} y1={18} x2={128} y2={18} color="var(--flow)" width={2.5} head={9} /><text x={108} y={12} fontSize={13} textAnchor="middle" fill="var(--flow)">전류</text></>}
             <text x={X0} y={134} fontSize={13} fill="var(--text)">{`전압 ${BENCH.V} V를 둘이 나눈다`}</text>
-            {E > 0 && <rect x={X0} y={142} width={cut - X0} height={22} fill="var(--accent)" />}
+            {E > 0 && <rect x={X0} y={142} width={cut - X0} height={22} fill="var(--text)" opacity={0.75} />}
             {drop > 0 && <rect x={cut} y={142} width={X1 - cut} height={22} fill="var(--muted)" opacity={0.55} />}
-            <text x={X0} y={181} fontSize={13} fill="var(--accent)">{`역기전력 E = ${E} V`}</text>
+            <text x={X0} y={181} fontSize={13} fill="var(--text)">{`역기전력 E = ${E} V`}</text>
             <text x={X1} y={181} fontSize={13} textAnchor="end" fill="var(--text)">{`저항에 ${drop} V`}</text>
             <text x={X0} y={208} fontSize={13} fill="var(--flow)">{`전기자 전류 ${Ia} A`}</text>
             <rect x={X0} y={216} width={X1 - X0} height={16} fill="none" stroke="var(--line)" />

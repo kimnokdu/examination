@@ -85,7 +85,7 @@ function Wave({ load, u }: { load: LoadKind; u: number }) {
     <svg className="viz-svg" viewBox="0 0 360 112" role="img" aria-label="출력 전압과 부하 전류의 파형">
       <line x1={34} y1={s.y(0)} x2={346} y2={s.y(0)} stroke="var(--line)" strokeWidth={1.4} />
       {[1, 0, -1].map((y) => <text key={y} x={29} y={s.y(y) + 4} fontSize="11" textAnchor="end" fill="var(--muted)">{y === 1 ? 'V' : y === 0 ? '0' : '−V'}</text>)}
-      <path d={s.path(v, 0, 0.9999, 720)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
+      <path d={s.path(v, 0, 0.9999, 720)} fill="none" stroke="var(--text)" strokeWidth={2.4} />
       <path d={s.path(i, 0, 0.9999, 720)} fill="none" stroke="var(--flow)" strokeWidth={2.4} strokeDasharray={load === 'R' ? '6 5' : undefined} />
       <line x1={s.x(u)} y1={6} x2={s.x(u)} y2={96} stroke="var(--text)" strokeDasharray="3 3" />
       <circle cx={s.x(u)} cy={s.y(now.i)} r={4.5} fill="var(--flow)" stroke="var(--surface)" strokeWidth={1.5} />
@@ -105,7 +105,7 @@ function Run({ clock, load }: { clock: Clock; load: LoadKind }) {
       <Wave load={load} u={u} />
       <div>
         <p className="legend-row">
-          <span><i style={{ background: 'var(--ph-c)' }} /><bdi>{htmlSub('출력 전압 v_o')}</bdi></span>
+          <span><i style={{ background: 'var(--text)' }} /><bdi>{htmlSub('출력 전압 v_o')}</bdi></span>
           <span><i style={{ background: 'var(--flow)' }} /><bdi>{htmlSub('부하 전류 i_o')}</bdi></span>
         </p>
         <p className="fig-note" aria-live="polite">

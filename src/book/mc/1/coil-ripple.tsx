@@ -21,7 +21,7 @@ export default function CoilRipple() {
           <Seg label="직렬로 이은 코일의 수" options={[1, 2, 4, 12].map((v) => ({ value: v, label: NAMES[v] }))} value={n} onChange={setN} />
           <svg className="viz-svg" viewBox="0 0 360 270" role="img" aria-label="코일마다의 정류된 기전력과 그것을 모두 더한 전압">
             <Axes s={ONE} yLabel="코일마다의 기전력" />
-            {Array.from({ length: n }, (_, k) => <path key={k} d={ONE.path((v) => Math.abs(Math.sin(v - (k * Math.PI) / n)))} fill="none" stroke="var(--accent)" strokeWidth={n > 4 ? 1 : 1.6} opacity={k === 0 ? 1 : 0.45} />)}
+            {Array.from({ length: n }, (_, k) => <path key={k} d={ONE.path((v) => Math.abs(Math.sin(v - (k * Math.PI) / n)))} fill="none" stroke="var(--text)" strokeWidth={n > 4 ? 1 : 1.6} opacity={k === 0 ? 1 : 0.45} />)}
             <Axes s={SUM} xTicks={DEG} yTicks={[0, 0.5, 1, 1.5]} fmtX={(v) => `${Math.round((v * 180) / Math.PI)}°`} fmtY={(v) => `${v * 100}%`} yLabel="브러시 사이의 전압(평균이 100%)" xLabel="전기자가 돈 각" />
             <path d={SUM.path((v) => seriesEmf(v, n) / seriesMean(n), 0, TAU, 480)} fill="none" stroke="var(--text)" strokeWidth={2.4} />
           </svg>

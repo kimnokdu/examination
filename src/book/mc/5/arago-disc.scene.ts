@@ -31,7 +31,7 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
   // 위 다리는 비쳐 보이게 해서 그 밑의 전류와 힘을 가리지 않는다
   mag.add(leg(h, k.mat(P.north, { rough: 0.4, opacity: 0.42 })), leg(-h, s));
   for (const [y, m] of [[h / 2 + 0.065, n], [-h / 2 - 0.065, s]] as const) { const b = k.mesh(new THREE.BoxGeometry(0.26, h + 0.13, 0.44), m); b.position.set(x1, y, 0); mag.add(b); }
-  for (const z of [-0.12, 0.12]) for (const x of [1.0, 1.2]) mag.add(k.arrow(P.accent, 0.014, 0.09).set3([x, h - 0.14, z], [0, -1, 0], 2 * h - 0.3));
+  for (const z of [-0.12, 0.12]) for (const x of [1.0, 1.2]) mag.add(k.arrow(P.b, 0.014, 0.09).set3([x, h - 0.14, z], [0, -1, 0], 2 * h - 0.3));
   g.add(mag);
 
   // 전류와 힘의 방향은 벡터곱으로 낸다
@@ -43,7 +43,7 @@ export default function aragoDisc(k: Kit): Scene3D<AragoParams> {
   // 맴돌이 전류: 자석 밑에서는 바깥으로, 양옆으로 돌아온다. 자석과 함께 움직인다.
   // 전류는 뒤처짐에 비례하므로 굵기가 다른 고리 다섯 벌 가운데 하나를 보인다
   const eddy = new THREE.Group();
-  const loop = k.mat(P.c, { rough: 0.4, glow: 0.4 });
+  const loop = k.mat(P.accent, { rough: 0.4, glow: 0.4 });
   const levels = [0.2, 0.4, 0.6, 0.8, 1].map((level) => {
     const o = new THREE.Group();
     for (const side of [1, -1]) {

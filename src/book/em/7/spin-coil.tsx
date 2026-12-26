@@ -24,7 +24,7 @@ export default function SpinCoil() {
   const p = useMemo<SpinCoilParams>(() => ({ speed }), [speed]);
   const waves = useMemo<Wave[]>(() => [
     { label: '자속', color: 'var(--ph-b)', f: (a) => spinCoil(a).flux / AREA, show: pct, dash: true },
-    { label: '기전력', color: 'var(--accent)', f: (a) => (speed * spinCoil(a).emf) / AREA, show: pct },
+    { label: '기전력', color: 'var(--text)', f: (a) => (speed * spinCoil(a).emf) / AREA, show: pct },
   ], [speed]);
   return (
     <FigFrame title="평등 자계 속에서 도는 코일" host={host}>
@@ -32,7 +32,7 @@ export default function SpinCoil() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={VIEW} big={big} aspect={0.68} label="N극과 S극 사이에서 네모난 코일이 돌고, 두 변에 생기는 기전력의 방향을 보이는 그림" />
           <div className="fig-body">
-            <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />자계</span><span><i style={{ background: 'var(--text)' }} />면의 수직 방향</span><span><i style={{ background: 'var(--ph-c)' }} />속도</span><span><i style={{ background: 'var(--accent)' }} />기전력</span></p>
+            <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />자계</span><span><i style={{ background: 'var(--muted)' }} />면의 수직 방향</span><span><i style={{ background: 'var(--ph-c)' }} />속도</span><span><i style={{ background: 'var(--text)' }} />기전력</span></p>
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360 * speed)}°`} label="면의 수직 방향과 자계 사이의 각" />
             <Waves clock={clock} waves={waves} turns={speed} range={[-2.15, 2.15]} ticks={TICKS[speed]} label="각에 따른 자속과 기전력" />
             <Seg label="회전속도" options={[{ value: 1, label: '처음 속도' }, { value: 2, label: '두 배 속도' }] as const} value={speed} onChange={setSpeed} />

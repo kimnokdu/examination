@@ -87,7 +87,7 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
     }
     spin.add(ring);
     const flux = new THREE.Group();
-    const line = k.mat(P.accent, { rough: 0.5, metal: 0, glow: 0.35 });
+    const line = k.mat(P.text, { rough: 0.5, metal: 0, glow: 0.35 });
     const z = FRONT + 0.05;
     const at = (r: number, a: number) => V(r * Math.cos(a), r * Math.sin(a), z);
     for (let p = 0; p < 2 * n; p++) {
@@ -141,8 +141,9 @@ export default function rotatingField(k: Kit): Scene3D<FieldParams> {
   const cage = new THREE.Group();
   const alu = k.mat(P.alu, { metal: 0.6, rough: 0.35 });
   const bars: { dot: THREE.Object3D; cross: THREE.Object3D; force: Arrow3; ang: number }[] = [];
-  const ink = k.mat('#ffffff', { rough: 0.8, glow: 0.6 });
-  const cap = k.mat(P.copper, { rough: 0.45, metal: 0.2 });
+  // 전류의 색은 어두운 화면에서 밝아지므로 표시는 바탕색으로 새긴다
+  const ink = k.mat(P.surface, { rough: 0.8, glow: 0.6 });
+  const cap = k.mat(P.accent, { rough: 0.45, metal: 0.2 });
   for (let i = 0; i < BARS; i++) {
     const ang = (i * TAU) / BARS;
     const [bx, by] = [Math.cos(ang) * (R_ROTOR - 0.1), Math.sin(ang) * (R_ROTOR - 0.1)];
