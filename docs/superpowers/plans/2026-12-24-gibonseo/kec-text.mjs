@@ -4,8 +4,13 @@ const cacheFile = 'kec-pages.json'; const cache = fs.existsSync(cacheFile) ? JSO
 const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 export async function page(n) {
   if (cache[n] !== undefined) return cache[n];
-  const r = await fetch(`${base}thumbnailxml/${n}.xml?`); if (!r.ok) return '';
-  const x = await r.text(); let lastT = null, out = '';
+  // 클라우드에서는 NODE_USE_ENV_PROXY=1 을 앞에 붙인다. 가끔 연결이 끊겨 조금 쉬었다 다시 부른다.
+  let x = '';
+  for (let k = 0; ; k++) {
+    try { await new Promise((r) => setTimeout(r, 400 + 3000 * k)); const r = await fetch(`${base}thumbnailxml/${n}.xml?`); if (!r.ok) return ''; x = await r.text(); break; }
+    catch (e) { if (k === 4) { save(); throw e; } }
+  }
+  let lastT = null, out = '';
   for (const m of x.matchAll(/<text l='([\d.]+)' t='([\d.]+)' w='([\d.]+)' h='([\d.]+)' >([^<]*)<\/text>/g)) { const h = +m[4], t = +m[2]; const ch = dec(m[5]); if (ch === '' && h === 0) { out += '\n'; continue; } out += ch; }
   cache[n] = out.replace(/\n+/g, '\n'); return cache[n];
 }
