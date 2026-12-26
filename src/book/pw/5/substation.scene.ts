@@ -63,7 +63,7 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
     g.add(struts([[V(-1.75, 0.2, z), V(-1.75, HV, z)], [V(-1.75, -0.55, z), V(-1.75, -0.9, z)]], 0.018, earth));
     for (const y of [-0.4, -0.2, 0.0]) g.add(struts([[V(-1.75, y - 0.02, z), V(-1.75, y + 0.02, z)]], 0.11, la, 16));
   }
-  g.add(struts([[V(-1.75, -0.9, -0.34), V(-1.75, -0.9, 0.55)], [V(-1.75, -0.9, 0.55), V(-1.75, -1.3, 0.55)]], 0.025, earth));
+  g.add(struts([[V(-1.75, -0.9, -0.34), V(-1.75, -0.9, 0.75)], [V(-1.75, -0.9, 0.75), V(-1.75, -1.3, 0.75)]], 0.025, earth));
 
   // 계기용 변압변류기와 전력량계
   const mof = paint('meter', P.paint, { rough: 0.55 });
@@ -79,14 +79,17 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
   const bottle = paint('cb', P.steel, { rough: 0.3, metal: 0.55 });
   for (const z of Z) {
     g.add(struts([[V(-0.3, -0.05, z), V(-0.3, 0.4, z)]], 0.085, bottle, 20));
-    g.add(struts([[V(-0.3, 0.4, z), V(-0.3, HV, z)], [V(-0.3, -0.05, z), V(-0.3, -0.35, z)]], 0.025, paint('cb', P.copper, { metal: 0.5 })));
+    // 밸브를 받치는 애자, 들어가는 쪽(x −0.45)과 나가는 쪽(x −0.15)의 부싱
+    g.add(struts([[V(-0.3, -0.37, z), V(-0.3, -0.19, z)]], 0.035, insul('cb'), 10));
+    g.add(struts([[V(-0.45, 0.14, z), V(-0.45, 0.32, z)], [V(-0.15, 0.475, z), V(-0.15, 0.525, z)]], 0.052, insul('cb'), 12));
   }
   g.add(box(0.4, 0.28, 0.95, paint('cb', P.iron, { metal: 0.4 }), [-0.3, -0.5, 0], 0.03));
   // 계기용 변압기: 앞쪽에 매단 작은 통, 앞에 전력퓨즈
   const pt = paint('cb', P.paint, { rough: 0.5 });
-  g.add(box(0.26, 0.32, 0.26, pt, [-0.3, 0.05, 0.9], 0.04));
-  g.add(struts([[V(-0.3, 0.21, 0.9), V(-0.3, HV, 0.9)]], 0.035, paint('cb', P.alu), 10));
-  g.add(struts([[V(-0.3, HV, 0.34), V(-0.3, HV, 0.9)]], 0.015, copper));
+  g.add(box(0.26, 0.32, 0.26, pt, [-0.65, 0.05, 0.9], 0.04));
+  g.add(struts([[V(-0.65, 0.21, 0.9), V(-0.65, HV, 0.9)]], 0.035, paint('cb', P.alu), 10));
+  g.add(struts([[V(-0.65, HV, 0.34), V(-0.65, HV, 0.9)]], 0.015, copper));
+  g.add(struts([[V(-0.65, HV, 0.52), V(-0.65, HV, 0.72)]], 0.04, paint('cb', P.surface), 10));
   // 변류기: 상마다 고리. 영상변류기: 세 상을 함께 두르는 큰 고리
   const ct = paint('cb', P.c, { rough: 0.45 });
   const torus = (r: number, tube: number, x: number, z: number, m: THREE.Material) => {
@@ -116,7 +119,10 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
   const scLine = paint('sc', P.copper, { metal: 0.55, rough: 0.35 });
   Z.forEach((z, i) => {
     const x = 0.55 + i * 0.28;
-    g.add(line([V(0.7 + i * 0.05, HV, z), V(x, HV, -0.75), V(x, HV, -1.15), V(x, -0.1, -1.15)], 0.022, scLine));
+    // 다른 상의 모선을 넘어가도록 앞의 상일수록 높이 올린다
+    const tap = 0.7 + i * 0.05;
+    const up = HV + i * 0.14;
+    g.add(line([V(tap, HV, z), ...(i ? [V(tap, up, z)] : []), V(x, up, -0.75), V(x, up, -1.15), V(x, -0.1, -1.15)], 0.022, scLine));
     for (let n = 0; n < 4; n++) {
       const turn = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 24), sr);
       turn.rotation.x = Math.PI / 2;
@@ -142,15 +148,22 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
   const bead = k.mat(P.accent, { glow: 0.55, rough: 0.3, metal: 0 });
   const flows: Beads[] = [];
   Z.forEach((z) => {
-    const hv = [V(-3.3, 1.5, z), V(-2.85, 1.5, z), V(-2.85, HV, z), V(1.25, HV, z), V(1.25, -0.05, z)];
+    // 고압은 기기 속을 직렬로 지난다. 관은 기기 밖의 토막만 그리고, 구슬은 이어진 길을 간다
+    const at = (x: number, y: number) => V(x, y, z);
+    const lead = [at(-3.3, 1.5), at(-2.85, 1.5), at(-2.85, HV), at(-2.55, HV)];
+    const toMof = [at(-2.05, HV), at(-1.2, HV), at(-1.2, 0.05)];
+    const toCb = [at(-0.9, 0.05), at(-0.9, HV), at(-0.45, HV), at(-0.45, -0.15), at(-0.3, -0.15), at(-0.3, -0.05)];
+    const toTr = [at(-0.3, 0.4), at(-0.3, 0.45), at(-0.15, 0.45), at(-0.15, HV), at(1.25, HV), at(1.25, -0.05)];
+    const hv = [...lead, ...toMof, ...toCb, ...toTr];
     const lv = [V(1.68, -0.05, z), V(1.68, 0.3, z), V(2.45, 0.3, z), V(2.45, -0.1, z)];
     const out = [V(2.45, -0.1, z), V(2.45, 0.75, z), V(3.3, 0.75, z)];
-    g.add(line(hv, 0.028, copper), line(lv, 0.05, copper), line(out, 0.035, copper));
-    flows.push(new Beads(hv, bead, { n: 14, r: 0.045 }), new Beads([...lv.slice(0, -1), ...out], bead, { n: 8, r: 0.06 }));
+    for (const part of [lead, toMof, toCb, toTr]) g.add(line(part, 0.028, copper));
+    g.add(line(lv, 0.05, copper), line(out, 0.035, copper));
+    flows.push(new Beads(hv, bead, { n: 20, r: 0.045 }), new Beads([...lv.slice(0, -1), ...out], bead, { n: 8, r: 0.06 }));
   });
   for (const f of flows) g.add(f);
   // 땅
-  g.add(turned([[0.02, -0.02], [0.16, -0.02], [0.16, 0.02], [0.02, 0.02]], earth, 20).translateX(-1.75).translateY(-1.3).translateZ(0.55));
+  g.add(turned([[0.02, -0.02], [0.16, -0.02], [0.16, 0.02], [0.02, 0.02]], earth, 20).translateX(-1.75).translateY(-1.3).translateZ(0.75));
 
   const is = (...w: Spot[]) => (p: RoomParams) => w.includes(p.pick);
   return {
@@ -169,16 +182,16 @@ export default function substation(k: Kit): Scene3D<RoomParams> {
     // 이름은 가리키는 것의 바로 위나 아래에 둔다. 전체 모습에서는 양 끝의 이름이 반대쪽에서 볼 때 흐려진다
     labels: [
       { text: '인입', at: [-2.85, 1.5, 0], off: [0, -14], facing: [-0.5, 0, 0.87], show: is('all', 'in') },
-      { text: '변압기', at: [1.45, -1.05, 0.55], off: [0, 14], facing: [0.5, 0, 0.87], show: is('all') },
-      { text: '변압기', at: [1.45, -1.05, 0.55], off: [0, 14], show: is('tr') },
+      { text: '변압기', at: [1.45, -1.05, 0.55], off: [0, 14], facing: [0.24, 0, 0.97], show: is('all') },
+      { text: '변압기', at: [1.45, -1.05, 0.55], off: [0, 14], facing: [0, 0, 1], show: is('tr') },
       { text: '저압반', at: [2.6, -1.3, 0.3], off: [0, 14], facing: [0.5, 0, 0.87], show: is('all', 'lv') },
       { text: '단로기', at: [-2.3, HV, 0], off: [0, -18], show: is('in') },
       { text: '피뢰기', at: [-1.75, -0.45, 0.34], off: [0, 4], show: is('in') },
-      { text: '접지', at: [-1.75, -1.3, 0.55], off: [0, 12], show: is('in') },
+      { text: '접지', at: [-1.75, -1.3, 0.75], off: [0, 12], show: is('in') },
       { text: '계기용 변압변류기', at: [-1.05, HV, 0], off: [0, -18], show: is('meter') },
       { text: '전력량계', at: [-1.05, -0.9, 0.55], off: [0, 16], show: is('meter') },
       { text: '진공차단기', at: [-0.3, -0.7, 0], off: [0, 16], show: is('cb') },
-      { text: '계기용 변압기', at: [-0.3, -0.1, 0.9], off: [-20, 20], show: is('cb') },
+      { text: '계기용 변압기', at: [-0.65, -0.1, 0.9], off: [-20, 20], facing: [0, 0, 1], show: is('cb') },
       { text: '변류기', at: [0.15, HV + 0.12, 0], off: [-14, -16], show: is('cb') },
       { text: '영상변류기', at: [0.45, HV + 0.52, 0], off: [22, -14], show: is('cb') },
       { text: '직렬리액터', at: [0.83, -0.25, -1.15], off: [0, -2], show: is('sc') },

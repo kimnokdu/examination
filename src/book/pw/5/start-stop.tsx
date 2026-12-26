@@ -12,8 +12,8 @@ const STEPS: { title: string; text: string; p: RunState }[] = [
   { title: '손을 뗀다: 자기유지', text: '단추는 열렸지만 전류는 닫힌 MC-a를 지나 코일로 간다. 코일이 제 접점으로 저를 붙들고 있는 것이 자기유지다.', p: run('on', 'on') },
   { title: '정지 단추를 누른다', text: '정지 단추(b접점)가 열려 길이 끊긴다. 코일이 꺼지고 MC-a도 열려 전동기가 멈춘다.', p: run('on', 'on', 'off') },
   { title: '손을 뗀다', text: '정지 단추는 다시 닫혔지만 MC-a가 이미 열려 있다. 코일은 꺼진 채다.', p: run('on', 'on', 'off', 'off') },
-  { title: '과부하', text: '운전하다 과부하가 걸리면 열동계전기 THR가 b접점을 열어 코일을 끈다.', p: run('on', 'on', 'trip') },
-  { title: '복귀', text: 'THR를 복귀시켜도 MC-a가 열려 있어 저절로 돌지 않는다. 기동 단추를 다시 눌러야 한다.', p: run('on', 'on', 'trip', 'trip') },
+  { title: '과부하', text: '운전하다 과부하가 걸리면 열동계전기 THR이 b접점을 열어 코일을 끈다.', p: run('on', 'on', 'trip') },
+  { title: '복귀', text: 'THR을 복귀시켜도 MC-a가 열려 있어 저절로 돌지 않는다. 기동 단추를 다시 눌러야 한다.', p: run('on', 'on', 'trip', 'trip') },
 ];
 
 /** 기동 단추, 정지 단추, 과부하가 코일과 자기유지 접점을 어떻게 바꾸어 전동기를 돌리고 세우는지 알게 된다 */
@@ -63,20 +63,18 @@ export default function StartStop() {
             <Line d="M170 190L170 217" live={c.trunk} at={at} />
             <Coil x={170} y={232} live={c.trunk} label="MC" />
             <Line d="M170 247L170 272" live={c.trunk} at={at} />
-            <Line d="M282 24L282 100" live={c.red} at={at} />
-            <Contact x={282} y={110} kind="a" closed={p.mc} live={c.red} label="" />
-            <Line d="M282 120L282 218" live={c.red} at={at} />
-            <Lamp x={282} y={232} on={c.red} color="var(--bad)" label="RL" />
-            <Line d="M282 246L282 272" live={c.red} at={at} />
-            <Line d="M330 24L330 100" live={c.green} at={at} />
-            <Contact x={330} y={110} kind="b" closed={!p.mc} live={c.green} label="" />
-            <Line d="M330 120L330 218" live={c.green} at={at} />
-            <Lamp x={330} y={232} on={c.green} color="var(--ok)" label="GL" />
-            <Line d="M330 246L330 272" live={c.green} at={at} />
-            <text x={282} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">운전</text>
-            <text x={330} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">정지</text>
-            <text x={272} y={140} fontSize="12" textAnchor="end" fill="var(--text)">MC-a</text>
-            <text x={320} y={140} fontSize="12" textAnchor="end" fill="var(--text)">MC-b</text>
+            <Line d="M272 24L272 100" live={c.red} at={at} />
+            <Contact x={272} y={110} kind="a" closed={p.mc} live={c.red} label="MC-a" side="left" />
+            <Line d="M272 120L272 218" live={c.red} at={at} />
+            <Lamp x={272} y={232} on={c.red} color="var(--bad)" label="RL" />
+            <Line d="M272 246L272 272" live={c.red} at={at} />
+            <Line d="M332 24L332 100" live={c.green} at={at} />
+            <Contact x={332} y={110} kind="b" closed={!p.mc} live={c.green} label="MC-b" side="left" />
+            <Line d="M332 120L332 218" live={c.green} at={at} />
+            <Lamp x={332} y={232} on={c.green} color="var(--ok)" label="GL" />
+            <Line d="M332 246L332 272" live={c.green} at={at} />
+            <text x={272} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">운전</text>
+            <text x={332} y={288} fontSize="12" textAnchor="middle" fill="var(--text)">정지</text>
           </svg>
           <div className="chips">
             <button type="button" aria-pressed={p.on} onClick={() => press('on')}>기동 누름</button>
@@ -85,7 +83,7 @@ export default function StartStop() {
           </div>
           <Guide {...guide} />
           <TimeBar clock={clock} format={(q) => `${(q * 4).toFixed(1)}초`} />
-          <p className="fig-note">켜진 단추를 다시 누르면 손을 뗀 것(과부하는 복귀)이다. 굵은 선과 움직이는 점이 전류다. 단추를 누른 상태가 보이도록 누른 채로 두었다.</p>
+          <p className="fig-note">켜진 단추를 다시 누르면 손을 뗀 것(과부하는 복귀)이다. 굵은 선과 움직이는 점이 전류다. 단추를 누른 상태가 보이도록 누른 채로 두었다. RL의 빨강은 고장이 아니라 운전 중임을, GL의 초록은 멈춰 있음을 알리는 색이다.</p>
         </div>
       )}
     </FigFrame>

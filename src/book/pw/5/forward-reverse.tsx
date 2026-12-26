@@ -7,11 +7,11 @@ import { direction, REV_IDLE, revRun, revToggle, type RevState } from './motor.m
 import { Coil, Contact, Line } from './parts/relay';
 
 const STEPS: { title: string; text: string; p: RevState }[] = [
-  { title: '정지', text: '두 접촉기가 모두 떨어져 있다. 주회로에서 MCR의 출력은 R와 T가 엇갈려 U, W에 닿는다.', p: REV_IDLE },
+  { title: '정지', text: '두 접촉기가 모두 떨어져 있다. 주회로에서 MCR의 출력은 R과 T가 엇갈려 U, W에 닿는다.', p: REV_IDLE },
   { title: '정회전 단추', text: 'MCF가 붙는다. R, S, T가 차례대로 U, V, W에 닿아 정회전한다. 동시에 MCR 길의 MCF-b가 열린다.', p: revRun('f') },
   { title: '손을 뗀다', text: 'MCF-a로 자기유지한다. 반대편의 MCF-b는 계속 열려 있다.', p: revRun('f', 'f') },
-  { title: '도는 중에 역회전 단추', text: '단추를 눌러도 MCF-b가 열려 있어 MCR는 붙지 않는다. 두 접촉기가 함께 붙으면 R상과 T상이 단락된다. 이를 막는 것이 인터록이다.', p: revRun('f', 'f', 'r') },
-  { title: '정지한 뒤 역회전', text: '정지 단추로 MCF를 떼면 MCF-b가 다시 닫힌다. 그때 역회전 단추를 누르면 MCR가 붙어 거꾸로 돈다.', p: revRun('f', 'f', 'off', 'off', 'r', 'r') },
+  { title: '도는 중에 역회전 단추', text: '단추를 눌러도 MCF-b가 열려 있어 MCR은 붙지 않는다. 두 접촉기가 함께 붙으면 R상과 T상이 단락된다. 이를 막는 것이 인터록이다.', p: revRun('f', 'f', 'r') },
+  { title: '정지한 뒤 역회전', text: '정지 단추로 MCF를 떼면 MCF-b가 다시 닫힌다. 그때 역회전 단추를 누르면 MCR이 붙어 거꾸로 돈다.', p: revRun('f', 'f', 'off', 'off', 'r', 'r') },
 ];
 const COLORS = ['var(--ph-a)', 'var(--ph-b)', 'var(--ph-c)'];
 const Y = [20, 40, 60];
@@ -102,6 +102,7 @@ export default function ForwardReverse() {
           </div>
           <Guide {...guide} />
           <TimeBar clock={clock} format={(q) => `${(q * 4).toFixed(1)}초`} />
+          <p className="fig-note">켜진 단추를 다시 누르면 손을 뗀 것이다. 정·역 단추를 함께 누른 채 정지를 떼면 이 그림은 MCF를 붙이지만, 실제로는 먼저 붙는 쪽이 이겨 어느 쪽일지 정해지지 않는다.</p>
         </div>
       )}
     </FigFrame>
