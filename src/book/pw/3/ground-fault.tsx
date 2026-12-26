@@ -94,7 +94,7 @@ export default function GroundFault() {
             </g>
             <rect x={214} y={103} width={bar(charging)} height={9} fill="var(--flow)" fillOpacity={0.45} />
             <rect x={214} y={133} width={bar(amps)} height={9} fill="var(--flow)" />
-            <path d="M214 101V144" stroke="var(--muted)" />
+            <path d="M214 101V114M214 131V144" stroke="var(--muted)" />
           </svg>
           <div className="fig-body">
             <TimeBar clock={clock} label="전류의 흐름" format={(q) => `${Math.round(q * 360)}°`} />
