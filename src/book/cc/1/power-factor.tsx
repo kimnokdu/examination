@@ -62,7 +62,7 @@ export default function PowerFactor() {
             <g fontSize="13" fill="var(--text)">
               <text x={px + 30} y={40}>{`처음 Q ${r.q1.toFixed(1)} kvar`}</text>
               <text x={px + 30} y={58}>{`콘덴서 ${qc} kvar`}</text>
-              <text x={px + 30} y={76}>{`남은 Q ${minus(r.q.toFixed(1))} kvar`}</text>
+              <text x={px + 30} y={76}>{`남은 Q ${Math.abs(r.q) < 0.05 ? '0.0' : minus(r.q.toFixed(1))} kvar`}</text>
             </g>
           </svg>
           <div className="fig-body">
