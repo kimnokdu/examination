@@ -21,8 +21,8 @@ export default function SineResponse() {
         <>
           <Waves clock={clock} turns={3} height={170} ticks={TICKS} label="입력 정현파와 1차 지연 요소의 출력. 가로축은 입력의 위상"
             waves={[
-              { label: '입력', color: 'var(--text)', f: (x) => Math.sin(x), show: (v) => minus(v.toFixed(2)) },
-              { label: '출력', color: 'var(--ph-a)', f: (x) => sineOutput(w, x / w), show: (v) => minus(v.toFixed(2)) },
+              { label: '입력', color: 'var(--text)', f: (x) => Math.sin(x), show: (v) => minus((Math.abs(v) < 0.005 ? 0 : v).toFixed(2)) },
+              { label: '출력', color: 'var(--ph-a)', f: (x) => sineOutput(w, x / w), show: (v) => minus((Math.abs(v) < 0.005 ? 0 : v).toFixed(2)) },
             ]} />
           <div className="fig-body">
             <TimeBar clock={clock} format={(q) => `${(q * 3 * 2 * Math.PI / w).toFixed(1)} s`} />

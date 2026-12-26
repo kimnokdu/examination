@@ -48,10 +48,10 @@ export default function DampingFigure() {
             <circle cx={s.x(now)} cy={s.y(c(now))} r={5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 142" role="img" aria-label="s 평면의 극점 두 개">
-            <rect x={OX - 8.4 * U} y={OY - 3.4 * U} width={8.4 * U} height={6.8 * U} fill="var(--ph-b)" opacity={0.1} />
+            <rect x={OX - 8.4 * U} y={OY - 3.4 * U} width={8.4 * U} height={6.8 * U} fill="var(--ok)" opacity={0.12} />
             <line x1={OX - 8.4 * U} y1={OY} x2={OX + 1.2 * U} y2={OY} stroke="var(--muted)" />
             <line x1={OX} y1={OY - 3.6 * U} x2={OX} y2={OY + 3.6 * U} stroke="var(--muted)" />
-            <Txt x={OX - 8.4 * U + 4} y={OY - 8} anchor="start" color="var(--muted)">실축</Txt>
+            <Txt x={OX - 8.4 * U + 4} y={OY - 8} anchor="start" color="var(--muted)">실수</Txt>
             <Txt x={OX + 16} y={OY - 3.6 * U + 10} color="var(--muted)">jω</Txt>
             {zeta <= 1 && <path d={`M${OX} ${OY - wn * U}A${wn * U} ${wn * U} 0 0 0 ${OX} ${OY + wn * U}`} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />}
             {zeta < 1 && ps.map(([re, im]) => <line key={im} x1={OX} y1={OY} x2={OX + re * U} y2={OY - im * U} stroke="var(--muted)" />)}
@@ -70,10 +70,10 @@ export default function DampingFigure() {
             <Txt x={196} y={78} anchor="start">{kind === 'undamped' ? '흔들림이 줄지 않는다' : `오버슈트 ${percent(mp)} %`}</Txt>
             <Txt x={196} y={104} anchor="start">{tp === null ? '꼭대기 없음' : `첫 꼭대기 ${tp.toFixed(2)} s${tp > END ? ' (그림 밖)' : ''}`}</Txt>
           </svg>
-          <TimeBar clock={clock} format={(q) => `${(q * END).toFixed(1)} s`} label="시각" />
+          <TimeBar clock={clock} format={(q) => `${(q * END).toFixed(1)} s`} label="시간" />
           <Seg label="꼴" options={[{ value: 0, label: '무제동' }, { value: 0.3, label: '부족' }, { value: 1, label: '임계' }, { value: 1.5, label: '과제동' }]} value={zeta} onChange={setZeta} />
           <Slider label="감쇠비 ζ" min={0} max={1.5} step={0.05} value={zeta} onChange={(v) => setZeta(Number(v.toFixed(2)))} />
-          <Slider label="고유 ω_n" min={1} max={3} step={0.5} value={wn} onChange={setWn} format={(v) => `${v} rad/s`} />
+          <Slider label="ω_n" min={1} max={3} step={0.5} value={wn} onChange={setWn} format={(v) => `${v} rad/s`} />
         </div>
       )}
     </FigFrame>

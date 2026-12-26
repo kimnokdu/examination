@@ -31,7 +31,7 @@ export default function PulseShaper() {
   const zoom = onR ? 1 : capacitorZoom(k);
   const bottom = onR ? resistorScale : capacitorScale(zoom);
   const yTicks = onR ? [-1, 0, 1] : zoom === 1 ? [0, 0.5, 1] : [0.5 - 1 / zoom, 0.5, 0.5 + 1 / zoom];
-  const color = onR ? 'var(--ph-b)' : 'var(--ph-a)';
+  const color = onR ? 'var(--ph-a)' : 'var(--ph-c)';
   return (
     <FigFrame title="네모파를 넣은 RC 회로">
       {() => (
