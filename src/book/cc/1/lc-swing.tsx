@@ -48,8 +48,8 @@ export default function LcSwing() {
                 <text x={s.box.x1 + 3} y={s.y(line.v) + 4} fontSize="12" fill="var(--muted)">{line.name}</text>
               </g>
             ))}
-            <path d={s.path((x) => rlcStep(E, r, L, C, x / 1000).vC, 0, SPAN, 400)} fill="none" stroke="var(--text)" strokeWidth={2.4} />
-            <circle cx={s.x(ms)} cy={s.y(now.vC)} r={5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
+            <path d={s.path((x) => rlcStep(E, r, L, C, x / 1000).vC, 0, SPAN, 400)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
+            <circle cx={s.x(ms)} cy={s.y(now.vC)} r={5} fill="var(--ph-c)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 100" role="img" aria-label="에너지의 막대">
             {bars.map((bar, k) => (
