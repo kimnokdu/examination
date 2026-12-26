@@ -3,12 +3,17 @@ import { minus } from '../../../visuals/common/geom';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
 import { Cross, plane, PlaneAxes } from './parts/splane';
-import { CRITICAL, firstColumn, moving, rightRoots, roots } from './routh.math';
+import { CRITICAL, moving, movingColumn, rightRoots, roots } from './routh.math';
 
 const P = plane({ x0: 6, x1: 354, y0: 8, y1: 232 }, [-6, 2], [-3.6, 3.6]);
 const [LO, HI] = [-5, 40];
 /** K 를 끝에서 끝까지 바꿀 때 세 근이 지나는 자리 */
-const TRAIL = Array.from({ length: 451 }, (_, i) => roots(moving(LO + (i * (HI - LO)) / 450))).flat()
+const KS = Array.from({ length: 451 }, (_, i) => LO + (i * (HI - LO)) / 450);
+/** 두 근이 만나는 K 가까이에서는 근이 빠르게 움직이므로 촘촘히 잡는다 */
+const MEET = (-5 + Math.sqrt(13)) / 3;
+const KB = -(MEET ** 3 + 5 * MEET ** 2 + 4 * MEET);
+const NEAR = Array.from({ length: 121 }, (_, i) => { const t = (i - 60) / 60; return KB + t * Math.abs(t); });
+const TRAIL = [...KS, ...NEAR].map((k) => roots(moving(k))).flat()
   .filter((z) => z.re > -6 && z.re < 2 && Math.abs(z.im) < 3.6)
   .map((z) => `M${P.x(z.re).toFixed(1)} ${P.y(z.im).toFixed(1)}L${(P.x(z.re) + 1.2).toFixed(1)} ${P.y(z.im).toFixed(1)}`).join('');
 const num = (v: number) => minus(Number(v.toFixed(2)));
@@ -16,7 +21,7 @@ const num = (v: number) => minus(Number(v.toFixed(2)));
 /** K 를 키우면 두 근이 만나 벌어지다가 K = 20 에서 허수축을 넘고, 그때 루스표의 s¹ 행이 0이 된다는 것을 알게 된다 */
 export default function RootMove() {
   const [K, setK] = useState(4);
-  const col = firstColumn(moving(K)).map((v) => (Math.abs(v) < 1e-5 ? 0 : v));
+  const col = movingColumn(K);
   const right = rightRoots(moving(K));
   const state = K === CRITICAL.K ? `s¹ 칸이 0이다. 근 ±j${CRITICAL.w}가 허수축에 있어 임계안정이고 ω = ${CRITICAL.w} rad/s로 흔들린다`
     : K === 0 ? '근 하나가 원점에 있다. 임계안정이다'
@@ -35,7 +40,7 @@ export default function RootMove() {
               </g>
             ))}
             {[3, -3].map((v) => <text key={v} x={P.x(0) - 7} y={P.y(v) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{v > 0 ? "j3" : "−j3"}</text>)}
-            <path d={TRAIL} fill="none" stroke="var(--ph-c)" strokeWidth={3} />
+            <path d={TRAIL} fill="none" stroke="var(--ph-c)" strokeWidth={3} strokeLinecap="round" />
             {roots(moving(K)).map((z, i) => <Cross key={i} x={P.x(z.re)} y={P.y(z.im)} r={6} color={z.re > 1e-6 ? 'var(--bad)' : 'var(--text)'} />)}
           </svg>
           <p className="legend-row">

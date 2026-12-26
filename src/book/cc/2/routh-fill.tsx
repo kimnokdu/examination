@@ -96,6 +96,9 @@ export default function RouthFill() {
               </g>
             ))}
             <line x1={44} y1={TOP} x2={44} y2={TOP + (n + 1) * RH} stroke="var(--muted)" />
+            {now && now.from !== null && [now.row - 2, now.row - 1].filter((i) => !cell.has(`${i},${now.col + 1}`)).map((i) => (
+              <text key={`z${i}`} x={cx(now.col + 1)} y={cy(i) + 5} fontSize="15" textAnchor="middle" fill="var(--muted)" opacity={0.6}>0</text>
+            ))}
             {[...cell].map(([at, text]) => {
               const [i, j] = at.split(',').map(Number);
               return <text key={at} x={cx(j)} y={cy(i) + 5} fontSize="15" textAnchor="middle" fill="var(--text)">{svgSub(text)}</text>;

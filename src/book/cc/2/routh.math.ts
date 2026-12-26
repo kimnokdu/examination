@@ -73,5 +73,7 @@ export function hurwitz(c: readonly number[]): number[] {
 
 /** 그림 root-move 의 특성방정식: s(s+1)(s+4) + K = 0 */
 export const moving = (K: number) => [1, 5, 4, K];
+/** 그 루스표의 첫 열. 임계에서 0인 칸을 보조방정식의 값으로 바꾸기 전의 참값이다 */
+export const movingColumn = (K: number) => [1, 5, (20 - K) / 5, K];
 /** 그때의 임계 이득과 진동 각주파수 */
 export const CRITICAL = { K: 20, w: 2 };

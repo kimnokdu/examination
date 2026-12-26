@@ -23,7 +23,9 @@ export default function LocusType() {
   const [a, b] = [seen[mid - 1], seen[mid]];
   const dir = Math.atan2(P.y(b.im) - P.y(a.im), P.x(b.re) - P.x(a.re));
   const head = (da: number) => `${P.x(b.re) - 11 * Math.cos(dir + da)},${P.y(b.im) - 11 * Math.sin(dir + da)}`;
-  const formula = `G = ${n === 0 ? '2' : '1'} / [${n === 0 ? '' : n === 1 ? 's' : 's²'}(1+s)${lags === 2 ? '(1+0.5s)' : ''}]`;
+  const den = `${n === 0 ? '' : n === 1 ? 's' : 's²'}(1+s)${lags === 2 ? '(1+0.5s)' : ''}`;
+  const formula = `G = ${n === 0 ? '2' : '1'} / ${n === 0 && lags === 1 ? den : `[${den}]`}`;
+  const side = n === 1 ? ` 먼 곳에서는 허수축이 아니라 실수부가 ${lags === 1 ? '−1' : '−1.5'}인 세로선에 다가간다.` : '';
   return (
     <FigFrame title="형과 벡터궤적의 시작과 끝">
       {() => (
@@ -39,7 +41,7 @@ export default function LocusType() {
             {n === 0 && <text x={P.x(2)} y={P.y(0) - 10} fontSize="12" textAnchor="middle" fill="var(--text)">ω=0</text>}
             <circle cx={P.x(0)} cy={P.y(0)} r={4.5} fill="var(--surface)" stroke="var(--ph-a)" strokeWidth={2} />
           </svg>
-          <p className="fig-note" aria-live="polite">{`${formula}. ω가 0에 가까울 때 ${n === 0 ? '실수축의 점 2에서 떠난다' : `끝없이 먼 곳에서 ${minus(startDeg(n))}° 쪽으로부터 온다`}. ω가 아주 크면 ${minus(endDeg(n, lags))}° 쪽에서 원점으로 들어간다.`}</p>
+          <p className="fig-note" aria-live="polite">{`${formula}. ω가 0에 가까울 때 ${n === 0 ? '실수축의 점 2에서 떠난다' : `끝없이 먼 곳에서 ${minus(startDeg(n))}° 쪽으로부터 온다`}. ω가 아주 크면 ${minus(endDeg(n, lags))}° 쪽에서 원점으로 들어간다.${side}`}</p>
           <Seg label="형" options={[{ value: 0, label: '0형' }, { value: 1, label: '1형' }, { value: 2, label: '2형' }]} value={n} onChange={setN} />
           <Seg label="1차 지연의 수" options={[{ value: 1, label: '1차 지연 하나' }, { value: 2, label: '1차 지연 둘' }]} value={lags} onChange={setLags} />
         </div>

@@ -35,6 +35,7 @@ export default function LocusBode() {
   const w = omega(clock.phase);
   const g = response(el, w);
   const z = toPoint(g);
+  const outside = z.im < v.im[0] - 0.05;
   const passed = [...ALL.filter((u) => u < w), w];
   const low = el === 'dead' ? -600 : -180;
   const x = (u: number) => Math.log10(u);
@@ -59,6 +60,12 @@ export default function LocusBode() {
               <Arrow x1={P.x(0)} y1={P.y(0)} x2={P.x(z.re)} y2={P.y(z.im)} color="var(--text)" />
               <circle cx={P.x(z.re)} cy={P.y(z.im)} r={4.5} fill="var(--ph-a)" stroke="var(--surface)" strokeWidth={1.5} />
             </g>
+            {outside && (
+              <g>
+                <polygon points={`${P.x(z.re)},${BOX.y1 + 4} ${P.x(z.re) - 7},${BOX.y1 - 8} ${P.x(z.re) + 7},${BOX.y1 - 8}`} fill="var(--ph-a)" />
+                <text x={P.x(z.re) + 12} y={BOX.y1 - 2} fontSize="12" fill="var(--text)">그림 아래로 벗어남</text>
+              </g>
+            )}
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label="같은 요소의 보드선도. 위는 이득, 아래는 위상">
             <Axes s={gs} yTicks={[-40, -20, 0, 20]} yLabel="이득 (dB)" />
@@ -72,7 +79,7 @@ export default function LocusBode() {
           </svg>
           <TimeBar clock={clock} format={(q) => `ω ${show(omega(q))}`} label="각주파수" />
           <Seg label="요소" options={[{ value: 'lag1', label: '1차 지연' }, { value: 'integ', label: '적분' }, { value: 'lag2', label: '2차 지연' }, { value: 'dead', label: '부동작' }]} value={el} onChange={setEl} />
-          <p className="fig-note">{`G(s) = ${v.name}. 굵은 선은 지금까지 지나온 ω의 몫이다. 화살표의 길이가 크기, 실수축에서 잰 각이 위상이다.`}</p>
+          <p className="fig-note">{`G(s) = ${v.name}. ${outside ? '지금은 크기가 커서 화살표의 끝이 그림 아래로 벗어났다. 크기는 위의 수로 본다.' : '굵은 선은 지금까지 지나온 ω의 몫이다. 화살표의 길이가 크기, 실수축에서 잰 각이 위상이다.'}`}</p>
         </div>
       )}
     </FigFrame>

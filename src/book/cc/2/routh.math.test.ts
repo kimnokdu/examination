@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CRITICAL, firstColumn, hurwitz, moving, rightRoots, roots, routh, signChanges } from './routh.math';
+import { CRITICAL, firstColumn, hurwitz, moving, movingColumn, rightRoots, roots, routh, signChanges } from './routh.math';
 
 describe('근과 루스표', () => {
   it('수치로 찾은 근을 곱하면 원래 다항식이 된다', () => {
@@ -61,5 +61,21 @@ describe('근과 루스표', () => {
     expect(rightRoots(moving(-1))).toBe(1);
     const at = roots(moving(CRITICAL.K)).filter((z) => Math.abs(z.im) > 1);
     for (const z of at) { expect(z.re).toBeCloseTo(0, 8); expect(Math.abs(z.im)).toBeCloseTo(CRITICAL.w, 8); }
+  });
+  it('root-move 의 첫 열은 K = 0 과 20 에서만 0이 나오고 그 앞뒤에서 부호가 맞다', () => {
+    const shown = (K: number) => movingColumn(K).map((v) => Number(v.toFixed(2)));
+    expect(shown(-0.5)).toEqual([1, 5, 4.1, -0.5]);
+    expect(shown(0)).toEqual([1, 5, 4, 0]);
+    expect(shown(0.5)).toEqual([1, 5, 3.9, 0.5]);
+    expect(shown(19.5)).toEqual([1, 5, 0.1, 19.5]);
+    expect(shown(20)).toEqual([1, 5, 0, 20]);
+    expect(shown(20.5)).toEqual([1, 5, -0.1, 20.5]);
+    for (let K = -5; K <= 40; K += 0.5) {
+      expect(shown(K).filter((v) => v === 0).length).toBe(K === 0 || K === 20 ? 1 : 0);
+      if (K !== 0 && K !== 20) {
+        expect(signChanges(movingColumn(K))).toBe(rightRoots(moving(K)));
+        movingColumn(K).forEach((v, i) => expect(v).toBeCloseTo(firstColumn(moving(K))[i], 9));
+      }
+    }
   });
 });
