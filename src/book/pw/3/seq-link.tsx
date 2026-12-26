@@ -46,7 +46,7 @@ export default function SeqLink() {
                   <text x={x} y={BOX + 34} fontSize="13" textAnchor="middle">{svgSub(`Z_${n}`)}</text>
                   {n === 1 && <text x={x} y={BOX + 50} fontSize="12" textAnchor="middle">{svgSub('전원 E_a')}</text>}
                   {size > 1e-9 && <Arrow x1={x} y1={out ? BOX - 2 : TOP + 2} x2={x} y2={out ? TOP + 2 : BOX - 2} color="var(--flow)" width={3} head={11} />}
-                  <text x={x + 8} y={TOP - 10} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub(`I_${n} ${size > 1e-9 ? size.toFixed(2) : '0'}`)}</text>
+                  <text x={x + 8} y={TOP - 10} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub(`I_${n} = ${size > 1e-9 ? `${out ? '' : '−'}${size.toFixed(2)}` : '0'}`)}</text>
                   <text x={x - 10} y={BOX - 6} fontSize="11" textAnchor="end" fill="var(--muted)">F</text>
                   <text x={x - 10} y={150} fontSize="11" textAnchor="end" fill="var(--muted)">N</text>
                 </g>
@@ -56,7 +56,7 @@ export default function SeqLink() {
           <div className="fig-body">
             <Seg label="고장의 종류" options={KINDS} value={kind} onChange={setKind} />
             <p className="fig-note" style={{ minHeight: '4.8em' }}>{NOTES[kind]}</p>
-            <p className="fig-note">{htmlSub('Z_0 = Z_1 = Z_2로 놓고 E_a/Z_1을 1로 본 크기다. F는 고장점, N은 기준점이다. 아래로 향한 화살표는 부호가 음인 전류다.')}</p>
+            <p className="fig-note">{htmlSub('Z_0 = Z_1 = Z_2로 놓고 E_a/Z_1을 1로 본 크기다. F는 고장점, N은 기준점이다. 아래로 향한 화살표는 부호가 음인 전류다. 화살표의 길이는 크기가 아니라 방향만 나타낸다.')}</p>
           </div>
         </>
       )}

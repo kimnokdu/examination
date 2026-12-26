@@ -89,7 +89,7 @@ export const concepts: Concept[] = [
       { label: '정격전류', tex: 'I_n=\\dfrac{P_n}{\\sqrt3\\,V}' },
       { label: '단락전류', tex: 'I_s=\\dfrac{100}{\\%Z}\\,I_n' },
       { label: '단락용량', tex: 'P_s=\\dfrac{100}{\\%Z}\\,P_n' },
-      { label: '기준용량 환산', tex: '\\%Z_{\\text{기준}}=\\%Z\\times\\dfrac{P_{\\text{기준}}}{P_n}' },
+      { label: '기준용량 환산', tex: '\\%Z_{\\text{기준}}=\\%Z\\times\\dfrac{P_{\\text{기준}}}{P_{\\text{자기}}}' },
     ],
     visual: {
       type: 'transmissionLine',

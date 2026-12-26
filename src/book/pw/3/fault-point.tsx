@@ -19,6 +19,9 @@ function Line({ d, width = 1.5 }: { d: string; width?: number }) {
   return <path d={d} fill="none" stroke="var(--text)" strokeWidth={width} />;
 }
 const two2 = (v: number) => String(Math.round(v * 100) / 100);
+const comma = (v: number) => Math.round(v).toLocaleString('en-US');
+/** 고장점 바로 앞의 전류 화살표: F1, F2, F3 */
+const ARROWS = [[44, 76], [198, 230], [264, 298]];
 
 function Transformer({ y }: { y: number }) {
   return (
@@ -47,7 +50,7 @@ export default function FaultPoint() {
           <svg className="viz-svg" viewBox="0 0 360 160" role="img" aria-label="전원에서 154 kV 모선, 변압기, 22.9 kV 모선을 거쳐 선로 끝까지의 단선도">
             <Round x={20} y={Y} mark="G" r={13} />
             <Line d={`M33 ${Y} H${BUS[0]}`} width={wide(0)} />
-            <rect x={46} y={Y - 7} width={28} height={14} fill="none" stroke="var(--text)" />
+            <rect x={46} y={Y - 7} width={28} height={14} fill="var(--surface)" stroke="var(--text)" />
             {pair ? (
               <>
                 <Line d={`M${BUS[0]} ${Y} H104 V${Y - 24} H121 M151 ${Y - 24} H168 V${Y} M104 ${Y} V${Y + 24} H121 M151 ${Y + 24} H168 V${Y}`} width={wide(1)} />
@@ -71,8 +74,8 @@ export default function FaultPoint() {
                 <text x={x} y={31} fontSize="12" textAnchor="middle">{`${Math.round(f.volts[k])}%`}</text>
               </g>
             ))}
-            <Arrow x1={42} y1={Y - 18} x2={76} y2={Y - 18} color="var(--flow)" width={2.6} head={9} />
-            <text x={58} y={Y - 26} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub('I_s')}</text>
+            <Arrow x1={ARROWS[point][0]} y1={Y - 18} x2={ARROWS[point][1]} y2={Y - 18} color="var(--flow)" width={2.6} head={9} />
+            <text x={(ARROWS[point][0] + ARROWS[point][1]) / 2} y={Y - 29} fontSize="12" textAnchor="middle" fill="var(--flow)">{svgSub(`I_s (${f.kv} kV)`)}</text>
             <path d={`M${BUS[point] + 10} ${Y - 16} L${BUS[point] - 4} ${Y + 3} H${BUS[point] + 7} L${BUS[point] - 6} ${Y + 24}`} fill="none" stroke="var(--bad)" strokeWidth={2.6} />
             <text x={50} y={128} fontSize="12" textAnchor="middle">전원</text>
             <text x={50} y={145} fontSize="12" textAnchor="middle">{`${two2(f.source)}%`}</text>
@@ -87,9 +90,10 @@ export default function FaultPoint() {
             <Seg label="설비" options={PLANTS} value={plant} onChange={setPlant} />
             <Slider label="기준용량" min={0} max={BASES.length - 1} step={1} value={at} onChange={setAt} format={(v) => `${BASES[v]} MVA`} />
             <p className="fig-note">
-              합성 %Z <strong>{two2(f.total)}%</strong>, {htmlSub('I_n')} = {f.rated >= 1 ? `${f.rated.toFixed(2)} kA` : `${Math.round(f.rated * 1000)} A`} ({f.kv} kV)<br />
-              단락전류 <strong>{f.short.toFixed(2)} kA</strong>, 단락용량 <strong>{Math.round(f.mva)} MVA</strong><br />
-              차단기 {f.breaker.kv} kV {f.breaker.ka} kA({Math.round(breakerMva(f.breaker.kv, f.breaker.ka))} MVA){f.enough ? '로 끊을 수 있다.' : <span style={{ color: 'var(--bad)' }}>로는 모자란다.</span>}
+              합성 %Z <strong>{two2(f.total)}%</strong>, {htmlSub('I_n')} = {f.rated >= 1 ? `${f.rated.toFixed(2)} kA` : `${f.rated < 0.1 ? (f.rated * 1000).toFixed(1) : Math.round(f.rated * 1000)} A`} ({f.kv} kV)<br />
+              단락전류 <strong>{f.short.toFixed(2)} kA</strong>, 단락용량 <strong>{comma(f.mva)} MVA</strong><br />
+              차단기 {f.breaker.kv} kV {f.breaker.ka} kA({comma(breakerMva(f.breaker.kv, f.breaker.ka))} MVA)<br />
+              {f.enough ? `단락전류가 ${f.breaker.ka} kA 이하라 끊을 수 있다.` : <span style={{ color: 'var(--bad)' }}>단락전류가 {f.breaker.ka} kA를 넘어 끊지 못한다.</span>}
             </p>
           </div>
         </>

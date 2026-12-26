@@ -25,7 +25,7 @@ export default function PzDrop() {
     <FigFrame title="%Z와 단락전류">
       {() => (
         <>
-          <svg className="viz-svg" viewBox="0 0 360 232" role="img" aria-label="전원, 임피던스 Z, 끝이 열리거나 단락된 한 상의 회로와 강하, 전류의 막대">
+          <svg className="viz-svg" viewBox="0 0 360 232" role="img" aria-label="전원, 임피던스 Z, 끝에 부하가 있거나 단락된 한 상의 회로와 강하, 전류의 막대">
             <Line d="M40 46 V28 H136 M216 28 H300 M300 74 H40 V62" />
             <Round x={40} y={54} r={12} mark="~" />
             <text x={18} y={59} fontSize="13" textAnchor="middle">E</text>
