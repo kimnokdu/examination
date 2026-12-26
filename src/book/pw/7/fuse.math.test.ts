@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { HALF, MELT, at, breaking, heat, melting } from './fuse.math';
+
+describe('전력퓨즈', () => {
+  it('용단시간에서 ∫i²dt 가 정한 값이고, 전류가 클수록 빨리 녹는다', () => {
+    let before = Infinity;
+    for (let k = 2; k <= 25; k++) {
+      const t = melting(k);
+      expect(heat(k * 1000 * Math.SQRT2, t)).toBeCloseTo(MELT, 3);
+      expect(t).toBeLessThan(before);
+      before = t;
+    }
+  });
+  it('한류형은 큰 전류를 파고값 전에 끊고, 차단시간은 용단시간과 아크시간의 합이며 0.5주기보다 짧다', () => {
+    for (let k = 5; k <= 25; k++) {
+      const b = breaking('limiting', k);
+      expect(b.tm).toBeLessThan(HALF / 2);
+      expect(b.te).toBeCloseTo(b.tm + b.arc);
+      expect(b.te).toBeLessThan(HALF);
+      expect(b.peak).toBeLessThan(1);
+      for (let t = 0; t <= b.te; t += 2e-5) expect(at('limiting', k, t).i).toBeLessThanOrEqual(b.peak + 1e-9);
+    }
+  });
+  it('작은 전류는 파고값이 지난 뒤에 녹아 파고값을 줄이지 못한다', () => {
+    expect(breaking('limiting', 2).peak).toBe(1);
+  });
+  it('비한류형은 전류 0점에서 끊고 파고값이 그대로 흐른다', () => {
+    for (let k = 3; k <= 25; k++) {
+      const b = breaking('expulsion', k);
+      expect(b.te).toBeCloseTo(HALF);
+      expect(b.peak).toBe(1);
+      expect(at('expulsion', k, b.te - 1e-6).i).toBeCloseTo(0, 2);
+    }
+  });
+  it('끊긴 뒤에는 전류가 0이고 전원 전압이 걸린다', () => {
+    const b = breaking('limiting', 20);
+    const n = at('limiting', 20, b.te + 1e-4);
+    expect(n.i).toBe(0);
+    expect(n.v).toBe(n.source);
+    expect(at('limiting', 20, b.tm / 2).v).toBe(0);
+  });
+});
