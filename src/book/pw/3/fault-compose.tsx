@@ -155,7 +155,7 @@ export default function FaultCompose() {
             <p className="legend-row">
               {SETS.map((n, j) => <span key={n}><i className={LINK[j].dash ? 'dash' : undefined} style={{ background: LINK[j].color, ...(j === 2 && { mask: DOTS }) }} /><em style={{ fontStyle: 'normal' }}>{htmlSub(`${sym}_${j} ${n}`)}</em></span>)}
             </p>
-            <p className="fig-note">{htmlSub(what === 'i' ? 'Z_1 = Z_2로 놓고 3상 단락전류를 1로 본다. 눈금은 고장의 상태마다 바뀐다.' : '고장점의 대지전압이고 평소의 상전압이 1이다. 눈금은 고장의 상태마다 바뀐다.')}</p>
+            <p className="fig-note">{htmlSub(what === 'i' ? 'Z_1 = Z_2로 놓고 3상 단락전류를 1로 본다. 눈금은 고장과 Z_0/Z_1에 따라 바뀐다. 크기는 수로 견준다.' : '고장점의 대지전압이고 평소의 상전압이 1이다. 눈금은 고장과 Z_0/Z_1에 따라 바뀐다. 크기는 수로 견준다.')}</p>
           </div>
         </>
       )}

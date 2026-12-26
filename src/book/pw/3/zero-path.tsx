@@ -10,7 +10,7 @@ type Name = 'ygd' | 'yd' | 'ygyg' | 'ygy' | 'dd';
 const CASES: Record<Name, { a: Side; b: Side; flow1: boolean; flow2: boolean; loop: boolean; z: string; text: string }> = {
   ygd: { a: 'yg', b: 'd', flow1: true, flow2: false, loop: true, z: '변압기의 누설 임피던스', text: 'Δ 안을 도는 전류가 맞받아 주어 1차 선로로 영상전류가 나간다. 2차 선로로는 나가지 않는다.' },
   yd: { a: 'y', b: 'd', flow1: false, flow2: false, loop: false, z: '무한대(열린 회로)', text: '1차 중성점이 땅에 이어지지 않아 세 선의 같은 전류가 돌아갈 길이 없다.' },
-  ygyg: { a: 'yg', b: 'yg', flow1: true, flow2: true, loop: false, z: '변압기와 2차 쪽 회로의 직렬', text: '2차 선로에도 접지된 곳이 있으면 영상전류가 1차에서 2차로 건너간다.' },
+  ygyg: { a: 'yg', b: 'yg', flow1: true, flow2: true, loop: false, z: '변압기와 2차 쪽 회로의 직렬', text: '2차 선로에도 접지된 곳이 있으면 영상전류가 2차에서 1차로 건너와 고장점으로 나간다.' },
   ygy: { a: 'yg', b: 'y', flow1: false, flow2: false, loop: false, z: '아주 크다', text: '2차에 맞서는 전류가 흐를 길이 없어 1차에도 여자전류 정도만 흐른다. 값은 철심의 꼴에 따라 다르다.' },
   dd: { a: 'd', b: 'd', flow1: false, flow2: false, loop: false, z: '무한대(열린 회로)', text: 'Δ에는 땅으로 이어진 길이 없어 선로에 영상전류가 흐르지 못한다.' },
 };
