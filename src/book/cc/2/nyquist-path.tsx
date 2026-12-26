@@ -60,7 +60,7 @@ export default function NyquistPath() {
             <text x={8} y={14} fontSize="13" fill="var(--text)">GH 평면</text>
           </svg>
           <p className="legend-row">
-            <span>{w === null ? '큰 반원' : 'ω'}<output>{w === null ? 'GH ≈ 0' : Math.abs(w) > 99 ? (w > 0 ? '∞ 가까이' : '−∞ 가까이') : minus(w.toFixed(2))}</output></span>
+            <span>{w === null ? '큰 반원' : 'ω'}<output>{w === null ? 'GH ≈ 0' : Math.abs(w) > 99 ? (w > 0 ? '∞ 가까이' : '−∞ 가까이') : minus((Math.abs(w) < 0.005 ? 0 : w).toFixed(2))}</output></span>
             <span>화살표가 돈 양<output>{side}</output></span>
             <span><i style={{ background: 'var(--bad)' }} />점 −1</span>
           </p>

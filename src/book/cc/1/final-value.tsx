@@ -39,7 +39,7 @@ export default function FinalValue() {
             <line x1={34} y1={s.y(0)} x2={236} y2={s.y(0)} stroke="var(--muted)" />
             <line x1={34} y1={s.y(c.limit)} x2={236} y2={s.y(c.limit)} stroke="var(--ph-c)" strokeWidth={2} strokeDasharray="7 4" />
             <path d={s.path(c.f, 0, 6, 480)} fill="none" stroke="var(--ph-a)" strokeWidth={2.6} />
-            <rect x={p.x(-3)} y={40} width={p.x(0) - p.x(-3)} height={100} fill="var(--ph-b)" opacity={0.16} />
+            <rect x={p.x(-3)} y={40} width={p.x(0) - p.x(-3)} height={100} fill="var(--ok)" opacity={0.16} />
             <line x1={p.x(0)} y1={36} x2={p.x(0)} y2={144} stroke="var(--muted)" strokeWidth={1.4} />
             <line x1={260} y1={p.y(0)} x2={348} y2={p.y(0)} stroke="var(--muted)" />
             {c.poles.map(([re, im]) => (

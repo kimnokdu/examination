@@ -32,9 +32,9 @@ export default function LcSwing() {
   const heat = one(rest - coil);
   const bars = [
     { name: '전원이 준 일', v: source, color: 'var(--muted)' },
-    { name: '콘덴서', v: cap, color: 'var(--ph-a)' },
+    { name: '콘덴서', v: cap, color: 'var(--ph-c)' },
     { name: '코일', v: coil, color: 'var(--ph-b)' },
-    { name: '저항의 열', v: heat, color: 'var(--ph-c)' },
+    { name: '저항의 열', v: heat, color: 'var(--ph-a)' },
   ];
   return (
     <FigFrame title="두 배까지 오르는 콘덴서 전압" host={host}>
@@ -48,8 +48,8 @@ export default function LcSwing() {
                 <text x={s.box.x1 + 3} y={s.y(line.v) + 4} fontSize="12" fill="var(--muted)">{line.name}</text>
               </g>
             ))}
-            <path d={s.path((x) => rlcStep(E, r, L, C, x / 1000).vC, 0, SPAN, 400)} fill="none" stroke="var(--text)" strokeWidth={2.4} />
-            <circle cx={s.x(ms)} cy={s.y(now.vC)} r={5} fill="var(--text)" stroke="var(--surface)" strokeWidth={1.5} />
+            <path d={s.path((x) => rlcStep(E, r, L, C, x / 1000).vC, 0, SPAN, 400)} fill="none" stroke="var(--ph-c)" strokeWidth={2.4} />
+            <circle cx={s.x(ms)} cy={s.y(now.vC)} r={5} fill="var(--ph-c)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 100" role="img" aria-label="에너지의 막대">
             {bars.map((bar, k) => (

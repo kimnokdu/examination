@@ -3,7 +3,7 @@ import { Slider } from '../common/Slider';
 import { Arrow } from '../common/Arrow';
 import { svgSub } from '../common/sub';
 import { useSyncedState } from '../common/useSyncedState';
-import { emph, f2 } from '../common/geom';
+import { emph, emphKeep, f2 } from '../common/geom';
 import { lineGroundFault } from '../math/ac';
 import { isFocus, type VisualBaseProps } from '../types';
 
@@ -15,11 +15,13 @@ const TOP = 30;
 export default function SequenceNetwork({ z0: z0Prop = 0.1, z1 = 0.2, z2 = 0.2, focus }: Props) {
   const [z0, setZ0] = useSyncedState(z0Prop);
   const { i0, ig } = lineGroundFault(z0, z1, z2);
-  const loop = emph(focus, 'series', 'var(--text)', 1.6);
+  // 강조색은 전류의 색과 거의 같다. 고리는 굵기로만 강조해야 그 위의 전류 화살표가 보인다
+  const loop = emphKeep(focus, 'series', 'var(--text)', 1.6);
   const zero = emph(focus, 'Z0', loop.color, loop.width);
-  const cur = { color: 'var(--pw)', width: 2.4 };
+  const cur = { color: 'var(--flow)', width: 2.4 };
+  const ringWidth = Math.max(cur.width, loop.width + 0.8); // 고리가 굵어지면 그 위의 화살표도 굵어져 묻히지 않는다
   const zeroCur = emph(focus, 'I0', cur.color, cur.width); // 오른쪽 세 화살표 중 I₀ 만 강조한다
-  const total = emph(focus, 'Ig', 'var(--bad)', 5);
+  const total = emph(focus, 'Ig', 'var(--flow)', 5);
   const px = Math.min(26, 210 / Math.max(ig, 1e-9)); // I₀ 1 단위의 화살표 길이
   const len = i0 * px;
   const boxes = [
@@ -46,9 +48,9 @@ export default function SequenceNetwork({ z0: z0Prop = 0.1, z1 = 0.2, z2 = 0.2, 
       ))}
       {/* 고리를 한 방향으로 도는 같은 전류 */}
       <g>
-        <Arrow x1={LX} y1={166} x2={LX} y2={118} color={cur.color} width={cur.width} head={11} />
-        <Arrow x1={LX + 26} y1={18} x2={LX + 70} y2={18} color={cur.color} width={cur.width} />
-        <Arrow x1={LX + 70} y1={262} x2={LX + 26} y2={262} color={cur.color} width={cur.width} />
+        <Arrow x1={LX} y1={166} x2={LX} y2={118} color={cur.color} width={ringWidth} head={11} />
+        <Arrow x1={LX + 26} y1={18} x2={LX + 70} y2={18} color={cur.color} width={ringWidth} />
+        <Arrow x1={LX + 70} y1={262} x2={LX + 26} y2={262} color={cur.color} width={ringWidth} />
       </g>
       <text x={LX + 7} y={145} fontSize="12" fill={cur.color}>I₁ = I₂ = I₀</text>
 

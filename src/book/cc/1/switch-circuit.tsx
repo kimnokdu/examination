@@ -43,6 +43,8 @@ export default function SwitchCircuit() {
               <>
                 <Wire pts={[[36, 40], [36, 80]]} />
                 <Round x={36} y={96} mark="E" label="18 V" lx={56} ly={100} />
+                <Txt x={14} y={88}>+</Txt>
+                <Txt x={14} y={114}>−</Txt>
                 <Wire pts={[[36, 112], [36, 150]]} />
               </>
             )}

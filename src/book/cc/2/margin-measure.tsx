@@ -73,7 +73,7 @@ export default function MarginMeasure() {
           <p className="fig-note" aria-live="off">{`${note}`}</p>
           <TimeBar clock={clock} format={(q) => (q < 0.4 ? '곡선' : q < 0.65 ? '이득여유' : '위상여유')} label="재는 차례" />
           <Slider label="이득 K" min={1} max={8} step={0.5} value={K} onChange={setK} format={(v) => `${v}${v === 5 ? ' 경계' : ''}`} />
-          <p className="fig-note">{`GH = K/[s(1+s)(1+0.25s)], K = ${K}: ${state}. 붉은 점이 −1, 점선은 반지름 1인 원이다.`}</p>
+          <p className="fig-note">{`GH = K/[s(1+s)(1+0.25s)], K = ${K}: ${state}. 점선은 반지름 1인 원이고, 그 원이 실수축의 왼쪽과 만나는 점이 −1이다.`}</p>
         </div>
       )}
     </FigFrame>

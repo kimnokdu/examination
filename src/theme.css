@@ -5,6 +5,7 @@
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #1d2330; --muted: #5b6577;
   --line: #d9dee7; --accent: #1d2bd8; --ok: #2f9e44; --bad: #e03131; --warn: #f08c00;
   --em: #7048e8; --pw: #e8590c; --mc: #2f9e44; --cc: #0b7285; --kec: #c2255c;
+  --flow: #1d2bd8; /* 전류, 에너지의 흐름. 도해와 기본서가 함께 쓴다 */
   --on-accent: #fff; --wire-brown: #a9744f; --wire-gray: #868e96;
   --wire-black: #1d2330; --wire-blue: #1c7ed6; --wire-green: #2f9e44; --wire-yellow: #ffd43b; --copper: #c97b4a;
   /* 글자에만 쓰는 진한 색: 선·면과 같은 계열이지만 바탕과 4.5:1 이상 (textColors.test.tsx) */
@@ -17,13 +18,13 @@
 :root[data-theme=dark] { color-scheme: dark; }
 :root[data-theme=dark] {
   --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
-  --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+  --accent: #8f9bff; --flow: #a9b4ff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
   --ok-ink: #32a949; --bad-ink: #e96c6c; --warn-ink: #f08c00; --pw-ink: #f3691e; --wire-brown-ink: #c8956d; --wire-gray-ink: #adb5bd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
     --bg: #0d0e18; --surface: #161827; --surface-2: #20233a; --text: #e8ecf2; --muted: #a3acbd; --line: #2e3250;
-    --accent: #8f9bff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
+    --accent: #8f9bff; --flow: #a9b4ff; --on-accent: #0d0e18; --cc: #3bc9db; --wire-brown: #c8956d; --wire-gray: #adb5bd;
     --ok-ink: #32a949; --bad-ink: #e96c6c; --warn-ink: #f08c00; --pw-ink: #f3691e; --wire-brown-ink: #c8956d; --wire-gray-ink: #adb5bd;
   }
 }
