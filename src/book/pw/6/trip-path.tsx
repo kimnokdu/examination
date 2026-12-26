@@ -4,21 +4,17 @@ import { useClock, useTime } from '../../../motion/useClock';
 import type { Clock } from '../../../motion/clock';
 import { Flow } from '../../../motion/Flow';
 import { FigFrame } from '../../FigFrame';
-import { PATH, pathState, SPAN } from './relay.math';
-
-/** 시간 막대 한 바퀴(초). 계전기의 2.5초를 7.5초에 보인다 */
-const PERIOD = 7.5;
+import { PATH, PATH_KNOTS, PATH_PERIOD, pathState, warp } from './relay.math';
 const Y = 58;
 
 function Drawing({ clock }: { clock: Clock }) {
   useTime(clock);
-  const t = clock.phase * SPAN;
+  const t = warp(clock.phase, PATH_KNOTS);
   const s = pathState(t);
   const flowing = !s.open;
-  const at = (clock.phase * PERIOD) * (s.fault ? 60 : 24);
+  const at = (clock.phase * PATH_PERIOD) * (s.fault ? 60 : 24);
   const line = (d: string, on = false) => <path d={d} fill="none" stroke="var(--text)" strokeWidth={on ? 3 : 1.5} />;
   return (
-    <>
       <svg className="viz-svg" viewBox="0 0 360 232" role="img" aria-label="선로의 변류기에서 과전류 계전기를 거쳐 차단기의 트립코일까지 이어지는 회로">
         {/* 주회로 */}
         {line(`M18 ${Y} H76`, flowing)}
@@ -56,27 +52,35 @@ function Drawing({ clock }: { clock: Clock }) {
         <path d={`M90 ${Y + 14} V104`} fill="none" stroke="var(--muted)" strokeDasharray="3 3" />
         <text x={96} y={90} fontSize="12" fill="var(--muted)">걸쇠</text>
       </svg>
-      <p className="fig-note" style={{ minHeight: '4.8em' }}>
-        {!s.fault ? '평상시다. 2차 전류가 탭 값보다 작아 계전기는 가만히 있다.'
-          : s.open ? '차단기가 열려 고장전류가 끊겼다. 계전기의 접점은 돌아가고 트립코일의 전류도 끊긴다.'
-            : s.contact ? '접점이 닫혀 직류가 트립코일(TC)에 흐른다. 코일이 차단기의 걸쇠를 푼다.'
-              : '2차 전류가 탭의 5배다. 계전기 안의 원판이 접점 쪽으로 간다. 네모 속 막대가 간 몫이다.'}
-      </p>
-    </>
+  );
+}
+
+function State({ clock }: { clock: Clock }) {
+  useTime(clock);
+  const s = pathState(warp(clock.phase, PATH_KNOTS));
+  return (
+    <p className="fig-note" style={{ minHeight: '4.8em' }}>
+      {!s.fault ? '평상시다. 2차 전류가 탭 값보다 작아 계전기는 가만히 있다.'
+        : s.open ? '차단기가 열려 고장전류가 끊겼다. 계전기의 접점은 돌아가고 트립코일의 전류도 끊긴다.'
+          : s.contact ? '접점이 닫혀 직류가 트립코일(TC)에 흐른다. 코일이 차단기의 걸쇠를 푼다.'
+            : '2차 전류가 탭의 5배다. 계전기 안의 원판이 접점 쪽으로 간다. 네모 속 막대가 간 몫이다.'}
+    </p>
   );
 }
 
 /** 고장 신호는 변류기, 계전기 접점, 트립코일을 차례로 거쳐 차단기를 연다 */
 export default function TripPath() {
   const host = useRef<HTMLElement>(null);
-  const clock = useClock(PERIOD, host);
+  const clock = useClock(PATH_PERIOD, host);
   return (
     <FigFrame title="고장에서 차단까지" host={host}>
       {() => (
         <>
           <Drawing clock={clock} />
           <div className="fig-body">
-            <TimeBar clock={clock} format={(q) => `${(q * SPAN).toFixed(2)}초`} />
+            <TimeBar clock={clock} format={(q) => `${warp(q, PATH_KNOTS).toFixed(2)}초`} />
+            <State clock={clock} />
+            <p className="fig-note">시간은 실제 값이다. 접점이 닫혀 있는 짧은 구간은 천천히 보인다.</p>
           </div>
         </>
       )}

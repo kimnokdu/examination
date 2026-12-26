@@ -91,3 +91,32 @@ export function ctWave(a: number, open: boolean): { flux: number; volt: number }
   const x = DRIVE * Math.sin(a);
   return { flux: Math.tanh(x), volt: (DRIVE * Math.cos(a)) / Math.cosh(x) ** 2 };
 }
+
+/* 화면의 때 */
+
+/** [화면의 몫 0~1, 실제 초] 를 잇는 꺾은선. 짧은 구간을 화면에서 길게 보인다 */
+export type Knots = readonly (readonly [number, number])[];
+export function warp(q: number, knots: Knots): number {
+  const i = Math.max(1, knots.findIndex(([x]) => q <= x));
+  const [[x0, t0], [x1, t1]] = [knots[i - 1], knots[i]];
+  return t0 + ((q - x0) / (x1 - x0)) * (t1 - t0);
+}
+/** 고장에서 차단까지 그림의 한 바퀴(화면의 초)와 때: 평상시 1.5, 원판 3, 접점 3, 차단 뒤 2 */
+export const PATH_PERIOD = 9.5;
+export const PATH_KNOTS: Knots = [[0, 0], [1.5 / 9.5, FAULT_AT], [4.5 / 9.5, FAULT_AT + 1], [7.5 / 9.5, FAULT_AT + 1 + BREAKER], [1, SPAN]];
+
+/* 3D 의 화살표와 고리 */
+
+/** 탭 배수 5에서의 자속 화살표와 전자력 화살표의 길이 */
+export const FLUX_LEN = 0.82;
+export const FORCE_LEN = 1.6;
+/** 자속의 크기(포화값 = 1). 전류에 비례하다가 포화한다 */
+export const fluxAmp = (m: number) => Math.min(m, SATURATE) / SATURATE;
+export const fluxLen = (m: number) => FLUX_LEN * fluxAmp(m);
+/** 원판을 돌리려는 전자력은 전류의 제곱에 비례한다 */
+export const forceLen = (m: number) => FORCE_LEN * fluxAmp(m) ** 2;
+/** 두 자극의 자리([x, z])와, 자극의 축을 가운데 둔 맴돌이전류 고리의 반지름(x, z 방향) */
+export const POLES = { plain: [-0.27, 1.22], shaded: [0.27, 1.22] } as const;
+export const EDDY = { rx: 0.4, rz: 0.29 };
+/** 점 p 가 가운데 c 인 고리 안에 있는가 */
+export const inEddy = (c: readonly [number, number], p: readonly [number, number]) => ((p[0] - c[0]) / EDDY.rx) ** 2 + ((p[1] - c[1]) / EDDY.rz) ** 2 < 1;

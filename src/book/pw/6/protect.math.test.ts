@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AB, BC, ctOut, diff, diffAt, distance, inMho, LINE_ANGLE, MIN_PICK, PAR_SPAN, parallel, REACH, relayCurrents, SPOTS, zonesAt } from './protect.math';
+import { AB, BC, ctOut, diff, diffAt, distance, inMho, LINE_ANGLE, DIST_KNOTS, DIST_PERIOD, MIN_PICK, PAR_KNOTS, PAR_PERIOD, PAR_SPAN, parallel, REACH, SPOTS, zonesAt } from './protect.math';
 
 describe('보호 구간', () => {
   it('겹치면 어느 자리도 어느 구간엔가 들고, 띄우면 빈 자리가 생긴다', () => {
@@ -12,7 +12,7 @@ describe('비율차동', () => {
   it('바깥 고장에서 변류기 오차 10 %는 단순 차동만 속인다', () => {
     const d = diff(10, 0.1, false);
     expect(d.id).toBeCloseTo(1);
-    expect(d.ir).toBeCloseTo(9.5);
+    expect(d.ires).toBeCloseTo(9.5);
     expect(d.limit).toBeCloseTo(2.85);
     expect([d.ratio, d.plain]).toEqual([false, true]);
   });
@@ -20,26 +20,25 @@ describe('비율차동', () => {
     for (let i = 0.5; i <= 10; i += 0.5) expect(diff(i, 0.1, true).ratio).toBe(true);
     expect(diff(MIN_PICK / 2, 0, true).ratio).toBe(false);
   });
+  it('안쪽 고장에서는 i2 가 거꾸로라 차전류가 두 크기의 합이고 오차도 셈에 든다', () => {
+    expect(diff(8, 0.1, true)).toMatchObject({ i1: 8, i2: -7.2, id: 15.2, ires: 7.6, limit: 2.28 });
+    expect(diff(8, 0, true).id).toBe(16);
+  });
+  it('화면의 값끼리 셈이 맞는다', () => {
+    for (let i = 0.5; i <= 10; i += 0.5) for (let e = 0; e <= 15; e++) for (const inside of [true, false]) {
+      const d = diff(i, e / 100, inside);
+      expect(d.id).toBeCloseTo(Math.abs(d.i1 - d.i2), 9);
+      expect(Math.abs(d.ires - (Math.abs(d.i1) + Math.abs(d.i2)) / 2)).toBeLessThan(0.0051);
+      expect(Math.abs(d.limit - Math.max(MIN_PICK, 0.3 * d.ires))).toBeLessThan(0.0051);
+    }
+  });
   it('차단기가 열리면 전류가 남지 않고, 동작하지 않으면 그대로다', () => {
-    expect(diffAt(0.8, 5, 0.1, true, 'ratio').shown).toEqual({ i1: 0, i2: 0, id: 0 });
+    expect(diffAt(0.8, 5, 0.1, true, 'ratio').shown).toEqual({ i1: 0, i2: 0, id: 0, ires: 0 });
     expect(diffAt(0.8, 5, 0.1, false, 'ratio').shown.i1).toBe(5);
     expect(diffAt(0.2, 5, 0.1, true, 'ratio').open).toBe(false);
   });
 });
-describe('변압기의 변류기', () => {
-  it('바른 결선은 부하에서도 바깥 지락에서도 차전류가 없다', () => {
-    expect(relayCurrents('load', true).id).toBeCloseTo(0);
-    expect(relayCurrents('ground', true).id).toBeCloseTo(0);
-    expect(relayCurrents('ground', true).ir).toBeCloseTo(0);
-  });
-  it('둘 다 Y 로 이으면 30° 와 영상분이 차전류가 된다', () => {
-    const load = relayCurrents('load', false);
-    expect(load.id).toBeCloseTo(2 * Math.sin(Math.PI / 12));
-    // Δ 쪽이 30° 뒤진다
-    expect((Math.atan2(load.dside[1], load.dside[0]) * 180) / Math.PI).toBeCloseTo(-30);
-    const g = relayCurrents('ground', false);
-    expect([g.id, Math.hypot(...g.dside)]).toEqual([1, 0]);
-  });
+describe('변압기 예제', () => {
   it('본문의 예', () => {
     expect(ctOut(30000, 154, 40, true)).toBeCloseTo(4.87, 2);
     expect(ctOut(30000, 22.9, 160, false)).toBeCloseTo(4.73, 2);
@@ -93,5 +92,11 @@ describe('병행 2회선', () => {
     expect(parallel(0.6, 0.3, true).open).toEqual([false, true, false, false]);
     expect(parallel(0.6, 0.3, false).open).toEqual([false, true, false, true]);
     expect(parallel(0.6, 0.6, true).fault).toBe(0);
+  });
+});
+describe('화면의 때', () => {
+  it('짧은 구간이 화면에서 2초보다 길다', () => {
+    for (const [knots, period] of [[DIST_KNOTS, DIST_PERIOD], [PAR_KNOTS, PAR_PERIOD]] as const)
+      for (let i = 1; i < knots.length; i++) expect((knots[i][0] - knots[i - 1][0]) * period).toBeGreaterThan(1.9);
   });
 });

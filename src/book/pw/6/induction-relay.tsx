@@ -57,7 +57,7 @@ export default function InductionRelay() {
               <Slider label="탭 배수" min={0.8} max={8} step={0.1} value={p.m} onChange={(m) => change({ m })} format={(v) => num(v)} />
               <Slider label="시간 레버" min={1} max={10} step={1} value={p.lever} onChange={(lever) => change({ lever })} />
             </details>
-            <p className="fig-note">교류의 변화는 실제보다 훨씬 느리게 보인다. 굵은 화살표의 길이는 원판을 돌리는 힘이다. 자극 사이의 두 화살표는 자속이고, 원판 위의 두 고리는 맴돌이전류가 도는 자리다.</p>
+            <p className="fig-note">교류의 변화는 훨씬 느리게 보인다. 자극 사이의 두 화살표(자속)는 전류에, 굵은 화살표(원판을 돌리려는 전자력)는 전류의 제곱에 비례하고, 탭 배수 5부터는 더 늘지 않는다. 원판의 두 고리는 자속을 둘러싼 맴돌이전류의 자리다. 도는 방향은 교류에 따라 바뀐다.</p>
           </div>
         </>
       )}

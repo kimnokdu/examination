@@ -1,9 +1,10 @@
-/** 6-3절의 셈: 겹친 보호 구간, 비율차동, 변압기 변류기 결선, 거리계전의 3단, 병행 2회선의 방향 */
+/** 6-3절의 셈: 겹친 보호 구간, 비율차동, 변압기 예제, 거리계전의 3단, 병행 2회선의 방향 */
+import type { Knots } from './relay.math';
 
 /* 보호 구간 */
 
 /** 고장점: 모선 쪽에서 선로 쪽으로 1~5. 3이 차단기 자리(두 변류기 사이)다 */
-export const SPOTS = ['모선', '차단기 왼쪽', '차단기 속', '차단기 오른쪽', '선로'] as const;
+export const SPOTS = ['모선', 'CB 왼쪽', 'CB 속', 'CB 오른쪽', '선로'] as const;
 export interface Zones { bus: boolean; line: boolean }
 /**
  * 구간의 경계는 변류기다. 겹치게 두면 모선 구간은 차단기 너머의 변류기까지, 선로 구간은 앞의 변류기부터다.
@@ -19,18 +20,20 @@ export function zonesAt(spot: number, overlap: boolean): Zones {
 
 export const MIN_PICK = 0.3;
 export const SLOPE = 0.3;
-export interface Diff { i1: number; i2: number; id: number; ir: number; limit: number; ratio: boolean; plain: boolean }
+export interface Diff { i1: number; i2: number; id: number; ires: number; limit: number; ratio: boolean; plain: boolean }
+const r2 = (v: number) => Math.round(v * 100) / 100 || 0;
 /**
- * through: 흐르는 전류(정격의 배수), err: 한쪽 변류기가 덜 내놓는 몫(0~1), inside: 고장이 두 변류기 사이.
- * i1 은 보호 구간으로 들어가는 쪽, i2 는 나오는 쪽이 +. 안쪽 고장은 왼쪽 전원에서만 온다고 본다
+ * through: 흐르는 전류(정격의 배수), err: 오른쪽 변류기가 덜 내놓는 몫(0~1), inside: 고장이 두 변류기 사이.
+ * i1 은 보호 구간으로 들어가는 쪽, i2 는 나오는 쪽이 +. 안쪽 고장은 양쪽 전원에서 같은 크기로 들어와 i2 가 거꾸로다.
+ * 화면의 수끼리 셈이 맞게, 두 전류를 먼저 반올림하고 나머지를 그 값에서 셈한다
  */
 export function diff(through: number, err: number, inside: boolean): Diff {
-  const i1 = through;
-  const i2 = inside ? 0 : through * (1 - err);
-  const id = Math.abs(i1 - i2);
-  const ir = (Math.abs(i1) + Math.abs(i2)) / 2;
-  const limit = Math.max(MIN_PICK, SLOPE * ir);
-  return { i1, i2, id, ir, limit, ratio: id > limit + 1e-9, plain: id > MIN_PICK + 1e-9 };
+  const i1 = r2(through);
+  const i2 = r2((inside ? -through : through) * (1 - err));
+  const id = r2(Math.abs(i1 - i2));
+  const ires = r2((Math.abs(i1) + Math.abs(i2)) / 2);
+  const limit = r2(Math.max(MIN_PICK, SLOPE * ires));
+  return { i1, i2, id, ires, limit, ratio: id > limit + 1e-9, plain: id > MIN_PICK + 1e-9 };
 }
 /** 그림의 때(0~1)에 따른 상태: 0.5에서 차단기가 연다. 열리면 전류가 없다 */
 export const TRIP_AT = 0.5;
@@ -38,29 +41,10 @@ export function diffAt(phase: number, through: number, err: number, inside: bool
   const d = diff(through, err, inside);
   const trip = d[rule];
   const open = trip && phase >= TRIP_AT;
-  return { ...d, trip, open, shown: open ? { i1: 0, i2: 0, id: 0 } : { i1: d.i1, i2: d.i2, id: d.id } };
+  return { ...d, trip, open, shown: open ? { i1: 0, i2: 0, id: 0, ires: 0 } : { i1: d.i1, i2: d.i2, id: d.id, ires: d.ires } };
 }
 
-/* 변압기 Y-Δ 의 변류기 결선 */
-
-export type C = [number, number];
-const sub = (a: C, b: C): C => [a[0] - b[0], a[1] - b[1]];
-const times = (a: C, k: number): C => [a[0] * k, a[1] * k];
-export const size = (a: C) => Math.hypot(...a);
-const at = (deg: number): C => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-export type Load = 'load' | 'ground';
-/**
- * 계전기 a상에 오는 두 전류. 크기는 바른 결선의 부하 때를 1로 맞췄다(변류비로 √3을 맞춘 뒤).
- * Y 권선 A, B, C 의 전류를 넣으면 Δ 쪽 선전류 a 는 (I_A − I_C)에 비례한다(Y-Δ, 30° 뒤짐).
- * ground 는 Y 쪽 바깥의 지락: 영상분만 흘러 세 상이 같고 Δ 선로에는 나오지 않는다.
- */
-export function relayCurrents(load: Load, right: boolean): { yside: C; dside: C; id: number; ir: number } {
-  const [ia, ic]: [C, C] = load === 'load' ? [at(0), at(120)] : [at(0), at(0)];
-  const line = times(sub(ia, ic), 1 / Math.sqrt(3));
-  const yside = right ? line : ia;
-  const dside = line;
-  return { yside, dside, id: size(sub(yside, dside)), ir: (size(yside) + size(dside)) / 2 };
-}
+/* 변압기 예제 */
 
 /** 변압기 예제의 2차 전류(A): 3상 용량 kVA, 선간전압 kV, 변류비, Δ 결선이면 √3배 */
 export const ctOut = (kva: number, kv: number, ratio: number, delta: boolean) => (kva / (Math.sqrt(3) * kv) / ratio) * (delta ? Math.sqrt(3) : 1);
@@ -73,6 +57,9 @@ export const ZONE_TIME = [0.05, 0.4, 1.5] as const;
 export const REACH = { a: [8, 15, 22], b: [8, 14, 18] } as const;
 /** 차단기가 신호를 받고 여는 데 걸리는 시간은 동작 시간에 넣었다 */
 export const DIST_SPAN = 2;
+/** 그림의 한 바퀴(화면의 초)와 때: 1단 앞 2.5, 2단 앞 2.5, 3단 앞 3, 뒤 2 */
+export const DIST_PERIOD = 10;
+export const DIST_KNOTS: Knots = [[0, 0], [0.25, ZONE_TIME[0]], [0.5, ZONE_TIME[1]], [0.8, ZONE_TIME[2]], [1, DIST_SPAN]];
 /** 계전기에서 본 임피던스 z 가 몇 단에 드는가. 뒤쪽이거나 닿지 않으면 0 */
 export function zoneOf(z: number, reach: readonly number[]): 0 | 1 | 2 | 3 {
   if (z <= 0) return 0;
@@ -104,7 +91,8 @@ export function distance(x: number, t: number, bFail: boolean): Dist {
 /** mho 원: 원점을 지나고 지름이 reach, 방향이 선로각인 원 안인가 */
 export const LINE_ANGLE = 75;
 export function inMho(r: number, x: number, reach: number): boolean {
-  const [cr, cx] = times(at(LINE_ANGLE), reach / 2);
+  const a = (LINE_ANGLE * Math.PI) / 180;
+  const [cr, cx] = [(Math.cos(a) * reach) / 2, (Math.sin(a) * reach) / 2];
   return Math.hypot(r - cr, x - cx) <= reach / 2 + 1e-9;
 }
 
@@ -113,6 +101,9 @@ export function inMho(r: number, x: number, reach: number): boolean {
 export const SOURCE_Z = 0.2;
 export const PAR_TIME = { n: 0.1, m: 0.5 } as const;
 export const PAR_SPAN = 0.8;
+/** 그림의 한 바퀴(화면의 초)와 때: 열기 앞 3, N 쪽만 열린 동안 3, 뒤 2 */
+export const PAR_PERIOD = 8;
+export const PAR_KNOTS: Knots = [[0, 0], [0.375, PAR_TIME.n], [0.75, PAR_TIME.m], [1, PAR_SPAN]];
 export interface Par {
   /** 차단기 1(M, 1호선) 2(N, 1호선) 3(M, 2호선) 4(N, 2호선)를 지나는 전류. 모선에서 선로로 들어가는 쪽이 + */
   i: [number, number, number, number];

@@ -7,9 +7,9 @@ import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { Round } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
-import { AB, BC, DIST_SPAN, distance, LINE_ANGLE, REACH, ZONE_TIME } from './protect.math';
+import { AB, BC, DIST_KNOTS, DIST_PERIOD, distance, LINE_ANGLE, REACH, ZONE_TIME } from './protect.math';
+import { warp } from './relay.math';
 
-const PERIOD = 10;
 const FAILS = [{ value: false, label: 'B 차단기 정상' }, { value: true, label: 'B 차단기 고장' }];
 /** 선로의 임피던스(Ω) → 가로 자리 */
 const X = (z: number) => 48 + z * 12.5;
@@ -19,10 +19,9 @@ const [U, OX, OY] = [7, 100, 166];
 
 function Drawing({ clock, x, fail }: { clock: Clock; x: number; fail: boolean }) {
   useTime(clock);
-  const t = clock.phase * DIST_SPAN;
+  const t = warp(clock.phase, DIST_KNOTS);
   const d = distance(x, t, fail);
-  const at = clock.phase * PERIOD * 50;
-  const zone = (name: string, z: 0 | 1 | 2 | 3) => (z ? `${name}: ${z}단 ${ZONE_TIME[z - 1]}초` : `${name}: 안 봄`);
+  const at = clock.phase * DIST_PERIOD * 50;
   const bars = (from: number, reach: readonly number[], y: number, on: number, name: string) => (
     <g>
       <text x={8} y={y + 16} fontSize="12">{name}</text>
@@ -78,18 +77,26 @@ function Drawing({ clock, x, fail }: { clock: Clock; x: number; fail: boolean })
         <text x={236} y={84} fontSize="12">{d.zoneA ? `${d.zoneA}단 원 안` : '원 밖'}</text>
         {REACH.a.map((r, i) => <text key={r} x={236} y={116 + i * 20} fontSize="12">{`${i + 1}단 지름 ${r} Ω`}</text>)}
       </svg>
-      <p className="fig-note" style={{ minHeight: '4.8em' }}>
-        {zone('A', d.zoneA)} / {zone('B', d.zoneB)}{fail && d.zoneB ? '(차단기가 안 열림)' : ''}<br />
-        <strong>{d.flowing ? '고장 전류가 흐른다. 동작 시간을 기다린다.' : d.bOpen ? 'B가 열어 끊었다. 모선 B까지는 살아 있다.' : 'A가 열어 끊었다. 모선 B도 정전된다.'}</strong>
-      </p>
     </>
+  );
+}
+
+function State({ clock, x, fail }: { clock: Clock; x: number; fail: boolean }) {
+  useTime(clock);
+  const d = distance(x, warp(clock.phase, DIST_KNOTS), fail);
+  const zone = (name: string, z: 0 | 1 | 2 | 3) => (z ? `${name}: ${z}단 ${ZONE_TIME[z - 1]}초` : `${name}: 안 봄`);
+  return (
+    <p className="fig-note" style={{ minHeight: '4.8em' }}>
+      {zone('A', d.zoneA)} / {zone('B', d.zoneB)}{fail && d.zoneB ? '(차단기가 안 열림)' : ''}<br />
+      <strong>{d.flowing ? '고장 전류가 흐른다. 동작 시간을 기다린다.' : d.bOpen ? 'B가 열어 끊었다. 모선 B까지는 살아 있다.' : 'A가 열어 끊었다. 모선 B도 정전된다.'}</strong>
+    </p>
   );
 }
 
 /** 거리계전기는 본 임피던스가 작을수록 가까운 고장으로 보고 빨리 끊고, 먼 고장은 시간을 두어 뒤를 받친다 */
 export default function DistanceSteps() {
   const host = useRef<HTMLElement>(null);
-  const clock = useClock(PERIOD, host);
+  const clock = useClock(DIST_PERIOD, host);
   const [x, setX] = useState(12.5);
   const [fail, setFail] = useState(false);
   return (
@@ -98,10 +105,11 @@ export default function DistanceSteps() {
         <>
           <Drawing clock={clock} x={x} fail={fail} />
           <div className="fig-body">
-            <TimeBar clock={clock} format={(q) => `${(q * DIST_SPAN).toFixed(2)}초`} />
+            <State clock={clock} x={x} fail={fail} />
+            <TimeBar clock={clock} format={(q) => `${warp(q, DIST_KNOTS).toFixed(2)}초`} />
             <Slider label="고장점" min={1.5} max={19.5} step={1} value={x} onChange={setX} format={(v) => `${v} Ω`} />
             <Seg label="B 차단기" options={FAILS} value={fail} onChange={setFail} />
-            <p className="fig-note">고장점은 A에서 잰 값이다. A-B와 B-C는 각각 10 Ω이다. 구간 막대와 원은 위에서부터(안쪽부터) 1, 2, 3단이다.</p>
+            <p className="fig-note">고장점은 A에서 잰 값이다. 시간은 실제 값이고 짧은 구간은 천천히 보인다. A-B 사이의 고장은 B가 보지 않는다. A-B와 B-C는 각각 10 Ω이다. 구간 막대와 원은 위에서부터(안쪽부터) 1, 2, 3단이다.</p>
           </div>
         </>
       )}

@@ -6,7 +6,7 @@ import { SPOTS, zonesAt } from './protect.math';
 
 const STATES = [{ value: true, label: '구간을 겹친다' }, { value: false, label: '사이를 띄운다' }];
 /** 고장점의 가로 자리: 모선, 차단기 왼쪽, 차단기 속, 차단기 오른쪽, 선로 */
-const X = [76, 164, 188, 212, 300];
+const X = [52, 164, 188, 212, 300];
 const Y = 92;
 /** 두 변류기의 가로 자리 */
 const [CT1, CT2] = [140, 236];
@@ -55,7 +55,7 @@ export default function Zones() {
                 : z.bus && z.line ? '겹친 곳의 고장은 두 구간이 함께 끊는다. 정전은 넓어지지만 놓치지 않는다.'
                   : '그 구간의 차단기만 열고 다른 곳은 살린다.'}
             </p>
-            <p className="fig-note">채운 네모는 닫힌 차단기, 빈 네모는 열린 차단기다.</p>
+            <p className="fig-note">CB는 차단기다. 채운 네모는 닫힌 차단기, 빈 네모는 열린 차단기다.</p>
           </div>
         </>
       )}

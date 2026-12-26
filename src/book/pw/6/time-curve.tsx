@@ -9,7 +9,7 @@ const S = makeScale({ x0: 40, x1: 346, y0: 24, y1: 208 }, [0, 10], [0, 10]);
 const sec = (t: number) => String(Math.round(t * 100) / 100);
 const DASH: Record<Kind, string | undefined> = { inst: '2 3', definite: '7 4', inverse: '2 5', idmt: undefined };
 const NOTES: Record<Kind, string> = {
-  inst: '정정값을 넘으면 곧바로 동작한다. 전류가 커도 시간은 같다.',
+  inst: '정정값을 넘으면 곧바로 동작한다. 전류가 커도, 레버를 바꿔도 시간은 같다.',
   definite: '전류의 크기와 상관없이 정해 둔 시간 뒤에 동작한다.',
   inverse: '전류가 클수록 빨리 동작한다.',
   idmt: '탭 배수 5까지는 반한시이고, 그보다 크면 시간이 일정하다.',
@@ -48,7 +48,7 @@ export default function TimeCurve() {
             <p className="fig-note" style={{ minHeight: '4.8em' }}>
               <strong>{t === null ? '동작하지 않는다(탭 배수 1 이하).' : `동작 시간 ${sec(t)}초${above ? ' (그래프 위로 벗어남)' : ''}`}</strong><br />{NOTES[kind]}
             </p>
-            <p className="fig-note">굵은 선이 고른 특성이고, 긴 점선은 정한시, 바닥의 선은 순한시다. 모양을 보이는 모형이라 실제 값은 계전기마다 다르다.</p>
+            <p className="fig-note">굵은 선이 고른 특성이다. 나머지는 가는 선으로, 긴 점선이 정한시, 짧은 점선이 반한시, 바닥의 선이 순한시, 실선이 반한시성 정한시다. 모양을 보이는 모형이라 실제 값은 계전기마다 다르다.</p>
           </div>
         </>
       )}

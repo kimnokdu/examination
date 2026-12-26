@@ -1,17 +1,16 @@
 import { arcPoints, extrude, ringShape, rod, THREE, V, type Kit } from '../../../stage/kit';
 import { Beads, box, turned } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
-import { closed, driveSense, FULL_TRAVEL, poleFlux, SATURATE, travel } from './relay.math';
+import { closed, driveSense, EDDY, fluxAmp, fluxLen, forceLen, FULL_TRAVEL, poleFlux, POLES, travel } from './relay.math';
 
 export interface RelayParams { m: number; lever: number; inside?: boolean }
 const D = Math.PI / 180;
 /** 원판의 반지름과 두 자극의 자리([x, z]). 앞(+z)이 전자석, 뒤가 제동자석 */
 const R = 1.55;
-const PLAIN: [number, number] = [-0.27, 1.22];
-const SHADED: [number, number] = [0.27, 1.22];
+const { plain: PLAIN, shaded: SHADED } = POLES;
 const SENSE = driveSense(PLAIN, SHADED);
 /** 고정 접점의 자리(위에서 볼 때 반시계가 +, 오른쪽이 0°) */
-const CONTACT = 0;
+const CONTACT = 20;
 const ARM = 1.05;
 const ARM_Y = 0.95;
 
@@ -55,7 +54,7 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
   bridge.position.copy(at(ARM + 0.33, stopAt, ARM_Y));
   bridge.rotation.y = stopAt;
   const offMat = k.mat(P.copper, { metal: 0.8, rough: 0.25 });
-  const onMat = k.mat(P.force, { glow: 0.9 });
+  const onMat = k.mat(P.text, { glow: 0.9 });
   const fixedTip = k.mesh(new THREE.BoxGeometry(0.1, 0.2, 0.1), offMat);
   fixedTip.position.copy(at(ARM, stopAt, ARM_Y));
   fixedTip.rotation.y = stopAt;
@@ -84,7 +83,7 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
   }
   // 전류 코일: 뒷다리에 감았다
   const turns = Array.from({ length: 9 * 24 + 1 }, (_, i) => {
-    const a = (i / 24) * 2 * Math.PI;
+    const a = (i / 24) * 2 * Math.PI + Math.PI;
     return V(0.6 * Math.cos(a), -0.45 + (0.9 * i) / (9 * 24), back + 0.27 * Math.sin(a));
   });
   const coil = k.tube(turns, 0.042, copper, false, 9 * 36);
@@ -92,11 +91,11 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
   g.add(coil);
   // 탭 판
   g.add(box(0.7, 0.22, 0.08, k.mat(P.paint, { rough: 0.6 }), [0, -1.15, back + 0.2], 0.02));
-  for (let i = 0; i < 4; i++) { const pin = k.mesh(rod(0.04, 0.1, 12), i === 1 ? k.mat(P.force, { glow: 0.4 }) : steel); pin.position.set(-0.24 + 0.16 * i, -1.15, back + 0.27); g.add(pin); }
+  for (let i = 0; i < 4; i++) { const pin = k.mesh(rod(0.04, 0.1, 12), i === 1 ? k.mat(P.text, { glow: 0.4 }) : steel); pin.position.set(-0.24 + 0.16 * i, -1.15, back + 0.27); g.add(pin); }
   // 코일로 들어가는 두 선과 그 속의 전류
   const leads = [
-    [V(-1.5, -1.35, back + 0.2), V(-0.95, -1.0, back + 0.1), V(-0.85, -0.45, back), V(-0.55, -0.45, back)],
-    [V(1.5, -1.35, back + 0.2), V(0.95, -1.0, back + 0.1), V(0.9, 0.45, back), V(0.55, 0.45, back)],
+    [V(-1.75, -1.35, back + 0.25), V(-1.15, -1.0, back + 0.15), V(-0.95, -0.45, back), V(-0.6, -0.45, back)],
+    [V(-1.75, -1.35, back - 0.3), V(-1.35, -0.6, back - 0.2), V(-1.1, 0.45, back), V(-0.6, 0.45, back)],
   ];
   const flows = leads.map((pts) => {
     g.add(k.tube(pts, 0.03, copper, false, 60));
@@ -112,18 +111,19 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
   const eddyMat = k.mat(P.accent, { glow: 0.45 });
   const eddy = new THREE.Group();
   for (const side of [-1, 1]) {
-    const pts = arcPoints(1, 0, 2 * Math.PI, 0.3).slice(0, -1).map((p) => V(side * 0.52 + 0.24 * p.x, 0.045, 1.05 + 0.27 * p.y));
+    const [cx, cz] = side < 0 ? PLAIN : SHADED;
+    const pts = arcPoints(1, 0, 2 * Math.PI, 0.2).slice(0, -1).map((p) => V(cx + EDDY.rx * p.x, 0.045, cz + EDDY.rz * p.y));
     eddy.add(k.tube(pts, 0.022, eddyMat, true, 90));
   }
   g.add(eddy);
   const push = k.arrow(P.force, 0.05, 0.22);
   g.add(push);
 
-  // 제동자석: 뒤 왼쪽에서 원판을 낀 영구자석
+  // 제동자석: 팔이 지나지 않는 뒤 오른쪽에서 원판을 낀 영구자석
   const brake = new THREE.Group();
   brake.add(box(0.5, 0.3, 0.42, k.mat(P.north, { rough: 0.4 }), [0, 0.25, -1.2]), box(0.5, 0.3, 0.42, k.mat(P.south, { rough: 0.4 }), [0, -0.25, -1.2]));
   brake.add(box(0.5, 0.3, 0.55, iron, [0, 0.25, -1.68]), box(0.5, 0.3, 0.55, iron, [0, -0.25, -1.68]), box(0.5, 0.8, 0.22, iron, [0, 0, -2.04]));
-  brake.rotation.y = 50 * D;
+  brake.rotation.y = -22 * D;
   g.add(brake);
   // 축받이와 바닥
   const foot = turned([[0.02, -1.0], [0.3, -1.0], [0.16, -0.88], [0.08, -0.82]], iron, 32);
@@ -134,16 +134,16 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
     view: { az: 28, el: 36, dist: 10.2, target: [0, -0.15, 0.2] },
     object: g,
     labels: [
-      { text: '전류 코일', at: [0, -0.5, back + 0.3], off: [0, 14], facing: [0, 0, 1] },
+      { text: '전류 코일', at: [0, -0.5, back + 0.3], off: [-34, 4], facing: [0, 0, 1] },
       { text: '셰이딩 코일', at: [SHADED[0] + 0.2, 0.53, Z], off: [34, -14], facing: [0, 0, 1], show: (p) => !!p.inside },
-      { text: '제동자석', at: at(1.75, 140 * D, 0.42).toArray(), off: [-8, -14] },
+      { text: '제동자석', at: at(1.75, 68 * D, 0.42).toArray(), off: [8, -14] },
       { text: '원판', at: at(R - 0.12, 200 * D).toArray(), off: [-10, 6] },
       { text: '스프링', at: [0, 1.55, 0], off: [0, -12] },
-      { text: '고정 접점', at: at(ARM + 0.62, stopAt, ARM_Y).toArray(), off: [14, -14] },
-      { text: '가동 접점', at: tagArm, off: [0, 17], show: (p) => p.lever > 2.5 },
+      { text: '고정 접점', at: at(ARM + 0.62, stopAt, ARM_Y).toArray(), off: [18, -4] },
+      { text: '가동 접점', at: tagArm, off: [-38, -4], show: (p) => p.lever > 2.5 },
+      { text: '탭', at: [0.36, -1.08, back + 0.2], off: [24, -8], facing: [0, 0, 1] },
     ],
     update(t, p) {
-      const on = p.m > 1;
       for (const m of core) m.material = p.inside ? clear : iron;
       coil.material = p.inside ? clearCoil : copper;
       // 원판은 고정 접점에서 travel 만큼 물러난 자리에서 출발한다
@@ -156,10 +156,9 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
       // 교류는 1초에 한 번으로 느리게 보인다
       const w = 2 * Math.PI * t;
       const phase = poleFlux(w);
-      const amp = Math.min(p.m, SATURATE) / SATURATE;
+      const amp = fluxAmp(p.m);
       flux.forEach((f, i) => {
-        const v = (i === 0 ? phase.plain : phase.shaded) * (0.25 + 0.75 * amp);
-        const len = 0.82 * v;
+        const len = (i === 0 ? phase.plain : phase.shaded) * fluxLen(p.m);
         f.a.set3([f.x, len >= 0 ? 0.42 : -0.42, f.z], [0, -1, 0], len);
       });
       const current = Math.sin(w) * 0.05 * Math.min(p.m, 6) / 3;
@@ -167,8 +166,8 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
       flows[1].move(-current);
       eddy.scale.set(1, 1, 1);
       eddy.visible = amp > 0.05;
-      // 힘의 화살표는 이동자계가 가는 쪽. 길이는 토크(전류의 제곱, 포화 위에서는 일정)에 비례
-      const len = on ? 0.95 * amp * amp + 0.12 : 0;
+      // 화살표는 이동자계가 가는 쪽. 길이는 전자력(전류의 제곱, 포화 위에서는 일정)에 비례
+      const len = forceLen(p.m);
       push.set3([(-SENSE * len) / 2, 0.09, 0.72], [SENSE, 0, 0], len);
     },
   };
