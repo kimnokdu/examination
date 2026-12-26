@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { FEEDER, PRIMARY, booster, feederVoltage, judge, loadAt, type Method } from './voltage.math';
+import { FEEDER, PRIMARY, booster, feederVoltage, judge, loadAt, peakVoltage, type Method } from './voltage.math';
 
 it('승압기의 자기용량과 부하용량', () => {
   const b = booster(PRIMARY, 6600, 220, 50);
@@ -23,4 +23,17 @@ it('하루의 여러 시각의 판정', () => {
   expect(day('send')).toEqual(['high', 'high', 'high', 'ok', 'ok', 'ok']);
   expect(day('booster')).toEqual(['ok', 'high', 'ok', 'ok', 'ok', 'ok']);
   expect(day('capacitor')).toEqual(['high', 'high', 'high', 'ok', 'ok', 'ok']);
+});
+it('모든 대책과 시각에서 판정이 적힌 최댓값, 끝 전압과 맞는다', () => {
+  for (const m of ['none', 'send', 'booster', 'capacitor'] as const) {
+    for (let h = 0; h < 24; h++) {
+      const load = loadAt(h);
+      const [top, end] = [peakVoltage(load, m), feederVoltage(1, load, m)].map((v) => Number(v.toFixed(1)));
+      expect(judge(load, m), `${m} ${h}시`).toBe(top > FEEDER.high ? 'high' : end < FEEDER.low ? 'low' : 'ok');
+    }
+  }
+});
+it('부하가 같은 시각은 판정도 같다', () => {
+  expect([loadAt(9), loadAt(21)]).toEqual([0.625, 0.625]);
+  for (const m of ['none', 'send', 'booster', 'capacitor'] as const) expect(judge(loadAt(9), m)).toBe(judge(loadAt(21), m));
 });

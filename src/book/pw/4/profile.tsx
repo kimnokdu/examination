@@ -4,7 +4,7 @@ import { useClock, useTime } from '../../../motion/useClock';
 import { Seg } from '../../../visuals/common/Seg';
 import { Axes, makeScale } from '../../../visuals/common/plot';
 import { FigFrame } from '../../FigFrame';
-import { FEEDER, feederVoltage, judge, loadAt, type Method } from './voltage.math';
+import { FEEDER, feederVoltage, judge, loadAt, peakVoltage, type Method } from './voltage.math';
 
 const s = makeScale({ x0: 44, x1: 340, y0: 22, y1: 188 }, [0, 1], [90, 110]);
 const curve = (load: number, m: Method, a: number, b: number) =>
@@ -26,7 +26,7 @@ export default function Profile() {
     <FigFrame title="하루 동안의 배전선 전압" host={host}>
       {() => (
         <div className="fig-body">
-          <p className="legend-row"><span>부하<output>{`${Math.round(load * 100)} %`}</output></span><span>첫 집<output>{`${feederVoltage(FEEDER.first, load, method).toFixed(1)} %`}</output></span><span>끝<output>{`${feederVoltage(1, load, method).toFixed(1)} %`}</output></span></p>
+          <p className="legend-row"><span>부하<output>{`${Math.round(load * 100)} %`}</output></span><span>첫 집<output>{`${feederVoltage(FEEDER.first, load, method).toFixed(1)} %`}</output></span><span>끝<output>{`${feederVoltage(1, load, method).toFixed(1)} %`}</output></span><span>가장 높은 곳<output>{`${peakVoltage(load, method).toFixed(1)} %`}</output></span></p>
           <p className="legend-row"><span>판정<output style={{ color: state === '모두 범위 안' ? 'var(--ok-ink)' : 'var(--bad-ink)', minWidth: '11em' }}>{state}</output></span></p>
           <svg className="viz-svg" viewBox="0 0 360 222" role="img" aria-label="송전단에서 선로 끝까지의 전압과 허용 범위">
             <rect x={s.box.x0} y={s.y(FEEDER.high)} width={s.box.x1 - s.box.x0} height={s.y(FEEDER.low) - s.y(FEEDER.high)} fill="var(--ok)" opacity={0.14} stroke="none" />
