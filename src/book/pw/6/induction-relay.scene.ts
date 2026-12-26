@@ -135,7 +135,7 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
     object: g,
     labels: [
       { text: '전류 코일', at: [0, -0.5, back + 0.3], off: [0, 14], facing: [0, 0, 1] },
-      { text: '셰이딩 코일', at: [SHADED[0] + 0.2, 0.53, Z], off: [34, -14], show: (p) => !!p.inside },
+      { text: '셰이딩 코일', at: [SHADED[0] + 0.2, 0.53, Z], off: [34, -14], facing: [0, 0, 1], show: (p) => !!p.inside },
       { text: '제동자석', at: at(1.75, 140 * D, 0.42).toArray(), off: [-8, -14] },
       { text: '원판', at: at(R - 0.12, 200 * D).toArray(), off: [-10, 6] },
       { text: '스프링', at: [0, 1.55, 0], off: [0, -12] },
