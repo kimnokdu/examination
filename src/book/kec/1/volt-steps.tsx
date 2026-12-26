@@ -18,8 +18,8 @@ export default function VoltSteps() {
   const name = kind === 'ac' ? '교류' : '직류';
   const low = volt(LOW[kind]);
   const asks = [
-    { q: `7 kV 를 넘는가?`, yes: j.over7, then: '특고압', used: true },
-    { q: `${name} ${low} 를 넘는가?`, yes: j.overLow, then: '고압', used: !j.over7 },
+    { q: `7 kV를 넘는가?`, yes: j.over7, then: '특고압', used: true },
+    { q: `${name} ${low}를 넘는가?`, yes: j.overLow, then: '고압', used: !j.over7 },
   ];
   const x = at(place(kind, v));
   return (
@@ -27,7 +27,7 @@ export default function VoltSteps() {
       {() => (
         <>
           <div className="fig-body">
-            <svg className="viz-svg" viewBox="0 0 360 250" role="img" aria-label={`${name} ${volt(v)} 는 ${j.cls}이다`}>
+            <svg className="viz-svg" viewBox="0 0 360 250" role="img" aria-label={`${name} ${volt(v)}는 ${j.cls}이다`}>
               <text x={180} y={20} textAnchor="middle" fontSize="15" fontWeight={700}>{`${name} ${volt(v)}`}</text>
               {['저압', '고압', '특고압'].map((c, k) => (
                 <g key={c}>
@@ -60,7 +60,7 @@ export default function VoltSteps() {
             <Slider label="전압" min={0} max={VOLTS.length - 1} step={1} value={i} onChange={setI} format={(k) => volt(VOLTS[k])} />
             <p className="fig-note">
               {`${name} ${volt(v)}: ${j.cls}. `}
-              {other === j.cls ? `${kind === 'ac' ? '직류' : '교류'}라도 같다.` : `같은 값이 ${kind === 'ac' ? '직류' : '교류'}라면 ${other}이다.`}
+              {other === j.cls ? `${kind === 'ac' ? '직류' : '교류'}라도 같다.` : `${kind === 'ac' ? '직류' : '교류'}라면 ${other}이다.`}
               {' '}눈금은 세 칸의 너비를 같게 그려 전압에 비례하지 않는다. 꽉 찬 점은 그 값이 왼쪽 칸에 든다는 표시다.
             </p>
           </div>

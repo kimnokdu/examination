@@ -10,8 +10,8 @@ export interface SpliceParams {
 
 const END = 2.6;
 const SLICES = 44;
-/** 갈색 피복: L1 의 색. 구리 심선과 갈리게 --wire-brown 보다 조금 어둡게 */
-const BROWN = '#8a5530';
+/** 회색 피복(L3). 구리 심선, 은빛 접속관과 갈리게 어둡고 광택 없이 둔다 */
+const GRAY = '#646c76';
 
 /** x 축을 따라 누운 길이 1 의 원기둥 */
 const lying = (r: number, open = false) => new THREE.CylinderGeometry(r, r, 1, 28, 1, open).rotateZ(Math.PI / 2);
@@ -21,7 +21,7 @@ export default function spliceScene(k: Kit): Scene3D<SpliceParams> {
   const { P } = k;
   const g = new THREE.Group();
   const copper = k.mat(P.copper, { metal: 0.55, rough: 0.35 });
-  const insulation = k.mat(BROWN, { rough: 0.6 });
+  const insulation = k.mat(GRAY, { rough: 0.95, metal: 0 });
   const strand = lying(R.strand);
   const wires = [-1, 1].map((side) => {
     const cores = [0, 1, 2, 3, 4, 5, 6].map((i) => {
@@ -80,12 +80,13 @@ export default function spliceScene(k: Kit): Scene3D<SpliceParams> {
         m.material = tapeMat(p.inside);
       });
     },
+    // 전선을 따라 바라보면 이름이 앞쪽 피복에 겹치므로 흐려진다
     labels: [
-      { text: '심선(도체)', at: [-0.3, -0.12, 0], off: [0, 28], show: (p) => p.q >= 0.6 && p.q < 2 },
-      { text: '절연 피복', at: [1.8, -R.insulation, 0], off: [0, 20], facing: [0.7, 0.2, 0.7] },
-      { text: '접속관', at: [0, R.sleeve, 0], off: [0, -42], show: (p) => p.q > 1 && (p.q <= 3 || p.inside) },
-      { text: '눌러 붙인 자리', at: [0.36, -R.dent, 0], off: [6, 40], show: (p) => p.q >= 3 && (p.q <= 3 || p.inside) },
-      { text: '절연 테이프', at: [-0.85, R.tape, 0], off: [-6, -20], show: (p) => p.q > 3.2 },
+      { text: '심선(도체)', at: [-1.1, -0.14, 0], off: [0, 18], facing: [0, 0, 1], show: (p) => p.q >= 0.6 && p.q < 1.4 },
+      { text: '절연 피복', at: [1.8, -R.insulation, 0], off: [0, 18], facing: [0.7, 0.2, 0.7] },
+      { text: '접속관', at: [0, R.sleeve, 0], off: [8, -20], facing: [0, 0, 1], show: (p) => p.q > 1 && (p.q <= 3 || p.inside) },
+      { text: '눌러 붙인 자리', at: [0.36, -R.dent, 0], off: [0, 20], facing: [0, 0, 1], show: (p) => p.q >= 3 && (p.q <= 3 || p.inside) },
+      { text: '절연 테이프', at: [-0.95, R.tape, 0], off: [-6, -14], facing: [0, 0, 1], show: (p) => p.q > 3.2 },
     ],
   };
 }

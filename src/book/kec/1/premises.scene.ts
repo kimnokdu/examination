@@ -1,7 +1,7 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { box, grid, struts } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
-import { ATTACH_A, INLET_A, INLET_B, isShared, MID, MID_TOP, POLES, TOP, wires, type P3, type Part } from './premises.math';
+import { ATTACH_A, HOUSE, HOUSES, INLET_A, INLET_B, isShared, MID, MID_TOP, POLES, TOP, wires, type P3, type Part } from './premises.math';
 
 export interface PremisesParams {
   pick: 'all' | 'pole' | 'line' | 'drop' | 'inlet' | 'shared';
@@ -33,10 +33,9 @@ export default function premises(k: Kit): Scene3D<PremisesParams> {
     const wall = k.mat(P.alu, { rough: 0.85, metal: 0 });
     const roof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.65, 4).rotateY(Math.PI / 4), k.mat(P.paint, { rough: 0.7 }));
     roof.position.set(x, 2.63, -0.3);
-    g.add(box(1.5, 2.3, 1.5, wall, [x, 1.15, -0.3]), roof);
+    g.add(box(HOUSE.w, HOUSE.h, 1.5, wall, [x, HOUSE.h / 2, HOUSE.front - 0.75]), roof);
   };
-  house(-0.45);
-  house(1.95);
+  HOUSES.forEach(house);
   const inlet = (p: P3) => g.add(box(0.2, 0.28, 0.1, k.mat(P.iron, { rough: 0.4 }), [p[0], p[1], p[2] - 0.02]));
   inlet(INLET_A);
   inlet(INLET_B);
@@ -64,24 +63,27 @@ export default function premises(k: Kit): Scene3D<PremisesParams> {
       mid.visible = p.mid;
       straight.visible = !p.mid;
       bent.visible = p.mid;
-      for (const m of poles) m.material = is(p, 'pole') ? hot : wood;
+      // 전선로는 전선과 그것을 지지하는 시설물을 함께 이른다
+      for (const m of poles) m.material = is(p, 'pole', 'line') ? hot : wood;
       mid.material = is(p, 'pole') ? hot : wood;
       line.material = is(p, 'line') ? hot : idle;
       drop.material = is(p, 'drop', 'inlet') ? hot : idle;
       side.material = is(p, 'inlet') ? hot : idle;
       straight.material = bent.material = is(p, 'shared') ? hot : idle;
     },
+    // 전선의 이름은 옆이나 뒤에서 보면 집에 겹치므로 흐려진다. 집의 이름은 지붕 위에 둔다
     labels: [
-      { text: '지지물(전주)', at: [-3, 1.3, 0], off: [8, 0], facing: [-0.3, 0, 1], show: (p) => is(p, 'all', 'pole') },
-      { text: '가공전선로', at: [-3, TOP + 0.05, -1.6], off: [0, -12], show: (p) => is(p, 'all', 'line') },
-      { text: '가공인입선', at: along('drop', 0, 0.5), off: [0, -14], show: (p) => is(p, 'all', 'drop') },
-      { text: '붙임점', at: ATTACH_A, off: [14, -12], show: (p) => is(p, 'drop', 'inlet') },
-      { text: '옆면의 전선', facing: [0, 0.3, 1], at: [-0.95, 1.45, 0.75], off: [-46, 8], show: (p) => is(p, 'inlet') },
-      { text: '인입구', facing: [0, 0.3, 1], at: INLET_A, off: [0, 18], show: (p) => is(p, 'inlet', 'shared') },
-      { text: '이웃 연결 인입선', at: along('shared', 0, 0.5), off: [6, -16], show: (p) => is(p, 'shared') && isShared(p.mid) },
-      { text: '지지물을 거친 전선', at: [MID[0], MID_TOP, MID[2]], off: [6, -16], show: (p) => is(p, 'shared') && !isShared(p.mid) },
-      { text: '수용장소 A', facing: [0, 0.3, 1], at: [-0.45, 0.25, 0.5], off: [0, 4], show: (p) => is(p, 'all', 'shared') },
-      { text: '수용장소 B', facing: [0, 0.3, 1], at: [1.95, 0.25, 0.5], off: [0, 4], show: (p) => is(p, 'all', 'shared') },
+      { text: '지지물(전주)', at: [-3, 1.3, 0], off: [8, 0], facing: [-0.4, 0, 1], show: (p) => is(p, 'all', 'pole') },
+      { text: '가공전선로', at: [-3, TOP, -3], off: [0, -14], facing: [-0.4, 0, 1], show: (p) => is(p, 'all', 'line') },
+      { text: '가공인입선', at: along('drop', 0, 0.55), off: [10, 18], facing: [-0.4, 0, 1], show: (p) => is(p, 'all', 'drop') },
+      { text: '붙임점', at: ATTACH_A, off: [14, -12], facing: [-0.4, 0, 1], show: (p) => is(p, 'drop', 'inlet') },
+      { text: '옆면의 전선', at: [ATTACH_A[0], 1.45, 0.5], off: [-46, 8], facing: [0, 0, 1], show: (p) => is(p, 'inlet') },
+      { text: '인입구', at: INLET_A, off: [0, 18], facing: [0, 0, 1], show: (p) => is(p, 'inlet') },
+      { text: 'B의 인입구', at: INLET_B, off: [0, 18], facing: [0, -1, 1], show: (p) => is(p, 'shared') },
+      { text: '이웃 연결 인입선', at: along('shared', 0, 0.5), off: [6, -16], facing: [0, 0, 1], show: (p) => is(p, 'shared') && isShared(p.mid) },
+      { text: '지지물을 거친 전선', at: [MID[0], MID_TOP, MID[2]], off: [6, -16], facing: [0, 0, 1], show: (p) => is(p, 'shared') && !isShared(p.mid) },
+      { text: '수용장소 A', at: [HOUSES[0], 3.05, -0.3], off: [0, -8], show: (p) => is(p, 'all', 'shared') },
+      { text: '수용장소 B', at: [HOUSES[1], 3.05, -0.3], off: [0, -8], show: (p) => is(p, 'all', 'shared') },
     ],
   };
 }

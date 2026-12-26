@@ -12,7 +12,7 @@ const view = (az: number, el: number, dist: number): View => ({ az, el, dist, ta
 const WHOLE = view(16, 20, 9);
 const NEAR = view(24, 24, 7.5);
 const STEPS: { title: string; text: string; p: SpliceParams; view: View }[] = [
-  { title: '잇기 전', text: '갈색 피복의 절연전선 두 가닥이다. 이은 자리는 저항이 늘지 않고, 튼튼하고, 절연되어야 한다.', p: { q: 0, inside: false }, view: WHOLE },
+  { title: '잇기 전', text: '회색 피복(L3)의 절연전선 두 가닥이다. 이은 자리는 저항이 늘지 않고, 튼튼하고, 절연되어야 한다.', p: { q: 0, inside: false }, view: WHOLE },
   { title: '피복 벗기기', text: '접속관이 물 만큼 피복을 벗긴다. 심선에 흠이 나면 그 자리가 끊어지기 쉽다.', p: { q: 1, inside: false }, view: WHOLE },
   { title: '접속관에 끼우기', text: '두 심선을 **접속관**의 양쪽에서 끼워 끝을 맞댄다. 관을 비치게 그렸다.', p: { q: 2, inside: true }, view: NEAR },
   { title: '눌러 붙이기', text: '관을 눌러 심선에 밀착시킨다. 닿는 면이 넓고 단단해야 **저항**이 늘지 않고, 당겨도 빠지지 않는다.', p: { q: 3, inside: true }, view: NEAR },
