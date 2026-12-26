@@ -172,7 +172,7 @@ export default function turbines(k: Kit): Scene3D<TurbineParams> {
       { text: '노즐', at: [-1.1, -RB, 0.1], off: [-6, -28], show: is('pelton') },
       { text: '니들 밸브', at: [-1.02, -RB - 0.05, 0.1], off: [-12, 30], show: is('pelton') },
       { text: '버킷', at: [RB * 0.87, RB * 0.5, 0.2], off: [26, -10], show: is('pelton') },
-      { text: '갈라져 나가는 물', at: [-0.25, -1.75, 0.45], off: [-58, 32], show: is('pelton') },
+      { text: '갈라져 나가는 물', at: [-0.25, -1.75, 0.45], off: [-58, 16], show: is('pelton') },
       { text: '나선형 케이싱', at: [1.55, 0.27, 0], off: [4, 10], facing: [1, 0, 0], show: reaction },
       { text: '수압관에서', at: [-2.1, 0.32, RC], off: [4, -8], facing: [0.3, 0, 1], show: reaction },
       { text: '안내날개', at: [-0.8, 0.18, 0.8], off: [-6, -8], facing: [-0.7, 0, 0.7], show: reaction },
