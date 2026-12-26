@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HALF, MELT, at, breaking, heat, melting } from './fuse.math';
+import { FUSE_CLEAR, FUSE_MELT, HALF, MELT, at, breaking, fuseStage, heat, melting } from './fuse.math';
 
 describe('전력퓨즈', () => {
   it('용단시간에서 ∫i²dt 가 정한 값이고, 전류가 클수록 빨리 녹는다', () => {
@@ -38,5 +38,18 @@ describe('전력퓨즈', () => {
     expect(n.i).toBe(0);
     expect(n.v).toBe(n.source);
     expect(at('limiting', 20, b.tm / 2).v).toBe(0);
+  });
+});
+
+describe('3D 퓨즈의 차례', () => {
+  it('목이 녹기 전에는 아크가 없고, 아크가 있는 동안 전류가 흐르며, 끊긴 뒤에는 전류가 없다', () => {
+    for (let p = 0; p < 1; p += 0.001) {
+      const n = fuseStage(p);
+      expect(n.arc).toBe(p >= FUSE_MELT && p < FUSE_CLEAR);
+      if (n.arc) expect([n.melted, n.flows]).toEqual([true, true]);
+      expect(n.flows).toBe(p < FUSE_CLEAR);
+      expect(n.heat).toBeGreaterThanOrEqual(0);
+      expect(n.heat).toBeLessThanOrEqual(1);
+    }
   });
 });

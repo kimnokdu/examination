@@ -52,3 +52,21 @@ export function at(kind: Kind, rms: number, t: number) {
   }
   return { i: 0, v, source: v, phase: 'off' as const };
 }
+
+/** 3D 퓨즈의 한 번 동작. phase 0~1 을 느리게 늘여 그린다: 평소 - 단락전류로 뜨거워짐 - 녹아 아크 - 끊김 */
+export const FUSE_FAULT = 0.3;
+export const FUSE_MELT = 0.5;
+export const FUSE_CLEAR = 0.7;
+export type FuseStage = 'normal' | 'heating' | 'arc' | 'open';
+export function fuseStage(phase: number) {
+  const stage: FuseStage = phase < FUSE_FAULT ? 'normal' : phase < FUSE_MELT ? 'heating' : phase < FUSE_CLEAR ? 'arc' : 'open';
+  return {
+    stage,
+    flows: stage !== 'open',
+    arc: stage === 'arc',
+    /** 좁은 목이 녹아 없어졌는가 */
+    melted: phase >= FUSE_MELT,
+    /** 소자의 뜨거움(0~1) */
+    heat: stage === 'heating' ? (phase - FUSE_FAULT) / (FUSE_MELT - FUSE_FAULT) : stage === 'arc' ? 1 : 0,
+  };
+}
