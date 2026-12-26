@@ -89,7 +89,7 @@ export const concepts: Concept[] = [
       { label: '정격전류', tex: 'I_n=\\dfrac{P_n}{\\sqrt3\\,V}' },
       { label: '단락전류', tex: 'I_s=\\dfrac{100}{\\%Z}\\,I_n' },
       { label: '단락용량', tex: 'P_s=\\dfrac{100}{\\%Z}\\,P_n' },
-      { label: '기준용량 환산', tex: '\\%Z_{\\text{기준}}=\\%Z\\times\\dfrac{P_{\\text{기준}}}{P_n}' },
+      { label: '기준용량 환산', tex: '\\%Z_{\\text{기준}}=\\%Z\\times\\dfrac{P_{\\text{기준}}}{P_{\\text{자기}}}' },
     ],
     visual: {
       type: 'transmissionLine',
@@ -97,7 +97,7 @@ export const concepts: Concept[] = [
     },
     points: [
       '$\\%Z=PZ/(10V^2)$ 는 P 를 kVA, V 를 kV 로 넣는 식이다. 단위가 다르면 자릿수(10의 거듭제곱)가 어긋난다.',
-      '%Z 는 기준용량이 다르면 비교할 수 없으므로 먼저 기준용량으로 환산한다.',
+      '%Z 는 기준용량이 다르면 비교할 수 없으므로 먼저 기준용량으로 환산한다. $P_{\\text{자기}}$ 는 기기의 정격용량이다.',
       '단락용량 $P_s=\\sqrt3\\,V I_s$ 와 $P_s=\\dfrac{100}{\\%Z}P_n$ 은 같은 값이다.',
     ],
     traps: [
