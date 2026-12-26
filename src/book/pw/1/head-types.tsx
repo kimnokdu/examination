@@ -11,7 +11,7 @@ const NOTE: Record<HeadKind, string> = {
   channel: '낮은 막이로 물길만 돌리고, 기울기가 완만한 수로로 멀리 끌고 간 다음 떨어뜨린다. 강바닥이 급하게 내려가는 곳에 맞다.',
   dam: '높은 댐으로 수면을 올리고 댐 바로 아래에 발전소를 둔다. 낙차는 거의 댐의 높이에서 나온다. 강바닥이 완만하고 물이 많은 곳에 맞다.',
   both: '댐으로 수면을 올린 물을 수로로 더 낮은 곳까지 끌고 간다. 댐의 높이와 강의 기울기를 함께 얻는다.',
-  divert: '산 너머에 훨씬 낮은 골짜기가 있으면, 물길을 뚫어 그쪽으로 보낸다. 두 골짜기의 높이 차가 낙차다.',
+  divert: '산 너머에 훨씬 낮은 골짜기가 있으면, 물길을 뚫어 그쪽으로 보낸다. 댐의 수면에서 발전소까지의 높이 차가 총낙차다.',
 };
 const KINDS = [{ value: 'channel', label: '수로식' }, { value: 'dam', label: '댐식' }, { value: 'both', label: '댐수로식' }, { value: 'divert', label: '유역변경식' }] as const;
 
@@ -30,7 +30,7 @@ function Height({ from, x0, top, bottom }: { from: number; x0: number; top: numb
       <path d={`M${X(x0)} ${Y(top)} H352 M${X(from)} ${Y(bottom)} H352`} stroke="var(--muted)" strokeWidth={1} strokeDasharray="4 3" fill="none" />
       <Arrow x1={346} y1={(Y(top) + Y(bottom)) / 2} x2={346} y2={Y(top)} color="var(--text)" width={1.6} />
       <Arrow x1={346} y1={(Y(top) + Y(bottom)) / 2} x2={346} y2={Y(bottom)} color="var(--text)" width={1.6} />
-      <text x={340} y={(Y(top) + Y(bottom)) / 2 + 4} textAnchor="end" fontSize="13">낙차</text>
+      <text x={340} y={(Y(top) + Y(bottom)) / 2 + 4} textAnchor="end" fontSize="13">총낙차</text>
     </g>
   );
 }
@@ -96,7 +96,7 @@ export default function HeadTypes() {
           </svg>
           <p className="legend-row">
             {p ? <><span>댐(막이)이 번 높이 <output>{p.byDam.toFixed(0)} m</output></span><span>강의 기울기에서 번 높이 <output>{p.byChannel.toFixed(0)} m</output></span></>
-              : <span>두 골짜기의 높이 차 <output>{divertHead()} m</output></span>}
+              : <span>댐의 수면에서 발전소까지 <output>{divertHead()} m</output></span>}
           </p>
           <Seg label="방식" options={KINDS} value={kind} onChange={setKind} />
           <p className="fig-note">{NOTE[kind]} 높이는 보기의 값이고 세로를 키워 그렸다.</p>

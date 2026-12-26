@@ -61,7 +61,9 @@ export default function hydroPlant(k: Kit): Scene3D<PlantParams> {
   return {
     view: { az: 18, el: 14, dist: 12.5, target: [-0.45, -0.15, 0] },
     object: g,
-    update(t) {
+    update(t, p) {
+      // 수면선과 치수선은 다른 장면에서는 부품 앞을 가로지르므로 감춘다
+      head.visible = level.visible = p.pick === 'all' || p.pick === 'head';
       spin.rotation.y = t * 2.6;
       inflow.move(t * 0.16);
       inner.move(t * 0.5);
@@ -69,14 +71,14 @@ export default function hydroPlant(k: Kit): Scene3D<PlantParams> {
     },
     labels: [
       { text: '저수지', at: [-3.4, TOP, 0.6], off: [0, -14], show: on('reservoir') },
-      { text: '취수구', at: [-3, 0.85, R], off: [0, 24], show: (p) => p.pick === 'reservoir' },
+      { text: '취수구', at: [-3.55, 0.85, 1], off: [0, 8], show: (p) => p.pick === 'reservoir' },
       { text: '댐', at: [-2.62, 1.65, 0.2], off: [18, -10], show: on('reservoir') },
-      { text: '수압관', at: [-1.6, -0.02, R], off: [34, -6], show: on('pipe') },
-      { text: '수차', at: [0, YT, 0.2], off: [-8, 34], show: on('turbine') },
+      { text: '수압관', at: [-1.6, -0.02, R], off: [-36, 12], show: on('pipe') },
+      { text: '수차', at: [-R, YT, 0], off: [-34, 10], show: on('turbine') },
       { text: '발전기', at: [0, YT + 1.15, 0.3], off: [36, -12], show: on('generator') },
       { text: '흡출관', at: [0.45, -1.5, 0.2], off: [6, 30], show: (p) => p.pick === 'tail' },
       { text: '방수로', at: [1.9, TAIL, 0.6], off: [0, -14], show: on('tail') },
-      { text: '낙차 H', at: [2.45, 0.2, 0.9], off: [-28, 0], show: on('head') },
+      { text: '총낙차', at: [2.45, 0.2, 0.9], off: [-28, 0], show: on('head') },
     ],
   };
 }

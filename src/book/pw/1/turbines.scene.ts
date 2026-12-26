@@ -26,6 +26,16 @@ function sheet(point: (u: number, v: number) => THREE.Vector3, material: THREE.M
   return new THREE.Mesh(geo, material);
 }
 
+/** 도는 쪽을 가리키는 굽은 화살표. at 은 각도에서 자리를 낸다 */
+function turnArrow(at: (th: number) => THREE.Vector3, from: number, to: number, material: THREE.Material): THREE.Group {
+  const pts = Array.from({ length: 33 }, (_, i) => at(from + ((to - from) * i) / 32));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.028, 8), material);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 16), material);
+  head.position.copy(pts[32]);
+  head.quaternion.setFromUnitVectors(V(0, 1, 0), pts[32].clone().sub(pts[30]).normalize());
+  return new THREE.Group().add(tube, head);
+}
+
 export default function turbines(k: Kit): Scene3D<TurbineParams> {
   const { P } = k;
   const g = new THREE.Group();
@@ -52,6 +62,9 @@ export default function turbines(k: Kit): Scene3D<TurbineParams> {
     wheel.add(arm);
   }
   pelton.add(wheel);
+  const arrow = k.mat(P.text, { rough: 0.6, metal: 0 });
+  // 바퀴 앞면에, 앞에서 보아 반시계(+z)
+  pelton.add(turnArrow((a) => V(0.58 * Math.cos(a), 0.58 * Math.sin(a), 0.16), 0.35, 2.8, arrow));
   pelton.add(pipe(k, [V(-2.6, -RB, 0), V(-1.25, -RB, 0)], 0.19));
   const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.19, 0.45, 24, 1, true), shellMat);
   nozzle.rotation.z = -Math.PI / 2; nozzle.position.set(-1.02, -RB, 0);
@@ -68,6 +81,8 @@ export default function turbines(k: Kit): Scene3D<TurbineParams> {
   // ── 반동수차 둘이 함께 쓰는 것: 나선형 케이싱, 안내날개, 흡출관
   const shared = new THREE.Group();
   shared.add(spiral(k, RC, R0, shellMat));
+  // 축 둘레에, 위에서 보아 반시계(+y)
+  shared.add(turnArrow((th) => cyl(0.46, th, 0.8), -1.9, 1.7, arrow));
   shared.add(pipe(k, [V(-2.6, 0, RC), V(0, 0, RC)], R0));
   for (let i = 0; i < 16; i++) {
     const th = (i * TAU) / 16;
@@ -157,13 +172,13 @@ export default function turbines(k: Kit): Scene3D<TurbineParams> {
       { text: '노즐', at: [-1.1, -RB, 0.1], off: [-6, -28], show: is('pelton') },
       { text: '니들 밸브', at: [-1.02, -RB - 0.05, 0.1], off: [-12, 30], show: is('pelton') },
       { text: '버킷', at: [RB * 0.87, RB * 0.5, 0.2], off: [26, -10], show: is('pelton') },
-      { text: '갈라져 나가는 물', at: [-0.25, -1.75, 0.45], off: [70, 8], show: is('pelton') },
-      { text: '나선형 케이싱', at: [1.5, 0.25, -0.4], off: [6, -34], show: reaction },
-      { text: '수압관에서', at: [-2.1, 0.3, RC], off: [6, -16], show: reaction },
-      { text: '안내날개', at: [-1.14, 0.17, 0], off: [-18, -34], show: reaction },
-      { text: '러너', at: [0.1, 0.28, 0.7], off: [20, 46], show: is('francis') },
+      { text: '갈라져 나가는 물', at: [-0.25, -1.75, 0.45], off: [-58, 32], show: is('pelton') },
+      { text: '나선형 케이싱', at: [1.55, 0.27, 0], off: [4, 10], facing: [1, 0, 0], show: reaction },
+      { text: '수압관에서', at: [-2.1, 0.32, RC], off: [4, -8], facing: [0.3, 0, 1], show: reaction },
+      { text: '안내날개', at: [-0.8, 0.18, 0.8], off: [-6, -8], facing: [-0.7, 0, 0.7], show: reaction },
+      { text: '러너', at: [0, 0.32, 0.6], off: [0, 0], show: is('francis') },
       { text: '날개(러너)', at: [0.7, -1.3, 0.35], off: [64, 0], show: is('kaplan') },
-      { text: '흡출관', at: [0, -2.15, 0.9], off: [-34, 10], show: reaction },
+      { text: '흡출관', at: [0, -2.15, 0.9], off: [-34, 10], facing: [0, 0, 1], show: reaction },
     ],
   };
 }

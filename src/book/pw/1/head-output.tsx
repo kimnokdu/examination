@@ -40,10 +40,11 @@ export default function HeadOutput() {
             <text x={20} y={14} fontSize="12">Q = {Q} m³/s (관의 굵기)</text>
             <HBar x={96} y={150} name="이론 출력" value={`${num(o.theory)} kW`} width={bar(o.theory)} color="var(--muted)" />
             <HBar x={96} y={178} name="수차 출력" value={`${num(o.turbine)} kW`} width={bar(o.turbine)} color="var(--ph-a)" />
-            <HBar x={96} y={206} name="발전기 출력" value={`${num(o.generator)} kW`} width={bar(o.generator)} color="var(--accent)" />
+            <HBar x={96} y={206} name="발전기 출력" value={`${num(o.generator)} kW`} width={bar(o.generator)} color="var(--ph-c)" />
           </svg>
           <Slider label="유량 Q" min={10} max={60} step={5} value={Q} onChange={setQ} format={(v) => `${v} m³/s`} />
           <Slider label="유효낙차 H" min={20} max={100} step={5} value={H} onChange={setH} format={(v) => `${v} m`} />
+          <p className="fig-note">그림은 손실낙차가 없다고 보아 두 수면의 차를 그대로 유효낙차 H로 그렸다.</p>
           <Seg label="효율" options={[{ value: 'high', label: 'η_t 0.90, η_g 0.97' }, { value: 'low', label: 'η_t 0.80, η_g 0.95' }, { value: 'none', label: '손실 없음' }]} value={eff} onChange={setEff} />
         </div>
       )}

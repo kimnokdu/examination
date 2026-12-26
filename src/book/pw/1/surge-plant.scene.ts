@@ -2,7 +2,7 @@ import { THREE, V, type Kit } from '../../../stage/kit';
 import { Beads, box, dim, grid } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
 import { bead, bent, pipe, slab, turbineSet, water } from './parts/plant';
-import { surgeLevel } from './surge.math';
+import { surgeLevel, SWING } from './surge.math';
 
 export interface SurgeParams {
   /** 밸브를 닫는 장면인가 */
@@ -55,7 +55,7 @@ export default function surgePlant(k: Kit): Scene3D<SurgeParams> {
   g.add(set);
   g.add(box(0.95, 1.2, 1.1, k.mat(P.muted, { opacity: 0.16, side: THREE.DoubleSide }), [2.95, -1.2, 0], 0));
   g.add(grid(k, 9, 9, -2.12));
-  const swing = dim(k, V(TX + 0.62, TOP - 0.2, 0), V(TX + 0.62, TOP + 0.62, 0), P.text, 0.014);
+  const swing = dim(k, V(TX + 0.62, TOP + SWING.low, 0), V(TX + 0.62, TOP + SWING.high, 0), P.text, 0.014);
   g.add(swing);
 
   const is = (p: SurgeParams, ...w: SurgeParams['pick'][]) => p.pick === 'all' || w.includes(p.pick);
@@ -82,7 +82,7 @@ export default function surgePlant(k: Kit): Scene3D<SurgeParams> {
     labels: [
       { text: '댐', at: [-2.78, 1.15, 0.3], off: [6, -14], show: (p) => is(p, 'dam') },
       { text: '저수지', at: [-3.5, TOP, 0.5], off: [6, 16], show: (p) => is(p, 'dam') },
-      { text: '취수구', at: [-3.05, 0.25, 0.1], off: [0, 22], show: (p) => p.pick === 'dam' },
+      { text: '취수구', at: [-3.6, 0.25, 0.9], off: [0, 8], show: (p) => p.pick === 'dam' },
       { text: '압력수로', at: [-1.2, 0.12, 0.1], off: [0, 24], show: (p) => is(p, 'tunnel', 'tank') },
       { text: '조압수조', at: [TX, 2.3, 0], off: [0, -16], show: (p) => is(p, 'tank') },
       { text: '수압관', at: [1.45, -0.8, 0.1], off: [34, -6], show: (p) => is(p, 'penstock') },

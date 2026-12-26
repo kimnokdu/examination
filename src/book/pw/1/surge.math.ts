@@ -8,3 +8,9 @@ export function surgeLevel(u: number): number {
   if (u <= 0) return -drop;
   return Math.exp(-beta * u) * (-drop * Math.cos(wd * u) + ((rise - beta * drop) / wd) * Math.sin(wd * u));
 }
+
+/** 그림의 한 바퀴(닫은 뒤 7초) 동안 수위가 오르내리는 아래 끝과 위 끝 */
+export const SWING = (() => {
+  const all = Array.from({ length: 701 }, (_, i) => surgeLevel(i / 100));
+  return { low: Math.min(...all), high: Math.max(...all) };
+})();
