@@ -8,9 +8,9 @@ export function booster(E1: number, e1: number, e2: number, I2: number) {
 /** 그림의 승압기: 6600/… V 승압, 1차 전압이 정격일 때 */
 export const PRIMARY = 6600;
 
-export type Method = 'none' | 'tap' | 'booster' | 'capacitor';
+export type Method = 'none' | 'send' | 'booster' | 'capacitor';
 /** 그림의 배전선(예의 값, % 단위): 송전단 102 %, 부하를 고르게 둔 선로가 가득 찰 때의 저항 몫과 리액턴스 몫 */
-export const FEEDER = { send: 102, r: 8, x: 8, boost: 5, cap: 6, low: 95, high: 105 } as const;
+export const FEEDER = { send: 102, r: 8, x: 8, raise: 4, boost: 5, cap: 6, first: 0.1, low: 95, high: 105 } as const;
 /**
  * 송전단에서 x(0~1) 자리의 전압 [%]. load 는 부하의 비율(1 이 최대).
  * 고르게 퍼진 부하는 강하가 (x − x²/2) 꼴이고, 말단 콘덴서의 진상전류는 선로 전체의 리액턴스를 지난다
@@ -18,13 +18,14 @@ export const FEEDER = { send: 102, r: 8, x: 8, boost: 5, cap: 6, low: 95, high: 
 export function feederVoltage(x: number, load: number, method: Method): number {
   const f = FEEDER;
   const drop = load * (f.r + f.x) * (x - (x * x) / 2);
-  const lift = method === 'tap' ? f.boost : method === 'booster' && x > 0.5 ? f.boost : method === 'capacitor' ? f.cap * x : 0;
+  const lift = method === 'send' ? f.raise : method === 'booster' && x > 0.5 ? f.boost : method === 'capacitor' ? f.cap * x : 0;
   return f.send - drop + lift;
 }
 /** 하루의 부하 비율: 3시에 가장 가볍고(0.25) 15시에 가장 무겁다(1) */
 export const loadAt = (hour: number) => 0.625 - 0.375 * Math.cos((2 * Math.PI * (hour - 3)) / 24);
-
-/** 같은 유효전력을 보낼 때, 전압 1배·역률 0.8 을 1로 본 전류와 손실 */
-export const BASE_PF = 0.8;
-export const currentRatio = (n: number, pf: number) => BASE_PF / (n * pf);
-export const lossRatio = (n: number, pf: number) => currentRatio(n, pf) ** 2;
+/** 첫 집(x = first)부터 끝까지를 화면에 적는 자릿수(0.1 %)로 보아 판정한다 */
+export function judge(load: number, method: Method): 'high' | 'low' | 'ok' {
+  const f = FEEDER;
+  const all = Array.from({ length: 101 }, (_, k) => Number(feederVoltage(f.first + ((1 - f.first) * k) / 100, load, method).toFixed(1)));
+  return Math.max(...all) > f.high ? 'high' : Math.min(...all) < f.low ? 'low' : 'ok';
+}
