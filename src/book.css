@@ -53,7 +53,7 @@
 .bookfig.lost { padding: 14px; }
 .bookfig.lost p { margin: 0 0 10px; color: var(--muted); }
 .bookfig > figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 14px; font-weight: 700; font-size: .92rem; }
-.bookfig > figcaption button { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-size: .88rem; cursor: pointer; }
+.bookfig > figcaption button { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-size: .88rem; white-space: nowrap; cursor: pointer; }
 .fig-body { display: grid; grid-auto-rows: max-content; gap: 10px; padding: 10px 14px 14px; }
 .fig-body .viz-svg text:not(.on-fill) { stroke: var(--surface); }
 /* 휴대폰에서는 그림이 상자 끝까지 닿게 해서 글자를 조금이라도 크게 보인다 */
