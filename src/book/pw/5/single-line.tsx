@@ -8,7 +8,7 @@ const OPTIONS: { value: Group; label: string }[] = [
   { value: 'all', label: '전체' }, { value: 'switch', label: '여닫기' }, { value: 'protect', label: '지키기' }, { value: 'measure', label: '재기' }, { value: 'convert', label: '바꾸기' },
 ];
 const NOTES: Record<Group, string> = {
-  all: '위가 전원 쪽이다. 굵은 가로선이 모선이고, 점선은 계전기가 차단기에 보내는 명령이다.',
+  all: '위가 전원 쪽이다. 굵은 가로선이 모선이고, 점선은 계전기가 차단기에 보내는 명령이다. 네모와 벌어진 날은 기기의 기호일 뿐, 열려 있다는 뜻이 아니다.',
   switch: '단로기, 차단기, 저압 차단기다. 단로기는 부하 전류를 끊지 못하고, 차단기는 고장 전류까지 끊는다.',
   protect: '피뢰기는 이상전압을, 전력퓨즈는 단락전류를 맡는다. 과전류계전기(OCR)와 지락계전기(GR)는 차단기를 연다.',
   measure: 'MOF와 전력량계(Wh)는 거래용이다. PT는 전압을, CT는 전류를, ZCT는 지락 때의 영상전류를 작게 바꾸어 낸다.',
