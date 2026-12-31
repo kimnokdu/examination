@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import TabBar from './TabBar';
+import TextSize from './TextSize';
 import SyncBadge from './SyncBadge';
 
 export default function AppShell() {
@@ -14,6 +15,7 @@ export default function AppShell() {
       <header className="app-header">
         <span className="app-title">⚡ 전기기사 필기 도해노트</span>
         <SyncBadge />
+        <TextSize />
       </header>
       <main className="app-main"><Outlet /></main>
       <TabBar />
