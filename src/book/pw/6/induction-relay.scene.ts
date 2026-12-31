@@ -107,7 +107,7 @@ export default function inductionRelay(k: Kit): Scene3D<RelayParams> {
   // 두 자극 사이의 자속
   const flux = [PLAIN, SHADED].map(([x, z]) => { const a = k.arrow(P.b, 0.07, 0.2); g.add(a); return { x, z, a }; });
 
-  // 맴돌이 전류(원판 위의 고리)와 원판이 받는 힘
+  // 와전류(원판 위의 고리)와 원판이 받는 힘
   const eddyMat = k.mat(P.accent, { glow: 0.45 });
   const eddy = new THREE.Group();
   for (const side of [-1, 1]) {

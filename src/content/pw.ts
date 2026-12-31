@@ -118,7 +118,7 @@ export const concepts: Concept[] = [
     ],
     formulas: [
       { label: '소호리액터 공진조건', tex: '\\omega L=\\dfrac{1}{3\\omega C}\\ \\Rightarrow\\ L=\\dfrac{1}{3\\omega^2C}' },
-      { label: '비접지 1선 지락', tex: 'V_{\\text{건전상}}=\\sqrt3\\,V_p\\ (V_p:\\text{상전압})' },
+      { label: '비접지 1선 지락', tex: 'V_{\\text{건전상}}=\\sqrt3\\,E\\ (E:\\text{상전압})' },
     ],
     visual: { type: 'phasor', props: { mode: 'groundFault', fault: true } },
     visualLabel: '건전상 전압',
@@ -357,7 +357,7 @@ export const questions: Question[] = [
     answer: 0,
     steps: [
       { text: '무부하·경부하에서는 선로 정전용량에 진상 충전전류 $I_c$ 가 흐른다.', highlight: { focus: ['charging'] } },
-      { text: '이 전류가 직렬 리액턴스 $jX$ 를 지나며 $V_s=V_r+jXI_c$ 가 되어 $V_r$ 이 $V_s$ 보다 높아진다.', highlight: { focus: ['Vr'] } },
+      { text: '이 전류가 직렬 리액턴스 $jX$ 를 지나며 한 상의 전압으로 $V_s=V_r+jXI_c$ 가 되어 $V_r$ 이 $V_s$ 보다 높아진다.', highlight: { focus: ['Vr'] } },
       { text: '대책은 지상 전류를 흘려 충전전류를 상쇄하는 분로리액터이다. 슬라이더의 충전전류가 줄면 $V_s$ 와 $V_r$ 의 차이도 줄어든다.', highlight: { focus: ['Vs'], charging: 0.1 } },
       { text: '함정: 직렬콘덴서는 전압강하를 보상하는 장치이고, 전력용 콘덴서는 진상 전류를 더 늘려 현상을 악화시킨다. 코로나는 페란티 현상의 원인이 아니고, 복도체는 오히려 정전용량을 늘려 페란티 현상을 키우므로 대책이 아니다.' },
     ],
@@ -405,7 +405,7 @@ export const questions: Question[] = [
     stem: '중성점을 접지하지 않은 3상 계통에서 한 선이 완전 지락되었을 때 지락되지 않은 상(건전상)의 대지전압은 평상시의 몇 배가 되는가?',
     choices: ['1배', '$\\sqrt3$배', '$\\sqrt2$배', '3배'], answer: 1,
     steps: [
-      { text: '평상시에는 중성점이 대지 전위이므로 대지전압이 상전압 $V_p$ 이다.', highlight: { focus: ['neutral'] } },
+      { text: '평상시에는 중성점이 대지 전위이므로 대지전압이 상전압 $E$ 이다.', highlight: { focus: ['neutral'] } },
       { text: '1선 지락 시 지락상 전위가 대지와 같아지고, 건전상 전압은 지락상 기준의 선간전압 크기가 된다. 지락 상태의 도해에서 건전상 두 선이 강조된다.', highlight: { focus: ['healthy'], fault: true } },
       { text: '선간전압은 상전압의 $\\sqrt3$ 배이므로 건전상 대지전압도 $\\sqrt3$ 배이다. 1배는 평상시 값, $\\sqrt2$ 는 최대값 환산과의 혼동이며, 3배는 선간전압을 넘으므로 나올 수 없다.', highlight: { fault: true } },
     ],

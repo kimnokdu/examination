@@ -115,7 +115,7 @@ export const fluxAmp = (m: number) => Math.min(m, SATURATE) / SATURATE;
 export const fluxLen = (m: number) => FLUX_LEN * fluxAmp(m);
 /** 원판을 돌리려는 전자력은 전류의 제곱에 비례한다 */
 export const forceLen = (m: number) => FORCE_LEN * fluxAmp(m) ** 2;
-/** 두 자극의 자리([x, z])와, 자극의 축을 가운데 둔 맴돌이전류 고리의 반지름(x, z 방향) */
+/** 두 자극의 자리([x, z])와, 자극의 축을 가운데 둔 와전류 고리의 반지름(x, z 방향) */
 export const POLES = { plain: [-0.27, 1.22], shaded: [0.27, 1.22] } as const;
 export const EDDY = { rx: 0.4, rz: 0.29 };
 /** 점 p 가 가운데 c 인 고리 안에 있는가 */
