@@ -6,7 +6,7 @@ import { Guide, useGuided } from '../../Guide';
 import type { ElectrodeParams } from './electrode.scene';
 
 const scene = () => import('./electrode.scene');
-const WHOLE: View = { az: 18, el: 10, dist: 13.5, target: [0.35, 0.2, 0] };
+const WHOLE: View = { az: 18, el: 10, dist: 14.5, target: [0.35, 0.45, 0] };
 const SOIL: View = { az: 6, el: 8, dist: 10, target: [0.45, -0.9, 0] };
 const PIPE: View = { az: 30, el: 8, dist: 11.5, target: [0.1, 0.5, 0] };
 const TOP: View = { az: 14, el: 12, dist: 10, target: [0.6, 2.2, 0] };

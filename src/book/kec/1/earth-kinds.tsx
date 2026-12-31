@@ -4,7 +4,7 @@ import { FigFrame } from '../../FigFrame';
 
 const KINDS = [
   { value: 'single', label: '단독접지', note: '대상마다 접지극을 따로 두고 서로 잇지 않는다.' },
-  { value: 'common', label: '공통접지', note: '고압·특고압과 저압 전기설비의 접지극을 서로 잇는다. 피뢰와 통신은 따로 둔다.' },
+  { value: 'common', label: '공통접지', note: '고압·특고압과 저압 전기설비의 접지극을 서로 잇는다. 이 그림에서 피뢰와 통신은 잇지 않았다.' },
   { value: 'merged', label: '통합접지', note: '전기설비, 피뢰설비, 전자통신설비의 접지극을 함께 쓴다. 서지보호장치를 설치해야 한다.' },
 ] as const;
 type Kind = (typeof KINDS)[number]['value'];

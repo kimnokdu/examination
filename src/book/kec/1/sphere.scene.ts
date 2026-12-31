@@ -109,7 +109,7 @@ const sphere: SceneFactory<SphereParams> = (kit) => {
       { text: '닿는 점', at: contact, off: [34, -10] },
       { text: '빨간 점: 닿는 곳', at: hitAt, off: [-66, -18], show: () => hitAt.userData.has },
       { text: '초록 점: 안 닿는 곳', at: safeAt, off: [-72, 16], show: () => safeAt.userData.has },
-      { text: '굵은 선: 공이 내려오는 끝', at: [X(-27), 0.3, 0], off: [34, 18] },
+      { text: '굵은 선: 공이 내려오는 끝', at: [X(30), 0.35, 0], off: [0, 20] },
     ],
     update(t, p) {
       settle(p);
@@ -118,8 +118,8 @@ const sphere: SceneFactory<SphereParams> = (kit) => {
       const at = rest(x, 0, r, rodTips(p.rod));
       ball.position.set(X(x), at.y * S, 0);
       contact.position.set(X(at.touch.x), at.touch.y * S, at.touch.z * S);
-      // 이름표는 공의 아랫면 위에 둔다
-      const hx = Math.max(-1.6, Math.min(1.6, X(x) + r * S * 0.35));
+      // 이름표는 공의 비스듬한 아랫면에 둔다. 맨 아래는 지붕에 닿아 지붕의 이름으로 읽힌다
+      const hx = Math.max(-1.6, Math.min(1.6, X(x) + r * S * 0.62));
       const dx = Math.min(r * 0.9, Math.abs(hx - X(x)) / S);
       hub.position.set(hx, (at.y - Math.sqrt(r * r - dx * dx)) * S, 0);
     },

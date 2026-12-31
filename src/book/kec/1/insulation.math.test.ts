@@ -9,8 +9,8 @@ describe('절연내력 시험전압', () => {
     expect(testVoltage('line', 8400)).toMatchObject({ value: 10500, byFloor: false });
     expect(floorEdge(1.25, 10500)).toBeCloseTo(8400);
   });
-  it('전로에는 500 V 의 최저값이 없고, 회전기·변압기·기구·모듈에는 있다', () => {
-    expect(testVoltage('line', 220).value).toBe(330);
+  it('고압 전로에는 최저값이 없고, 저압도 시험하는 회전기·변압기·기구·모듈에는 500 V 가 있다', () => {
+    expect(testVoltage('line', 3300)).toMatchObject({ value: 4950, floor: 0, byFloor: false });
     for (const t of ['machine', 'transformer', 'apparatus', 'cellDC', 'cellAC'] as const) expect(testVoltage(t, 220).value, t).toBe(500);
     expect(testVoltage('cellAC', 600).value).toBe(600);
     expect(testVoltage('cellDC', 600).value).toBe(900);

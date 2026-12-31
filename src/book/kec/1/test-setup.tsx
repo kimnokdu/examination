@@ -7,7 +7,7 @@ import { Ground, Round } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
 
 const TARGETS = [
-  { value: 'cable', label: '다심 케이블', note: '① 심선과 대지 사이, ② 심선 상호 간에 각각 10분을 가한다.' },
+  { value: 'cable', label: '다심 케이블', note: '① 심선과 대지 사이, ② 심선 상호 간에 10분간 가한다.' },
   { value: 'transformer', label: '변압기', note: '시험하는 권선과 [다른 권선·철심·외함] 사이에 가한다.' },
   { value: 'rotating', label: '회전기', note: '발전기·전동기는 권선과 대지 사이에 가한다.' },
   { value: 'rectifier', label: '정류기', note: '60 kV 이하는 충전부분과 외함 사이에 가한다.' },

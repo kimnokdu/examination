@@ -11,16 +11,16 @@ const RANGES: Range[] = [
   {
     label: '500 V 근처', from: 100, to: 1000, step: 10, start: 220, unit: 'V', top: 1600, xTicks: [100, 333, 500, 1000], yTicks: [0, 500, 1000, 1500],
     cases: [
-      { label: '전로', name: '전로(표 132-1)', target: 'line', g: 'none' },
       { label: '회전기', name: '발전기·전동기', target: 'machine', g: 'none' },
-      { label: '모듈 직류', name: '모듈(직류 시험)', target: 'cellDC', g: 'none' },
-      { label: '모듈 교류', name: '모듈(교류 시험)', target: 'cellAC', g: 'none' },
+      { label: '변압기', name: '변압기 권선', target: 'transformer', g: 'none' },
+      { label: '모듈DC', name: '모듈(직류 시험)', target: 'cellDC', g: 'none' },
+      { label: '모듈AC', name: '모듈(교류 시험)', target: 'cellAC', g: 'none' },
     ],
   },
   {
     label: '7 kV 근처', from: 5000, to: 12000, step: 100, start: 8000, unit: 'kV', top: 16000, xTicks: [5000, 7000, 8400, 12000], yTicks: [0, 5000, 10500, 15000],
     cases: [
-      { label: '전로', name: '전로(다중접지 아님)', target: 'line', g: 'none' },
+      { label: '전로', name: '고압·특고압 전로', target: 'line', g: 'none' },
       { label: '다중접지 전로', name: '25 kV 이하 다중접지식 전로', target: 'line', g: 'multi' },
       { label: '회전기', name: '발전기·전동기', target: 'machine', g: 'none' },
     ],
@@ -50,6 +50,8 @@ export default function TestChart() {
   const volts = (x: number) => `${show(x)} ${range.unit}`;
   const at = (x: number) => testVoltage(cur.target, x, cur.g);
   const t = at(v);
+  // 전로의 표는 고압부터다. 7 kV 이하에서는 고압 전로라고 부른다
+  const name = cur.target === 'line' && v <= 7000 ? '7 kV 이하의 고압 전로' : cur.name;
 
   // 배수가 바뀌는 곳에서는 선을 끊는다. 그래야 뛰는 자리가 비스듬한 선으로 보이지 않는다
   let line = '';
@@ -84,14 +86,14 @@ export default function TestChart() {
             <line x1={s.x(v)} y1={s.y(t.value)} x2={s.x(v)} y2={BOX.y1} stroke="var(--text)" strokeWidth={1} strokeDasharray="3 3" />
             <circle cx={s.x(v)} cy={s.y(t.value)} r={5} fill="var(--text)" />
           </svg>
-          <p className="legend-row">굵은 선이 시험전압, 점점이 선은 1배, 색칠한 구간은 최저값이 걸리는 곳</p>
+          <p className="legend-row">굵은 선이 시험전압, 점점이 선은 1배, 긴 점선은 곱한 값, 색칠한 구간은 최저값이 걸리는 곳</p>
           <Seg label="전압 구간" options={RANGES.map((r, i) => ({ value: i, label: r.label }))} value={ri} onChange={pick} />
           <Seg label="대상" options={range.cases.map((c, i) => ({ value: i, label: c.label }))} value={ci} onChange={setCase} />
           <Slider label="최대사용전압" min={range.from} max={range.to} step={range.step} value={v} onChange={setV} format={volts} />
           <p className="fig-note" style={{ minHeight: '5em' }}>
             <strong>{`${show(v)} × ${t.k} = ${show(t.k * v)} ${range.unit} → 시험전압 ${volts(t.value)}`}</strong>
             <br />
-            {edge === null ? `${cur.name}: 이 줄에는 최저값이 없다.` : t.byFloor ? `${cur.name}: 곱한 값이 최저 ${volts(t.floor)} 보다 작다.` : `${cur.name}: 최저 ${volts(t.floor)} 이상이다.`}
+            {edge === null ? `${name}: 이 줄에는 최저값이 없다.` : t.byFloor ? `${name}: 곱한 값이 최저 ${volts(t.floor)} 보다 작다.` : `${name}: 최저 ${volts(t.floor)} 이상이다.`}
           </p>
         </div>
       )}

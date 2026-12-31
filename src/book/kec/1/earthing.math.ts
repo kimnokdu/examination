@@ -15,20 +15,6 @@ export const EARTH = {
 /** 접지극 자리가 거리 조건에 맞는가. side: 금속체와의 수평 거리, top: 접지극 윗끝의 깊이, base: 철주 밑면의 깊이(모두 m) */
 export const apartOk = (side: number, top: number, base: number): boolean => top >= base + EARTH.under - 1e-9 || side >= EARTH.apart - 1e-9;
 
-export type Use = 'low' | 'high' | 'neutral' | 'movable';
-export type NeutralCase = 'normal' | 'upTo7' | 'multi25';
-export type MovableCase = 'cord' | 'flex' | 'high';
-
-/** KEC 142.3.1 의 1: 접지도체의 최소 단면적 [mm²] */
-export function baseMin(high: boolean, lightning: boolean, metal: 'cu' | 'fe'): number {
-  if (metal === 'fe') return 50;
-  return lightning || high ? 16 : 6;
-}
-/** KEC 142.3.1 의 4 나: 중성점 접지용 [mm², 연동선] */
-export const neutralMin = (c: NeutralCase): number => (c === 'normal' ? 16 : 6);
-/** KEC 142.3.1 의 4 다: 이동하여 사용하는 기기 [mm²] */
-export const movableMin = (c: MovableCase): number => (c === 'cord' ? 0.75 : c === 'flex' ? 1.5 : 10);
-
 export type Range = 'le16' | 'le35' | 'gt35';
 /** 표 142.3-1 의 어느 줄인가 */
 export const peRange = (s: number): Range => (s <= 16 ? 'le16' : s <= 35 ? 'le35' : 'gt35');

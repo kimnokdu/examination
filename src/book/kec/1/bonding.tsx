@@ -41,6 +41,8 @@ export default function Bonding() {
               <>
                 <path d="M84 132 V212 H306 V178" fill="none" stroke="#2f9e44" strokeWidth={3.4} />
                 <path d="M84 132 V212 H306 V178" fill="none" stroke="#f2c200" strokeWidth={3.4} strokeDasharray="7 7" />
+                <text x={246} y={144} fontSize="12" textAnchor="middle" fill="var(--bad)">손과 발 사이</text>
+                <text x={246} y={161} fontSize="12" fontWeight={700} textAnchor="middle" fill="var(--bad)">{`최대 ${v} V`}</text>
                 <text x={196} y={232} fontSize="12" textAnchor="middle">본딩 도체(녹색-노란색)</text>
               </>
             )}
@@ -48,7 +50,7 @@ export default function Bonding() {
           <Seg label="등전위본딩" options={BOND} value={bonded} onChange={setBonded} />
           <Slider label="고장전류" min={1} max={10} step={1} value={amps} onChange={setAmps} format={(x) => `${x} A`} />
           <Slider label="접지저항" min={5} max={20} step={1} value={ohm} onChange={setOhm} format={(x) => `${x} Ω`} />
-          <p className="fig-note">먼 대지를 0 V, 본딩 도체의 전압강하를 0 으로 둔 단순한 모형이다. 관은 본딩이 없으면 0 V 라고 두었다.</p>
+          <p className="fig-note">먼 대지를 0 V, 본딩 도체의 전압강하를 0 으로 둔 단순한 모형이다. 관은 본딩이 없으면 0 V, 손과 발 사이는 발밑 바닥이 먼 대지와 같은 0 V 일 때의 값이다.</p>
         </div>
       )}
     </FigFrame>

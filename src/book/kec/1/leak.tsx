@@ -25,7 +25,7 @@ export default function Leak() {
         <div className="fig-body">
           <svg className="viz-svg" viewBox="0 0 360 206" role="img" aria-label="전선에서 절연물을 거쳐 대지로 새는 전류와 한도">
             <line x1={20} y1={34} x2={340} y2={34} stroke="var(--m-copper)" strokeWidth={5} />
-            <text x={20} y={20} fontSize="12">{`저압 전선(대지와 ${volts} V)`}</text>
+            <text x={20} y={20} fontSize="12">{`저압 전선(사용전압 ${volts} V)`}</text>
             <text x={340} y={20} fontSize="12" textAnchor="end">{`최대공급전류 ${amps} A`}</text>
             <path d="M150 34 V54 M150 80 V94" fill="none" stroke="var(--text)" strokeWidth={1.8} />
             <rect x={142} y={54} width={16} height={26} fill="none" stroke="var(--text)" strokeWidth={1.8} />

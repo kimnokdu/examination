@@ -33,7 +33,7 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
   root.add(struts(legs, 0.018, steel));
 
   const man = person(kit, 1.7);
-  man.position.set(-1.05, 0, -0.5);
+  man.position.set(-1.3, 0, -0.85);
   root.add(man);
 
   const path = (pts: THREE.Vector3[], r: number, m: THREE.Material, parent: THREE.Object3D = root) => {
@@ -67,17 +67,19 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
   pipe.position.set(RUN, EARTH.coverTop - cover / 2, 0);
   root.add(pipe);
 
-  // 주접지단자와 거기서 나가는 도체
+  // 주접지단자와 거기서 나가는 도체. 덮는 범위를 볼 때는 far 를 감춘다
+  const far = new THREE.Group();
+  root.add(far);
   const met = box(0.55, 0.14, 0.14, copper, [0.42, 2.6, 0]);
   root.add(met);
   const pe = [V(0.62, 2.67, 0), V(0.62, 3.0, 0), V(1.55, 3.0, -0.7)];
   const seg = pe.flatMap((p, i) => (i === 0 ? [] : Array.from({ length: 7 }, (_, k) => [pe[i - 1].clone().lerp(p, k / 7), pe[i - 1].clone().lerp(p, (k + 1) / 7)] as const)));
-  root.add(struts(seg.filter((_, i) => i % 2 === 0), 0.035, green), struts(seg.filter((_, i) => i % 2 === 1), 0.035, yellow));
-  root.add(box(0.36, 0.36, 0.36, mat(P.paint, { rough: 0.5 }), [1.73, 3.0, -0.78]));
-  path([V(0.62, 2.53, 0), V(0.62, 2.2, 0), V(1.65, 2.2, 0.75)], 0.028, mat(P.alu, { metal: 0.6, rough: 0.4 }));
+  far.add(struts(seg.filter((_, i) => i % 2 === 0), 0.035, green), struts(seg.filter((_, i) => i % 2 === 1), 0.035, yellow));
+  far.add(box(0.36, 0.36, 0.36, mat(P.paint, { rough: 0.5 }), [1.73, 3.0, -0.78]));
+  path([V(0.62, 2.53, 0), V(0.62, 2.2, 0), V(1.65, 2.2, 0.75)], 0.028, mat(P.alu, { metal: 0.6, rough: 0.4 }), far);
   const water = kit.mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.0, 20), mat(P.iron, { metal: 0.6, rough: 0.4 }));
   water.position.set(1.7, 1.9, 0.8);
-  root.add(water);
+  far.add(water);
 
   const at = (x: number, y: number) => V(x, y, 0.35);
   const groups: Record<string, THREE.Object3D> = {
@@ -94,16 +96,16 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
     view: { az: 18, el: 10, dist: 12.5, target: [0.35, 0.2, 0] },
     object: root,
     labels: [
-      { text: '지표면', at: [2.2, 0, -0.9], off: [0, -12] },
-      { text: '사람', at: [-1.05, 1.2, -0.5], off: [-26, 0] },
+      { text: '지표면', at: [2.2, 0, 0], off: [0, -12] },
       { text: '철주', at: [-HALF, 1.45, 0], off: [-28, 0] },
       { text: '접지극', at: [SIDE_X, -1.95, 0], off: [34, 0], show: (p) => p.place === 'side' && p.focus !== 'top' },
       { text: '접지극', at: [0, -2.35, 0], off: [38, 0], show: (p) => p.place === 'under' && p.focus !== 'top' },
       { text: '접지도체', at: [0.7, -EARTH.depth, 0], off: [0, -14], show: (p) => p.place === 'side' && p.focus !== 'top' },
       { text: '접지도체', at: [RUN, -0.95, 0], off: [44, 0], show: (p) => p.place === 'under' && p.focus !== 'top' },
       { text: '접지도체', at: [RUN, 2.4, 0], off: [44, 0], show: (p) => p.focus === 'top' },
-      { text: '합성수지관', at: [RUN, 0.7, 0], off: [42, 0], show: (p) => p.focus === 'depth' || p.focus === 'apart' },
-      { text: '합성수지관', at: [RUN, 1.85, 0], off: [42, 0], show: (p) => p.focus !== 'depth' && p.focus !== 'apart' },
+      { text: '합성수지관', at: [RUN, 0.9, 0], off: [40, 0], show: (p) => p.focus !== 'met' && p.focus !== 'cover' },
+      // 덮는 범위를 볼 때는 사람의 머리보다 위에 붙인다
+      { text: '합성수지관', at: [RUN, 2, 0], off: [42, 0], show: (p) => p.focus === 'cover' },
       { text: '0.75 m 이상', at: [SIDE_X + 0.35, -EARTH.depth / 2, 0], off: [44, 0], show: (p) => p.place === 'side' && show('depth')(p) },
       { text: '1 m 이상', at: [HALF + EARTH.apart / 2, -1.6, 0.35], off: [0, 14], show: (p) => p.place === 'side' && show('apart')(p) },
       { text: '밑면에서 0.3 m 이상', at: [-0.4, -BASE - EARTH.under / 2, 0.1], off: [-72, 0], show: (p) => p.place === 'under' },
@@ -122,6 +124,7 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
       groups.apart.visible = p.place === 'side' && show('apart')(p);
       groups.under.visible = p.place === 'under';
       groups.cover.visible = p.focus === 'cover';
+      far.visible = p.focus !== 'cover';
     },
   };
 };
