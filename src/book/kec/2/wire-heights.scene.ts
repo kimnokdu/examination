@@ -63,9 +63,9 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
     g.add(struts([[at(-END, 0, 0), at(-END, top, 0)], [at(END, 0, ZL), at(END, top, ZL)]], 0.16 * S, poleMat));
     g.add(struts([[at(-END, yd, 0), at(-END, yd, ZD)], [at(-END, yl, 0), at(-END, yl, ZL)]], 0.07 * S, poleMat));
     // 인입선은 집의 붙임점에서 끝나고 가공전선은 다음 전주로 간다
-    const wallTop = yd + 0.4;
-    const roof = kit.mesh(new THREE.ConeGeometry(2.1 * S, 1.2 * S, 4).rotateY(Math.PI / 4), dark);
-    roof.position.copy(at(WALL + 1.25, wallTop + 0.6, 1.6));
+    const wallTop = yd + 0.15;
+    const roof = kit.mesh(new THREE.ConeGeometry(2.1 * S, 0.4 * S, 4).rotateY(Math.PI / 4), dark);
+    roof.position.copy(at(WALL + 1.25, wallTop + 0.2, 1.6));
     g.add(slab(2.5, wallTop, 2.6, paint, WALL + 1.25, wallTop / 2, 1.6), roof, slab(0.05, 2, 0.9, dark, WALL - 0.02, 1, 1.8));
     g.add(struts([[at(-END, yd, ZD), at(WALL, yd, ZD)]], 0.09 * S, lineMat[0]));
     g.add(struts([[at(-END, yl, ZL), at(END, yl, ZL)]], 0.09 * S, lineMat[1]));
