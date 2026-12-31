@@ -1,0 +1,1366 @@
+diff --git a/src/book/kec/2/2-1.md b/src/book/kec/2/2-1.md
+new file mode 100644
+index 0000000..642180e
+--- /dev/null
++++ b/src/book/kec/2/2-1.md
+@@ -0,0 +1,173 @@
++# 배전방식과 계통접지
++
++세탁기 속에서 전선의 피복이 벗겨져 금속 외함에 닿았다. 전류는 외함에 머무르지 않고 전원으로 돌아갈 길을 찾는다. 그 길이 구리선인지 땅인지에 따라 전류가 수백 A가 되기도 하고 1 A에도 못 미치기도 한다. 이 절에서는 저압의 배전방식과 그 길을 정하는 **계통접지**를 다룬다.
++
++:::알아 둘 것
++- [저압](p:kec/1-1)은 교류 1 kV 이하, 직류 1.5 kV 이하다.
++- **노출도전부**는 평소에는 전압이 없지만 고장 때 전압이 걸릴 수 있고 사람이 쉽게 닿는 금속 부분이다. 기기의 외함이 대표다. **보호도체(PE)**는 감전을 막으려고 외함 같은 곳을 잇는 도체다([접지시스템](p:kec/1-4)).
++- **지락**은 전압이 걸린 도체가 땅이나 땅에 이어진 것에 닿는 고장이다. 그때 흐르는 전류가 지락전류다.
++:::
++
++## 저압은 몇 가닥으로 보내나
++
++저압 전기설비의 적용범위는 교류 1 kV 이하, 직류 1.5 kV 이하의 전기를 공급하거나 쓰는 설비다(KEC 201). 저압 전원에서 만들어진 1 kV 초과의 회로와 기기도 든다. 고압방전등과 전기집진기가 그 보기다.
++
++교류의 배전방식은 전선의 가닥 수와 상(위상이 다른 전압)의 수로 부른다. 아래 그림에서 방식을 바꾸며 몇 가닥에서 어떤 전압이 나오는지 보자. 왼쪽 결선도는 두 점의 거리가 전압의 크기다.
++
++::fig supply-wires
++
++| 방식 | 선 | 얻는 것 |
++|---|---|---|
++| 단상 2선식 | L, N | 전압 하나 |
++| 단상 3선식 | L1, N, L2 | 낮은 전압과 그 2배 |
++| 3상 3선식 | L1, L2, L3 | 선간전압 하나 |
++| 3상 4선식 | L1, L2, L3, N | 상전압과 선간전압 |
++
++**중성선**(N)은 전원의 가운데 점에서 나온 선이다. **선도체**는 L1처럼 전압이 걸려 전기를 보내는 선이다. 조문의 말로 정리하면 다음 셋이다(KEC 202.1의 1에서 3).
++
++- 3상 4선식의 중성선 또는 PEN 도체는 **충전도체는 아니지만 운전전류를 흘리는 도체**다. PEN 도체는 중성선과 보호도체를 겸하는 한 가닥이다.
++- 3상 4선식에서 갈라낸 단상 2선식은 두 선이 모두 선도체이거나, 선도체와 중성선, 또는 선도체와 PEN이다.
++- 모든 부하를 선과 선 사이에 잇는 설비에는 중성선이 필요하지 않을 수 있다.
++
++첫째 줄은 용어의 정의와 말이 다르다. KEC 112의 **충전부**(평소에 전압이 걸리는 도체)에는 중성선이 들고 PEN 도체는 빠진다. 그런데 202.1의 '충전도체'는 중성선까지 아니라고 적는다. 시험에 202.1의 문장이 보기로 나오면 맞는 것으로, "충전부의 정의"를 물으면 중성선을 넣어 고른다.
++
++직류는 2선식이나 3선식을 쓴다(KEC 202.2). 3선식의 가운데 선이 **중간도체**(M)다. 보호도체를 선도체와 겸하면 **PEL**, 중간도체와 겸하면 **PEM**이라 하고, 둘도 충전도체는 아니지만 운전전류를 흘린다.
++
++## 두 글자로 읽는 계통접지
++
++계통접지의 방식은 TN, TT, IT의 셋이다(KEC 203.1의 1). 글자 두 개가 **어디를 땅에 잇는지**를 말한다(KEC 203.1의 2).
++
++| 자리 | 글자 | 뜻 |
++|---|---|---|
++| 첫째(전원) | T | 한 점을 대지에 직접 접속 |
++| 첫째(전원) | I | 모두 절연하거나, 높은 임피던스로 한 점을 접속 |
++| 둘째(외함) | T | 대지로 직접 접속. 전원 접지와 무관 |
++| 둘째(외함) | N | 전원의 접지점에 직접 접속 |
++
++전원의 접지점은 교류에서는 보통 **중성점**이고, 중성점이 없으면 선도체다. T는 땅(terra), N은 중성점(neutral)을 떠올리면 된다. 뒤에 붙는 글자는 중성선과 보호도체를 어떻게 두느냐다.
++
++- **S**(separated): 중성선(또는 접지한 선도체)과 **따로** 보호도체를 둔다.
++- **C**(combined): 한 가닥의 PEN 도체가 **겸한다.**
++
++그래서 TN은 셋으로 갈린다(KEC 203.2). **TN-S**는 계통 전체에서 중성선이나 PE를 따로 쓴다. **TN-C**는 전체에서 PEN을 쓴다. **TN-C-S**는 계통의 일부에서만 PEN을 쓰고, 어느 곳에서 PE와 N으로 가른다. 배전선에서 PE나 PEN을 더 접지할 수 있다.
++
++**TT**(KEC 203.3)는 전원의 한 점을 접지하고, 외함은 전원의 접지극과 **전기적으로 독립한** 접지극에 잇는다. **IT**(KEC 203.4)는 충전부 전체를 대지에서 절연하거나 한 점을 임피던스로 접지하고, 외함은 하나씩 또는 묶어서 PE에 이어 접지한다. 중성선은 배선할 수도, 하지 않을 수도 있다.
++
++선의 색은 L1 갈색, L2 검은색, L3 회색, N 파란색, 보호도체 녹색-노란색이다(KEC 121.2). 절연한 PEN 도체는 두 색을 함께 쓴다. **길이 전체를 녹색/노란색으로 하고 단자에 파란색**을 표시하거나, **길이 전체를 파란색으로 하고 단자에 녹색/노란색**을 표시한다(KEC 231.2.4의 3 나). 이 절의 그림은 PEN을 녹색-노란색으로 그렸다.
++
++### 직류계통
++
++직류도 같은 글자를 쓴다(KEC 203.5). TN-S, TN-C, TN-C-S, TT, IT가 있고, 중성선 자리에 중간도체(M)나 접지한 선도체가 온다. 규정의 그림은 한 극을 접지한 것인데, **양극과 음극 가운데 어느 쪽을 접지할지는 운전환경과 부식방지 등을 고려해 정한다.**
++
++## 고장이 나면 전류는 어느 길로 돌까
++
++전류는 언제나 전원에서 나가 전원으로 돌아온다. 지락전류도 마찬가지다. 돌아올 길이 무엇으로 되어 있는지가 전류의 크기를 정한다. 길 전체의 임피던스를 **고장루프임피던스** $Z_s\ [\Omega]$ 라 하고, 대지에 대한 전압(대지전압)을 $U_0\ [\mathrm V]$ 라 하면 고장전류 $I\ [\mathrm A]$ 는 다음과 같다.
++
++$$ I=\frac{U_0}{Z_s} $$
++
++길이 구리선뿐이면 $Z_s$ 가 1 Ω도 안 되어 전류가 크다. 접지극 두 개를 지나면 수십에서 수백 Ω이 되어 전류가 작다. 아래 그림에서 계통접지를 바꾸고 지락을 낸다. 점이 도는 길이 땅을 지나는지, 고장전류와 외함의 전압이 어떻게 바뀌는지 보자. 그림의 **누전차단기**는 감싼 선(L1과 N)의 전류를 더해, 나간 만큼 돌아오지 않으면 끊는다.
++
++::fig fault-loop
++
++| 계통 | 돌아오는 길 | 전류 | 알아채는 장치 |
++|---|---|---|---|
++| TN | PE나 PEN | 크다 | 과전류차단기, 누전차단기 |
++| TT | 접지극과 대지 | 작다 | 누전차단기 |
++| IT(첫 고장) | 큰 임피던스 | 아주 작다 | 절연감시장치 |
++
++표의 TN에서 누전차단기는 TN-C를 뺀다. **과전류차단기**는 정격보다 큰 전류를 끊는 장치이고, **절연감시장치**는 대지와의 절연이 나빠지면 알리는 장치다. 차단해야 하는 시간과 접촉전압의 값은 [감전에 대한 보호](p:kec/2-2)에서 다룬다.
++
++:::왜 TN-C에는 누전차단기를 쓸 수 없나
++누전차단기의 고리(영상변류기) 안으로는 선도체와 중성선이 함께 지난다. TN-C의 중성선은 PEN이다. 지락전류가 외함에서 PEN으로 돌아오면, 나간 전류와 돌아온 전류가 모두 고리 안을 지나 **합이 0**이 된다. 고장이 있어도 고리는 모른다. 규정은 **TN-C 계통에는 누전차단기를 사용해서는 아니 된다**고 적는다(KEC 211.2.5의 8).
++
++TN-C-S에 누전차단기를 달 때는 그 **부하측에 PEN을 쓸 수 없다.** PE는 누전차단기의 **전원측**에서 PEN에 잇는다. 그래야 고장전류가 고리 밖으로 돌아온다.
++:::
++
++## TN 계통: 도체로 되돌린다
++
++TN은 외함을 도체로 전원의 접지점까지 잇는다. 그래서 외함에 선도체가 닿으면 단락에 가까운 큰 전류가 흐르고, 과전류차단기만으로도 끊을 수 있다. 누전차단기를 쓰면 과전류보호를 겸한 것을 써야 한다(KEC 211.2.5의 7).
++
++대신 외함의 안전이 그 도체 한 가닥에 달렸다. 특히 PEN은 평소에도 부하 전류를 나른다. 그래서 PEN에는 **개폐장치나 단로장치를 넣지 않고**, 고정설비에 쓴다(KEC 211.2.5의 5). 굵기 조건은 [접지시스템](p:kec/1-4)에서 다룬다. 공급 계통이 PEN을 쓸 때는 **여러 곳에서 접지해** 끊어지는 위험을 줄일 수 있게 한다(KEC 211.2.5의 2 가).
++
++PEN이 끊어지면 어떻게 될까? 부하는 돌아갈 길을 잃어 꺼진다. 꺼졌으니 안전해 보이지만, L1의 전압은 부하를 거쳐 PEN의 설비 쪽과 거기 이은 외함까지 올라온다. 아래 그림에서 PEN을 끊고, 설비 쪽에서 다시 접지하면 외함 전압이 얼마나 내려가는지 보자.
++
++::fig pen-break
++
++3상에서 중성선이 끊어지면 외함뿐 아니라 부하의 전압도 한쪽으로 치우친다([배전선로의 구성](p:pw/3-2)). TN-S는 N이 끊어져도 PE가 따로 있어 외함에 전압이 올라오지 않는다. 규정이 적어 둔 말은 아니지만, 두 선을 가르는 S 방식의 좋은 점이 여기에 있다.
++
++## TT와 IT: 대지를 지난다
++
++**TT**의 지락전류는 외함의 접지극, 대지, 전원의 접지극을 차례로 지난다. 선의 저항을 빼면 설비 접지저항 $R_A$ 와 전원 접지저항 $R_B$ 의 직렬이다.
++
++$$ I=\frac{U_0}{R_A+R_B},\qquad U_t=I\,R_A $$
++
++$U_t\ [\mathrm V]$ 는 외함과 대지 사이의 전압이다. $R_A$ 가 $R_B$ 보다 크면 상전압의 대부분이 외함에 걸린다. 전류는 작아 과전류차단기가 모를 수 있다. 그래서 TT의 고장보호는 **누전차단기**를 쓰는 것이 원칙이다. 고장루프임피던스가 충분히 낮으면 과전류보호장치로도 할 수 있다(KEC 211.2.6의 2).
++
++**IT**의 첫 고장은 돌아갈 길이 거의 끊겨 있다. 외함의 전압이 낮아, 조건을 만족하면 **곧바로 끊지 않아도 된다**(KEC 211.2.7의 1). 전기가 끊기면 안 되는 곳에 알맞은 성질이다. 의료장소 가운데 그룹 2(KEC 242.10.2)가 의료 IT 계통을 쓰는 것이 그 보기다. 대신 고장을 알아야 고칠 수 있으므로 절연감시장치 같은 감시장치를 쓴다. 절연감시장치는 음향과 시각 신호를 갖춘다(KEC 211.2.7의 3).
++
++첫 고장을 고치지 않은 채 다른 충전도체에서 **두 번째 고장**이 나면, 두 고장점이 PE로 이어져 큰 전류가 흐른다. 이때는 전원을 자동으로 차단하는 조건을 지켜야 한다. 외함이 한데 접지되어 있으면 TN과 비슷하게, 따로 접지되어 있으면 TT의 조건처럼 다룬다(KEC 211.2.7의 4).
++
++:::예제 1
++TT 계통에서 대지전압이 220 V, 전원 접지저항이 10 Ω, 설비 접지저항이 100 Ω이다. 기기에서 완전 지락이 났을 때 지락전류는 몇 A이고 외함과 대지 사이의 전압은 몇 V인가? 선의 저항은 무시한다.
++---
++전류는 두 접지저항을 직렬로 지난다.
++
++$$ I=\frac{220}{10+100}=2\,\mathrm{A} $$
++
++외함의 전압은 설비 접지저항에 생긴 전압강하다. $2\times100=200$, 곧 **200 V**다. 전압 분배로도 확인한다. $220\times100/110=200$ V다.
++
++지락전류는 **2 A**다. 정격 16 A의 과전류차단기는 이 전류를 고장으로 알지 못한다. 감도 30 mA의 누전차단기라면 알아챈다. $R_B$ 를 외함의 접지저항으로 바꾸어 넣으면 20 V가 되어 틀린다.
++
++@check 220/(10+100) = 2
++@check 2*100 = 200
++@check 220*100/110 = 200
++@check 220/(10+100)*10 = 20
++:::
++
++:::예제 2
++대지전압 220 V인 TN-S 계통에서 선도체와 보호도체의 저항이 0.2 Ω씩이다. 외함에 완전 지락이 났을 때 지락전류는 몇 A이고 외함과 대지 사이의 전압은 몇 V인가? 다른 임피던스는 무시한다.
++---
++길이 두 도체뿐이므로 직렬 합이 0.4 Ω이다. $220/0.4=550$, 곧 **550 A**다.
++
++외함의 전압은 보호도체의 전압강하다. $550\times0.2=110$, 곧 **110 V**다. 두 도체가 같으니 대지전압을 반으로 나눈 값과도 같다. $220/2=110$ V다.
++
++TT보다 외함의 전압이 낮아도 110 V는 위험한 값이다. TN의 안전은 큰 전류로 **빨리 끊는 것**에서 나온다.
++
++@check 220/(0.2+0.2) = 550
++@check 550*0.2 = 110
++@check 220/2 = 110
++:::
++
++:::예제 3
++계통접지에 관한 설명으로 옳지 않은 것은?
++
++1. TN-C 계통에는 누전차단기를 사용해서는 안 된다.
++2. TT 계통의 노출도전부는 전원의 접지극과 전기적으로 독립한 접지극에 접속한다.
++3. IT 계통은 충전부를 대지에서 절연하거나 임피던스를 통해 접지한다.
++4. TN-S 계통은 중성선과 보호도체를 한 도체로 겸용한다.
++---
++겸용은 **C**, 분리는 **S**다. 그래서 옳지 않은 것은 **4번**이다. 4번의 설명은 TN-C다.
++
++1번은 KEC 211.2.5의 8, 2번은 203.3, 3번은 203.4의 말 그대로다.
++:::
++
++## 정리
++
++| 값 | 무엇 | 조항 |
++|---|---|---|
++| 교류 1 kV 이하, 직류 1.5 kV 이하 | 저압 설비의 적용범위 | KEC 201 |
++| 녹색/노란색과 파란색 | 절연 PEN의 표시 | KEC 231.2.4의 3 나 |
++
++:::시험
++- 첫 글자는 전원, 둘째 글자는 노출도전부. S는 분리, C는 겸용(PEN, 중성선 겸용 보호도체).
++- TN: 외함을 PE나 PEN으로 전원 접지점에. TT: 독립한 접지극. IT: 전원은 절연 또는 임피던스 접지.
++- 지락전류: TN은 크고 과전류차단기로도 끊는다. TT는 작아 누전차단기. IT의 첫 고장은 절연감시.
++- TN-C에는 누전차단기 금지. PEN에는 개폐장치와 단로장치를 넣지 않는다.
++:::
++
++:::함정
++- TT의 둘째 T는 "전원 접지와 **무관**한 접지"다. 전원 접지점에 잇는 것은 TN이다.
++- IT의 I는 직접접지가 아니다. "비접지"만이 아니라 높은 임피던스 접지도 든다.
++- TN-C-S에서 PE를 가른 뒤에는 누전차단기 부하측에 PEN을 다시 쓰지 않는다.
++- PEN이 끊어지면 부하가 꺼져도 외함에는 전압이 올 수 있다.
++:::
+diff --git a/src/book/kec/2/2-4.md b/src/book/kec/2/2-4.md
+new file mode 100644
+index 0000000..c5a81f9
+--- /dev/null
++++ b/src/book/kec/2/2-4.md
+@@ -0,0 +1,203 @@
++# 저압 전선로
++
++전주에서 집으로 비스듬히 내려오는 전선, 길 위를 가로지르는 전선, 벽을 타고 가는 전선은 모두 저압 전선로다. 사람과 차가 그 아래를 지나므로 **얼마나 굵은 선을 얼마나 높이, 얼마나 떨어뜨려** 거는지가 정해져 있다. 이 절에서는 인입선에서 시작해 가공전선, 건물 옆과 지붕의 전선로까지 차례로 본다.
++
++:::알아 둘 것
++- [저압](p:kec/1-1)은 교류 1 kV 이하, 직류 1.5 kV 이하다. 400 V를 경계로 조건이 갈리는 곳이 많다.
++- **가공인입선**은 지지물(전주 같은 것)에서 다른 지지물을 거치지 않고 수용장소(전기를 받아 쓰는 곳)의 붙임점에 이르는 가공전선이다. [접근상태](p:kec/1-1)의 정의도 1-1에서 다룬다.
++- 떨어뜨려야 하는 거리는 **간격**(예전의 이격거리), 지지물 사이의 거리는 **지지물 간 거리**(예전의 경간)다.
++:::
++
++## 구내인입선: 마지막 전주에서 집까지
++
++저압 가공인입선의 전선은 **절연전선이나 케이블**이어야 한다(KEC 221.1.1의 1 가). 케이블이 아니면 굵기의 하한이 있다(KEC 221.1.1의 1 나).
++
++| 지지물 간 거리 | 인장강도 | 인입용 비닐절연전선 |
++|---|---|---|
++| 15 m 초과 | 2.30 kN 이상 | 지름 2.6 mm 이상 |
++| 15 m 이하 | 1.25 kN 이상 | 지름 2 mm 이상 |
++
++짧으면 가운데가 받는 힘이 작으므로 더 가는 선도 된다. **옥외용 비닐절연전선**(OW)은 절연이 얇아 사람이 접촉할 우려가 없게 시설하고, 그 밖의 절연전선은 쉽게 접촉할 우려가 없게 한다(KEC 221.1.1의 1 다). 케이블은 [가공케이블](p:kec/3-3)처럼 매다는데, 길이가 1 m 이하면 조가하지 않아도 된다(KEC 221.1.1의 1 라). **조가**는 튼튼한 줄에 케이블을 매다는 일이다.
++
++한 집의 인입선에서 갈라져 지지물을 거치지 않고 다른 수용장소의 인입구(전선이 건물로 들어가는 곳)에 이르는 선이 **이웃 연결 인입선**(예전의 연접 인입선)이다. 저압은 위의 규정을 따르고, 다음 셋을 더 지켜야 한다(KEC 221.1.2). 아래 그림에서 거리, 길의 폭, 지나는 곳을 바꾸어 어느 조건에 걸리는지 보자.
++
++- 인입선에서 분기하는 점으로부터 **100 m를 초과하는** 지역에 미치지 않을 것
++- **폭 5 m를 초과하는** 도로를 횡단하지 않을 것
++- **옥내를 통과하지** 않을 것
++
++::fig link-inlet
++
++"100 m 이하", "폭 5 m 이하"는 된다. 초과만 안 되기 때문이다. 고압과 특고압의 이웃 연결 인입선은 원칙으로 시설하지 못하고, 특별한 사정과 소유자나 점유자의 승낙이 있을 때만 예외다(기술기준 제39조).
++
++:::왜 이웃 연결 인입선에 조건이 붙나
++규정은 까닭을 적지 않는다. 남의 인입선에서 갈라 받는 방식이라, 선이 길거나 넓은 길을 건너거나 남의 집 안을 지나면 한 곳의 고장과 작업이 이웃에게 미치는 범위가 커진다고 생각하면 조건을 기억하기 쉽다.
++:::
++
++## 저압 가공전선의 굵기와 높이
++
++전선은 **절연전선, 다심형 전선, 케이블**을 쓴다. **나전선**(절연하지 않은 선)은 중성선이나 다중접지한 접지측 전선에만 쓸 수 있다(KEC 222.5의 1). 케이블이 아닌 선의 굵기는 사용전압 400 V를 경계로 다르다(KEC 222.5의 2와 3).
++
++| 사용전압과 장소 | 인장강도 | 지름 |
++|---|---|---|
++| 400 V 이하 | 3.43 kN 이상 | 3.2 mm 이상 |
++| 400 V 이하, 절연전선 | 2.3 kN 이상 | 2.6 mm 이상 |
++| 400 V 초과, 시가지 | 8.01 kN 이상 | 5 mm 이상 |
++| 400 V 초과, 시가지 외 | 5.26 kN 이상 | 4 mm 이상 |
++
++**인장강도**는 당겨서 끊어질 때까지 견디는 힘이다. 400 V를 초과하면 **인입용 비닐절연전선을 쓰지 못한다**(KEC 222.5의 4). 다심형 전선이거나 400 V를 초과하면 **안전율**(끊어지는 힘을 실제 걸리는 힘으로 나눈 값)을 고압처럼 지킨다. 경동선과 내열 동합금선은 **2.2 이상**, 그 밖의 선은 **2.5 이상**이 되는 처짐정도(전선이 늘어지는 정도)로 건다(KEC 222.6, 332.4). 조금 느슨하게 걸수록 장력이 작아져 안전율이 커진다.
++
++높이는 인입선과 가공전선이 다르다. 아래 3D에서 도로, 철도, 횡단보도교, 그 밖의 곳을 차례로 넘기며 두 선 가운데 어느 것이 낮은지 보자. 가공전선로의 지지물과 풍압하중은 [전선로와 지지물](p:kec/3-2)에서 다룬다.
++
++::fig wire-heights
++
++| 시설 장소 | 저압 인입선 | 저압 가공전선 |
++|---|---|---|
++| 도로 횡단 | 5 m(3 m) | 6 m |
++| 철도·궤도 횡단 | 6.5 m | 6.5 m |
++| 횡단보도교 위 | 3 m | 3.5 m(3 m) |
++| 그 밖 | 4 m(2.5 m) | 5 m(4 m) |
++
++모두 "이상"이고, 괄호는 조건을 갖췄을 때의 값이다. 인입선은 KEC 221.1.1의 1 마, 가공전선은 222.7의 1이다. **도로·그 밖은 지표(노면), 철도는 레일면, 보도교는 그 노면**에서 잰다.
++
++- 인입선의 도로 횡단은 차도와 보도를 구별한 도로면 **차도**의 노면에서 잰다. 3 m와 2.5 m는 **기술상 부득이하고 교통에 지장이 없을 때**다.
++- 가공전선의 보도교 3 m는 **저압 절연전선, 다심형 전선, 케이블**일 때다. 고압은 3.5 m로 낮출 수 없다([고압·특고압 가공전선](p:kec/3-3)).
++- 가공전선의 그 밖 4 m는 **도로 이외의 곳**에 시설하거나, 절연전선이나 케이블을 써서 **옥외 조명용**으로 교통에 지장 없게 시설할 때다.
++- 222.7의 "도로"에는 **농로와 교통이 번잡하지 않은 도로, 횡단보도교가 들지 않는다.** 문제의 "교통이 번잡한 도로 횡단"은 6 m를 묻는 말이다. **횡단보도교**는 도로나 철도 위를 건너는 보행용 다리다.
++- 수면 위의 가공전선은 **선박의 항해에 위험을 주지 않는 높이**로 한다(KEC 222.7의 3). 수치를 고르지 않는다. 다리 아래 같은 곳의 저압 전기철도용 급전선은 3.5 m까지 낮출 수 있다(222.7의 2).
++
++:::왜 도로는 6 m인데 인입선은 5 m인가
++규정은 값만 적고 까닭을 적지 않는다. 기술기준 제29조는 감전의 우려가 없고 교통에 지장이 없는 높이를 요구할 뿐이다. 인입선은 건물에 붙는 짧은 구간이라 낮은 건물에도 달 수 있어야 한다고 보면 값의 차례를 기억하기 쉽다.
++:::
++
++## 다른 것 가까이 지날 때: 간격과 보안공사
++
++**건조물**은 사람이 거주·근무하거나 자주 드나드는 조영물(지붕, 벽처럼 땅에 지은 공작물)이다. 그 일부인 **조영재** 가운데 지붕, 챙, 옷 말리는 곳처럼 사람이 올라갈 수 있는 곳이 **상부 조영재**다. 저압 가공전선이 건조물에 접근할 때 지켜야 할 간격은 상부 조영재의 위쪽이 가장 크고, 전선의 절연이 좋아지면 줄어든다(KEC 332.11의 1 나, 222.11이 이 조를 따른다). 아래 그림에서 전선의 종류와 거리를 바꾸어 보자.
++
++::fig building-gap
++
++| 저압 가공전선 | 상부 조영재 위쪽 | 옆쪽·아래쪽 |
++|---|---|---|
++| 일반 | 2 m | 1.2 m |
++| 접촉 우려 없게 | 2 m | 0.8 m |
++| 고압·특고압 절연전선, 케이블 | 1 m | 0.4 m |
++
++상부 조영재가 아닌 부분도 옆·아래와 같은 값(1.2 m, 0.8 m, 0.4 m)이다. 건조물의 **아래쪽에** 전선을 시설할 때는 0.6 m(고압·특고압 절연전선이나 케이블이면 0.3 m) 이상이다(KEC 332.11의 2).
++
++다른 것과의 간격은 아래 값을 앞세워 외운다. 괄호는 고압·특고압 절연전선이나 케이블일 때다.
++
++| 상대 | 저압 가공전선의 간격 | 조항(KEC) |
++|---|---|---|
++| 도로·횡단보도교·철도(노면·레일면 위 거리 제외) | 3 m(수평 1 m 이상이면 적용 제외) | 332.12의 1 나 |
++| 삭도나 그 지지기둥, 저압 전차선 | 0.6 m(0.3 m) | 332.12의 1 나 |
++| 안테나 | 0.6 m(0.3 m) | 332.14의 1 나 |
++| 다른 저압 가공전선 | 0.6 m(어느 한쪽이 케이블 등이면 0.3 m) | 222.16 |
++| 다른 저압 가공전선로의 지지물 | 0.3 m | 222.16 |
++| 가공약전류전선(통신선 같은 것) | 0.6 m(조건에 따라 0.3 m, 0.15 m) | 332.13의 1 나 |
++
++**삭도**는 공중에 걸친 줄로 물건이나 사람을 나르는 시설이다. **식물**과는 간격의 수치가 없다. 상시 부는 바람에 **접촉하지 않도록** 하면 된다(KEC 222.19). 저압과 고압을 같은 지지물에 걸면 저압을 고압 아래의 별개 완금류(전선을 받치는 가로대)에 걸고 **0.5 m 이상** 띄운다(KEC 222.9, 332.8의 1).
++
++**보안공사**는 끊어지거나 넘어지면 위험한 곳에서 선과 지지물을 한 단계 튼튼히 하는 공사다. **저압 보안공사**의 값은 다음과 같다(KEC 222.10).
++
++- 전선(케이블 제외): 8.01 kN 이상 또는 지름 **5 mm 이상** 경동선. 400 V 이하는 5.26 kN 또는 **4 mm 이상**
++- 목주: 풍압하중에 대한 안전율 **1.5 이상**, 위쪽 끝 지름(말구) **0.12 m 이상**
++- 지지물 간 거리: 목주·A종 **100 m**, B종 **150 m**, 철탑 **400 m** 이하
++
++A종과 B종은 철주와 철근 콘크리트주의 강도 구분이다. 굵은 선(8.71 kN 또는 22 mm² 이상의 경동연선)을 쓰면 더 긴 거리를 허용하는 예외가 있다. 고압·특고압의 보안공사는 [3-3](p:kec/3-3)에서 다룬다.
++
++## 농사용, 구내, 직류의 가공전선로
++
++사용이 제한된 곳에는 더 느슨한 값을 허용한다. 시험에서는 두 가지의 값을 바꾸어 묻는다. **농사용**(KEC 222.22)은 논밭의 전등과 전동기에 공급하는 것이고, **구내**(222.23)는 1구내(한 울타리 안) 안에서만 쓰는 400 V 이하의 것이다. 둘 다 건조물 위를 지나거나 도로·철도·다른 가공전선 등과 교차·접근하지 않는 경우에 한한다(구내는 폭 5 m를 넘는 도로).
++
++| 항목 | 농사용(222.22) | 구내(222.23) |
++|---|---|---|
++| 전선(경동선) | 2 mm 이상 | 2 mm 이상 절연전선 |
++| 지지물 간 거리 | 30 m 이하 | 30 m 이하 |
++| 높이 | 3.5 m 이상(3 m) | 아래 설명 |
++| 그 밖 | 목주 말구 0.09 m 이상 | 10 m 이하면 연동 4 mm² 가능 |
++
++농사용 전선의 인장강도는 1.38 kN 이상이며, 3 m는 사람이 쉽게 드나들지 못하는 곳이다. 접속하는 곳 가까이에 전용 개폐기와 과전류차단기를 각 극에 둔다(과전류차단기는 중성극 제외). 구내의 높이는 도로를 횡단하면 **4 m 이상**이고 교통에 지장이 없게, 횡단하지 않으면 **3 m 이상**이다(폭 5 m 초과 도로·철도·횡단보도교를 건너는 때는 222.7).
++
++**저압 직류 가공전선로**(사용전압 1.5 kV 이하, KEC 222.24)는 지락이 생기면 자동으로 차단하고, 과전류차단기와 서지보호장치를 둔다. IT 계통이면 절연상태를 감시하고, 첫 지락이 남은 채 둘째 지락이 생기면 자동 차단한다([IT 계통](p:kec/2-1)). 옥외의 기기 외함은 IPX4(사방에서 튀는 물을 견디는 방수 등급) 이상이다. 극성 표시는 **양극 빨간색, 음극 흰색, 중점선·중성선 파란색**이다.
++
++## 옥측·옥상·옥내, 지중, 특수장소
++
++**옥측**(건물의 옆면)과 **옥상**의 전선로는 **1구내 등에 시설하는 전선로의 전부나 일부**일 때만 할 수 있다(KEC 221.2의 1, 221.3의 1). 1구내 등은 한 울타리 안, 또는 한 기초 위에서 하나로 이어진 건물을 말한다.
++
++| 전선로 | 외울 것 | 조항(KEC) |
++|---|---|---|
++| 옥측 | 애자(전개된 장소만), 합성수지관, 금속관·버스덕트(목조 제외), 케이블 | 221.2의 2 가 |
++| 옥측 애자공사 | 4 mm² 이상 연동 절연전선, 지지점 2 m 이하 | 221.2의 2 나 |
++| 옥상 | 2.6 mm 이상 절연 경동선, 지지점 15 m 이하 | 221.3의 2 |
++| 옥상 간격 | 조영재와 2 m(고압 절연전선·케이블 1 m) 이상 | 221.3의 2 라 |
++
++옥측 애자공사에는 옥외용과 인입용 비닐절연전선을 원칙으로 쓰지 못한다. 옥상전선은 바람에 식물과 닿지 않게 한다. **옥내전선로**(KEC 221.4)와 **지상전선로**(221.5)는 특수장소의 조(335.9, 335.5)를 따른다. 옥내 배선의 공사 방법은 [배선설비](p:kec/2-5)에서 다룬다.
++
++**지중전선로**(KEC 223)는 케이블을 써서 관로식, 암거식(땅속 통로), 직접 매설식으로 한다. 관로식은 1.0 m(중량물의 압력을 받을 우려가 없으면 0.6 m) 이상, 직접 매설식은 중량물의 압력을 받을 우려가 있는 곳 1.0 m, 그 밖의 곳 0.6 m 이상 깊이에 묻고 트로프 같은 방호물에 넣는다(KEC 334.1). 터널, 물 위, 다리 같은 **특수장소의 전선로**(224)를 비롯한 자세한 조건은 [지중·특수장소 전선로](p:kec/3-4)에서 다룬다.
++
++:::예제 1
++시가지에서 사용전압 400 V를 초과하는 저압 가공전선을 케이블이 아닌 경동선으로 건다. 교통이 번잡한 도로를 횡단한다면 전선의 지름은 몇 mm 이상이고 지표상 높이는 몇 m 이상인가?
++---
++전압과 장소에서 굵기를, 장소에서 높이를 따로 고른다.
++
++400 V 초과이고 시가지이므로 지름 **5 mm 이상**(8.01 kN 이상)이다. 시가지가 아니면 4 mm다. 교통이 번잡한 도로 횡단이므로 지표상 **6 m 이상**이다. 인입선의 도로 값 5 m를 고르면 틀린다. 400 V 초과이므로 인입용 비닐절연전선은 쓸 수 없다.
++
++@check 400 = 400
++@check 5 = 5
++@check 6 = 6
++:::
++
++:::예제 2
++A 집의 저압 인입선에서 분기한 선을 폭 4 m의 길을 건너 B 집 인입구까지 잇는다. 분기점에서 B 집까지는 120 m이고 옥내를 통과하지 않는다. 이웃 연결 인입선으로 시설할 수 있는가?
++---
++세 조건을 하나씩 본다. 길의 폭 4 m는 5 m를 넘지 않고, 옥내를 통과하지 않는다. 그런데 거리 120 m는 100 m를 초과한다.
++
++따라서 **시설할 수 없다.** 100 m를 지지물 간 거리로 잘못 알고 지지물을 하나 세워도 안 된다. 지지물을 거치면 이웃 연결 인입선의 뜻에서 벗어난다.
++
++@check 4 = 4
++@check 120 = 120
++:::
++
++:::예제 3
++저압 가공전선로에 관한 설명으로 옳지 않은 것은?
++
++1. 사용전압이 400 V 이하인 절연전선은 지름 2.6 mm 이상의 경동선을 쓸 수 있다.
++2. 사용전압이 400 V를 초과하면 인입용 비닐절연전선을 사용할 수 없다.
++3. 저압 가공전선이 횡단보도교 위에 있을 때 케이블이면 노면상 2.5 m까지 낮출 수 있다.
++4. 저압 보안공사의 지지물 간 거리는 목주인 경우 100 m 이하이다.
++---
++**3번**이 옳지 않다. 횡단보도교 위의 저압 가공전선은 절연전선, 다심형 전선, 케이블이어도 **3 m** 이상이다(KEC 222.7의 1 다). 2.5 m는 인입선의 "그 밖의 장소" 완화 값이라 헷갈리기 쉽다.
++
++1번은 맞다. 400 V 이하의 절연전선은 2.6 mm 이상이면 된다(KEC 222.5의 2). 2번은 400 V 초과에서 인입용 비닐절연전선을 금지한 222.5의 4 그대로다. 4번은 목주·A종의 100 m다(222.10).
++
++@check 400 = 400
++@check 2.6 = 2.6
++@check 2.5 = 2.5
++@check 3 = 3
++@check 100 = 100
++:::
++
++## 정리
++
++| 값 | 무엇 | 조항 |
++|---|---|---|
++| 5 / 6.5 / 3 / 4 m | 인입선 높이(도로, 철도, 보도교, 그 밖) | 221.1.1의 1 마 |
++| 6 / 6.5 / 3.5 / 5 m | 가공전선 높이(같은 차례) | 222.7의 1 |
++| 100 m, 5 m, 옥내 통과 금지 | 이웃 연결 인입선 | 221.1.2 |
++| 3.2(절연 2.6) / 5 / 4 mm | 400 V 이하 / 초과 시가지 / 시가지 외 | 222.5 |
++| 2.2 / 2.5 이상 | 안전율(경동선 / 그 밖) | 332.4 |
++| 100·150·400 m | 저압 보안공사 지지물 간 거리 | 222.10 |
++| 30 m, 3.5 m | 농사용 지지물 간 거리, 높이 | 222.22 |
++
++:::시험
++- 인입선 2.6 mm(지지물 간 15 m 이하는 2 mm). 저압 가공전선 400 V 이하 3.2 mm(절연전선 2.6 mm), 초과 5 mm(시가지)·4 mm(시가지 외).
++- 도로 횡단: 가공전선 6 m, 인입선 5 m. 철도 횡단: 둘 다 6.5 m.
++- 이웃 연결 인입선: 100 m, 폭 5 m, 옥내 통과 금지.
++- 저압 보안공사: 5 mm(400 V 이하 4 mm), 목주 안전율 1.5, 말구 0.12 m.
++:::
++
++:::함정
++- "초과하지 않을 것"이다. 100 m, 5 m까지는 된다.
++- 낮추는 값은 장소마다 조건이 다르다. 철도는 낮출 수 없고 도로 횡단 가공전선도 낮출 수 없다.
++- 보도교 위 3 m는 저압 절연전선·다심형·케이블에만 해당한다. 고압은 3.5 m다.
++- 시가지 여부는 400 V 초과에서 굵기를 가른다. 400 V 이하는 장소와 무관하다.
++:::
+diff --git a/src/book/kec/2/building-gap.tsx b/src/book/kec/2/building-gap.tsx
+new file mode 100644
+index 0000000..64895b4
+--- /dev/null
++++ b/src/book/kec/2/building-gap.tsx
+@@ -0,0 +1,51 @@
++import { useState } from 'react';
++import { Seg } from '../../../visuals/common/Seg';
++import { Slider } from '../../../visuals/common/Slider';
++import { FigFrame } from '../../FigFrame';
++import { enough, GAP, type Where, type WireKind } from './gap.math';
++
++const KINDS = [{ value: 'insulated', label: '저압 절연전선' }, { value: 'guarded', label: '접촉 우려 없게' }, { value: 'cable', label: '케이블' }] as const;
++const WHERES = [{ value: 'above', label: '지붕 위' }, { value: 'side', label: '벽 옆' }] as const;
++/** 1 m 의 길이, 지붕의 높이와 벽의 자리 */
++const [K, ROOF, WALL] = [52, 140, 190];
++
++/** 건물의 지붕 위와 벽 옆에 띄워야 하는 거리. 전선의 종류가 좋아지면 비워 둘 자리가 줄어든다 */
++export default function BuildingGap() {
++  const [kind, setKind] = useState<WireKind>('insulated');
++  const [where, setWhere] = useState<Where>('side');
++  const [d, setD] = useState(0.8);
++  const need = GAP[kind];
++  const ok = enough(kind, where, d);
++  const [x, y] = where === 'above' ? [110, ROOF - K * d] : [WALL + K * d, ROOF + 36];
++  const zone = 'var(--bad)';
++  return (
++    <FigFrame title="저압 가공전선과 건물 사이의 간격">
++      {() => (
++        <>
++          <svg className="viz-svg" viewBox="0 0 360 232" role="img" aria-label="건물의 지붕 위와 벽 옆에 전선을 두지 못하는 자리">
++            {/* 두지 못하는 자리: 지붕 위와 벽 옆을 모두 칠한다 */}
++            <path d={`M30 ${ROOF - K * need.above}H${WALL}V${ROOF}H30Z`} fill={zone} opacity={0.16} />
++            <path d={`M${WALL} ${ROOF}H${WALL + K * need.side}V216H${WALL}Z`} fill={zone} opacity={0.16} />
++            <path d={`M30 216V${ROOF}H${WALL}V216`} fill="none" stroke="var(--text)" strokeWidth={2} />
++            <path d="M10 216H350" stroke="var(--line)" strokeWidth={1.5} fill="none" />
++            <text x={110} y={ROOF + 18} fontSize="12" textAnchor="middle" fill="var(--text)">지붕(상부 조영재)</text>
++            <text x={110} y={190} fontSize="12" textAnchor="middle" fill="var(--muted)">건조물</text>
++            <path d={`M44 ${ROOF}V${ROOF - K * need.above}M38 ${ROOF - K * need.above}H50`} stroke="var(--text)" strokeWidth={1.4} fill="none" />
++            <text x={52} y={ROOF - (K * need.above) / 2} fontSize="13" fill="var(--text)">{`위 ${need.above} m`}</text>
++            <path d={`M${WALL} 204H${WALL + K * need.side}M${WALL + K * need.side} 198V210`} stroke="var(--text)" strokeWidth={1.4} fill="none" />
++            <text x={WALL + K * need.side + 8} y={208} fontSize="13" fill="var(--text)">{`옆 ${need.side} m`}</text>
++            {/* 전선의 단면 */}
++            <circle cx={x} cy={y} r={7} fill={ok ? 'var(--ok)' : 'var(--bad)'} stroke="var(--text)" strokeWidth={1.5} />
++            <text x={350} y={24} fontSize="13" textAnchor="end" fill="var(--text)">{`전선(●)까지 ${d.toFixed(1)} m`}</text>
++          </svg>
++          <div className="fig-body">
++            <Seg label="전선" options={KINDS} value={kind} onChange={setKind} />
++            <Seg label="전선의 자리" options={WHERES} value={where} onChange={setWhere} />
++            <Slider label="떨어진 거리" min={0.2} max={2.4} step={0.2} value={d} onChange={(v) => setD(Math.round(v * 10) / 10)} format={(v) => `${v.toFixed(1)} m`} />
++            <p className="fig-note">{ok ? `${need[where]} m 이상이라 된다.` : `${need[where]} m에 모자란다.`} '케이블'은 고압·특고압 절연전선도 같다.</p>
++          </div>
++        </>
++      )}
++    </FigFrame>
++  );
++}
+diff --git a/src/book/kec/2/fault-loop.tsx b/src/book/kec/2/fault-loop.tsx
+new file mode 100644
+index 0000000..565d86b
+--- /dev/null
++++ b/src/book/kec/2/fault-loop.tsx
+@@ -0,0 +1,147 @@
++import { useRef, useState } from 'react';
++import type { Clock } from '../../../motion/clock';
++import { Flow } from '../../../motion/Flow';
++import { TimeBar } from '../../../motion/TimeBar';
++import { useClock, useTime } from '../../../motion/useClock';
++import { Seg } from '../../../visuals/common/Seg';
++import { Slider } from '../../../visuals/common/Slider';
++import { Sym } from '../../../visuals/common/symbols';
++import { svgSub } from '../../../visuals/common/sub';
++import { FigFrame } from '../../FigFrame';
++import { BREAKER, RCD, solve, SYSTEMS, type State, type System } from './fault.math';
++import { Line } from './parts/Line';
++
++const SYSTEM_OPTIONS = SYSTEMS.map((s) => ({ value: s, label: s }));
++const STATES = [{ value: 'normal', label: '정상' }, { value: 'fault', label: '지락' }] as const;
++const IT_STATES = [{ value: 'normal', label: '정상' }, { value: 'fault', label: '첫 지락' }, { value: 'second', label: '두 번째 지락' }] as const;
++
++/** 선의 높이: L1, N(또는 PEN), PE, 지표 */
++const [YL, YN, YE, YG] = [46, 92, 166, 224];
++/** 전원, 외함 1 의 왼쪽과 접지선, 외함 2 의 접지선 */
++const [XS, C1, D1, D2] = [34, 224, 250, 326];
++
++/** 고장전류가 도는 길 */
++function loop(system: System, state: State): string {
++  if (state === 'normal') return `M${XS} ${YN}V${YL}H262V${YN}H${XS}`;
++  const head = `M${XS} ${YN}V${YL}H236V32H${C1}`;
++  if (system === 'TN-S') return `${head}V142H${D1}V${YE}H${XS}V${YN}`;
++  if (system === 'TN-C') return `${head}V118H206V${YN}H${XS}`;
++  if (system === 'TN-C-S') return `${head}V142H${D1}V${YE}H110V${YN}H${XS}`;
++  if (state === 'second') return `${head}V142H${D1}V${YE}H${D2}V142H346V${YN}H${XS}`;
++  return `${head}V142H${D1}V${YG}H${XS}V${YN}`;
++}
++
++const amps = (a: number) => (a === 0 ? '0 A' : a < 1 ? `${a.toFixed(2)} A` : a < 10 ? `${a.toFixed(1)} A` : `${Math.round(a)} A`);
++
++function detector(system: System, state: State, fault: number, residual: number): string {
++  if (state === 'normal') return '동작할 것이 없다';
++  if (fault >= BREAKER.instant) return system === 'TN-C' ? '과전류차단기(누전차단기는 못 쓴다)' : system === 'IT' ? '과전류차단기' : '과전류차단기, 누전차단기';
++  if (system === 'IT') return '절연감시장치가 경보를 낸다';
++  return residual > RCD ? '누전차단기(16 A 과전류차단기는 모른다)' : '';
++}
++
++const SAY: Record<System, Partial<Record<State, string>>> = {
++  'TN-S': { normal: '부하 전류는 N으로 돌아온다. PE에는 흐르지 않는다.', fault: 'PE가 곧장 전원으로 데려다주어 단락처럼 큰 전류가 된다.' },
++  'TN-C': { normal: '부하 전류가 PEN으로 돌아와 외함에도 작은 전압이 걸린다.', fault: '고장전류가 PEN으로 돌아온다. 큰 전류지만 영상변류기의 합은 0이다.' },
++  'TN-C-S': { normal: '갈라지는 곳까지는 PEN, 그 뒤는 N과 PE가 따로다.', fault: 'PE를 지나 갈라진 점에서 PEN으로 들어가 전원에 닿는다.' },
++  TT: { normal: '외함은 설비 접지극에만 이어져 있다.', fault: '두 접지극의 저항을 지나야 해서 전류가 작고 외함 전압이 높다.' },
++  IT: { normal: '전원은 큰 임피던스로만 대지에 이어져 있다.', fault: '돌아갈 길에 큰 임피던스가 있어 전류가 아주 작다. 전원은 계속 쓴다.', second: '다른 기기의 N에도 고장이 나면 단락이 된다. 한 변류기를 지난 두 선이라 합은 거의 0이다.' },
++};
++
++function Ground({ x }: { x: number }) {
++  return <path d={`M${x - 11} ${YG}H${x + 11}M${x - 7} ${YG + 5}H${x + 7}M${x - 3} ${YG + 10}H${x + 3}`} stroke="var(--text)" strokeWidth={1.8} fill="none" />;
++}
++/** 외함과 그 속의 부하 */
++function Case({ x, w, hot }: { x: number; w: number; hot: boolean }) {
++  return (
++    <g>
++      <rect x={x} y={32} width={w} height={110} rx={4} fill="none" stroke={hot ? 'var(--bad)' : 'var(--muted)'} strokeWidth={hot ? 3 : 2} />
++      <Sym kind="Z" x={x + w - (w > 40 ? 30 : 12)} y={YL} rot={90} len={YN - YL} />
++    </g>
++  );
++}
++
++function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; state: State; ra: number }) {
++  const t = useTime(clock);
++  const r = solve(system, state, ra);
++  const local = system === 'TT' || system === 'IT';
++  const it = system === 'IT';
++  const d = loop(system, state);
++  const hot = r.touch > 50;
++  const nName = system === 'TN-C' ? 'PEN' : 'N';
++  return (
++    <svg className="viz-svg" viewBox="0 0 360 258" role="img" aria-label={`${system} 계통의 ${state === 'normal' ? '정상 전류' : '지락전류'}가 도는 길`}>
++      <path d={`M6 ${YG}H354`} stroke="var(--line)" strokeWidth={1.5} strokeDasharray="6 4" />
++      <text x={354} y={YG - 6} fontSize="12" textAnchor="end" fill="var(--muted)">대지</text>
++      {/* 전원과 전원측 접지 */}
++      <path d={`M${XS} ${YN}V${YG}`} stroke="var(--text)" strokeWidth={1.8} fill="none" />
++      <Sym kind="L" x={XS} y={YL} rot={90} len={YN - YL} />
++      <text x={XS - 9} y={YL + 27} fontSize="12" textAnchor="end" fill="var(--text)">전원</text>
++      {it && <rect x={XS - 7} y={180} width={14} height={28} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.8} />}
++      {it && <text x={XS + 12} y={199} fontSize="12" fill="var(--text)">임피던스</text>}
++      <Ground x={XS} />
++      <text x={XS - 12} y={YG + 28} fontSize="12" fill="var(--text)">전원 접지</text>
++      {/* 배전선 */}
++      <Line kind="L1" d={`M${XS} ${YL}H${it ? 334 : 262}`} />
++      <text x={66} y={YL - 7} fontSize="13" fill="var(--text)">L1</text>
++      {system === 'TN-C' ? <Line kind="PEN" d={`M${XS} ${YN}H262M206 ${YN}V118H${C1}`} />
++        : system === 'TN-C-S' ? <><Line kind="PEN" d={`M${XS} ${YN}H110`} /><Line kind="N" d={`M110 ${YN}H262`} /></>
++          : <Line kind="N" d={`M${XS} ${YN}H${it ? 346 : 262}`} />}
++      <text x={66} y={YN - 7} fontSize="13" fill="var(--text)">{system === 'TN-C-S' ? 'PEN' : nName}</text>
++      {system === 'TN-C-S' && <text x={126} y={YN - 7} fontSize="13" fill="var(--text)">N</text>}
++      {system === 'TN-S' && <Line kind="PE" d={`M${XS} ${YE}H${D1}V142`} />}
++      {system === 'TN-C-S' && <Line kind="PE" d={`M110 ${YN}V${YE}H${D1}V142`} />}
++      {(system === 'TN-S' || system === 'TN-C-S') && <text x={132} y={YE - 7} fontSize="13" fill="var(--text)">PE</text>}
++      {local && <Line kind="PE" d={it ? `M${D1} 142V${YG - 2}M${D1} ${YE}H${D2}V142` : `M${D1} 142V${YG - 2}`} />}
++      {local && (
++        <>
++          <Ground x={D1} />
++          <rect x={D1 - 7} y={180} width={14} height={28} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.8} />
++          <text x={D1 + 12} y={199} fontSize="12" fill="var(--text)">{svgSub(`R_A ${ra} Ω`)}</text>
++          <text x={D1 - 30} y={YG + 28} fontSize="12" fill="var(--text)">설비 접지</text>
++        </>
++      )}
++      {/* 누전차단기의 영상변류기: L1 과 N(PEN)을 함께 감싼다 */}
++      <ellipse cx={170} cy={(YL + YN) / 2} rx={9} ry={34} fill="none" stroke={system === 'TN-C' ? 'var(--muted)' : 'var(--accent)'} strokeWidth={3} strokeDasharray={system === 'TN-C' ? '4 4' : undefined} />
++      <text x={170} y={15} fontSize="12" textAnchor="middle" fill="var(--text)">{`누전차단기가 보는 합 ${amps(r.residual)}`}</text>
++      <Case x={C1} w={it ? 62 : 70} hot={hot} />
++      {it && <Case x={310} w={36} hot={hot} />}
++      <text x={C1 + 40} y={26} fontSize="12" textAnchor="middle" fill={hot ? 'var(--bad)' : 'var(--text)'}>외함</text>
++      {state !== 'normal' && <path d="M236 46L231 41L240 41L236 32" stroke="var(--bad)" strokeWidth={3} fill="none" />}
++      {state === 'second' && <path d={`M346 ${YN}L339 ${YN - 6}L345 ${YN - 6}L340 ${YN - 14}`} stroke="var(--bad)" strokeWidth={3} fill="none" />}
++      {/* 중성선의 파랑 위에서도 점이 보이게 테를 두른다 */}
++      <Flow d={d} at={t * 40} gap={18} r={4.6} color="var(--surface)" />
++      <Flow d={d} at={t * 40} gap={18} r={3} color={state === 'normal' ? 'var(--flow)' : 'var(--bad)'} />
++    </svg>
++  );
++}
++
++/** 계통접지를 바꾸고 지락을 내면 전류가 어느 길로 돌아가는지, 그래서 얼마나 크고 외함에 몇 V 가 걸리는지 보인다 */
++export default function FaultLoop() {
++  const host = useRef<HTMLElement>(null);
++  const clock = useClock(6, host);
++  const [system, setSystem] = useState<System>('TN-S');
++  const [chosen, setState] = useState<State>('fault');
++  const [ra, setRa] = useState(100);
++  const state = system !== 'IT' && chosen === 'second' ? 'fault' : chosen;
++  const r = solve(system, state, ra);
++  return (
++    <FigFrame title="지락전류가 돌아가는 길" host={host}>
++      {() => (
++        <div className="fig-body">
++          <Seg label="계통접지" options={SYSTEM_OPTIONS} value={system} onChange={setSystem} />
++          <Seg label="상태" options={system === 'IT' ? IT_STATES : STATES} value={state} onChange={setState} />
++          <Drawing clock={clock} system={system} state={state} ra={ra} />
++          <TimeBar clock={clock} format={(q) => `${Math.round(q * 100)}%`} label="흐름" />
++          <p className="fig-note" style={{ minHeight: '8.6em' }}>
++            {state === 'normal' ? <>부하 전류 <b>{amps(r.load)}</b></> : <>고장전류 <b>{amps(r.fault)}</b></>}, 외함–대지 <b>{Math.round(r.touch)} V</b><br />
++            알아채는 것: {detector(system, state, r.fault, r.residual)}<br />
++            {SAY[system][state]}
++          </p>
++          {(system === 'TT' || system === 'IT') && <Slider label="설비 접지저항" min={10} max={100} step={10} value={ra} onChange={setRa} format={(v) => `${v} Ω`} />}
++          <p className="fig-note">점은 고장전류(정상이면 부하 전류)가 도는 길과 한쪽 방향만 보인다. 선 0.2 Ω, 전원 접지 10 Ω, IT의 임피던스 2,100 Ω은 그림을 위한 보기 값이다.</p>
++        </div>
++      )}
++    </FigFrame>
++  );
++}
+diff --git a/src/book/kec/2/fault.math.test.ts b/src/book/kec/2/fault.math.test.ts
+new file mode 100644
+index 0000000..8d89ff2
+--- /dev/null
++++ b/src/book/kec/2/fault.math.test.ts
+@@ -0,0 +1,47 @@
++import { describe, expect, it } from 'vitest';
++import { BREAKER, R_LINE, R_PE, R_SOURCE, R_Z, RCD, solve, SYSTEMS, U0 } from './fault.math';
++
++describe('계통접지의 고장전류', () => {
++  it('정상일 때는 고장전류가 없고 TN-C 만 외함에 PEN 의 전압강하가 걸린다', () => {
++    for (const s of SYSTEMS) {
++      const r = solve(s, 'normal', 100);
++      expect(r.fault).toBe(0);
++      expect(r.load).toBeCloseTo(10, 6);
++      expect(r.touch).toBeCloseTo(s === 'TN-C' ? 2 : 0, 6);
++      expect(r.residual).toBe(0);
++    }
++  });
++  it('TN: 도체만으로 돌아 수백 A, 외함은 상전압의 절반', () => {
++    for (const s of ['TN-S', 'TN-C', 'TN-C-S'] as const) {
++      const r = solve(s, 'fault', 100);
++      expect(r.fault).toBeCloseTo(U0 / (R_LINE + R_PE), 6);
++      expect(r.fault).toBeCloseTo(550, 6);
++      expect(r.touch).toBeCloseTo(110, 6);
++      expect(r.fault).toBeGreaterThan(BREAKER.instant);
++    }
++    expect(solve('TN-C', 'fault', 100).residual).toBe(0);
++    expect(solve('TN-S', 'fault', 100).residual).toBeCloseTo(550, 6);
++  });
++  it('TT: 두 접지저항이 전류를 정하고 외함 전압과 전원 접지의 전압, 선의 강하를 더하면 상전압', () => {
++    for (let ra = 10; ra <= 100; ra += 10) {
++      const r = solve('TT', 'fault', ra);
++      expect(r.touch + r.fault * (R_SOURCE + R_LINE)).toBeCloseTo(U0, 6);
++      expect(r.fault).toBeLessThan(BREAKER.instant);
++      expect(r.residual).toBeGreaterThan(RCD);
++    }
++    expect(solve('TT', 'fault', 100).fault).toBeCloseTo(2, 1);
++  });
++  it('IT: 첫 고장은 작고 두 번째 고장은 TN 처럼 크다', () => {
++    const one = solve('IT', 'fault', 100);
++    expect(one.fault).toBeCloseTo(0.1, 3);
++    expect(one.touch).toBeCloseTo(10, 2);
++    expect(one.touch + one.fault * (R_Z + R_LINE)).toBeCloseTo(U0, 6);
++    const two = solve('IT', 'second', 100);
++    expect(two.fault).toBeCloseTo(U0 / (2 * R_LINE + R_PE), 0);
++    expect(two.fault).toBeGreaterThan(BREAKER.instant);
++    expect(two.residual).toBeLessThan(one.fault * 2);
++    // KCL: 나란한 두 길의 전류를 더하면 선도체의 전류
++    const leak = two.touch / 100;
++    expect(leak * (100 + R_Z)).toBeCloseTo((two.fault - leak) * (R_PE + R_LINE), 6);
++  });
++});
+diff --git a/src/book/kec/2/fault.math.ts b/src/book/kec/2/fault.math.ts
+new file mode 100644
+index 0000000..88c37aa
+--- /dev/null
++++ b/src/book/kec/2/fault.math.ts
+@@ -0,0 +1,61 @@
++/** 단상 한 회로로 줄인 계통접지의 회로값. 저항은 그림을 위한 보기 값이다 */
++export const U0 = 220;
++/** 선도체(전원 포함), 중성선, 되돌아오는 보호도체의 저항[Ω] */
++export const R_LINE = 0.2;
++export const R_PE = 0.2;
++/** 전원측 접지저항과 IT 의 접지 임피던스(저항으로 보았다)[Ω] */
++export const R_SOURCE = 10;
++export const R_Z = 2100;
++/** 정상 부하의 저항. 선 둘까지 더해 22 Ω, 곧 10 A */
++export const R_LOAD = 22 - 2 * R_LINE;
++
++export const SYSTEMS = ['TN-S', 'TN-C', 'TN-C-S', 'TT', 'IT'] as const;
++export type System = (typeof SYSTEMS)[number];
++/** second: IT 에서 첫 고장을 둔 채 다른 기기의 중성선에 생긴 두 번째 고장 */
++export type State = 'normal' | 'fault' | 'second';
++
++export interface Result {
++  /** 고장 난 길로 흐르는 전류[A]. 정상이면 0 */
++  fault: number;
++  /** 외함과 대지 사이의 전압[V] */
++  touch: number;
++  /** 부하 전류[A] */
++  load: number;
++  /** 누전차단기의 영상변류기가 느끼는 전류(감싼 선들의 전류의 합)[A] */
++  residual: number;
++}
++
++/** ra: 설비측 접지저항[Ω](TT, IT) */
++export function solve(system: System, state: State, ra: number): Result {
++  const load = U0 / (R_LOAD + 2 * R_LINE);
++  const tn = system === 'TN-S' || system === 'TN-C' || system === 'TN-C-S';
++  if (state === 'normal') {
++    // TN-C 는 부하 전류가 PEN 으로 돌아오며 생긴 전압강하가 외함에 그대로 걸린다
++    return { fault: 0, touch: system === 'TN-C' ? load * R_PE : 0, load, residual: 0 };
++  }
++  if (tn) {
++    const fault = U0 / (R_LINE + R_PE);
++    // PEN 은 영상변류기 안을 지나 되돌아오므로 합이 0 이 된다
++    return { fault, touch: fault * R_PE, load, residual: system === 'TN-C' ? 0 : fault };
++  }
++  if (system === 'TT') {
++    const fault = U0 / (R_LINE + ra + R_SOURCE);
++    return { fault, touch: fault * ra, load, residual: fault };
++  }
++  if (state === 'fault') {
++    const fault = U0 / (R_LINE + ra + R_Z);
++    return { fault, touch: fault * ra, load, residual: fault };
++  }
++  // 두 번째 고장: 외함 1 에서 중성선까지 두 길이 나란하다(보호도체와 다른 외함, 대지와 임피던스)
++  const short = R_PE + R_LINE;
++  const earth = ra + R_Z;
++  const fault = U0 / (R_LINE + (short * earth) / (short + earth));
++  const leak = (fault * short) / (short + earth);
++  // 두 고장점이 모두 같은 누전차단기의 부하측이면 큰 전류는 들어갔다 그대로 나온다
++  return { fault, touch: leak * ra, load, residual: leak };
++}
++
++/** 정격 16 A 과전류차단기가 곧바로 열 만큼 큰 전류의 어림(정격의 10배) */
++export const BREAKER = { rated: 16, instant: 160 };
++/** 누전차단기의 정격감도전류 보기[A] */
++export const RCD = 0.03;
+diff --git a/src/book/kec/2/gap.math.test.ts b/src/book/kec/2/gap.math.test.ts
+new file mode 100644
+index 0000000..23e1122
+--- /dev/null
++++ b/src/book/kec/2/gap.math.test.ts
+@@ -0,0 +1,14 @@
++import { describe, expect, it } from 'vitest';
++import { enough, GAP, WIRE_KINDS } from './gap.math';
++
++describe('저압 가공전선과 건조물', () => {
++  it('위 2, 2, 1 m / 옆 1.2, 0.8, 0.4 m', () => {
++    expect(WIRE_KINDS.map((k) => GAP[k].above)).toEqual([2, 2, 1]);
++    expect(WIRE_KINDS.map((k) => GAP[k].side)).toEqual([1.2, 0.8, 0.4]);
++  });
++  it('값과 같으면 지킨 것(이상)', () => {
++    expect(enough('insulated', 'side', 1.2)).toBe(true);
++    expect(enough('insulated', 'side', 1.1)).toBe(false);
++    expect(enough('cable', 'above', 1)).toBe(true);
++  });
++});
+diff --git a/src/book/kec/2/gap.math.ts b/src/book/kec/2/gap.math.ts
+new file mode 100644
+index 0000000..9770136
+--- /dev/null
++++ b/src/book/kec/2/gap.math.ts
+@@ -0,0 +1,9 @@
++/** 저압 가공전선과 건조물 상부 조영재 사이의 간격[m](KEC 332.11의 1 나, 표 332.11-1) */
++export const WIRE_KINDS = ['insulated', 'guarded', 'cable'] as const;
++export type WireKind = (typeof WIRE_KINDS)[number];
++/** insulated: 일반, guarded: 사람이 쉽게 접촉할 우려가 없도록 시설, cable: 고압·특고압 절연전선이나 케이블 */
++export const GAP: Record<WireKind, { above: number; side: number }> = {
++  insulated: { above: 2, side: 1.2 }, guarded: { above: 2, side: 0.8 }, cable: { above: 1, side: 0.4 },
++};
++export type Where = 'above' | 'side';
++export const enough = (kind: WireKind, where: Where, d: number) => d >= GAP[kind][where] - 1e-9;
+diff --git a/src/book/kec/2/heights.math.test.ts b/src/book/kec/2/heights.math.test.ts
+new file mode 100644
+index 0000000..e459eb6
+--- /dev/null
++++ b/src/book/kec/2/heights.math.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { DROP, height, LINE, PLACES } from './heights.math';
++
++describe('저압 인입선과 가공전선의 높이', () => {
++  it('원칙: 인입선 5, 6.5, 3, 4 / 가공전선 6, 6.5, 3.5, 5', () => {
++    expect(PLACES.map((p) => height(DROP, p, false))).toEqual([5, 6.5, 3, 4]);
++    expect(PLACES.map((p) => height(LINE, p, false))).toEqual([6, 6.5, 3.5, 5]);
++  });
++  it('조건부: 인입선 3, 6.5, 3, 2.5 / 가공전선 6, 6.5, 3, 4', () => {
++    expect(PLACES.map((p) => height(DROP, p, true))).toEqual([3, 6.5, 3, 2.5]);
++    expect(PLACES.map((p) => height(LINE, p, true))).toEqual([6, 6.5, 3, 4]);
++  });
++  it('인입선이 가공전선보다 높은 곳은 없다', () => {
++    for (const p of PLACES) for (const r of [false, true]) expect(height(DROP, p, r)).toBeLessThanOrEqual(height(LINE, p, r));
++  });
++});
+diff --git a/src/book/kec/2/heights.math.ts b/src/book/kec/2/heights.math.ts
+new file mode 100644
+index 0000000..ba83e80
+--- /dev/null
++++ b/src/book/kec/2/heights.math.ts
+@@ -0,0 +1,17 @@
++/** 저압 가공인입선(KEC 221.1.1의 1 마)과 저압 가공전선(KEC 222.7의 1)의 최저 높이[m] */
++export const PLACES = ['road', 'rail', 'bridge', 'other'] as const;
++export type Place = (typeof PLACES)[number];
++
++/** relax: 조건을 갖추면 낮출 수 있는 값 */
++export const DROP: Record<Place, { base: number; relax: number }> = {
++  road: { base: 5, relax: 3 }, rail: { base: 6.5, relax: 6.5 }, bridge: { base: 3, relax: 3 }, other: { base: 4, relax: 2.5 },
++};
++export const LINE: Record<Place, { base: number; relax: number }> = {
++  road: { base: 6, relax: 6 }, rail: { base: 6.5, relax: 6.5 }, bridge: { base: 3.5, relax: 3 }, other: { base: 5, relax: 4 },
++};
++export const height = (table: typeof DROP, place: Place, relax: boolean) => table[place][relax ? 'relax' : 'base'];
++
++/** 높이를 재는 바닥이 지표에서 떠 있는 만큼[m]. 그림의 보기 치수다 */
++export const BASE: Record<Place, number> = { road: 0, rail: 0.5, bridge: 4.5, other: 0 };
++/** 그림에서 1 m 의 길이 */
++export const S = 0.4;
+diff --git a/src/book/kec/2/link-inlet.tsx b/src/book/kec/2/link-inlet.tsx
+new file mode 100644
+index 0000000..cc5fb93
+--- /dev/null
++++ b/src/book/kec/2/link-inlet.tsx
+@@ -0,0 +1,69 @@
++import { useState } from 'react';
++import { Seg } from '../../../visuals/common/Seg';
++import { Slider } from '../../../visuals/common/Slider';
++import { FigFrame } from '../../FigFrame';
++import { LIMIT, linkCheck } from './link.math';
++
++const PATH = [{ value: false, label: '마당으로' }, { value: true, label: '남의 집 안을 지나' }] as const;
++const WIDTH = [{ value: 4, label: '길 4 m' }, { value: 5, label: '길 5 m' }, { value: 6, label: '길 6 m' }] as const;
++/** 1 m 의 길이. 분기점의 x, 선의 y */
++const [K, X0, Y] = [1.55, 66, 96];
++
++function House({ x, name, w = 34 }: { x: number; name: string; w?: number }) {
++  return (
++    <g>
++      <path d={`M${x} ${Y - 14}H${x + w}V${Y + 22}H${x}ZM${x - 4} ${Y - 14}L${x + w / 2} ${Y - 32}L${x + w + 4} ${Y - 14}`} fill="none" stroke="var(--text)" strokeWidth={1.8} />
++      <text x={x + w / 2} y={Y + 38} fontSize="13" textAnchor="middle" fill="var(--text)">{name}</text>
++    </g>
++  );
++}
++
++/** 이웃 연결 인입선은 갈라진 곳에서 100 m 를 넘지 않고, 폭 5 m 를 넘는 길을 건너지 않고, 옥내를 지나지 않아야 한다 */
++export default function LinkInlet() {
++  const [far, setFar] = useState(60);
++  const [road, setRoad] = useState<number>(4);
++  const [indoor, setIndoor] = useState(false);
++  const r = linkCheck(far, road, indoor);
++  const xb = X0 + K * far;
++  const xr = X0 + K * 22;
++  const tone = (ok: boolean) => (ok ? 'var(--ok)' : 'var(--bad)');
++  return (
++    <FigFrame title="이웃 연결 인입선의 조건">
++      {() => (
++        <>
++          <svg className="viz-svg" viewBox="0 0 360 172" role="img" aria-label="전주에서 A 집을 거쳐 B 집으로 가는 이웃 연결 인입선">
++            <path d={`M${xr} 40H${xr + K * road}V150H${xr}Z`} fill="var(--line)" />
++            <text x={xr + (K * road) / 2} y={32} fontSize="12" textAnchor="middle" fill={tone(r.road)}>{`길 ${road} m`}</text>
++            <circle cx={14} cy={Y - 30} r={5} fill="var(--text)" />
++            <path d={`M14 ${Y - 30}V${Y + 26}`} stroke="var(--text)" strokeWidth={3} fill="none" />
++            <text x={14} y={Y + 42} fontSize="12" textAnchor="middle" fill="var(--text)">전주</text>
++            <House x={X0 - 34} name="A 집" />
++            {/* 인입선(전주에서 A 집)과 A 에서 갈라져 B 로 가는 선 */}
++            <path d={`M14 ${Y - 30}L${X0} ${Y - 8}`} stroke="var(--muted)" strokeWidth={2.4} fill="none" />
++            <path d={`M${X0} ${Y - 8}L${xb} ${Y - 8}`} stroke={tone(r.ok)} strokeWidth={3} fill="none" />
++            <circle cx={X0} cy={Y - 8} r={4} fill={tone(r.ok)} />
++            {indoor && (
++              <g>
++                <path d={`M118 ${Y - 26}H140V${Y + 16}H118Z`} fill="none" stroke="var(--bad)" strokeWidth={2} />
++                <text x={129} y={Y + 32} fontSize="12" textAnchor="middle" fill="var(--bad)">C 집 안</text>
++              </g>
++            )}
++            <House x={xb} name="B 집" w={28} />
++            <path d={`M${X0} 160H${xb}M${X0} 154V166M${xb} 154V166`} stroke={tone(r.distance)} strokeWidth={1.4} fill="none" />
++            <text x={(X0 + xb) / 2} y={154} fontSize="13" textAnchor="middle" fill={tone(r.distance)}>{`${far} m`}</text>
++          </svg>
++          <div className="fig-body">
++            <Seg label="건너는 길" options={WIDTH} value={road} onChange={setRoad} />
++            <Seg label="선이 지나는 곳" options={PATH} value={indoor} onChange={setIndoor} />
++            <Slider label="분기점에서" min={60} max={150} step={5} value={far} onChange={setFar} format={(v) => `${v} m`} />
++            <p className="fig-note" style={{ minHeight: '3.4em' }}>
++              {r.ok ? '세 조건을 모두 지켜 시설할 수 있다.' : [
++                !r.distance && `${LIMIT.distance} m를 초과하는 곳에 미친다`, !r.road && `폭 ${LIMIT.road} m를 초과하는 길을 건넌다`, !r.indoor && '옥내를 통과한다',
++              ].filter(Boolean).join(', ') + '. 시설할 수 없다.'}
++            </p>
++          </div>
++        </>
++      )}
++    </FigFrame>
++  );
++}
+diff --git a/src/book/kec/2/link.math.test.ts b/src/book/kec/2/link.math.test.ts
+new file mode 100644
+index 0000000..1228ad9
+--- /dev/null
++++ b/src/book/kec/2/link.math.test.ts
+@@ -0,0 +1,11 @@
++import { describe, expect, it } from 'vitest';
++import { linkCheck } from './link.math';
++
++describe('이웃 연결 인입선', () => {
++  it('100 m 를 넘지 않고, 폭 5 m 이하의 길을 건너고, 옥내를 지나지 않아야 한다', () => {
++    expect(linkCheck(100, 5, false).ok).toBe(true);
++    expect(linkCheck(101, 5, false)).toMatchObject({ distance: false, ok: false });
++    expect(linkCheck(80, 6, false)).toMatchObject({ road: false, ok: false });
++    expect(linkCheck(80, 4, true)).toMatchObject({ indoor: false, ok: false });
++  });
++});
+diff --git a/src/book/kec/2/link.math.ts b/src/book/kec/2/link.math.ts
+new file mode 100644
+index 0000000..4cea3dc
+--- /dev/null
++++ b/src/book/kec/2/link.math.ts
+@@ -0,0 +1,7 @@
++/** 저압 이웃 연결 인입선의 조건(KEC 221.1.2) */
++export const LIMIT = { distance: 100, road: 5 };
++
++export function linkCheck(distance: number, road: number, indoor: boolean) {
++  const checks = { distance: distance <= LIMIT.distance, road: road <= LIMIT.road, indoor: !indoor };
++  return { ...checks, ok: checks.distance && checks.road && checks.indoor };
++}
+diff --git a/src/book/kec/2/parts/Line.tsx b/src/book/kec/2/parts/Line.tsx
+new file mode 100644
+index 0000000..7944c49
+--- /dev/null
++++ b/src/book/kec/2/parts/Line.tsx
+@@ -0,0 +1,16 @@
++/** 전선 식별색(KEC 121.2)으로 그린 선. 검은 선은 어두운 화면에서도 보이게 테를 두른다. 색과 함께 이름을 꼭 적는다 */
++const COLORS = {
++  L1: 'var(--wire-brown)', L2: 'var(--wire-black)', L3: 'var(--wire-gray)', N: 'var(--wire-blue)',
++  PE: 'var(--wire-green)', PEN: 'var(--wire-green)',
++} as const;
++export type LineKind = keyof typeof COLORS;
++
++export function Line({ kind, d, width = 3 }: { kind: LineKind; d: string; width?: number }) {
++  return (
++    <g fill="none" strokeLinejoin="round">
++      {kind === 'L2' && <path d={d} stroke="var(--muted)" strokeWidth={width + 2} />}
++      <path d={d} stroke={COLORS[kind]} strokeWidth={width} />
++      {(kind === 'PE' || kind === 'PEN') && <path d={d} stroke="var(--wire-yellow)" strokeWidth={width} strokeDasharray="7 7" />}
++    </g>
++  );
++}
+diff --git a/src/book/kec/2/pen-break.tsx b/src/book/kec/2/pen-break.tsx
+new file mode 100644
+index 0000000..2f73fc4
+--- /dev/null
++++ b/src/book/kec/2/pen-break.tsx
+@@ -0,0 +1,70 @@
++import { useState } from 'react';
++import { Seg } from '../../../visuals/common/Seg';
++import { Sym } from '../../../visuals/common/symbols';
++import { FigFrame } from '../../FigFrame';
++import { Line } from './parts/Line';
++import { penCircuit } from './pen.math';
++
++const BROKEN = [{ value: false, label: 'PEN 이어짐' }, { value: true, label: 'PEN 끊어짐' }] as const;
++const AGAIN = [{ value: 0, label: '추가 접지 없음' }, { value: 100, label: '100 Ω' }, { value: 10, label: '10 Ω' }] as const;
++const [YL, YN, YG] = [40, 96, 176];
++const earth = (x: number) => `M${x - 11} ${YG}H${x + 11}M${x - 7} ${YG + 5}H${x + 7}M${x - 3} ${YG + 10}H${x + 3}`;
++
++/** PEN 도체가 끊어지면 부하를 거친 전압이 외함에 올라온다. 설비 쪽에서 다시 접지해 두면 낮아진다 */
++export default function PenBreak() {
++  const [broken, setBroken] = useState(true);
++  const [again, setAgain] = useState(0);
++  const r = penCircuit(broken, again);
++  const hot = r.touch > 50;
++  return (
++    <FigFrame title="TN-C에서 PEN 도체가 끊어지면">
++      {() => (
++        <>
++          <svg className="viz-svg" viewBox="0 0 360 208" role="img" aria-label="TN-C 계통의 부하와 외함, PEN 도체">
++            <path d={`M6 ${YG}H354`} stroke="var(--line)" strokeWidth={1.5} strokeDasharray="6 4" />
++            <path d={`M34 ${YN}V${YG}`} stroke="var(--text)" strokeWidth={1.8} fill="none" />
++            <path d={earth(34)} stroke="var(--text)" strokeWidth={1.8} fill="none" />
++            <Sym kind="L" x={34} y={YL} rot={90} len={YN - YL} />
++            <text x={26} y={72} fontSize="12" textAnchor="end" fill="var(--text)">전원</text>
++            <Line kind="L1" d={`M34 ${YL}H266`} />
++            <text x={66} y={YL - 8} fontSize="13" fill="var(--text)">L1 220 V</text>
++            {broken ? <Line kind="PEN" d={`M34 ${YN}H120M146 ${YN}H266`} /> : <Line kind="PEN" d={`M34 ${YN}H266`} />}
++            {broken && <path d={`M126 ${YN - 9}L140 ${YN + 9}M140 ${YN - 9}L126 ${YN + 9}`} stroke="var(--bad)" strokeWidth={3} fill="none" />}
++            <text x={66} y={YN + 18} fontSize="13" fill="var(--text)">PEN</text>
++            {again > 0 && (
++              <>
++                <Line kind="PEN" d={`M184 ${YN}V${YG - 2}`} />
++                <rect x={177} y={124} width={14} height={28} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.8} />
++                <path d={earth(184)} stroke="var(--text)" strokeWidth={1.8} fill="none" />
++                <text x={172} y={142} fontSize="12" textAnchor="end" fill="var(--text)">{`${again} Ω`}</text>
++              </>
++            )}
++            <rect x={232} y={24} width={66} height={106} rx={4} fill="none" stroke={hot ? 'var(--bad)' : 'var(--muted)'} strokeWidth={hot ? 3 : 2} />
++            <Sym kind="Z" x={266} y={YL} rot={90} len={YN - YL} />
++            <Line kind="PEN" d={`M216 ${YN}V118H232`} />
++            <text x={265} y={20} fontSize="12" textAnchor="middle" fill="var(--text)">외함과 부하</text>
++            <text x={330} y={74} fontSize="12" textAnchor="middle" fill="var(--text)">사람</text>
++            {/* 외함에 손을 댄 사람 */}
++            <g stroke="var(--text)" strokeWidth={2} fill="none">
++              <circle cx={330} cy={92} r={8} />
++              <path d={`M330 100V140L318 ${YG}M330 140L342 ${YG}M330 112L298 100`} />
++            </g>
++            <text x={265} y={150} fontSize="14" textAnchor="middle" fill={hot ? 'var(--bad)' : 'var(--text)'}>{`${Math.round(r.touch)} V`}</text>
++            <text x={265} y={166} fontSize="12" textAnchor="middle" fill="var(--muted)">외함–대지</text>
++            <text x={34} y={YG + 26} fontSize="12" textAnchor="middle" fill="var(--text)">전원 접지</text>
++          </svg>
++          <div className="fig-body">
++            <Seg label="PEN 도체" options={BROKEN} value={broken} onChange={setBroken} />
++            <Seg label="설비 쪽 추가 접지" options={AGAIN.map((o) => ({ value: o.value, label: o.label }))} value={again} onChange={setAgain} />
++            <p className="fig-note" style={{ minHeight: '3.4em' }}>
++              {!broken ? '부하 전류가 PEN으로 돌아간다. 외함에는 PEN의 전압강하만 걸린다.'
++                : again === 0 ? '돌아갈 길이 없어 부하는 꺼지는데, 외함은 부하를 거쳐 L1의 전압 그대로다.'
++                  : '추가 접지극과 대지로 돌아간다. 저항이 낮을수록 외함 전압이 낮다.'}
++            </p>
++            <p className="fig-note">부하 22 Ω, 전원 접지 10 Ω. 사람에게 흐르는 전류가 전압을 조금 낮추는 것은 셈에서 뺐다.</p>
++          </div>
++        </>
++      )}
++    </FigFrame>
++  );
++}
+diff --git a/src/book/kec/2/pen.math.test.ts b/src/book/kec/2/pen.math.test.ts
+new file mode 100644
+index 0000000..9af541d
+--- /dev/null
++++ b/src/book/kec/2/pen.math.test.ts
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest';
++import { penCircuit, R_SOURCE, U0 } from './pen.math';
++
++describe('PEN 도체의 단선', () => {
++  it('추가 접지가 없으면 전류는 없는데 외함은 상전압', () => {
++    expect(penCircuit(true, 0)).toEqual({ current: 0, touch: U0, load: 0 });
++  });
++  it('추가 접지가 낮을수록 외함 전압이 낮다', () => {
++    const [a, b] = [penCircuit(true, 100), penCircuit(true, 10)];
++    expect(a.touch).toBeCloseTo((U0 * 100) / 132, 6);
++    expect(b.touch).toBeCloseTo((U0 * 10) / 42, 6);
++    // 전압의 합: 부하 + 외함(추가 접지) + 전원측 접지 = 상전압
++    for (const r of [a, b]) expect(r.load + r.touch + r.current * R_SOURCE).toBeCloseTo(U0, 6);
++  });
++  it('이어져 있으면 몇 V 만 걸린다', () => {
++    expect(penCircuit(false, 0).touch).toBeLessThan(3);
++    expect(penCircuit(false, 100)).toEqual(penCircuit(false, 0));
++  });
++});
+diff --git a/src/book/kec/2/pen.math.ts b/src/book/kec/2/pen.math.ts
+new file mode 100644
+index 0000000..d1783fb
+--- /dev/null
++++ b/src/book/kec/2/pen.math.ts
+@@ -0,0 +1,18 @@
++/** TN-C 에서 PEN 이 끊어진 뒤의 회로. 부하(22 Ω)를 거친 선도체의 전압이 외함으로 올라온다 */
++export const U0 = 220;
++export const R_LOAD = 22;
++/** 전원측 접지저항[Ω] */
++export const R_SOURCE = 10;
++/** 끊어지지 않은 PEN 의 저항[Ω] */
++export const R_PEN = 0.2;
++
++/** again: 끊어진 곳 뒤(설비 쪽)의 PEN 을 다시 접지한 저항[Ω]. 0 은 접지하지 않음 */
++export function penCircuit(broken: boolean, again: number) {
++  if (!broken) {
++    const current = U0 / (R_LOAD + R_PEN);
++    return { current, touch: current * R_PEN, load: current * R_LOAD };
++  }
++  if (again === 0) return { current: 0, touch: U0, load: 0 };
++  const current = U0 / (R_LOAD + again + R_SOURCE);
++  return { current, touch: current * again, load: current * R_LOAD };
++}
+diff --git a/src/book/kec/2/supply-wires.tsx b/src/book/kec/2/supply-wires.tsx
+new file mode 100644
+index 0000000..68e7eb0
+--- /dev/null
++++ b/src/book/kec/2/supply-wires.tsx
+@@ -0,0 +1,80 @@
++import { useState } from 'react';
++import { Seg } from '../../../visuals/common/Seg';
++import { FigFrame } from '../../FigFrame';
++import { Line } from './parts/Line';
++import { voltages, WIRES, type Name, type Scheme } from './supply.math';
++
++const OPTIONS = [
++  { value: '1p2w', label: '단상 2선식' }, { value: '1p3w', label: '단상 3선식' },
++  { value: '3p3w', label: '3상 3선식' }, { value: '3p4w', label: '3상 4선식' },
++] as const;
++/** 결선에서 코일이 잇는 두 끝. 'O' 는 선을 내지 않는 Y 의 가운데 */
++const COILS: Record<Scheme, readonly (readonly [Name | 'O', Name | 'O'])[]> = {
++  '1p2w': [['N', 'L1']],
++  '1p3w': [['N', 'L1'], ['L2', 'N']],
++  '3p3w': [['L1', 'L2'], ['L2', 'L3'], ['L3', 'L1']],
++  '3p4w': [['N', 'L1'], ['N', 'L2'], ['N', 'L3']],
++};
++/** 두 점 사이의 코일. 결선마다 길이가 달라도 고리의 크기는 같게 한다 */
++function Coil({ from: [x0, y0], to: [x1, y1] }: { from: [number, number]; to: [number, number] }) {
++  const len = Math.hypot(x1 - x0, y1 - y0);
++  const n = Math.max(3, Math.floor((len - 10) / 9));
++  const lead = (len - 9 * n) / 2;
++  return (
++    <g transform={`translate(${x0} ${y0}) rotate(${(Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI})`}>
++      <path d={`M0 0L${lead} 0${'a4.5 4.5 0 0 1 9 0'.repeat(n)}L${len} 0`} fill="none" stroke="currentColor" strokeWidth={1.8} />
++    </g>
++  );
++}
++/** 그림에서 1 V 의 길이 */
++const S = 0.3;
++const ROW: Record<Name, number> = { L1: 28, L2: 68, L3: 108, N: 148 };
++
++/** 배전방식을 고르면 몇 가닥으로 어떤 전압을 얻는지 보인다. 결선도에서 두 끝 사이의 거리가 그 전압이다 */
++export default function SupplyWires() {
++  const [scheme, setScheme] = useState<Scheme>('3p4w');
++  const wires = WIRES[scheme];
++  // 단상 2선식은 코일이 왼쪽으로 치우치지 않게 가운데로 옮긴다
++  const cx = scheme === '1p2w' ? 40 : 82;
++  const at = (n: Name | 'O'): [number, number] => {
++    const v = wires.find((w) => w.name === n)?.v ?? [0, 0];
++    return [cx + S * v[0], 90 - S * v[1]];
++  };
++  const rows = voltages(scheme);
++  return (
++    <FigFrame title="저압 배전방식과 얻는 전압">
++      {() => (
++        <>
++          <svg className="viz-svg" viewBox="0 0 360 184" role="img" aria-label="전원의 결선과 배전선의 가닥">
++            {COILS[scheme].map(([a, b]) => <Coil key={a + b} from={at(a)} to={at(b)} />)}
++            {wires.map((w) => {
++              const [x, y] = at(w.name);
++              const [dx, dy] = w.name === 'L1' && scheme === '3p3w' ? [17, 5] : w.name === 'N' ? (scheme === '3p4w' ? [8, 18] : [0, 20]) : w.name === 'L2' && scheme !== '1p3w' ? [0, 20] : [0, -11];
++              return (
++                <g key={w.name}>
++                  <circle cx={x} cy={y} r={5} fill={`var(--wire-${{ L1: 'brown', L2: 'black', L3: 'gray', N: 'blue' }[w.name]})`} stroke="var(--muted)" strokeWidth={1.2} />
++                  <text x={x + dx} y={y + dy} fontSize="13" textAnchor="middle" fill="var(--text)">{w.name}</text>
++                </g>
++              );
++            })}
++            <text x={82} y={178} fontSize="12" textAnchor="middle" fill="var(--muted)">전원의 결선</text>
++            {wires.map((w) => (
++              <g key={w.name}>
++                <Line kind={w.name} d={`M196 ${ROW[w.name]}H318`} width={4} />
++                <text x={332} y={ROW[w.name] + 5} fontSize="14" fill="var(--text)">{w.name}</text>
++              </g>
++            ))}
++            <text x={257} y={178} fontSize="12" textAnchor="middle" fill="var(--muted)">{`배전선 ${wires.length}가닥`}</text>
++          </svg>
++          <div className="fig-body">
++            <Seg label="배전방식" options={OPTIONS} value={scheme} onChange={setScheme} />
++            <p className="fig-note" style={{ minHeight: '3.4em' }}>
++              {rows.map((r, i) => <span key={r.volt}>{i > 0 && <br />}<b>{r.volt} V</b> : {r.pairs.join(', ')}</span>)}
++            </p>
++            <p className="fig-note">전압은 흔히 쓰는 보기 값이다. 결선도의 두 점이 멀수록 그 사이의 전압이 크다.</p>
++          </div>
++        </>
++      )}
++    </FigFrame>
++  );
++}
+diff --git a/src/book/kec/2/supply.math.test.ts b/src/book/kec/2/supply.math.test.ts
+new file mode 100644
+index 0000000..01e1d4a
+--- /dev/null
++++ b/src/book/kec/2/supply.math.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { voltages } from './supply.math';
++
++describe('저압 배전방식의 전압', () => {
++  it('단상 3선식은 110 V 둘과 220 V 하나', () => {
++    expect(voltages('1p3w').map((r) => [r.volt, r.pairs.length])).toEqual([[110, 2], [220, 1]]);
++  });
++  it('3상 4선식 220/380: 선과 N 셋은 220 V, 선끼리 셋은 380 V(√3 배)', () => {
++    expect(voltages('3p4w').map((r) => [r.volt, r.pairs.length])).toEqual([[220, 3], [380, 3]]);
++    expect(Math.round(220 * Math.sqrt(3))).toBe(381);
++  });
++  it('3상 3선식과 단상 2선식은 전압이 하나', () => {
++    expect(voltages('3p3w').map((r) => r.volt)).toEqual([380]);
++    expect(voltages('1p2w').map((r) => r.volt)).toEqual([220]);
++  });
++});
+diff --git a/src/book/kec/2/supply.math.ts b/src/book/kec/2/supply.math.ts
+new file mode 100644
+index 0000000..ce7fe4f
+--- /dev/null
++++ b/src/book/kec/2/supply.math.ts
+@@ -0,0 +1,30 @@
++/** 저압 교류 배전방식. 전압은 흔히 쓰는 보기 값이다 */
++export const SCHEMES = ['1p2w', '1p3w', '3p3w', '3p4w'] as const;
++export type Scheme = (typeof SCHEMES)[number];
++export type Name = 'L1' | 'L2' | 'L3' | 'N';
++
++type Phasor = readonly [number, number];
++const polar = (r: number, deg: number): Phasor => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
++export const between = (a: Phasor, b: Phasor) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++/** 선마다의 전위(N 이 있으면 N 이 0) */
++export const WIRES: Record<Scheme, readonly { name: Name; v: Phasor }[]> = {
++  '1p2w': [{ name: 'L1', v: polar(220, 0) }, { name: 'N', v: [0, 0] }],
++  '1p3w': [{ name: 'L1', v: polar(110, 0) }, { name: 'N', v: [0, 0] }, { name: 'L2', v: polar(110, 180) }],
++  '3p3w': [{ name: 'L1', v: polar(380 / Math.sqrt(3), 0) }, { name: 'L2', v: polar(380 / Math.sqrt(3), -120) }, { name: 'L3', v: polar(380 / Math.sqrt(3), 120) }],
++  '3p4w': [{ name: 'L1', v: polar(220, 0) }, { name: 'L2', v: polar(220, -120) }, { name: 'L3', v: polar(220, 120) }, { name: 'N', v: [0, 0] }],
++};
++
++/** 그 방식에서 얻는 전압[V]을 선 둘씩 묶어 크기별로 모은다 */
++export function voltages(s: Scheme): { volt: number; pairs: string[] }[] {
++  const out: { volt: number; pairs: string[] }[] = [];
++  const w = WIRES[s];
++  w.forEach((a, i) => w.slice(i + 1).forEach((b) => {
++    // 220√3 = 381 V 는 흔히 부르는 380 V 로 적는다
++    const volt = Math.round(between(a.v, b.v) / 10) * 10;
++    let row = out.find((x) => x.volt === volt);
++    if (!row) out.push((row = { volt, pairs: [] }));
++    row.pairs.push(`${a.name}–${b.name}`);
++  }));
++  return out.sort((a, b) => a.volt - b.volt);
++}
+diff --git a/src/book/kec/2/wire-heights.scene.ts b/src/book/kec/2/wire-heights.scene.ts
+new file mode 100644
+index 0000000..cbba5bf
+--- /dev/null
++++ b/src/book/kec/2/wire-heights.scene.ts
+@@ -0,0 +1,113 @@
++import { THREE, V, type Kit } from '../../../stage/kit';
++import { box, dim, person, struts } from '../../../stage/parts';
++import type { Label, Scene3D } from '../../../stage/types';
++import { BASE, DROP, height, LINE, PLACES, S, type Place } from './heights.math';
++
++export interface HeightParams { place: Place; relax: boolean }
++
++/** 미터를 그림의 자리로 */
++const at = (x: number, y: number, z: number) => V(x * S, y * S, z * S);
++const slab = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => box(w * S, h * S, d * S, m, [x * S, y * S, z * S], 0);
++/** 두 전선의 앞뒤 자리[m]와 양 끝 지지물의 자리 */
++const [ZD, ZL, END] = [2.2, -2.2, 7];
++/** 인입선이 붙는 집 벽의 자리 */
++const WALL = 3.5;
++
++export default function scene(kit: Kit): Scene3D<HeightParams> {
++  const root = new THREE.Group();
++  const ground = kit.mat(kit.P.line, { rough: 0.9, metal: 0 });
++  const dark = kit.mat(kit.P.iron, { rough: 0.8 });
++  const steel = kit.mat(kit.P.steel, { rough: 0.6 });
++  const body = kit.mat(kit.P.muted, { rough: 0.7, metal: 0 });
++  root.add(slab(16, 0.1, 11, ground, 0, -0.06, 0));
++
++  const groups = Object.fromEntries(PLACES.map((p) => [p, new THREE.Group()])) as Record<Place, THREE.Group>;
++  // 도로와 자동차
++  groups.road.add(slab(7, 0.04, 11, dark, 0, 0, 0), slab(0.15, 0.02, 11, ground, 0, 0.04, 0), slab(1.8, 0.7, 4, body, 1.7, 0.6, -0.3), slab(1.6, 0.6, 2.2, body, 1.7, 1.25, -0.5));
++  for (const z of [-1.6, 1]) for (const x of [0.85, 2.55]) {
++    const wheel = kit.mesh(new THREE.CylinderGeometry(0.35 * S, 0.35 * S, 0.25 * S, 20).rotateZ(Math.PI / 2), dark);
++    wheel.position.copy(at(x, 0.35, z));
++    groups.road.add(wheel);
++  }
++  // 철도: 윗면이 레일면(BASE.rail)
++  groups.rail.add(slab(4, 0.25, 11, body, 0, 0.12, 0));
++  for (let z = -5; z <= 5; z += 1) groups.rail.add(slab(2.6, 0.12, 0.25, dark, 0, 0.3, z));
++  for (const x of [-0.72, 0.72]) groups.rail.add(slab(0.14, 0.16, 11, steel, x, BASE.rail - 0.08, 0));
++  // 횡단보도교
++  groups.bridge.add(slab(4, 0.4, 11, steel, 0, BASE.bridge - 0.2, 0));
++  groups.bridge.add(struts([-5, 5].flatMap((z) => [-1.7, 1.7].map((x) => [at(x, 0, z), at(x, BASE.bridge - 0.3, z)] as const)), 0.2 * S, steel));
++  groups.bridge.add(struts([-1.9, 1.9].flatMap((x) => [[at(x, BASE.bridge + 1.1, -5.5), at(x, BASE.bridge + 1.1, 5.5)] as const, ...[-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4].map((z) => [at(x, BASE.bridge, z), at(x, BASE.bridge + 1.1, z)] as const)]), 0.05 * S, dark));
++  const onDeck = person(kit, 1.7 * S);
++  onDeck.position.copy(at(0.3, BASE.bridge, 0));
++  groups.bridge.add(onDeck);
++  // 그 밖의 곳: 집
++  const house = new THREE.Group();
++  house.add(slab(4, 5, 4, kit.mat(kit.P.paint, { rough: 0.8, metal: 0 }), WALL + 2, 2.5, 2.4));
++  const roof = kit.mesh(new THREE.ConeGeometry(3.1 * S, 1.6 * S, 4).rotateY(Math.PI / 4), dark);
++  roof.position.copy(at(WALL + 2, 5.8, 2.4));
++  house.add(roof, slab(0.05, 2, 1, dark, WALL - 0.02, 1, 2.6));
++  groups.other.add(house);
++  for (const p of PLACES) root.add(groups[p]);
++
++  const walker = person(kit, 1.7 * S);
++  walker.position.copy(at(-4.6, 0, 3.6));
++  root.add(walker);
++
++  // 전선과 지지물은 곳마다 높이가 달라 곳과 조건별로 만들어 두고 골라 보인다
++  const poleMat = kit.mat(kit.P.iron, { rough: 0.7 });
++  const lineMat = [kit.mat(kit.P.accent, { rough: 0.5, glow: 0.3 }), kit.mat(kit.P.b, { rough: 0.5, glow: 0.3 })] as const;
++  const made = new Map<string, THREE.Group>();
++  const set = (p: HeightParams) => {
++    const key = `${p.place}-${p.relax}`;
++    let g = made.get(key);
++    if (g) return g;
++    g = new THREE.Group();
++    const base = BASE[p.place];
++    const [yd, yl] = [base + height(DROP, p.place, p.relax), base + height(LINE, p.place, p.relax)];
++    const top = Math.max(yd, yl) + 0.6;
++    const house = p.place === 'other';
++    g.add(struts([[at(-END, 0, 0), at(-END, top, 0)], [at(END, 0, house ? ZL : 0), at(END, top, house ? ZL : 0)]], 0.16 * S, poleMat));
++    const arms: [THREE.Vector3, THREE.Vector3][] = [
++      [at(-END, yd, 0), at(-END, yd, ZD)], [at(-END, yl, 0), at(-END, yl, ZL)], [at(END, yl, house ? ZL : 0), at(END, yl, ZL)],
++    ];
++    if (!house) arms.push([at(END, yd, 0), at(END, yd, ZD)]);
++    g.add(struts(arms, 0.07 * S, poleMat));
++    g.add(struts([[at(-END, yd, ZD), at(house ? WALL : END, yd, ZD)]], 0.09 * S, lineMat[0]));
++    g.add(struts([[at(-END, yl, ZL), at(END, yl, ZL)]], 0.09 * S, lineMat[1]));
++    // 치수: 재는 바닥에서 전선까지
++    g.add(dim(kit, at(-2.8, base, ZD), at(-2.8, yd, ZD), kit.P.accent), dim(kit, at(2.8, base, ZL), at(2.8, yl, ZL), kit.P.b));
++    made.set(key, g);
++    root.add(g);
++    return g;
++  };
++  // 이름표 자리를 옮길 빈 물체
++  const tagD = new THREE.Object3D();
++  const tagL = new THREE.Object3D();
++  root.add(tagD, tagL);
++
++  const labels: Label<HeightParams>[] = [
++    { text: (_, p) => `인입선 ${height(DROP, p.place, p.relax)} m`, at: tagD, color: '--accent', off: [0, -13] },
++    { text: (_, p) => `가공전선 ${height(LINE, p.place, p.relax)} m`, at: tagL, color: '--ph-b', off: [0, -13] },
++    { text: '지표', at: [-6.2 * S, 0, 5 * S], show: (p) => p.place !== 'bridge' },
++    { text: '도로', at: [0, 0, 4.8 * S], show: (p) => p.place === 'road' },
++    { text: '레일면', at: [0.72 * S, BASE.rail * S, 4 * S], off: [28, 4], show: (p) => p.place === 'rail' },
++    { text: '보도교 노면', at: [1.9 * S, BASE.bridge * S, 4 * S], off: [10, 16], show: (p) => p.place === 'bridge' },
++    { text: '집', at: [(WALL + 2) * S, 6.6 * S, 2.4 * S], off: [0, -8], show: (p) => p.place === 'other' },
++    { text: '사람 1.7 m', at: [-4.6 * S, 0, 3.6 * S], off: [0, 12] },
++  ];
++
++  return {
++    view: { az: 24, el: 16, dist: 13.5, target: [0, 1.4, 0] },
++    object: root,
++    labels,
++    update(_, p) {
++      const now = set(p);
++      for (const g of made.values()) g.visible = g === now;
++      for (const q of PLACES) groups[q].visible = q === p.place;
++      walker.visible = true;
++      const base = BASE[p.place];
++      tagD.position.copy(at(-3.4, base + height(DROP, p.place, p.relax), ZD));
++      tagL.position.copy(at(3.4, base + height(LINE, p.place, p.relax), ZL));
++    },
++  };
++}
+diff --git a/src/book/kec/2/wire-heights.tsx b/src/book/kec/2/wire-heights.tsx
+new file mode 100644
+index 0000000..71f7e06
+--- /dev/null
++++ b/src/book/kec/2/wire-heights.tsx
+@@ -0,0 +1,47 @@
++import { Stage } from '../../../stage/Stage';
++import { Seg } from '../../../visuals/common/Seg';
++import { FigFrame } from '../../FigFrame';
++import { Guide, useGuided } from '../../Guide';
++import { BASE, DROP, height, LINE, type Place } from './heights.math';
++import type { View } from '../../../stage/types';
++
++const scene = () => import('./wire-heights.scene');
++const RELAX = [{ value: false, label: '원칙' }, { value: true, label: '조건부 완화' }] as const;
++
++const STEPS: { title: string; p: { place: Place; relax: boolean }; view: View; text: string }[] = [
++  { title: '도로를 건널 때', p: { place: 'road', relax: false }, view: { az: 24, el: 16, dist: 13.5, target: [0, 1.3, 0] },
++    text: '인입선은 노면에서 **5 m**, 가공전선은 지표에서 **6 m** 이상이다. 인입선만 교통에 지장이 없을 때 3 m로 낮출 수 있다.' },
++  { title: '철도를 건널 때', p: { place: 'rail', relax: false }, view: { az: 32, el: 18, dist: 13.5, target: [0, 1.5, 0] },
++    text: '둘 다 **레일면**에서 **6.5 m** 이상이다. 낮출 수 있는 조건이 없다.' },
++  { title: '횡단보도교 위', p: { place: 'bridge', relax: false }, view: { az: 30, el: 14, dist: 15, target: [0, 1.8, 0] },
++    text: '보도교의 **노면**에서 잰다. 인입선 **3 m**, 가공전선 **3.5 m**다. 절연전선·다심형·케이블인 가공전선은 3 m다.' },
++  { title: '그 밖의 곳', p: { place: 'other', relax: false }, view: { az: 28, el: 18, dist: 13.5, target: [0, 1.2, 0] },
++    text: '인입선 **4 m**, 가공전선 **5 m**다. 완화하면 2.5 m와 4 m다.' },
++];
++
++/** 저압 인입선과 가공전선의 최저 높이를 곳마다 같은 비율로 세워 견준다. 어느 쪽이 더 높아야 하는지가 한눈에 보인다 */
++export default function WireHeights() {
++  const { step, p, change, guide } = useGuided(STEPS);
++  const [d, l] = [height(DROP, p.place, p.relax), height(LINE, p.place, p.relax)];
++  const note = !p.relax ? '완화 조건이 없는 원칙 값이다.'
++    : p.place === 'road' ? '인입선: 기술상 부득이하고 교통에 지장이 없을 때. 가공전선은 도로 횡단에 완화가 없다.'
++      : p.place === 'rail' ? '철도 횡단에는 완화가 없다.'
++        : p.place === 'bridge' ? '가공전선: 저압 절연전선, 다심형 전선, 케이블일 때. 인입선은 그대로 3 m다.'
++          : '인입선: 부득이하고 지장 없을 때. 가공전선: 도로 이외의 곳 또는 옥외 조명용(절연전선·케이블).';
++  return (
++    <FigFrame title="인입선과 가공전선의 높이">
++      {(big) => (
++        <>
++          <Stage scene={scene} params={p} view={step.view} big={big} aspect={0.8}
++            label={`${step.title}: 저압 인입선 ${d} m, 저압 가공전선 ${l} m${BASE[p.place] ? '(바닥에서 뜬 면에서 잰다)' : ''}`} />
++          <div className="fig-body">
++            <Seg label="높이의 조건" options={RELAX} value={p.relax} onChange={(relax) => change({ relax })} />
++            <p className="fig-note" style={{ minHeight: '3.4em' }}>{note}</p>
++            <Guide {...guide} />
++            <p className="fig-note">높이의 비율은 같게 그렸다. 전선의 굵기와 지지물 사이의 거리, 보도교 높이(4.5 m)는 보기다.</p>
++          </div>
++        </>
++      )}
++    </FigFrame>
++  );
++}

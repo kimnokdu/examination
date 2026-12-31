@@ -6,6 +6,7 @@ import './theme.css';
 import './book.css';
 import App from './App';
 import { keepsStates } from './lib/keepState';
+import { applyTextSize, loadTextSize } from './lib/textSize';
 import { ignoreSecondPress } from './lib/secondPress';
 import { progressStore } from './store/progressStore';
 import { startClaudeSync, type ClaudeLike } from './store/claudeSync';
@@ -16,6 +17,7 @@ import { canUseServiceWorker, keepRecords, updateHandlers } from './pwa';
 startClaudeSync(progressStore, { claude: (window as unknown as { claude?: ClaudeLike }).claude });
 followOtherWindows(progressStore, getStorage());
 ignoreSecondPress(window);
+applyTextSize(loadTextSize(getStorage())); // 처음 그리기 전에
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
