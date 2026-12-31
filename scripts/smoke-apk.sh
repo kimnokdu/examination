@@ -9,8 +9,13 @@ finish() {
   adb exec-out screencap -p > smoke/last.png || true
   adb logcat -d > smoke/logcat.txt || true
   grep -A20 'FATAL EXCEPTION' smoke/logcat.txt | head -40 || true
+  # 결과 파일을 내려받지 못해도 까닭을 알 수 있게, 화면에 있던 글자와 앱의 오류를 로그에도 남긴다.
+  if [ "$1" != 0 ]; then
+    echo '--- 화면의 글자'; grep -oE '(text|content-desc)="[^"]+"' smoke/ui.xml | head -40 || true
+    echo '--- 앱의 오류'; grep -E 'Capacitor|chromium|ANR in|WebView' smoke/logcat.txt | tail -40 || true
+  fi
 }
-trap finish EXIT
+trap 'finish $?' EXIT
 
 find_text='
 import re, sys, xml.etree.ElementTree as ET

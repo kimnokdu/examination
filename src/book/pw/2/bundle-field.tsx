@@ -36,7 +36,7 @@ export default function BundleField() {
               <span>{`g 한계 ${lim.toFixed(1)} kV/cm`}</span>
               <span style={{ color: on ? 'var(--bad)' : 'var(--ok)' }}>{on ? '코로나가 생긴다' : '코로나가 없다'}</span>
             </p>
-            <p className="fig-note">{`선간전압 ${p.kv} kV, `}선간거리 8 m, 반지름 1.5 cm의 연선, 소도체 간격 40 cm로 셈했다. 한계는 21.1에 연선의 겉면계수 0.85를 곱한 17.9 kV/cm이고, 비가 오면 0.8을 더 곱해 14.3이다. 전선은 실제보다 굵게 그렸다. 화살표 길이는 전계의 크기(실효값)이고, 한계를 넘은 것은 굵게 그렸다.</p>
+            <p className="fig-note">{`선간전압 ${p.kv} kV, `}선간거리 8 m, 반지름 1.5 cm의 연선, 소도체 간격 40 cm로 셈했다. 한계는 21.1에 연선의 표면계수 0.85를 곱한 17.9 kV/cm이고, 비가 오면 0.8을 더 곱해 14.3이다. 전선은 실제보다 굵게 그렸다. 화살표 길이는 전계의 크기(실효값)이고, 한계를 넘은 것은 굵게 그렸다.</p>
             <Guide {...guide} />
             <details className="fig-more">
               <summary>직접 바꿔 보기</summary>
