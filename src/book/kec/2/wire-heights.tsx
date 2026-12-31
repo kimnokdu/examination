@@ -10,7 +10,7 @@ const RELAX = [{ value: false, label: '원칙' }, { value: true, label: '조건�
 
 const STEPS: { title: string; p: { place: Place; relax: boolean }; view: View; text: string }[] = [
   { title: '도로를 건널 때', p: { place: 'road', relax: false }, view: { az: 24, el: 16, dist: 13.5, target: [0, 1.3, 0] },
-    text: '인입선은 노면에서 **5 m**, 가공전선은 지표에서 **6 m** 이상이다. 인입선만 교통에 지장이 없을 때 3 m로 낮출 수 있다.' },
+    text: '인입선은 노면에서 **5 m**, 가공전선은 지표에서 **6 m** 이상이다. 인입선만 기술상 부득이하고 교통에 지장이 없을 때 3 m로 낮출 수 있다.' },
   { title: '철도를 건널 때', p: { place: 'rail', relax: false }, view: { az: 32, el: 18, dist: 13.5, target: [0, 1.5, 0] },
     text: '둘 다 **레일면**에서 **6.5 m** 이상이다. 낮출 수 있는 조건이 없다.' },
   { title: '횡단보도교 위', p: { place: 'bridge', relax: false }, view: { az: 30, el: 14, dist: 15, target: [0, 1.8, 0] },

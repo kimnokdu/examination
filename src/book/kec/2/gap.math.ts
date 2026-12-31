@@ -5,5 +5,5 @@ export type WireKind = (typeof WIRE_KINDS)[number];
 export const GAP: Record<WireKind, { above: number; side: number }> = {
   insulated: { above: 2, side: 1.2 }, guarded: { above: 2, side: 0.8 }, cable: { above: 1, side: 0.4 },
 };
-export type Where = 'above' | 'side';
-export const enough = (kind: WireKind, where: Where, d: number) => d >= GAP[kind][where] - 1e-9;
+/** 모서리에서 수직 간격 v 를 반지름으로 한 원호가 수평 간격 h 의 수직 연장선과 만나는 높이(KEC 332.11의 4 나). v > h */
+export const cornerRise = (v: number, h: number) => Math.sqrt(v * v - h * h);

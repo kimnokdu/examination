@@ -49,7 +49,7 @@ export default function SupplyWires() {
             {COILS[scheme].map(([a, b]) => <Coil key={a + b} from={at(a)} to={at(b)} />)}
             {wires.map((w) => {
               const [x, y] = at(w.name);
-              const [dx, dy] = w.name === 'L1' && scheme === '3p3w' ? [17, 5] : w.name === 'N' ? (scheme === '3p4w' ? [8, 18] : [0, 20]) : w.name === 'L2' && scheme !== '1p3w' ? [0, 20] : [0, -11];
+              const [dx, dy] = w.name === 'L1' && scheme === '3p3w' ? [17, 5] : w.name === 'N' ? (scheme === '3p4w' ? [8, 18] : [0, 20]) : w.name === 'L2' && scheme !== '1p3w' ? [-16, 5] : [0, -11];
               return (
                 <g key={w.name}>
                   <circle cx={x} cy={y} r={5} fill={`var(--wire-${{ L1: 'brown', L2: 'black', L3: 'gray', N: 'blue' }[w.name]})`} stroke="var(--muted)" strokeWidth={1.2} />

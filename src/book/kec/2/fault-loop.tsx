@@ -31,7 +31,9 @@ function loop(system: System, state: State): string {
   return `${head}V142H${D1}V${YG}H${XS}V${YN}`;
 }
 
-const amps = (a: number) => (a === 0 ? '0 A' : a < 1 ? `${a.toFixed(2)} A` : a < 10 ? `${a.toFixed(1)} A` : `${Math.round(a)} A`);
+const amps = (a: number) => (a === 0 ? '0 A' : a < 1 ? `${Math.round(a * 1000)} mA` : a < 10 ? `${a.toFixed(1)} A` : `${Math.round(a)} A`);
+
+const volts = (v: number) => (v > 0 && v < 1 ? v.toFixed(1) : String(Math.round(v)));
 
 function detector(system: System, state: State, fault: number, residual: number): string {
   if (state === 'normal') return '동작할 것이 없다';
@@ -43,9 +45,9 @@ function detector(system: System, state: State, fault: number, residual: number)
 const SAY: Record<System, Partial<Record<State, string>>> = {
   'TN-S': { normal: '부하 전류는 N으로 돌아온다. PE에는 흐르지 않는다.', fault: 'PE가 곧장 전원으로 데려다주어 단락처럼 큰 전류가 된다.' },
   'TN-C': { normal: '부하 전류가 PEN으로 돌아와 외함에도 작은 전압이 걸린다.', fault: '고장전류가 PEN으로 돌아온다. 큰 전류지만 영상변류기의 합은 0이다.' },
-  'TN-C-S': { normal: '갈라지는 곳까지는 PEN, 그 뒤는 N과 PE가 따로다.', fault: 'PE를 지나 갈라진 점에서 PEN으로 들어가 전원에 닿는다.' },
+  'TN-C-S': { normal: '갈라지는 곳까지는 PEN이라 그 구간의 전압강하만 외함에 걸린다.', fault: 'PE를 지나 갈라진 점에서 PEN으로 들어가 전원에 닿는다.' },
   TT: { normal: '외함은 설비 접지극에만 이어져 있다.', fault: '두 접지극의 저항을 지나야 해서 전류가 작고 외함 전압이 높다.' },
-  IT: { normal: '전원은 큰 임피던스로만 대지에 이어져 있다.', fault: '돌아갈 길에 큰 임피던스가 있어 전류가 아주 작다. 전원은 계속 쓴다.', second: '다른 기기의 N에도 고장이 나면 단락이 된다. 한 변류기를 지난 두 선이라 합은 거의 0이다.' },
+  IT: { normal: '전원은 큰 임피던스로만 대지에 이어져 있다.', fault: '돌아갈 길에 큰 임피던스가 있어 전류가 아주 작다. 전원은 계속 쓴다.', second: '다른 기기의 N에도 고장이 나면 단락이 되고, 보호도체의 전압강하가 두 외함 사이에 걸린다.' },
 };
 
 function Ground({ x }: { x: number }) {
@@ -68,6 +70,7 @@ function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; s
   const it = system === 'IT';
   const d = loop(system, state);
   const hot = r.touch > 50;
+  const hot2 = r.touch2 > 50;
   const nName = system === 'TN-C' ? 'PEN' : 'N';
   return (
     <svg className="viz-svg" viewBox="0 0 360 258" role="img" aria-label={`${system} 계통의 ${state === 'normal' ? '정상 전류' : '지락전류'}가 도는 길`}>
@@ -86,7 +89,8 @@ function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; s
       <text x={66} y={YL - 7} fontSize="13" fill="var(--text)">L1</text>
       {system === 'TN-C' ? <Line kind="PEN" d={`M${XS} ${YN}H262M206 ${YN}V118H${C1}`} />
         : system === 'TN-C-S' ? <><Line kind="PEN" d={`M${XS} ${YN}H110`} /><Line kind="N" d={`M110 ${YN}H262`} /></>
-          : <Line kind="N" d={`M${XS} ${YN}H${it ? 346 : 262}`} />}
+          : <Line kind="N" d={`M${XS} ${YN}H${it ? 334 : 262}`} />}
+      {state === 'second' && <path d={`M334 ${YN}H346`} stroke="var(--bad)" strokeWidth={3} fill="none" />}
       <text x={66} y={YN - 7} fontSize="13" fill="var(--text)">{system === 'TN-C-S' ? 'PEN' : nName}</text>
       {system === 'TN-C-S' && <text x={126} y={YN - 7} fontSize="13" fill="var(--text)">N</text>}
       {system === 'TN-S' && <Line kind="PE" d={`M${XS} ${YE}H${D1}V142`} />}
@@ -102,11 +106,12 @@ function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; s
         </>
       )}
       {/* 누전차단기의 영상변류기: L1 과 N(PEN)을 함께 감싼다 */}
-      <ellipse cx={170} cy={(YL + YN) / 2} rx={9} ry={34} fill="none" stroke={system === 'TN-C' ? 'var(--muted)' : 'var(--accent)'} strokeWidth={3} strokeDasharray={system === 'TN-C' ? '4 4' : undefined} />
+      <ellipse cx={170} cy={(YL + YN) / 2} rx={9} ry={34} fill="none" stroke={system === 'TN-C' ? 'var(--muted)' : 'var(--text)'} strokeWidth={3} strokeDasharray={system === 'TN-C' ? '4 4' : undefined} />
       <text x={170} y={15} fontSize="12" textAnchor="middle" fill="var(--text)">{`누전차단기가 보는 합 ${amps(r.residual)}`}</text>
       <Case x={C1} w={it ? 62 : 70} hot={hot} />
-      {it && <Case x={310} w={36} hot={hot} />}
-      <text x={C1 + 40} y={26} fontSize="12" textAnchor="middle" fill={hot ? 'var(--bad)' : 'var(--text)'}>외함</text>
+      {it && <Case x={310} w={36} hot={hot2} />}
+      <text x={C1 + 40} y={26} fontSize="12" textAnchor="middle" fill={hot ? 'var(--bad)' : 'var(--text)'}>{it ? '외함 1' : '외함'}</text>
+      {it && <text x={328} y={26} fontSize="12" textAnchor="middle" fill={hot2 ? 'var(--bad)' : 'var(--text)'}>외함 2</text>}
       {state !== 'normal' && <path d="M236 46L231 41L240 41L236 32" stroke="var(--bad)" strokeWidth={3} fill="none" />}
       {state === 'second' && <path d={`M346 ${YN}L339 ${YN - 6}L345 ${YN - 6}L340 ${YN - 14}`} stroke="var(--bad)" strokeWidth={3} fill="none" />}
       {/* 중성선의 파랑 위에서도 점이 보이게 테를 두른다 */}
@@ -133,13 +138,16 @@ export default function FaultLoop() {
           <Seg label="상태" options={system === 'IT' ? IT_STATES : STATES} value={state} onChange={setState} />
           <Drawing clock={clock} system={system} state={state} ra={ra} />
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 100)}%`} label="흐름" />
-          <p className="fig-note" style={{ minHeight: '8.6em' }}>
-            {state === 'normal' ? <>부하 전류 <b>{amps(r.load)}</b></> : <>고장전류 <b>{amps(r.fault)}</b></>}, 외함–대지 <b>{Math.round(r.touch)} V</b><br />
+          <p className="fig-note" style={{ minHeight: '10.4em' }}>
+            {state === 'normal' ? <>부하 전류 <b>{amps(r.load)}</b></> : <>고장전류 <b>{amps(r.fault)}</b></>}
+            {state === 'second'
+              ? <>, 외함 1–대지 <b>{volts(r.touch)} V</b>, 외함 2–대지 <b>{volts(r.touch2)} V</b>, 두 외함 사이 <b>{volts(r.between)} V</b></>
+              : <>, 외함–대지 <b>{volts(r.touch)} V</b></>}<br />
             알아채는 것: {detector(system, state, r.fault, r.residual)}<br />
             {SAY[system][state]}
           </p>
           {(system === 'TT' || system === 'IT') && <Slider label="설비 접지저항" min={10} max={100} step={10} value={ra} onChange={setRa} format={(v) => `${v} Ω`} />}
-          <p className="fig-note">점은 고장전류(정상이면 부하 전류)가 도는 길과 한쪽 방향만 보인다. 선 0.2 Ω, 전원 접지 10 Ω, IT의 임피던스 2,100 Ω은 그림을 위한 보기 값이다.</p>
+          <p className="fig-note">점은 고장전류(정상이면 부하 전류)가 도는 길과 한쪽 방향만 보인다. 선 0.2 Ω, 전원 접지 10 Ω, IT의 임피던스 21,900 Ω은 그림을 위한 보기 값이다.</p>
         </div>
       )}
     </FigFrame>

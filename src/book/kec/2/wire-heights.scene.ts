@@ -9,9 +9,9 @@ export interface HeightParams { place: Place; relax: boolean }
 const at = (x: number, y: number, z: number) => V(x * S, y * S, z * S);
 const slab = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => box(w * S, h * S, d * S, m, [x * S, y * S, z * S], 0);
 /** 두 전선의 앞뒤 자리[m]와 양 끝 지지물의 자리 */
-const [ZD, ZL, END] = [2.2, -2.2, 7];
+const [ZD, ZL, END] = [0.6, -0.6, 7];
 /** 인입선이 붙는 집 벽의 자리 */
-const WALL = 3.5;
+const WALL = 5.5;
 
 export default function scene(kit: Kit): Scene3D<HeightParams> {
   const root = new THREE.Group();
@@ -40,13 +40,8 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
   const onDeck = person(kit, 1.7 * S);
   onDeck.position.copy(at(0.3, BASE.bridge, 0));
   groups.bridge.add(onDeck);
-  // 그 밖의 곳: 집
-  const house = new THREE.Group();
-  house.add(slab(4, 5, 4, kit.mat(kit.P.paint, { rough: 0.8, metal: 0 }), WALL + 2, 2.5, 2.4));
-  const roof = kit.mesh(new THREE.ConeGeometry(3.1 * S, 1.6 * S, 4).rotateY(Math.PI / 4), dark);
-  roof.position.copy(at(WALL + 2, 5.8, 2.4));
-  house.add(roof, slab(0.05, 2, 1, dark, WALL - 0.02, 1, 2.6));
-  groups.other.add(house);
+  // 인입선이 붙는 집. 곳마다 붙임점의 높이가 달라 아래에서 함께 만든다
+  const paint = kit.mat(kit.P.paint, { rough: 0.8, metal: 0 });
   for (const p of PLACES) root.add(groups[p]);
 
   const walker = person(kit, 1.7 * S);
@@ -65,17 +60,18 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
     const base = BASE[p.place];
     const [yd, yl] = [base + height(DROP, p.place, p.relax), base + height(LINE, p.place, p.relax)];
     const top = Math.max(yd, yl) + 0.6;
-    const house = p.place === 'other';
-    g.add(struts([[at(-END, 0, 0), at(-END, top, 0)], [at(END, 0, house ? ZL : 0), at(END, top, house ? ZL : 0)]], 0.16 * S, poleMat));
-    const arms: [THREE.Vector3, THREE.Vector3][] = [
-      [at(-END, yd, 0), at(-END, yd, ZD)], [at(-END, yl, 0), at(-END, yl, ZL)], [at(END, yl, house ? ZL : 0), at(END, yl, ZL)],
-    ];
-    if (!house) arms.push([at(END, yd, 0), at(END, yd, ZD)]);
-    g.add(struts(arms, 0.07 * S, poleMat));
-    g.add(struts([[at(-END, yd, ZD), at(house ? WALL : END, yd, ZD)]], 0.09 * S, lineMat[0]));
+    g.add(struts([[at(-END, 0, 0), at(-END, top, 0)], [at(END, 0, ZL), at(END, top, ZL)]], 0.16 * S, poleMat));
+    g.add(struts([[at(-END, yd, 0), at(-END, yd, ZD)], [at(-END, yl, 0), at(-END, yl, ZL)]], 0.07 * S, poleMat));
+    // 인입선은 집의 붙임점에서 끝나고 가공전선은 다음 전주로 간다
+    const wallTop = yd + 0.4;
+    const roof = kit.mesh(new THREE.ConeGeometry(2.1 * S, 1.2 * S, 4).rotateY(Math.PI / 4), dark);
+    roof.position.copy(at(WALL + 1.25, wallTop + 0.6, 1.6));
+    g.add(slab(2.5, wallTop, 2.6, paint, WALL + 1.25, wallTop / 2, 1.6), roof, slab(0.05, 2, 0.9, dark, WALL - 0.02, 1, 1.8));
+    g.add(struts([[at(-END, yd, ZD), at(WALL, yd, ZD)]], 0.09 * S, lineMat[0]));
     g.add(struts([[at(-END, yl, ZL), at(END, yl, ZL)]], 0.09 * S, lineMat[1]));
-    // 치수: 재는 바닥에서 전선까지
-    g.add(dim(kit, at(-2.8, base, ZD), at(-2.8, yd, ZD), kit.P.accent), dim(kit, at(2.8, base, ZL), at(2.8, yl, ZL), kit.P.b));
+    // 치수: 재는 면(지표, 레일면, 보도교의 노면) 위에 세운다
+    const x = p.place === 'rail' ? 0.72 : p.place === 'bridge' ? 1.4 : 2.8;
+    g.add(dim(kit, at(-x, base, ZD), at(-x, yd, ZD), kit.P.accent), dim(kit, at(x, base, ZL), at(x, yl, ZL), kit.P.b));
     made.set(key, g);
     root.add(g);
     return g;
@@ -86,13 +82,13 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
   root.add(tagD, tagL);
 
   const labels: Label<HeightParams>[] = [
-    { text: (_, p) => `인입선 ${height(DROP, p.place, p.relax)} m`, at: tagD, color: '--accent', off: [0, -13] },
+    { text: (_, p) => `인입선 ${height(DROP, p.place, p.relax)} m`, at: tagD, color: '--accent', off: [0, 14] },
     { text: (_, p) => `가공전선 ${height(LINE, p.place, p.relax)} m`, at: tagL, color: '--ph-b', off: [0, -13] },
     { text: '지표', at: [-6.2 * S, 0, 5 * S], show: (p) => p.place !== 'bridge' },
     { text: '도로', at: [0, 0, 4.8 * S], show: (p) => p.place === 'road' },
     { text: '레일면', at: [0.72 * S, BASE.rail * S, 4 * S], off: [28, 4], show: (p) => p.place === 'rail' },
     { text: '보도교 노면', at: [1.9 * S, BASE.bridge * S, 4 * S], off: [10, 16], show: (p) => p.place === 'bridge' },
-    { text: '집', at: [(WALL + 2) * S, 6.6 * S, 2.4 * S], off: [0, -8], show: (p) => p.place === 'other' },
+    { text: '집', at: [(WALL + 1.25) * S, 0, 3 * S], off: [0, 12] },
     { text: '사람 1.7 m', at: [-4.6 * S, 0, 3.6 * S], off: [0, 12] },
   ];
 
@@ -106,8 +102,8 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
       for (const q of PLACES) groups[q].visible = q === p.place;
       walker.visible = true;
       const base = BASE[p.place];
-      tagD.position.copy(at(-3.4, base + height(DROP, p.place, p.relax), ZD));
-      tagL.position.copy(at(3.4, base + height(LINE, p.place, p.relax), ZL));
+      tagD.position.copy(at(-2, base + height(DROP, p.place, p.relax), ZD));
+      tagL.position.copy(at(2, base + height(LINE, p.place, p.relax), ZL));
     },
   };
 }
