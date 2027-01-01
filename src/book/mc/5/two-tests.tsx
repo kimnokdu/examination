@@ -69,7 +69,7 @@ export default function TwoTests() {
           </svg>
           <Seg label="시험" options={[{ value: 'free', label: '무부하시험' }, { value: 'lock', label: '구속시험' }]} value={test} onChange={setTest} />
           <p className="fig-note">{free
-            ? `정격전압을 걸고 짐 없이 돌린다. 입력은 거의 철손과 기계손인데, 이 모형은 기계손을 0으로 두었다.`
+            ? `정격전압을 걸고 짐 없이 돌린다. 입력은 거의 철손과 기계손인데, 이 모형은 기계손을 0으로 두었다. r₁, x₁의 전압강하와 r₁의 동손은 작아 무시했다.`
             : `회전자를 붙잡고 정격전류 ${TEST.Is} A 가 흐를 만큼만 전압을 올린다. 입력은 거의 1차와 2차의 동손이다. 여자 가지의 전류는 ${locked().I0.toFixed(1)} A 로 작아 버린다.`}</p>
         </div>
       )}

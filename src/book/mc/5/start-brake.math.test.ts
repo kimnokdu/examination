@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accelerate, brake, delta, load, startRatios, YDSIM } from './start-brake.math';
+import { accelerate, brake, delta, load, plugCurrent, RANGE, RATED, startRatios, YDSIM } from './start-brake.math';
 
 const at = (change: number, t: number) => accelerate(change)[Math.round(t / YDSIM.dt)];
 
@@ -39,6 +39,16 @@ describe('제동', () => {
     expect(brake('plug', 0.9).T).toBeLessThan(0);
     expect(brake('dc', 0.5).T).toBeLessThan(0);
     expect(brake('dc', 0).T).toBe(0);
+  });
+  it('역상제동: 2차 저항이 작은 농형은 전류가 기동전류보다 조금 크고 토크는 기동토크보다 작다', () => {
+    expect(plugCurrent(0.96) / plugCurrent(0)).toBeCloseTo(1.03, 2);
+    expect(-brake('plug', 0.96).T / RATED.T).toBeCloseTo(0.6, 1);
+    for (let n = 0.1; n <= 1; n += 0.1) expect(-brake('plug', n).T).toBeLessThan(-brake('plug', n - 0.1).T);
+    expect(-brake('plug', 0).T).toBeCloseTo(brake('motor', 0).T, 9);
+  });
+  it('막대의 끝에서도 전동은 자계보다 느리고 회생은 빠르다', () => {
+    expect(brake('motor', RANGE.motor[1]).T).toBeGreaterThan(0);
+    expect(brake('regen', RANGE.regen[0]).supply).toBeLessThan(0);
   });
   it('에너지가 보존된다: 2차의 열 = 전원에서 온 것 + 축에서 온 것', () => {
     for (const [mode, n] of [['motor', 0.5], ['regen', 1.2], ['plug', 0.7], ['dc', 0.4]] as const) {

@@ -13,6 +13,9 @@ describe('주파수 제어', () => {
     expect(T(10)).toBeLessThan(T(30));
     expect(T(30)).toBeLessThan(T(60));
     expect(T(90)).toBeLessThan(T(60) * 0.6);
+    /* 본문에 적은 값 */
+    expect(T(45) / T(60)).toBeCloseTo(0.92, 2);
+    expect(T(30) / T(60)).toBeCloseTo(0.79, 2);
   });
 });
 

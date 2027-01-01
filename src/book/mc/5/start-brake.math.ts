@@ -57,4 +57,9 @@ export function brake(mode: Brake, n: number) {
   /* supply: 전원에서 공극을 건너 2차로 가는 전력(음수면 전원으로 돌아간다). shaft: 축에서 들어오는 기계적 동력. heat: 2차의 열 */
   return { T, s, supply: P2, shaft: -(1 - s) * P2, heat: s * P2 };
 }
-export const RANGE: Record<Brake, [number, number]> = { motor: [0, 1], regen: [1, 1.6], plug: [0, 1], dc: [0, 1] };
+/** 역상으로 바꾼 뒤 속도 비 n 에서의 1차 전류[정격 = 1] */
+export const plugCurrent = (n: number) => running(1 + n).I1 / RATED.I1;
+/** 곡선을 그리는 범위 */
+export const SPAN: Record<Brake, [number, number]> = { motor: [0, 1], regen: [1, 1.3], plug: [0, 1], dc: [0, 1] };
+/** 막대의 범위. 전동과 회생은 토크가 0이 되는 동기속도를 비켜 간다 */
+export const RANGE: Record<Brake, [number, number]> = { ...SPAN, motor: [0, 0.95], regen: [1.05, 1.3] };

@@ -52,7 +52,7 @@ export default function PoleChange() {
           </svg>
           <Seg label="극수" options={[{ value: 4, label: '같은 방향: 4극' }, { value: 2, label: '코일 2를 뒤집음: 2극' }]} value={p} onChange={setP} />
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="전류의 위상" />
-          <p className="fig-note">{`지금 ${p}극이다. 60 Hz 에서 3상으로 같은 극수를 만들면 동기속도는 ${(120 * 60) / p} rpm 이다. 그림은 한 상만이라 자극이 제자리에서 세졌다 약해진다. 동그라미 속의 점은 나오는 전류, × 는 들어가는 전류다.`}</p>
+          <p className="fig-note">{`지금 ${p}극이다. 60 Hz 에서 3상으로 같은 극수를 만들면 동기속도는 ${(120 * 60) / p} rpm 이다. 그림은 한 상만이라 자극이 제자리에서 세졌다 약해진다. 고정자는 아래, 공극은 위다. N은 고정자에서 공극으로 자속이 나오는 곳이다. 동그라미 속의 점은 나오는 전류, × 는 들어가는 전류다.`}</p>
         </div>
       )}
     </FigFrame>
