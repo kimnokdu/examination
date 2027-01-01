@@ -29,10 +29,10 @@ export default function TwoFields() {
         <>
           <Stage scene={scene} params={p} clock={clock} view={step.view} big={big} aspect={0.78} label="단상 권선이 만드는 교번자계를 서로 반대로 도는 두 회전자계로 나누어 보인 3D 그림" />
           <div className="fig-body">
-            <p className="legend-row"><span><i style={{ background: 'var(--text)' }} />굵은 것: 교번자계</span>{p.halves && <><span><i style={{ background: 'var(--ph-b)' }} />시계 반대로</span><span><i style={{ background: 'var(--ph-c)' }} />시계 방향으로</span></>}{p.rotor && <span><i style={{ background: 'var(--force)' }} />미는 힘</span>}</p>
+            <p className="legend-row"><span><i style={{ background: 'var(--text)' }} />굵은 것: 교번자계</span>{p.halves && <><span><i style={{ background: 'var(--ph-b)' }} />시계 반대로</span><span><i style={{ background: 'var(--ph-c)' }} />시계 방향으로(가는 것)</span></>}{p.rotor && <span><i style={{ background: 'var(--force)' }} />미는 힘</span>}</p>
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="전류의 위상 ωt" />
             <Guide {...guide} />
-            <p className="fig-note">가운데의 화살표는 고정자 전류가 만드는 2극 자계다. 힘은 한 주기의 평균을 나타내고, 회전은 실제보다 약 360배 느리다.</p>
+            <p className="fig-note">{p.halves && '0°와 180°에서는 길이가 같은 두 화살표가 겹친다. '}가운데의 화살표는 고정자 전류가 만드는 2극 자계다. 힘은 한 주기의 평균을 나타내고, 회전은 실제보다 약 360배 느리다.</p>
           </div>
         </>
       )}

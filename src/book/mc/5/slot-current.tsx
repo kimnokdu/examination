@@ -16,7 +16,7 @@ const STEPS: Step[] = [
   { title: '운전할 때: 고르게 흐른다', view: VIEW, p: { kind: 'deep', slip: S_RATED, flux: false }, text: '회전자의 깊은 홈 하나를 크게 키웠다. 슬립이 0.03이면 회전자의 주파수는 1.8 Hz다. 직류나 다름없어 전류가 막대 **전체에 고르게** 흐른다.' },
   { title: '기동할 때: 위로 몰린다', view: VIEW, p: { kind: 'deep', slip: 1, flux: false }, text: '멈춰 있으면 회전자도 60 Hz다. 같은 크기의 전류가 **위쪽의 얇은 층**으로 몰린다. 쓰는 단면이 줄어 저항이 커진다.' },
   { title: '아래쪽은 누설자속에 막힌다', view: NEAR, p: { kind: 'deep', slip: S_RATED, flux: true }, text: '가는 선은 막대의 전류가 만든, 홈을 건너는 누설자속이다. 바닥 쪽의 전류는 **모든 선**에 둘러싸이고 꼭대기 쪽은 거의 둘러싸이지 않는다. 주파수가 높으면 바닥 쪽이 크게 막힌다.' },
-  { title: '2중 농형: 기동할 때', view: SIDE, p: { kind: 'double', slip: 1, flux: true }, text: '막대를 둘로 나누고 그 사이를 좁은 틈으로 이었다. 안쪽 막대는 누설자속에 많이 둘러싸여 기동할 때 막힌다. 저항이 큰 **바깥 농형**에 전류가 촘촘하게 흐른다.' },
+  { title: '2중 농형: 기동할 때', view: SIDE, p: { kind: 'double', slip: 1, flux: true }, text: '막대를 둘로 나누고 그 사이를 좁은 틈으로 이었다. 안쪽 막대는 누설자속에 많이 둘러싸여 기동할 때 막힌다. 저항이 큰 **바깥 농형**은 단면이 작아서 전류밀도가 안쪽의 약 3배다.' },
   { title: '2중 농형: 운전할 때', view: SIDE, p: { kind: 'double', slip: S_RATED, flux: true }, text: '슬립이 작으면 막는 힘이 거의 사라지고 저항만 남는다. 전류는 저항이 작고 굵은 **안쪽 농형**으로 옮겨 간다.' },
 ];
 

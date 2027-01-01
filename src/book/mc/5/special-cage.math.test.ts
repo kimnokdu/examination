@@ -26,6 +26,8 @@ describe('홈 속의 전류', () => {
     expect(doubleDensity(1).outer).toBe(1);
     expect(innerShare(S_RATED)).toBeGreaterThan(0.8);
     expect(innerShare(1)).toBeLessThan(0.5);
+    // 그림 글의 '약 3배'
+    expect(density(BARS.double[1].mid, 1, 'double') / density(BARS.double[0].mid, 1, 'double')).toBeCloseTo(3, 0);
     expect(innerShare(S_RATED)).toBeGreaterThan(innerShare(1));
   });
   it('누설자속은 아래에 든 전류를 따른다: 바닥 0, 꼭대기 1, 기동할 때 줄이 적다', () => {

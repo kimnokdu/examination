@@ -85,7 +85,7 @@ export default function slotCurrent(k: Kit): Scene3D<SlotParams> {
         // 앞으로 나오는 전류를 시계 반대로 감는다: 위에서 왼쪽, 왼쪽 이에서 아래, 오른쪽 이에서 위
         const c = [V(x, top, z), V(-x, top, z), V(-x, low, z), V(x, low, z)];
         for (let j = 0; j < 4; j++) put(4 * i + j, c[j], c[(j + 1) % 4]);
-        const m = low + (top - low) * 0.45;
+        const m = low + (top - low) * 0.22; // 막대의 이름표보다 아래
         tip.setMatrixAt(2 * i, new THREE.Matrix4().compose(V(-x, m, z), q.setFromUnitVectors(UP, V(0, -1, 0)), V(1, 1, 1)));
         tip.setMatrixAt(2 * i + 1, new THREE.Matrix4().compose(V(x, m, z), q.identity(), V(1, 1, 1)));
       }

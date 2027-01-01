@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { best, fieldOfWire, half, idle, inward, pulsating, ringFront, shade, shadeSum, shadeWaves, startAt, startField, startRatio, torques, turnDir, type Start } from './single-phase.math';
+import { createElement } from 'react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { best, fieldOfWire, half, idle, inward, pulsating, ringFront, shade, shadeSum, shadeWaves, sides, startAt, startField, startRatio, torques, turnDir, type Start } from './single-phase.math';
+import TwoTorques from './two-torques';
 
 const TAU = Math.PI * 2;
 const around = Array.from({ length: 12 }, (_, i) => (i * TAU) / 12);
@@ -19,13 +23,15 @@ describe('두 회전자계', () => {
     expect(fieldOfWire(1, { x: 0, y: 1 }).x).toBe(1);
     expect(fieldOfWire(-1, { x: 0, y: -1 }).x).toBe(1);
   });
-  it('정방향의 힘은 r × F 가 앞쪽(+z)이다', () => {
+  it('시계 반대쪽의 힘은 r × F 가 앞쪽(+z)이다', () => {
     for (const a of around) for (const d of [1, -1] as const) expect(cross({ x: Math.cos(a), y: Math.sin(a) }, turnDir(a, d))).toBeCloseTo(d);
   });
 });
 describe('두 토크의 합', () => {
   it('멈춰 있으면 0이고, 미는 쪽으로 커진다', () => {
     for (const k of [1, 2, 4]) expect(torques(0, k).net).toBeCloseTo(0);
+    // 본문: 어느 쪽으로든 조금 돌려 주면 그쪽으로 토크가 생긴다(그림의 세 저항)
+    for (const k of [1, 3, 8]) for (const d of [1, -1]) expect(Math.sign(torques(0.05 * d, k).net)).toBe(d);
     for (const n of [0.1, 0.5, 0.9]) { expect(torques(n).net).toBeGreaterThan(0); expect(torques(-n).net).toBeCloseTo(-torques(n).net); }
   });
   it('동기속도에 이르지 못하고, 2차 저항을 키우면 최대 토크가 준다', () => {
@@ -36,6 +42,28 @@ describe('두 토크의 합', () => {
   });
   it('2차 저항이 아주 크면 도는 쪽의 토크가 없다', () => {
     for (let n = 0.05; n < 1; n += 0.05) expect(torques(n, 30).net).toBeLessThan(0);
+  });
+});
+describe('정방향은 회전자가 도는 쪽의 자계다', () => {
+  afterEach(cleanup);
+  it('어느 쪽으로 돌아도 정방향의 슬립은 1보다 작고 역방향은 2 − s 다', () => {
+    for (const n of [0.05, 0.6, 0.95]) for (const d of [1, -1]) {
+      const q = sides(n * d)!;
+      expect(q.fwd).toBe(d > 0 ? '+' : '−'); expect(q.back).toBe(d > 0 ? '−' : '+');
+      expect(q.s).toBeCloseTo(1 - n); expect(q.sb).toBeCloseTo(2 - q.s);
+    }
+    expect(sides(0)).toBeNull();
+  });
+  it('그림의 막대를 양쪽으로 밀면 이름과 슬립이 함께 따라간다', () => {
+    const { container: c } = render(createElement(MemoryRouter, null, createElement(TwoTorques)));
+    const bar = c.querySelector<HTMLInputElement>('input[type=range]')!;
+    const at = (n: number) => { fireEvent.change(bar, { target: { value: String(n) } }); return c.querySelector('[aria-live]')!.textContent!; };
+    expect(at(0.95)).toContain('정방향(+쪽 자계) 슬립 0.05, 역방향(−쪽 자계) 슬립 1.95');
+    expect(at(-0.95)).toContain('정방향(−쪽 자계) 슬립 0.05, 역방향(+쪽 자계) 슬립 1.95');
+    expect(at(-0.6)).toContain('정방향(−쪽 자계) 슬립 0.40, 역방향(+쪽 자계) 슬립 1.60');
+    expect(at(0)).not.toMatch(/정방향|역방향/);
+    // 색 풀이는 곡선에 붙은 이름이라 도는 쪽을 말하지 않는다
+    expect(c.querySelector('.legend-row')!.textContent).not.toMatch(/정방향|역방향/);
   });
 });
 describe('보조권선 기동', () => {

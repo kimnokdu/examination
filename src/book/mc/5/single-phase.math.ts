@@ -2,7 +2,7 @@
 import { abs, add, div, mul, type C } from './induction.math';
 
 const TAU = Math.PI * 2;
-/** 그림의 방향은 시계 반대가 + (정방향) */
+/** 그림의 방향은 시계 반대가 + */
 export interface XY { x: number; y: number }
 
 /* ── 교번자계와 두 회전자계 ── 교번자계의 최댓값이 1, 축은 x */
@@ -23,14 +23,20 @@ function side(s: number, k: number): C {
   const z2: C = [(k * S1.r2) / s / 2, S1.x2 / 2];
   return div(mul(zm, z2), add(zm, z2));
 }
-/** 속도의 비 n = N/Ns 에서의 토크 [N·m]. back 은 늘 음수(역방향) */
+/** 속도의 비 n = N/Ns 에서의 토크 [N·m]. plus, minus 는 그림의 +쪽, −쪽으로 도는 자계의 것이고 부호는 미는 쪽이다. 정방향과 역방향은 도는 쪽에 따라 정해지므로 sides 가 가른다 */
 export function torques(n: number, k = 1) {
   const s = 1 - n;
-  const [zf, zb] = [side(s, k), side(2 - s, k)];
-  const I = abs(div([S1.V, 0], add([S1.r1, S1.x1], add(zf, zb))));
+  const [zp, zm] = [side(s, k), side(2 - s, k)];
+  const I = abs(div([S1.V, 0], add([S1.r1, S1.x1], add(zp, zm))));
   const ws = (TAU * NS) / 60;
-  const [fwd, back] = [(I * I * zf[0]) / ws, (-I * I * zb[0]) / ws];
-  return { s, sb: 2 - s, I, fwd, back, net: fwd + back };
+  const [plus, minus] = [(I * I * zp[0]) / ws, (-I * I * zm[0]) / ws];
+  return { sPlus: s, sMinus: 2 - s, I, plus, minus, net: plus + minus };
+}
+/** 본문의 이름: 회전자가 도는 쪽의 자계가 정방향, 반대쪽이 역방향이다. 멈춰 있으면 정해지지 않는다 */
+export function sides(n: number) {
+  if (n === 0) return null;
+  const { sPlus, sMinus } = torques(n);
+  return n > 0 ? { fwd: '+', back: '−', s: sPlus, sb: sMinus } : { fwd: '−', back: '+', s: sMinus, sb: sPlus };
 }
 /** 알짜 토크의 꼭대기 */
 export function best(k: number) {

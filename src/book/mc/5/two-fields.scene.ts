@@ -51,9 +51,9 @@ export default function twoFields(k: Kit): Scene3D<FieldsParams> {
   const mark = k.mesh(new THREE.BoxGeometry(0.1, 0.05, 0.02), k.mat(P.text, { rough: 0.8 })); mark.position.set(0.6, 0, FRONT - 0.03); rotor.add(mark);
   g.add(rotor);
 
-  const sum = k.arrow(P.text, 0.045, 0.2), fwd = k.arrow(P.b, 0.038, 0.17), back = k.arrow(P.c, 0.038, 0.17);
+  const sum = k.arrow(P.text, 0.045, 0.2), ccw = k.arrow(P.b, 0.042, 0.17), cw = k.arrow(P.c, 0.022, 0.11);
   const orbit = k.mesh(new THREE.TorusGeometry(UNIT / 2, 0.007, 8, 72), k.mat(P.muted, { opacity: 0.7 })); 
-  g.add(sum, fwd, back, orbit);
+  g.add(sum, ccw, cw, orbit);
   const pushes = [Math.PI / 2, -Math.PI / 2].map((a) => { const o = { a, f: k.arrow(P.force, 0.045, 0.17), b: k.arrow(P.force, 0.045, 0.17) }; g.add(o.f, o.b); return o; });
 
   return {
@@ -73,15 +73,17 @@ export default function twoFields(k: Kit): Scene3D<FieldsParams> {
         q.dot.scale.setScalar(0.4 + 0.6 * Math.abs(i)); q.cross.scale.setScalar(0.4 + 0.6 * Math.abs(i));
       }
       const put = (a: typeof sum, v: { x: number; y: number }, dz: number) => { const len = Math.hypot(v.x, v.y); a.set3([0, 0, z + dz], len > 1e-6 ? [v.x, v.y, 0] : [1, 0, 0], len * UNIT); };
-      put(sum, s, 0); put(fwd, half(wt, 1), 0.05); put(back, half(wt, -1), 0.05);
-      fwd.visible = back.visible = orbit.visible = p.halves;
+      put(sum, s, 0); put(ccw, half(wt, 1), 0.05);
+      // 0°와 180°에서 둘이 꼭 겹친다. 길이는 같게 두고, 가는 것을 앞에 놓아 둘 다 보이게 한다
+      put(cw, half(wt, -1), 0.14);
+      ccw.visible = cw.visible = orbit.visible = p.halves;
       rotor.visible = p.rotor;
       rotor.rotation.z = p.n * wt;
       const T = torques(p.n);
       for (const q of pushes) {
         const [f, b] = [turnDir(q.a, 1), turnDir(q.a, -1)];
         const at = (d: typeof f): [number, number, number] => [Math.cos(q.a) * 0.74 + d.x * GAP, Math.sin(q.a) * 0.74 + d.y * GAP, FRONT + 0.22];
-        q.f.set3(at(f), [f.x, f.y, 0], T.fwd * PUSH); q.b.set3(at(b), [b.x, b.y, 0], -T.back * PUSH);
+        q.f.set3(at(f), [f.x, f.y, 0], T.plus * PUSH); q.b.set3(at(b), [b.x, b.y, 0], -T.minus * PUSH);
         q.f.visible = q.f.visible && p.rotor; q.b.visible = q.b.visible && p.rotor;
       }
     },
