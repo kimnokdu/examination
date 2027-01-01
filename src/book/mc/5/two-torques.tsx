@@ -37,7 +37,7 @@ export default function TwoTorques() {
           </svg>
           <div className="fig-body">
             <p className="legend-row"><span><i style={{ background: 'var(--ph-b)' }} />가는 실선: +쪽 자계</span><span><i className="dash" style={{ background: 'var(--ph-c)' }} />점선: −쪽 자계</span><span><i style={{ background: 'var(--force)' }} />굵은 선: 합</span></p>
-            <p className="fig-note" style={{ minHeight: 0 }} aria-live="polite">{q ? `${q.fwd}쪽으로 돈다. 정방향(${q.fwd}쪽 자계) 슬립 ${q.s.toFixed(2)}, 역방향(${q.back}쪽 자계) 슬립 ${q.sb.toFixed(2)}.` : '멈춰 있다. 두 자계의 슬립이 모두 1이라 비긴다.'}{` 토크의 합은 ${f.toFixed(1)} − ${b.toFixed(1)} = ${minus(net.toFixed(1))} N·m다.`}</p>
+            <p className="fig-note" style={{ minHeight: 0 }} aria-live="polite">{q ? `${q.fwd}쪽으로 돈다. 정방향(${q.fwd}쪽 자계) 슬립 ${q.s.toFixed(2)}, 역방향(${q.back}쪽 자계) 슬립 ${q.sb.toFixed(2)}.` : '멈춰 있다. 두 자계의 슬립이 모두 1이라 비긴다.'}{` 토크의 합은 +쪽에서 −쪽을 빼 ${f.toFixed(1)} − ${b.toFixed(1)} = ${minus(net.toFixed(1))} N·m다.`}</p>
             <Slider label="속도의 비" min={-0.95} max={0.95} step={0.05} value={n} onChange={(v) => setN(Math.abs(v) < 0.02 ? 0 : v)} format={(v) => minus(v.toFixed(2))} />
             <Seg label="2차 저항" options={TIMES.map((value) => ({ value, label: value === 1 ? '2차 저항 그대로' : `${value}배` }))} value={k} onChange={setK} />
             <p className="fig-note">{`이 저항에서 최대 토크는 ${TOP[k].toFixed(1)} N·m, 토크가 0이 되는 속도는 동기속도의 ${FREE[k].toFixed(3)}배다. 220 V, 60 Hz, 4극으로 정한 모형이다.`}</p>
