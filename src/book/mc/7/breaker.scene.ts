@@ -15,8 +15,8 @@ export default function breaker(k: Kit): Scene3D<BreakerParams> {
   const steel = k.mat(P.steel, { metal: 0.7, rough: 0.3 });
   const iron = k.mat(P.iron, { metal: 0.4, rough: 0.55 });
   const shell = k.mat(P.muted, { rough: 0.9, metal: 0 });
-  // 겉틀: 뒤판과 위아래 벽
-  g.add(box(4.7, 2.5, 0.08, k.mat(P.line, { rough: 0.95, metal: 0 }), [0, 0, -0.5]), box(4.7, 0.1, 0.9, shell, [0, -1.25, -0.08]),
+  // 겉틀: 뒤판과 위아래 벽. 뒤판은 비치게 해 뒤로 돌려도 속이 보인다
+  g.add(box(4.7, 2.5, 0.08, k.mat(P.line, { rough: 0.95, metal: 0, opacity: 0.2 }), [0, 0, -0.5]), box(4.7, 0.1, 0.9, shell, [0, -1.25, -0.08]),
     box(2.05, 0.1, 0.9, shell, [-1.32, 1.25, -0.08]), box(1.25, 0.1, 0.9, shell, [1.72, 1.25, -0.08]), box(0.1, 1.5, 0.9, shell, [2.32, 0.5, -0.08]), box(0.1, 1.5, 0.9, shell, [-2.32, 0.5, -0.08]));
   // 전원 쪽 도체와 고정접점
   g.add(box(1.45, 0.1, DEEP, copper, [-1.85, -0.6, 0]), box(0.1, 0.24, DEEP, copper, [-1.18, -0.48, 0]), box(0.24, 0.09, DEEP, steel, [-1.18, -0.33, 0]));
@@ -49,19 +49,21 @@ export default function breaker(k: Kit): Scene3D<BreakerParams> {
   handle.add(box(0.26, 0.85, 0.34, k.mat(P.text, { rough: 0.7 }), [0, 0.42, 0], 0.06));
   g.add(handle);
   const arcM = k.mat('#ffb020', { glow: 1.4, rough: 0.5 });
-  const arc = k.mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 12), arcM); g.add(arc);
+  // 아크는 소호실 쪽으로 불룩하게 밀린다. 짧은 토막을 이어 그린다
+  const ARC = 14;
+  const arc = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 12), arcM, ARC); arc.frustumCulled = false; g.add(arc);
   const beads = new Beads([V(-2.5, -0.5, 0.24), V(-1.18, -0.5, 0.24), V(-1.18, -0.2, 0.24), V(0.3, -0.1, 0.24), V(0.62, -0.42, 0.26), V(1.0, -0.86, 0.26), V(1.4, -0.84, 0.24), V(2.4, -0.84, 0.24)], k.mat(P.copper, { glow: 0.6, rough: 0.4 }), { n: 20, r: 0.055 });
   g.add(beads);
-  const m4 = new THREE.Matrix4(); const q4 = new THREE.Quaternion(); const AXIS = V(0, 0, 1);
+  const m4 = new THREE.Matrix4(); const q4 = new THREE.Quaternion(); const AXIS = V(0, 0, 1); const UP = V(0, 1, 0);
   const tip = new THREE.Object3D(); g.add(tip);
   return {
     view: { az: 14, el: 14, dist: 9.9, target: [0, 0.15, 0] }, object: g,
     labels: [
-      { text: '접점', at: [-1.18, -0.33, 0.2], off: [6, 34] },
-      { text: '소호실', at: [-1.72, 0.95, 0.2], off: [0, -14] },
-      { text: '바이메탈', at: [1.45, 0.1, 0.2], off: [44, -4] },
-      { text: '전자석', at: [1.7, -0.5, 0.3], off: [30, 4] },
-      { text: '걸쇠', at: [1.08, 0.85, 0.2], off: [30, -4] },
+      { text: '접점', at: [-1.18, -0.33, 0.2], off: [6, 34], facing: [0, 0, 1] },
+      { text: '소호실', at: [-1.72, 0.95, 0.2], off: [0, -14], facing: [0, 0, 1] },
+      { text: '바이메탈', at: [1.45, 0.1, 0.2], off: [44, -4], facing: [0, 0, 1] },
+      { text: '전자석', at: [1.7, -0.5, 0.3], off: [30, 4], facing: [0, 0, 1] },
+      { text: '걸쇠', at: [1.08, 0.85, 0.2], off: [30, -4], facing: [0, 0, 1] },
     ],
     update(t, p) {
       const s = mccb(p.mode, (t % p.period) / p.period);
@@ -85,11 +87,16 @@ export default function breaker(k: Kit): Scene3D<BreakerParams> {
       const a = arm.rotation.z;
       const end = V(0.3 - 1.48 * Math.cos(a) + 0.2 * Math.sin(a), -0.1 - 1.48 * Math.sin(a) - 0.2 * Math.cos(a), 0);
       const from = V(-1.18, -0.28, 0);
-      const d = end.clone().sub(from);
-      const len = Math.max(0.01, d.length());
+      const bulge = Math.min(0.5, 2.2 * end.distanceTo(from));
+      const on = (u: number) => from.clone().lerp(end, u).add(V(-4 * bulge * u * (1 - u), 0.3 * bulge * 4 * u * (1 - u), 0));
       arc.visible = s.arc;
-      arc.scale.set(1, len, 1); arc.position.copy(from).addScaledVector(d, 0.5);
-      arc.quaternion.setFromUnitVectors(V(0, 1, 0), d.divideScalar(len));
+      for (let i = 0; i < ARC; i++) {
+        const [b, c] = [on(i / ARC), on((i + 1) / ARC)];
+        const d = c.clone().sub(b);
+        const len = Math.max(1e-3, d.length());
+        arc.setMatrixAt(i, m4.compose(b.add(c).multiplyScalar(0.5), q4.setFromUnitVectors(UP, d.divideScalar(len)), V(1, len * 1.15, 1)));
+      }
+      arc.instanceMatrix.needsUpdate = true;
       beads.visible = s.gap === 0 && s.current > 0;
       beads.move(t * (s.current > 5 ? 0.9 : s.current > 1 ? 0.45 : 0.22));
     },

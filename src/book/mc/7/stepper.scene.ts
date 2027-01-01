@@ -41,12 +41,13 @@ export default function stepperScene(k: Kit): Scene3D<StepperParams> {
   rotor.add(new THREE.Mesh(extrude(new THREE.Shape(outline), L), [iron, k.laminated(P.iron, 20)]));
   rotor.add(k.mesh(rod(0.18, L + 1.1), k.mat(P.steel, { metal: 0.9, rough: 0.25 })));
   const mark = k.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24).rotateX(Math.PI / 2), k.mat(P.accent, { glow: 0.5 }));
-  mark.position.set(0.8, 0, L / 2 + 0.02);
+  // B상을 켜면 B극으로 끌려가는 톱니(맨 위)에 찍는다
+  mark.position.set(0, 0.8, L / 2 + 0.02);
   rotor.add(mark);
   g.add(rotor);
   const labels: Label<StepperParams>[] = [0, 1, 2, 3, 4, 5].map((i) => {
     const a = AXES[i % 3] * RAD + (i >= 3 ? Math.PI : 0);
-    return { text: 'ABC'[i % 3], at: [Math.cos(a) * 2.25, Math.sin(a) * 2.25, L / 2] as [number, number, number], color: `--ph-${'abc'[i % 3]}` };
+    return { text: 'ABC'[i % 3], at: [Math.cos(a) * 2.38, Math.sin(a) * 2.38, 0] as [number, number, number], color: `--ph-${'abc'[i % 3]}` };
   });
   return {
     view: { az: 18, el: 12, dist: 10.2 }, object: g, labels,

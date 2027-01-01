@@ -1,7 +1,8 @@
 /** 스테핑모터(가변 자기저항형): 고정자 3상 6극, 회전자 4이. 각은 도, 반시계가 + */
 export const TEETH = 4;
 export const AXES = [0, 60, 120] as const;
-export const PULSES = 12;
+/** 시간 막대의 길이. 어느 쪽으로 켜도 회전자가 처음 자리로 돌아오는 펄스 수(1-2상이면 24개에 한 바퀴) */
+export const PULSES = 24;
 export type Drive = 'full' | 'half';
 export const stepAngle = (drive: Drive) => (drive === 'full' ? 360 / (AXES.length * TEETH) : 360 / (AXES.length * TEETH) / 2);
 

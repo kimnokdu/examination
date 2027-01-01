@@ -10,7 +10,7 @@ const S = makeScale({ x0: 48, x1: 344, y0: 26, y1: 226 }, [0, lg(20)], [-2, 4]);
 const X = [1, 2, 3, 5, 10, 20];
 const Y = [-2, -1, 0, 1, 2, 3, 4];
 const NAME = ['0.01', '0.1', '1', '10', '100', '1000', '10000'];
-const say = (t: number) => (t >= 100 ? `${Math.round(t / 60)}분` : t >= 10 ? `${Math.round(t)}초` : t >= 1 ? `${t.toFixed(1)}초` : `${t}초`);
+const say = (t: number) => (t >= 100 ? `${Math.round(t / 60)}분` : t >= 10 ? `${Math.round(t)}초` : t >= 1 ? `${t.toFixed(1)}초` : `${t.toFixed(2)}초`);
 
 /** 전류가 커질수록 빨리 끊고, 정한 배수를 넘으면 시간을 기다리지 않는다. 뜨거울 때는 더 빨리 끊는다 */
 export default function TripCurve() {

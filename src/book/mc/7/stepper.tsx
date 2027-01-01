@@ -44,7 +44,7 @@ export default function Stepper() {
             <TimeBar clock={clock} format={(q) => `${(q * PULSES).toFixed(1)}초`} />
             <Seg label="켜는 방법" options={[{ value: 'full', label: '한 상씩' }, { value: 'half', label: '한 상, 두 상 번갈아' }]} value={drive} onChange={setDrive} />
             <Seg label="켜는 차례" options={[{ value: false, label: 'A→B→C' }, { value: true, label: 'A→C→B' }]} value={back} onChange={setBack} />
-            <p className="fig-note">색이 켜진 코일에 전류가 흐른다. 회전자의 동그란 점은 톱니 하나를 표시한 것이다. 1초에 펄스 하나로 느리게 그렸다.</p>
+            <p className="fig-note">색이 켜진 코일에 전류가 흐른다. 동그란 점은 처음에 맨 위에 있는 톱니에 찍었다. 1초에 펄스 하나로 느리게 그렸다.</p>
           </div>
         </>
       )}

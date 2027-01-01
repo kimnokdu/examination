@@ -12,9 +12,9 @@ const scene = () => import('./breaker.scene');
 const PERIOD = 7;
 const at = (mode: MccbMode): BreakerParams => ({ mode, period: PERIOD });
 const STEPS: { title: string; text: string; p: BreakerParams }[] = [
-  { title: '켜져 있다', text: '전류가 접점을 지나 바이메탈과 전자석이 있는 자리로 흐른다. 가동접점은 스프링이 벌리려 하지만 걸쇠가 꼬리를 붙들고 있다.', p: at('on') },
+  { title: '켜져 있다', text: '전류가 접점을 지나 바이메탈과 전자석이 있는 자리로 흐른다. 이 전류의 열이 바이메탈로 간다. 가동접점은 스프링이 벌리려 하지만 걸쇠가 꼬리를 붙들고 있다.', p: at('on') },
   { title: '과부하', text: '정격을 넘는 전류가 이어지면 바이메탈이 천천히 데워져 왼쪽으로 휜다. 끝이 걸쇠를 밀면 접점이 벌어진다. 전류가 클수록 빨리 휜다.', p: at('over') },
-  { title: '단락', text: '아주 큰 전류가 흐르면 바이메탈이 휠 틈도 없이 전자석이 철편을 당긴다. 철편의 위쪽이 걸쇠를 쳐서 바로 연다. 아크는 소호실의 철판이 나누어 끈다.', p: at('short') },
+  { title: '단락', text: '아주 큰 전류가 흐르면 바이메탈이 휠 틈도 없이 전자석이 철편을 당긴다. 철편의 위쪽이 걸쇠를 쳐서 바로 연다. 아크는 왼쪽의 소호실로 밀려가고, 철판이 나누어 끈다.', p: at('short') },
   { title: '다시 켜기', text: '트립하면 손잡이가 가운데에 선다. 먼저 꺼짐 쪽으로 끝까지 내려 걸쇠를 건 뒤에 켜짐 쪽으로 올린다.', p: at('reset') },
 ];
 const amount = (i: number) => (i === 0 ? '0' : i === 1 ? '정격' : i === 2 ? '정격의 2배' : '정격의 20배');
