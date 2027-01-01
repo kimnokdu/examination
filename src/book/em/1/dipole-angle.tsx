@@ -85,7 +85,7 @@ export default function DipoleAngle() {
           </svg>
           <Slider label="각 θ" min={0} max={180} step={5} value={deg} onChange={setDeg} format={(v) => `${v}°`} />
           <Slider label="거리 r" min={1} max={2} step={0.05} value={r} onChange={(v) => setR(Math.round(v * 100) / 100)} format={(v) => `${v.toFixed(2)} r₀`} />
-          <p className="fig-note">화살표는 그 거리에서의 1배를 기준으로 그렸다. 거리가 늘어 약해지는 것은 아래 곡선과 E 값으로 본다.</p>
+          <p className="fig-note">화살표는 그 거리에서의 1배를 기준으로 그렸고, P까지의 거리는 실제 비율보다 조금만 늘려 그렸다. 거리가 늘어 약해지는 것은 아래 곡선과 E 값으로 본다.</p>
         </div>
       )}
     </FigFrame>
