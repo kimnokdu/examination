@@ -98,7 +98,7 @@ export default function Peltier() {
           <Picture clock={clock} effect={effect} dir={dir} />
           <TimeBar clock={clock} format={(q) => `${(q * PERIOD).toFixed(1)}초`} />
           <Seg label="전류의 방향" options={DIRS} value={dir} onChange={setDir} />
-          <p className="fig-note">화살표는 열이 드나드는 방향이고, 톰슨의 막대는 짙을수록 뜨겁다. 그 효과의 열만 그렸으며 실제로는 줄열이 함께 난다.</p>
+          <p className="fig-note">화살표는 열이 드나드는 방향이고, 톰슨의 막대는 구리색이 선명할수록 뜨겁다. 그 효과의 열만 그렸으며 실제로는 줄열이 함께 난다.</p>
         </div>
       )}
     </FigFrame>

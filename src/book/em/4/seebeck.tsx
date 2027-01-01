@@ -60,7 +60,7 @@ export default function Seebeck() {
           <Slider label="T_1" min={0} max={200} step={10} value={t1} onChange={setT1} format={(v) => `${v} °C`} />
           <Slider label="T_2" min={0} max={200} step={10} value={t2} onChange={setT2} format={(v) => `${v} °C`} />
           <Seg label="고리의 금속" options={METER} value={third} onChange={setThird} />
-          <p className="fig-note">1 °C에 40 μV가 곧게 늘어난다고 둔 보기 값이다. 구리와 콘스탄탄이라면 A가 구리다. 접점은 뜨거울수록 짙다.</p>
+          <p className="fig-note">1 °C에 40 μV가 곧게 늘어난다고 둔 보기 값이다. 구리와 콘스탄탄이라면 A가 구리다. 접점은 뜨거울수록 색이 선명하다.</p>
         </div>
       )}
     </FigFrame>
