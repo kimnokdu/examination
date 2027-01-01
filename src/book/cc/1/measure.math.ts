@@ -3,6 +3,9 @@ export function range(m: number) {
   return { series: 60*(m-1), shunt: 60/(m-1), mv: 60*m, bypass: m-1 };
 }
 
+// 두 극한이 드러나도록 내부 저항보다 훨씬 작은 부하부터 큰 부하까지
+export const LOADS = [0.25, 0.5, 1, 2, 4, 8];
+
 // 한 개가 2 V, 1 Ω인 전지 네 개
 export function pack(n: number, load: number, t: number) {
   const rows = 4/n;

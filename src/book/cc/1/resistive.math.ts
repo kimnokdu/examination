@@ -1,16 +1,22 @@
 // 두 전압원에 각각 4 Ω이 직렬로 붙는다. 두 망 모두 시계 방향.
-export function branches(left: number, right: number) {
-  const v = (left/4 + right/4)/(1/4 + 1/4 + 1/2);
-  return { v, first: (left-v)/4, second: (v-right)/4, load: v/2 };
+// g는 A와 B 사이 부하의 컨덕턴스(떼면 0), inject는 밖에서 A에 밀어 넣는 전류
+export function node(left: number, right: number, g: number, inject = 0) {
+  const v = (left/4 + right/4 + inject)/(1/4 + 1/4 + g);
+  return { v, first: (left-v)/4, second: (v-right)/4, load: v*g };
 }
+export const branches = (left: number, right: number) => node(left, right, 1/2);
 
-export const rn = 1/(1/4+1/4);
+// 부하를 떼면 개방 전압, 전원을 끄고 1 A를 넣으면 그 전압이 곧 등가 저항, 두 단자를 이으면 단락 전류
+export const open = node(12, 6, 0);
+export const voc = open.v;
+export const rn = node(0, 0, 0, 1).v;
 export const isc = 12/4+6/4;
-export const voc = isc*rn;
 
+// 등가 회로의 단자값. 부하를 떼면 r = Infinity. inner는 노턴 회로의 내부 저항을 지나는 전류
 export function output(r: number) {
   const i = voc/(rn+r);
-  return { i, v: i*r, power: i*i*r };
+  const v = voc - rn*i;
+  return { i, v, inner: v/rn, power: i*v };
 }
 
 export const curve = Array.from({length:161},(_,k)=>{

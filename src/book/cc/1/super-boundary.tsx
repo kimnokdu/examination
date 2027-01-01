@@ -10,7 +10,7 @@ export default function SuperBoundary() {
   const s = boundary();
   const edge = 'var(--accent)';
   return (
-    <FigFrame title="두 마디를 묶는 선과 두 망을 도는 선">
+    <FigFrame title="슈퍼 마디와 슈퍼 망">
       {() => <>
         <svg className="viz-svg" viewBox="0 0 360 231" role="img" aria-label="슈퍼 마디와 슈퍼 망의 점선 경계">
           <rect x={29} y={16} width={302} height={mesh ? 178 : 60} rx={16}

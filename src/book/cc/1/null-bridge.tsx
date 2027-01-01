@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Arrow } from '../../../visuals/common/Arrow';
 import { Slider } from '../../../visuals/common/Slider';
 import { Nodes, Round, Sym, Txt, Wire } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
@@ -29,14 +30,15 @@ export default function NullBridge() {
           <Wire pts={[[100,107],[171,107]]}/>
           <Round x={185} y={107} mark="G" color={c}/>
           <Wire pts={[[199,107],[270,107]]}/>
-          <Txt x={99} y={214} color={a}>{'개방 A '+s.left.toFixed(2)+' V'}</Txt>
-          <Txt x={267} y={214} color={b}>{'개방 B '+s.right.toFixed(2)+' V'}</Txt>
+          {s.delta!==0&&<Arrow x1={s.delta>0?164:206} x2={s.delta>0?206:164} y1={84} y2={84} color="var(--flow)"/>}
+          <Txt x={99} y={214} color={a}>{'A 전위 '+s.left.toFixed(2)+' V'}</Txt>
+          <Txt x={267} y={214} color={b}>{'B 전위 '+s.right.toFixed(2)+' V'}</Txt>
           <Txt x={180} y={242} color={c}>{s.delta===0?'평형 · 0 A':s.delta>0?'G 전류  A → B':'G 전류  B → A'}</Txt>
         </svg>
         <div className="fig-body">
 
           <Slider label="저항 X (Ω)" min={4} max={20} step={1} value={x} onChange={setX}/>
-          <p className="fig-note">왼쪽과 오른쪽의 전위는 G를 떼고 아래 도선을 기준으로 잰 값이다. 전류 방향은 G를 연결했을 때다.</p>
+          <p className="fig-note">왼쪽과 오른쪽의 전위는 G를 떼고 아래 도선을 기준으로 잰 값이다. G 위의 화살표는 G를 이었을 때 전류의 방향만 나타낸다.</p>
         </div>
       </>)}
     </FigFrame>
