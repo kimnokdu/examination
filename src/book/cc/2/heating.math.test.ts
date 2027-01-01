@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { room, target, heaterOn } from './heating.math';
+import { room, target, heaterNext } from './heating.math';
 
 it('외란 전에는 평형이고 충분히 지나면 보충한 열과 손실이 같다', () => {
   for (const gain of [0, 200]) {
@@ -21,11 +21,14 @@ it('일정한 지령과 예정한 경사, 외부 지령을 구별한다', () => 
   }
 });
 
-
-it('두 문턱 안에서만 이전 상태가 다르다', () => {
-  for (const rising of [true, false]) {
-    expect(heaterOn(19, rising)).toBe(true);
-    expect(heaterOn(20, rising)).toBe(rising);
-    expect(heaterOn(21, rising)).toBe(false);
+it('두 문턱 안에서는 직전 상태를 유지하고 문턱을 지나야 바뀐다', () => {
+  for (const on of [true, false]) {
+    expect(heaterNext(19, on)).toBe(true);
+    expect(heaterNext(20, on)).toBe(on);
+    expect(heaterNext(21, on)).toBe(false);
   }
+  const run = (temps: number[], on: boolean) => temps.map(v => on = heaterNext(v, on));
+  // 켜진 채 올랐다가 문턱을 지나지 않고 내려가면 그대로 켜져 있다.
+  expect(run([18, 20, 20.5, 19.5, 21, 20, 19.5, 19, 20], false))
+    .toEqual([true, true, true, true, false, false, false, true, true]);
 });

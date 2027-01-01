@@ -15,6 +15,8 @@ export function target(mode: number, t: number) {
   return 4 + 1.5 * Math.sin(t) + Math.sin(2.5 * t);
 }
 
-export const switchAt = (rising: boolean) => rising ? 21 : 19;
-export const heaterOn = (temp: number, rising: boolean) =>
-  rising ? temp < switchAt(true) : temp <= switchAt(false);
+// 켜는 문턱과 끄는 문턱. 그 사이에서는 직전 상태를 유지한다.
+export const ON_AT = 19;
+export const OFF_AT = 21;
+export const heaterNext = (temp: number, wasOn: boolean) =>
+  temp <= ON_AT ? true : temp >= OFF_AT ? false : wasOn;
