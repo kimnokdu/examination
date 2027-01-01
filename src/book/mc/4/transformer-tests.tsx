@@ -38,7 +38,7 @@ function Circuit({ test, v, i, w }: { test: Test; v: number; i: number; w: numbe
       </>}
       <Txt x={230} y={158}>{`${side} 권선`}</Txt>
       <Txt x={88} y={16} color="var(--accent)">{`${fix(i)} A`}</Txt>
-      {test !== 'dc' && <Txt x={144} y={74} color="var(--accent)">{`${fix(w)} W`}</Txt>}
+      {test !== 'dc' && <Txt x={144} y={16} color="var(--accent)">{`${fix(w)} W`}</Txt>}
       <Txt x={170} y={90} anchor="end" color="var(--accent)">{`${fix(v)} V`}</Txt>
     </svg>
   );

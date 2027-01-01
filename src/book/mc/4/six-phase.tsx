@@ -21,7 +21,9 @@ const HOW: Record<Six, string> = {
 export default function SixPhase() {
   const [kind, setKind] = useState<Six>('yy');
   const { windings, terminals, joints } = sixWiring(kind);
-  const order = [...terminals].sort((a, b) => ((arg(a) + 360) % 360) - ((arg(b) + 360) % 360));
+  // 위상이 뒤지는 차례(시계 방향). a상의 자리(90°)이거나 거기서 처음 만나는 단자가 1이다
+  const lag = (z: C) => (Math.round(90 - arg(z)) + 360) % 360;
+  const order = [...terminals].sort((a, b) => lag(a) - lag(b));
   return (
     <FigFrame title="3상에서 6상 만들기">
       {() => (
@@ -44,7 +46,7 @@ export default function SixPhase() {
               {['a상', 'b상', 'c상'].map((name, i) => <span key={name}><i style={{ background: COLORS[i] }} />{name}</span>)}
               <span><i className="dash" style={{ background: 'var(--text)' }} />거꾸로 이은 권선</span>
             </p>
-            <p className="fig-note">{HOW[kind]} E는 권선 하나의 전압이고, 화살표는 모두 이 길이다.</p>
+            <p className="fig-note">{HOW[kind]} E는 권선 하나의 전압이고, 화살표는 모두 이 길이다. 번호는 위상이 60°씩 뒤지는 차례다.</p>
           </div>
         </>
       )}

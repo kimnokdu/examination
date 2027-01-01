@@ -73,7 +73,8 @@ export default function oilTransformer(k: Kit): Scene3D<OilParams> {
       const b = box(0.34, 0.03, 0.14, porcelain, [0, 0, 0], 0);
       const a = (i * Math.PI) / 2;
       b.position.set(0.2 * Math.cos(a), 0, -0.2 * Math.sin(a));
-      b.rotation.set(0.35, a, 0, 'YXZ');
+      // 앞서 가는 가장자리가 낮아야 바람을 위로 민다(+y 둘레로 돈다)
+      b.rotation.set(-0.35, a, 0, 'YXZ');
       blades.add(b);
     }
     fan.add(rim, blades);
@@ -133,7 +134,7 @@ export default function oilTransformer(k: Kit): Scene3D<OilParams> {
     { text: '공기', at: [2.38, 0.8, 0.3], off: [6, -14], show: on(['air']) },
     { text: '콘서베이터', at: [1.85, 2.25, 0], off: [-20, -10], show: on(['cons', 'buch']) },
     { text: '흡습 호흡기', at: [1.85, 0.75, 1.03], off: [-26, 20], show: on(['cons']) },
-    { text: '부흐홀츠 계전기', at: [1.45, 1.53, 0.16], off: [-66, -18], color: '--accent', show: on(['buch']) },
+    { text: '부흐홀츠 계전기', at: [1.45, 1.53, 0.16], off: [62, 22], color: '--accent', show: on(['buch']) },
     { text: '방압장치', at: [-1.22, 1.3, 0], off: [-14, -14], color: '--accent', show: on(['guard']) },
     { text: '온도계', at: [-1.2, 0.6, 0.9], off: [-10, 22], color: '--accent', show: on(['guard']) },
   ];

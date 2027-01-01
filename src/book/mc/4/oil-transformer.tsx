@@ -36,7 +36,7 @@ export default function OilTransformer() {
           <div className="fig-body">
             <TimeBar clock={clock} format={(q) => `${Math.round(q * 20)}초`} label="시간" />
             <Guide {...guide} />
-            <Seg label="냉각방식" options={[{ value: 'ONAN', label: '자냉' }, { value: 'ONAF', label: '풍냉' }, { value: 'OFAF', label: '송유풍냉' }]} value={p.cool} onChange={(cool) => change({ cool })} />
+            <Seg label="냉각방식" options={[{ value: 'ONAN', label: '자냉' }, { value: 'ONAF', label: '풍냉' }, { value: 'OFAF', label: '송유풍냉' }]} value={p.cool} onChange={(cool) => change({ cool, focus: 'air' })} />
             <p className="fig-note">{NOTE[p.cool]} 구슬의 빠르기는 견주어 보이려고 정한 것이다.</p>
           </div>
         </>
