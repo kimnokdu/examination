@@ -44,14 +44,14 @@ export default function shaft({mat, P}: Kit): Scene3D<{poles: number}> {
     section.position.x=1.24;
     object.add(section);
   }
-  return {object,view:{az:22,el:18,dist:11},
+  return {object,view:{az:22,el:18,dist:9},
     update(t,{poles}){
       rotor.rotation.x=angle(t,poles);
       bands.forEach((b,i)=>{b.visible=poles===2*(i+1);});
     },
     labels:[
       {text:'동익',at:[-0.57,1.33,0],color:'--ph-c'},
-      {text:'공통축',facing:[0,0,1],at:[0,-0.5,0]},
+      {text:'공통축',facing:[0,0,1],at:[-0.1,0,0.12],off:[0,30]},
       {text:'고정자',at:[1.24,1.1,-0.3]},
       {text:'회전자',facing:[0,0,1],at:[1.24,-0.95,0]},
     ]};

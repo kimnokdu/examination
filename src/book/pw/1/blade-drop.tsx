@@ -20,7 +20,7 @@ export default function BladeDrop(){
       })}
       {p.map((v,i)=><g key={i}>
         <circle cx={44+136*i} cy={178-12*v} r={4} fill="var(--text)"/>
-        <text x={44+136*i} y={166-12*v} fontSize={13} textAnchor="middle" fill="var(--text)">{v} bar</text>
+        <text x={44+136*i+(i===1?6:0)} y={166-12*v} fontSize={13} textAnchor={i===1?'start':'middle'} fill="var(--text)">{v} bar</text>
         <text x={44+136*i} y={201} fontSize={13} textAnchor="middle" fill="var(--muted)">{['입구','경계','출구'][i]}</text>
       </g>)}
     </svg>

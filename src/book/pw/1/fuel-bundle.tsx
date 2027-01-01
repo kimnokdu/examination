@@ -32,7 +32,7 @@ export default function FuelBundle() {
             <rect x={18} y={10} width={204} height={204} rx={8} fill={water} fillOpacity={0.18} />
             {lattice.map(({ x, y, guide }, i) => (
               <g key={i}>
-                <circle cx={x} cy={y} r={23} stroke={guide ? 'var(--ph-b)' : tube} strokeWidth={4} fill="none" />
+                <circle cx={x} cy={y} r={23} stroke={guide ? 'var(--ph-b)' : tube} strokeWidth={4} fill={guide ? 'none' : 'var(--surface)'} />
                 {(!guide || inside) && <circle cx={x} cy={y} r={18} fill={guide ? rod : fuel} />}
               </g>
             ))}
@@ -62,8 +62,8 @@ export default function FuelBundle() {
             )}
           </svg>
           <p className="fig-note">
-            {inside ? '가운데 제어봉이 중성자를 흡수한다.' : '제어봉을 빼도 가운데 안내관과 둘레의 연료봉은 남는다.'} 배열 일부만
-            본 모형이다. 틈과 관 두께를 키웠다.
+            {inside ? '가운데 제어봉이 중성자를 흡수한다.' : '제어봉을 빼도 가운데 안내관과 둘레의 연료봉은 남는다.'} 소결체와
+            피복관 사이의 빈 틈은 물이 아니라 기체다. 배열 일부만 본 모형이고 틈과 관 두께를 키웠다.
           </p>
         </div>
       )}

@@ -25,6 +25,6 @@ export default function StationFeed(){
       <text x={196} y={183} fontSize={13} fill="var(--text)">소내 모선</text>
       <Unit x={180} y={222} name="펌프와 송풍기" width={120} tone="flow"/>
     </svg>
-    <p className="fig-note">진한 전력 경로를 따라가면 {supply(run)}가 소내 모선에 전기를 댄다. 단선결선도의 기호는 열고 닫힘을 뜻하지 않는다. 차단기와 예비 회로는 생략했다.</p>
+    <p className="fig-note">색을 칠한 굵은 선을 따라가면 {supply(run)}가 소내 모선에 전기를 댄다. 차단기와 예비 회로는 생략했다.</p>
   </div>}</FigFrame>;
 }
