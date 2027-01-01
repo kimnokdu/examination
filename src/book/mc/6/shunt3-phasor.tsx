@@ -38,7 +38,7 @@ export default function Shunt3Phasor() {
           </svg>
           <Slider label="조정전압 E_c" min={0.1} max={0.35} step={0.05} value={ec} onChange={setEc} format={(x) => `${x.toFixed(2)}E₂`} />
           <Slider label="늦춘 각" min={0} max={12} step={1} value={psi} onChange={setPsi} format={(x) => `${x}°`} />
-          <p className="fig-note">같은 토크를 낼 때를 견주었다. 굵은 화살표가 합이다. 슬립 주파수가 낮아 2차 리액턴스는 무시했고, 저항강하는 크게 잡았다.</p>
+          <p className="fig-note">동기속도보다 느린 쪽에서 같은 토크를 낼 때를 견주었다. 굵은 화살표가 합이다. 슬립 주파수가 낮아 2차 리액턴스는 무시했고, 저항강하는 크게 잡았다.</p>
         </div>
       )}
     </FigFrame>

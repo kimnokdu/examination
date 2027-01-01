@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RichText } from '../../../components/RichText';
 import { Vectors } from '../../../motion/Vectors';
 import { Axes, makeScale } from '../../../visuals/common/plot';
 import { Slider } from '../../../visuals/common/Slider';
@@ -32,7 +33,7 @@ export default function Series3Brush() {
             <circle cx={s.x(1)} cy={s.y(sync.T)} r={4.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />
           </svg>
           <Slider label="브러시 각 β" min={0} max={170} step={5} value={b} onChange={setB} format={(v) => `${v}°`} />
-          <p className="fig-note">두 기자력은 이 모양 그대로 시계 반대 방향으로 함께 돈다. 점선은 견주어 볼 β = 120°의 곡선이다. 전압을 일정하게 두고 저항은 무시했다.</p>
+          <p className="fig-note"><RichText text="위의 벡터도는 **전류가 같을 때**의 모양이고, 이대로 시계 반대 방향으로 함께 돈다. 아래 곡선은 **전압을 일정하게** 두고 셈했다. 점선은 견주어 볼 β = 120°이다. 저항은 무시했다." /></p>
         </div>
       )}
     </FigFrame>

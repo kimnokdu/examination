@@ -51,9 +51,8 @@ const repulsionBrush: SceneFactory<RepulsionParams> = (kit) => {
   arm.add(struts([[V(-1.75, 0, ZA), V(1.75, 0, ZA)]], 0.018, ink));
   const own = [pole(0.5, 0.82, Math.PI, P.north), pole(0.5, 0.82, 0, P.south)];
   arm.add(...own.map((p) => p.mesh));
-  const spot = (x: number, y: number, z: number) => { const o = new THREE.Object3D(); o.position.set(x, y, z); arm.add(o); return o; };
-  const [rn, rs] = [spot(-0.92, 0, L / 2 + 0.1), spot(0.92, 0, L / 2 + 0.1)];
-  const [end, far] = [spot(1.75, 0, ZA), spot(-1.75, 0, ZA)];
+  // 이름표의 자리. 힘 화살표가 뻗는 반대쪽에 두려고 update 에서 정한다
+  const [rn, rs, end] = [0, 1, 2].map(() => { const o = new THREE.Object3D(); arm.add(o); return o; });
 
   // 고정자 권선의 축은 점선으로
   root.add(struts(Array.from({ length: 13 }, (_, i) => [V(-2.1 + 0.33 * i, 0, ZA), V(-2.1 + 0.33 * i + 0.2, 0, ZA)] as const), 0.016, mat(P.text)));
@@ -70,15 +69,18 @@ const repulsionBrush: SceneFactory<RepulsionParams> = (kit) => {
     view: { az: 14, el: 10, dist: 9.8, target: [0, 0, 0.4] },
     object: root,
     labels: [
-      { text: '고정자 N', at: [-1.64, -0.9, L / 2], off: [-16, 8], color: '--pole-n' },
-      { text: '고정자 S', at: [1.64, -0.9, L / 2], off: [16, 8], color: '--pole-s' },
-      { text: 'N', at: rn, color: '--pole-n', show: (p) => rotorCurrent(p.a) > 0.05 },
-      { text: 'S', at: rs, color: '--pole-s', show: (p) => rotorCurrent(p.a) > 0.05 },
-      { text: '브러시 축', at: end, color: '--accent', off: [0, -14], show: (p) => p.a >= 0 },
-      { text: '브러시 축', at: far, color: '--accent', off: [0, -14], show: (p) => p.a < 0 },
+      { text: '고정자 N', at: [-1.64, -0.9, L / 2], off: [-16, 8], color: '--pole-n', facing: [-1, 0, 1] },
+      { text: '고정자 S', at: [1.64, -0.9, L / 2], off: [16, 8], color: '--pole-s', facing: [1, 0, 1] },
+      { text: 'N', at: rn, color: '--pole-n', facing: [-0.25, 0, 1], show: (p) => rotorCurrent(p.a) > 0.05 },
+      { text: 'S', at: rs, color: '--pole-s', facing: [0.25, 0, 1], show: (p) => rotorCurrent(p.a) > 0.05 },
+      { text: '브러시 축', at: end, color: '--accent', facing: [0, 0, 1] },
     ],
     update(_t, p) {
       arm.rotation.z = p.a * RAD;
+      const back = p.a < 0 ? 1 : -1;
+      rs.position.set(0.78 * Math.cos(22 * RAD), back * 0.78 * Math.sin(22 * RAD), L / 2 + 0.1);
+      rn.position.set(-rs.position.x, -rs.position.y, rs.position.z);
+      end.position.set(-back * 2.1, -0.34, ZA);
       const i = rotorCurrent(p.a);
       for (const o of own) { o.mesh.visible = i > 0.05; o.m.transparent = true; o.m.opacity = 0.15 + 0.85 * i; }
       dots.forEach((row, s) => row.forEach((m, k) => { m.visible = (s === 0 ? p.a < 0 : p.a > 0) && (k + 1) * 5 < Math.abs(p.a); }));

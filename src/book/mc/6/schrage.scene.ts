@@ -71,9 +71,9 @@ const schrage: SceneFactory<SchrageParams> = (kit) => {
     view: { az: 32, el: 16, dist: 11.4, target: [0, 0, 0.5] },
     object: root,
     labels: [
-      { text: '고정자(2차)', at: [-1.24, 1.24, 0], off: [-14, -12] },
+      { text: '고정자(2차)', at: [-1.24, 1.24, 0.4], off: [-14, -12] },
       { text: '슬립링(1차 전원)', at: [0, 1.9, -1.65], off: [22, -12] },
-      { text: '정류자(조정권선)', at: [0, -0.56, CZ + 0.5], off: [0, 34] },
+      { text: '정류자(조정권선)', at: [0, -0.56, CZ - 0.25], off: [-20, 34], facing: [0, 0, 1] },
     ],
     update(t, p) {
       // 시간 막대 한 바퀴(8초) 동안 홈 간격의 정수배만큼 돌아 이음매가 보이지 않는다
