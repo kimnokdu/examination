@@ -1,5 +1,5 @@
 import { THREE, V } from '../../../stage/kit';
-import type { SceneFactory } from '../../../stage/types';
+import type { Label, SceneFactory } from '../../../stage/types';
 import { slotAngle, statorCore } from './sync-machine.parts';
 import { RAD } from './sync-machine.math';
 import { slotStep } from './coil-span.math';
@@ -11,6 +11,7 @@ const scene: SceneFactory<Layout> = (k) => {
   const object = new THREE.Group();
   object.add(statorCore(k, core));
   const groups: (Layout & { group: THREE.Group })[] = [];
+  const labels: Label<Layout>[] = [];
   for (const count of [1, 2]) for (const slots of [6, 5, 4]) {
     const group = new THREE.Group();
     for (let i = 0; i < count; i++) {
@@ -23,10 +24,17 @@ const scene: SceneFactory<Layout> = (k) => {
       group.add(k.tube(path, 0.075 / Math.sqrt(count), k.mat(k.P.copper), true, 200));
     }
     object.add(group);
+    // 이름은 묶음의 한가운데, 철심의 바깥 둘레에 놓는다
+    const mid = (slotAngle(core, 0, 0) + slotAngle(core, 0, count - 1)) / 2;
+    const name = (text: string, angle: number, down = 0): Label<Layout> => ({
+      text, at: [2.15 * Math.cos(angle), 2.15 * Math.sin(angle), core.L / 2], facing: [0, 0, 1], off: [0, down],
+      show: (p) => p.count === count && p.slots === slots,
+    });
+    labels.push(name('시작 홈', mid), name('돌아오는 홈', mid + slots * slotStep * RAD, slots === 6 ? 0 : 14));
     groups.push({ count, slots, group });
   }
   return {
-    object, view: { az: 25, el: 16, dist: 10 }, labels: [],
+    object, view: { az: 25, el: 16, dist: 10 }, labels,
     update(_, p) {
       for (const g of groups) g.group.visible = g.count === p.count && g.slots === p.slots;
     },
