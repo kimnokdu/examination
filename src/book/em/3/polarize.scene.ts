@@ -57,9 +57,10 @@ const polarizeScene: SceneFactory<PolarizeParams> = (kit) => {
     labels: [
       { text: '+판', at: [-PX, Y + 0.1, Z], color: '--pole-n', off: [-6, -14] },
       { text: '−판', at: [PX, Y + 0.1, Z], color: '--pole-s', off: [6, -14] },
-      { text: '전계 E', at: [0, Y + 0.38, 0.55], color: '--ph-a', off: [0, -16] },
-      { text: '−분극전하', at: [-X, -Y, Z], color: '--pole-s', off: [-4, 20], facing: [-1, 0, 1], show: (p) => faceCount(p.s) > 0 },
-      { text: '+분극전하', at: [X, -Y, Z], color: '--pole-n', off: [4, 20], facing: [1, 0, 1], show: (p) => faceCount(p.s) > 0 },
+      { text: '전계 E', at: [0, Y + 0.38, 0.55], color: '--ph-a', off: [0, -16], show: (p) => p.s > 0 },
+      { text: '유전체', at: [0, -Y, Z], color: '--accent', off: [0, 20] },
+      { text: '−분극전하', at: [-X, -Y, Z], color: '--pole-s', off: [-4, 20], facing: [-1, 0, 2], show: (p) => faceCount(p.s) > 0 },
+      { text: '+분극전하', at: [X, -Y, Z], color: '--pole-n', off: [4, 20], facing: [1, 0, 2], show: (p) => faceCount(p.s) > 0 },
     ],
     update(_, p) {
       const dirs = p.kind === 'turn' ? turned(p.s) : null;

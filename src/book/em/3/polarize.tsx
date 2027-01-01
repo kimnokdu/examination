@@ -9,13 +9,13 @@ import type { PolarizeParams } from './polarize.scene';
 
 const scene = () => import('./polarize.scene');
 const FRONT = { az: 14, el: 16, dist: 12.4 };
-const SIDE = { az: 46, el: 20, dist: 12.4 };
+const SIDE = { az: 34, el: 20, dist: 12.4 };
 const KINDS = [{ value: 'turn', label: '분자가 돌아섬' }, { value: 'stretch', label: '+와 −가 벌어짐' }] as const;
 const STEPS: { title: string; text: string; p: PolarizeParams; view: typeof FRONT }[] = [
   { title: '전계가 없다', p: { s: 0, kind: 'turn' }, view: FRONT, text: '분자 하나하나는 +와 −가 어긋난 쌍극자지만 방향이 제각각이다. 모두 더하면 0이라 겉에 남는 전하가 없다.' },
   { title: '전계를 건다', p: { s: 0.5, kind: 'turn' }, view: FRONT, text: '쌍극자의 +끝이 −판 쪽으로 조금씩 돌아선다. 양 겉면에 지워지지 않은 전하가 남기 시작한다.' },
   { title: '더 세게 건다', p: { s: 1, kind: 'turn' }, view: SIDE, text: '전계를 2배로 하면 가지런한 정도도, 겉면의 분극전하도 2배다. 속에서는 이웃의 +와 −가 지운다.' },
-  { title: '원자가 늘어난다', p: { s: 1, kind: 'stretch' }, view: SIDE, text: '회색 알처럼 +와 −가 겹쳐 있던 원자도 전계가 벌려 놓는다. 생겨난 쌍극자는 처음부터 전계 쪽을 본다.' },
+  { title: '원자가 늘어난다', p: { s: 1, kind: 'stretch' }, view: SIDE, text: '막대를 0으로 내리면 보이는 회색 알처럼 겹친 +와 −도 전계가 벌린다. 생긴 쌍극자는 처음부터 전계 쪽이다.' },
 ];
 
 /** 전계를 키우면 쌍극자가 가지런해지고, 그 정도만큼 양 겉면에 분극전하가 남는다 */

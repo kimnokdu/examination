@@ -4,7 +4,7 @@ import { useClock, useTime } from '../../../motion/useClock';
 import { Seg } from '../../../visuals/common/Seg';
 import { svgSub } from '../../../visuals/common/sub';
 import { FigFrame } from '../../FigFrame';
-import { ER, inserted, pull, type Supply } from './pull.math';
+import { arrowLength, ER, inserted, pull, type Supply } from './pull.math';
 
 const KINDS = [{ value: 'Q', label: '충전 뒤 전원을 뗌' }, { value: 'V', label: '전원을 이은 채' }] as const;
 /** 판의 왼쪽, 길이, 두 판의 안쪽 면 */
@@ -21,7 +21,9 @@ export default function PullIn() {
   const v = pull(x, supply);
   // 유전체의 오른쪽 끝에서 들어온다
   const edge = X + L - L * x;
-  const arrow = 12 + 52 * v.F;
+  // 화살표의 길이는 힘에 비례한다. 짧으면 촉도 줄인다
+  const arrow = arrowLength(v.F);
+  const head = Math.min(11, arrow);
   const rows = [
     ['용량 C', v.C, 'var(--accent)'],
     ['저장 에너지 W', v.W, 'var(--accent)'],
@@ -42,12 +44,16 @@ export default function PullIn() {
             <path d={`M${X} ${TOP - 2}H${X + L}`} stroke="var(--pole-n)" strokeWidth={6} fill="none" />
             <path d={`M${X} ${BOT + 2}H${X + L}`} stroke="var(--pole-s)" strokeWidth={6} fill="none" />
             {/* 유전체 속에서 앞 끝을 향해, 곧 판 안쪽으로 끄는 힘 */}
-            <path d={`M${edge + 4 + arrow} 63H${edge + 13}`} stroke="var(--force)" strokeWidth={5} fill="none" />
-            <path d={`M${edge + 4} 63L${edge + 15} 55L${edge + 15} 71Z`} fill="var(--force)" />
+            {arrow > 0 && (
+              <g>
+                <path d={`M${edge + 4 + arrow} 63H${edge + 4 + head}`} stroke="var(--force)" strokeWidth={5} fill="none" />
+                <path d={`M${edge + 4} 63L${edge + 4 + head} ${63 - head * 0.73}L${edge + 4 + head} ${63 + head * 0.73}Z`} fill="var(--force)" />
+              </g>
+            )}
             <g fontSize="12" fill="var(--text)">
               <text x={X - 6} y={TOP + 2} textAnchor="end" fill="var(--pole-n)">+판</text>
               <text x={X - 6} y={BOT + 6} textAnchor="end" fill="var(--pole-s)">−판</text>
-              <text x={X} y={22} fill="var(--force)">{`유전체를 끄는 힘 ${num(v.F)}배`}</text>
+              <text x={X} y={22} fill="var(--force)">{x < 1 ? `유전체를 끄는 힘 ${num(v.F)}배` : '다 들어가 끄는 힘이 0이다'}</text>
               <text x={X} y={108} fill="var(--muted)">{`들어간 길이 ${Math.round(x * 100)}%`}</text>
               <text x={356} y={108} textAnchor="end" fill="var(--accent)">{`비유전율 ${ER}`}</text>
             </g>
@@ -77,9 +83,9 @@ export default function PullIn() {
           <TimeBar clock={clock} label="들어간 길이" format={(q) => `${Math.round(inserted(q) * 100)}%`} />
           <p className="fig-note">
             {supply === 'Q'
-              ? '전원이 없다. 저장 에너지가 줄고 그만큼이 유전체를 끄는 일이 된다. 끄는 힘은 들어갈수록 약해진다.'
-              : '전원이 일을 두 몫 주어, 한 몫은 저장 에너지로 가고 한 몫은 유전체를 끄는 일이 된다. 힘은 일정하다.'}
-            {' '}막대의 1배는 넣기 전이다.
+              ? '전원이 없다. 저장 에너지가 줄어 끄는 일이 된다. 힘은 들어갈수록 약해지고, 다 들어가면 0이다.'
+              : '전원이 두 몫의 일을 해 저장과 끄는 일에 나뉜다. 힘은 들어가는 동안 일정하고, 다 들어가면 0이다.'}
+            {' '}1배는 막 넣기 시작할 때다.
           </p>
         </div>
       )}

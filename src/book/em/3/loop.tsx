@@ -31,18 +31,19 @@ export default function Loop() {
             {ferro && (
               <g fontSize="12" fill="var(--text)">
                 <circle cx={s.x(0)} cy={s.y(remnant)} r={4} />
-                <circle cx={s.x(EC)} cy={s.y(0)} r={4} />
+                {/* 위 가지의 잔류분극을 지우는 것은 반대쪽의 전계다 */}
+                <circle cx={s.x(-EC)} cy={s.y(0)} r={4} />
                 <text x={s.x(0) - 8} y={s.y(remnant) - 6} textAnchor="end">잔류분극</text>
-                <text x={s.x(EC) + 8} y={s.y(0) + 16}>항전계</text>
+                <text x={s.x(-EC) - 8} y={s.y(0) - 6} textAnchor="end">항전계</text>
               </g>
             )}
             <circle cx={s.x(E)} cy={s.y(D)} r={6} fill="var(--accent)" />
             <text x={344} y={15} fontSize="12" textAnchor="end" fill="var(--accent)">{`E ${num(E)}  D ${num(D)}`}</text>
           </svg>
-          <TimeBar clock={clock} label="전계를 바꾸는 때" format={(q) => (drive(q).up ? '키움' : '줄임')} />
+          <TimeBar clock={clock} label="전계를 바꾸는 때" format={(q) => (drive(q).up ? '+쪽으로' : '−쪽으로')} />
           <p className="fig-note">
             {ferro
-              ? '전계를 키울 때는 아래 가지, 줄일 때는 위 가지를 따라간다. 전계가 0이 되어도 분극이 남는다.'
+              ? '전계를 +쪽으로 바꿀 때는 아래 가지, −쪽으로는 위 가지를 따라간다. 전계가 0이어도 분극이 남는다.'
               : '가는 길과 오는 길이 같은 직선이다. 전계가 0이면 분극도 0이라 아무것도 남지 않는다.'}
             {' '}값은 모양을 보이는 모형이다.
           </p>

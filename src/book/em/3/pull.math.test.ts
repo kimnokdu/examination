@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ER, face, inserted, pull } from './pull.math';
+import { arrowLength, ER, face, inserted, pull } from './pull.math';
 
 describe('유전체를 끌어당기는 힘', () => {
   it('끝값', () => {
@@ -7,8 +7,20 @@ describe('유전체를 끌어당기는 힘', () => {
     expect(inserted(0.8)).toBe(1);
     expect(inserted(0.99)).toBe(1);
     expect(pull(0, 'V')).toMatchObject({ C: 1, F: 1, W: 1, work: 0, source: 0 });
-    expect(pull(1, 'V')).toMatchObject({ C: ER, F: 1, W: ER, work: ER - 1, source: 2 * (ER - 1) });
-    expect(pull(1, 'Q')).toMatchObject({ C: ER, F: 1 / 16, W: 0.25, work: 0.75, source: 0 });
+    expect(pull(1, 'V')).toMatchObject({ C: ER, F: 0, W: ER, work: ER - 1, source: 2 * (ER - 1) });
+    expect(pull(1, 'Q')).toMatchObject({ C: ER, F: 0, W: 0.25, work: 0.75, source: 0 });
+  });
+  it('다 들어가면 힘이 0이고 그 전까지는 남는다', () => {
+    for (const s of ['Q', 'V'] as const) {
+      expect(pull(1, s).F).toBe(0);
+      expect(pull(0.999, s).F).toBeGreaterThan(0);
+    }
+    expect(pull(inserted(0.9), 'V').F).toBe(0);
+  });
+  it('힘 화살표의 길이는 힘에 비례하고 힘이 없으면 없다', () => {
+    const a = pull(0.2, 'Q').F, b = pull(0.6, 'Q').F;
+    expect(arrowLength(a) / arrowLength(b)).toBeCloseTo(a / b);
+    expect(arrowLength(pull(1, 'V').F)).toBe(0);
   });
   it('힘을 길이에 대해 더하면 받은 일이다(두 전원 모두)', () => {
     for (const s of ['Q', 'V'] as const) {

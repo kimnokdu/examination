@@ -48,8 +48,9 @@ export default function ThreeLines() {
                 {/* 유전체 겉의 분극전하: 그 자리에서 ε₀E 의 선이 끊기고 P 의 선이 시작한다 */}
                 {free && !stays(i) && (
                   <g strokeWidth={1.6} fill="none">
-                    <path d={`M${at(i) - 4} ${IN + 1}H${at(i) + 4}`} stroke="var(--pole-s)" />
-                    <path d={`M${at(i) - 4} ${OUT - 1}H${at(i) + 4}M${at(i)} ${OUT - 5}V${OUT + 3}`} stroke="var(--pole-n)" />
+                    {/* 선에 겹치면 +의 세로획이 묻히므로 선 옆에 적는다 */}
+                    <path d={`M${at(i) + 3} ${IN + 5}H${at(i) + 11}`} stroke="var(--pole-s)" />
+                    <path d={`M${at(i) + 3} ${OUT - 5}H${at(i) + 11}M${at(i) + 7} ${OUT - 9}V${OUT - 1}`} stroke="var(--pole-n)" />
                   </g>
                 )}
               </g>
