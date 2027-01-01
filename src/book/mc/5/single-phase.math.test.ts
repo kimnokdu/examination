@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { best, fieldOfWire, half, idle, pulsating, shade, shadeWaves, startAt, startField, startRatio, torques, turnDir, type Start } from './single-phase.math';
+import { best, fieldOfWire, half, idle, inward, pulsating, ringFront, shade, shadeSum, shadeWaves, startAt, startField, startRatio, torques, turnDir, type Start } from './single-phase.math';
 
 const TAU = Math.PI * 2;
 const around = Array.from({ length: 12 }, (_, i) => (i * TAU) / 12);
@@ -66,5 +66,12 @@ describe('셰이딩 코일', () => {
   it('감지 않은 쪽에서 감은 쪽(시계 반대)으로 도는 성분이 더 크다. 코일이 없으면 같다', () => {
     const w = shadeWaves(); expect(w.ccw).toBeGreaterThan(1.2 * w.cw);
     const z = shadeWaves(0); expect(z.ccw).toBeCloseTo(z.cw);
+  });
+  it('코일 전류는 감은 쪽 자속에 오른나사다', () => {
+    // 고리의 가운데가 원점, 앞쪽 토막이 (0,0,1)에 있고 전류는 d 쪽. 그 토막이 원점에 만드는 자계 d × (−z) 가 자속의 + 방향이어야 한다
+    for (const a of [0.6, 0.6 + Math.PI]) { const n = inward(a), d = ringFront(n); expect(-d.y).toBeCloseTo(n.x); expect(d.x).toBeCloseTo(n.y); }
+  });
+  it('합성 자계는 언제나 시계 반대, 곧 감지 않은 쪽에서 감은 쪽으로 돈다', () => {
+    for (const wt of around) expect(cross(shadeSum(wt), shadeSum(wt + 0.05))).toBeGreaterThan(0);
   });
 });

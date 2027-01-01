@@ -94,3 +94,12 @@ export function shadeWaves(q = SHADE_Q) {
   };
   return { ccw: part(1), cw: part(-1) };
 }
+/** 셰이딩 코일의 전류 i 가 앞쪽(+z) 토막에서 흐르는 방향. flux 는 감은 쪽 자속의 + 방향이고 전류는 그것에 오른나사다: n × (중심에서 앞쪽 토막으로 가는 벡터) */
+export const ringFront = (flux: XY): XY => ({ x: flux.y, y: -flux.x });
+/** 오른쪽 극의 angle 자리에서 회전자로 들어가는 방향. 왼쪽 극의 맞은편 자리에서는 같은 방향이 회전자에서 나오는 쪽이다 */
+export const inward = (angle: number): XY => ({ x: -Math.cos(angle), y: -Math.sin(angle) });
+/** 회전자 가운데의 자계: 두 부분의 벡터합 */
+export function shadeSum(wt: number, q = SHADE_Q): XY {
+  const b = shade(wt, q), [o, s] = [inward(SHADE_AT.open), inward(SHADE_AT.shaded)];
+  return { x: b.open * o.x + b.shaded * s.x, y: b.open * o.y + b.shaded * s.y };
+}
