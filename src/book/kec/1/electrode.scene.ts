@@ -97,7 +97,8 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
     object: root,
     labels: [
       { text: '지표면', at: [2.2, 0, 0], off: [0, -12] },
-      { text: '철주', at: [-HALF, 1.45, 0], off: [-28, 0] },
+      { text: '철주', at: [-HALF, 1.45, 0], off: [-28, 0], show: (p) => p.focus !== 'cover' },
+      { text: '철주', at: [-HALF, 2.9, 0], off: [-28, 0], show: (p) => p.focus === 'cover' },
       { text: '접지극', at: [SIDE_X, -1.95, 0], off: [34, 0], show: (p) => p.place === 'side' && p.focus !== 'top' },
       { text: '접지극', at: [0, -2.35, 0], off: [38, 0], show: (p) => p.place === 'under' && p.focus !== 'top' },
       { text: '접지도체', at: [0.7, -EARTH.depth, 0], off: [0, -14], show: (p) => p.place === 'side' && p.focus !== 'top' },
@@ -124,6 +125,8 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
       groups.apart.visible = p.place === 'side' && show('apart')(p);
       groups.under.visible = p.place === 'under';
       groups.cover.visible = p.focus === 'cover';
+      // 사람은 덮는 높이를 견줄 때만 둔다. 다른 장면에서는 철주의 이름표에 머리가 가린다
+      man.visible = p.focus === 'cover';
       far.visible = p.focus !== 'cover';
     },
   };
