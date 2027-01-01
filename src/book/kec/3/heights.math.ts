@@ -36,3 +36,6 @@ export function building(v: Cls, w: Wire): { up: number; side: number } {
   if (v === 'kv22') return w === 'ins' ? { up: 2.5, side: 1.5 } : { up: 1.2, side: 0.5 };
   return w === 'ins' ? { up: 2, side: 1.2 } : { up: 1, side: 0.4 };
 }
+
+/** 모서리에서 위쪽 간격 up 을 반지름으로 한 원호가 옆쪽 간격 side 의 연직선과 만나는 높이(KEC 332.11의 4 나). up > side */
+export const cornerRise = (up: number, side: number) => Math.sqrt(up * up - side * side);

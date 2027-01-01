@@ -38,8 +38,8 @@ export default function StepCount() {
               <text key={d} x={X(d)} y={192} fontSize="12" textAnchor="middle" fill="var(--muted)">{r.from + d}</text>
             ))}
             <text x={X(SPAN)} y={210} fontSize="12" textAnchor="end" fill="var(--muted)">사용전압 kV</text>
-            <text x={X(0) - 4} y={Y(r.base) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{r.base}</text>
-            <text x={X(0) - 4} y={Y(max) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{Number(max.toFixed(2))}</text>
+            <text x={X(0) - 9} y={Y(r.base) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{r.base}</text>
+            <text x={X(0) - 9} y={Y(max) + 4} fontSize="12" textAnchor="end" fill="var(--muted)">{Number(max.toFixed(2))}</text>
             <text x={X(0)} y={16} fontSize="12" fill="var(--muted)">{`${r.name} m`}</text>
           </svg>
           <div className="fig-body">

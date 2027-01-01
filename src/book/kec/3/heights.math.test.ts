@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { building, height, stepped, steps } from './heights.math';
+import { building, height, stepped, steps, cornerRise } from './heights.math';
 import { specialHvHeight } from '../../../visuals/math/clearance';
 
 describe('단수', () => {
@@ -33,5 +33,15 @@ describe('다른 단수 규정과 건조물', () => {
   it('건조물과의 간격', () => {
     expect(building('high', 'ins')).toEqual({ up: 2, side: 1.2 });
     expect(building('kv22', 'cable')).toEqual({ up: 1.2, side: 0.5 });
+  });
+});
+
+describe('모서리', () => {
+  it('원호는 옆쪽 간격의 연직선과 만나고 위쪽 간격보다 낮다', () => {
+    for (const v of ['low', 'high', 'kv22'] as const) for (const w of ['ins', 'cable'] as const) {
+      const { up, side } = building(v, w);
+      expect(Math.hypot(side, cornerRise(up, side))).toBeCloseTo(up, 9);
+      expect(cornerRise(up, side)).toBeLessThan(up);
+    }
   });
 });
