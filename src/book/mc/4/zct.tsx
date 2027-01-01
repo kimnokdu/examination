@@ -58,7 +58,9 @@ function Section({ clock, state }: { clock: Clock; state: Zero }) {
       <Txt x={192} y={163}>계전기</Txt>
       {state === 'ground' && <Arrow x1={pts[0][0]} y1={pts[0][1]} x2={pts[3][0]} y2={pts[3][1]} color="var(--accent)" width={3.4} />}
       {I.map((_, k) => <Arrow key={k} x1={pts[k][0]} y1={pts[k][1] + (k === 0 && state === 'ground' ? 6 : 0)} x2={pts[k + 1][0]} y2={pts[k + 1][1] + (k === 0 && state === 'ground' ? 6 : 0)} color={COLORS[k]} width={2.6} />)}
-      {I.map((_, k) => <text key={k} x={mid(k)[0] + off[k][0]} y={mid(k)[1] + off[k][1] + (k === 0 && state === 'ground' ? 6 : 0)} fontSize="13" textAnchor="middle" fill={COLORS[k]}>{svgSub(`I_${'abc'[k]}`)}</text>)}
+      {state === 'ground' && <text x={(pts[0][0] + pts[3][0]) / 2} y={pts[0][1] - 8} fontSize="13" textAnchor="middle" fill="var(--accent)">{svgSub('I_g')}</text>}
+      {/* 지락이면 I_a 의 이름을 합의 화살표에서 먼 아래 오른쪽으로 옮긴다 */}
+      {I.map((_, k) => <text key={k} x={k === 0 && state === 'ground' ? (pts[1][0] + pts[3][0]) / 2 : mid(k)[0] + off[k][0]} y={k === 0 && state === 'ground' ? pts[1][1] + 24 : mid(k)[1] + off[k][1]} fontSize="13" textAnchor="middle" fill={COLORS[k]}>{svgSub(`I_${'abc'[k]}`)}</text>)}
       <Txt x={278} y={163} color={size(sum) > 0.01 ? 'var(--accent)' : 'currentColor'}>{size(sum) > 0.01 ? '합 = 새는 전류 I_g' : '합 = 0'}</Txt>
     </svg>
   );

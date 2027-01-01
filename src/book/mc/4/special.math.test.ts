@@ -40,6 +40,22 @@ it('3상 단권 Δ: 선전류가 고압 쪽에서 1이 된다', () => {
   expect(Math.hypot(...s)).toBeCloseTo(1, 9);
   expect(s[0]).toBeCloseTo(0, 9); // A 의 상전압과 나란하다
 });
+it('3상 단권 변연장 Δ: 본문의 비가 늘인 변의 길이와 권선 전류로 셈한 값과 같다', () => {
+  for (const r of [0.3, ...RS]) {
+    const text = (Math.sqrt(4 - r * r) - Math.sqrt(3) * r) / 2;
+    // 높은 쪽 선전류가 1이면 부하용량 √3, 늘인 부분 셋의 용량은 3s
+    const s = text / Math.sqrt(3);
+    // 한 변이 r 인 작은 Δ의 꼭짓점에서 변을 s 만큼 늘인 끝. 높은 쪽 한 변이 1이어야 한다
+    const low = HIGH.map(([x, y]): P => [x * r, y * r]);
+    const ends = low.map((p, k): P => { const q = low[(k + 1) % 3]; return [p[0] + ((p[0] - q[0]) * s) / r, p[1] + ((p[1] - q[1]) * s) / r]; });
+    for (const k of [0, 1, 2]) expect(dist(ends[k], ends[(k + 1) % 3])).toBeCloseTo(1, 9);
+    // 기자력: 작은 Δ의 변에는 s/r 이 흐른다. 꼭짓점에 모인 세 전류의 합이 낮은 쪽 선전류 1/r 이다
+    const unit = ends.map(([x, y]): P => { const n = Math.hypot(x, y); return [x / n, y / n]; });
+    // 꼭짓점 0: 늘인 부분의 전류, 변 01 과 변 20 의 전류(늘인 부분과 반대 위상)
+    const out = [0, 1].map((i) => unit[0][i] + (s / r) * (unit[0][i] - unit[2][i]));
+    expect(Math.hypot(out[0], out[1])).toBeCloseTo(1 / r, 9);
+  }
+});
 it('3권선: 콘덴서가 무효전력과 같으면 역률 1, 넘으면 진상', () => {
   expect(primary(0).s).toBeCloseTo(100);
   expect(primary(0).pf).toBeCloseTo(0.8);
