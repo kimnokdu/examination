@@ -33,7 +33,7 @@ export default function Divider() {
     <div className="fig-body">
       <Seg label="접속" options={[{value:false,label:'직렬'},{value:true,label:'병렬'}]} value={p} onChange={setP} />
       <Slider label="첫째 저항" min={1} max={11} step={1} value={a} onChange={setA} format={x=>x+' Ω'} />
-      <p className="fig-note">저항 두 값의 합은 12 Ω이다. 막대 왼쪽은 첫째, 오른쪽은 둘째의 {p ? '전류' : '전압'}다. 전원은 생략했다.</p>
+      <p className="fig-note">저항 두 값의 합은 12 Ω이다. 막대 왼쪽은 첫째, 오른쪽은 둘째의 {p ? '전류다' : '전압이다'}. 전원은 생략했다.</p>
     </div>
   </>}</FigFrame>;
 }

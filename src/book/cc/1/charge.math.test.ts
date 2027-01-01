@@ -4,7 +4,7 @@ import { equivalent, controlled, loop, reference } from './charge.math';
 it('전위 높이와 6초 동안 지난 전하', () => {
   for (const e of [3, 6, 9, 12]) {
     const { top, current, at } = loop(e, 1);
-    expect((226 - top) / 10).toBe(3 * current);
+    expect((236 - top) / 8).toBe(3 * current);
     expect(at / 20).toBe(2 * e);
   }
 });
@@ -26,8 +26,9 @@ it('전압 제어와 전류 제어의 두 출력', () => {
 
 it('부하를 바꾸어도 두 모형의 단자 전압과 전류가 같다', () => {
   for (const load of [1.5, 3, 6, 15]) {
-    const {i,v,leak} = equivalent(load);
+    const {i,v,leak,drop} = equivalent(load);
     expect(v + 3*i).toBe(18);
+    expect(v + drop).toBe(18);
     expect(v/3).toBe(leak);
     expect(i + leak).toBe(6);
   }

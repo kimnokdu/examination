@@ -10,7 +10,7 @@ export default function Polarity() {
   const [i, setI] = useState(false);
   const r = reference(v,i);
   return <FigFrame title="같은 저항에 붙인 네 가지 기준">{() => <>
-    <svg className="viz-svg" viewBox="0 0 360 176" role="img" aria-label="A에서 B로 흐르는 실제 전류와 선택한 기준">
+    <svg className="viz-svg" viewBox="0 0 360 176" role="img" aria-label="a에서 b로 흐르는 실제 전류와 선택한 기준">
       <g textAnchor="middle" fontSize="15" fill="var(--text)">
         <text x="180" y="21">실제 전류 2 A →</text>
         <text x="180" y="54" fill="var(--flow)">기준 {i ? '←' : '→'}　{minus(String(r.i))} A</text>
@@ -19,7 +19,7 @@ export default function Polarity() {
         <text x="180" y="99" fill="var(--ph-a)">3 Ω</text>
         {[42,318].map((x,k) => <g key={x}>
           <circle cx={x} cy="94" r="4" />
-          <text x={x} y="75">{k ? 'B' : 'A'}</text>
+          <text x={x} y="75">{k ? 'b' : 'a'}</text>
           <text x={x} y="122">{k ? '0 V' : '6 V'}</text>
           <text x={k ? 247 : 113} y="82" fill={Boolean(k) === v ? 'var(--pole-n)' : 'var(--pole-s)'}>{Boolean(k) === v ? '+' : '−'}</text>
         </g>)}
@@ -28,8 +28,8 @@ export default function Polarity() {
       </g>
     </svg>
     <div className="fig-body">
-      <Seg label="전압 기준" options={[{value:false,label:'A가 +'}, {value:true,label:'B가 +'}]} value={v} onChange={setV} />
-      <Seg label="전류 기준" options={[{value:false,label:'A에서 B'}, {value:true,label:'B에서 A'}]} value={i} onChange={setI} />
+      <Seg label="전압 기준" options={[{value:false,label:'a가 +'}, {value:true,label:'b가 +'}]} value={v} onChange={setV} />
+      <Seg label="전류 기준" options={[{value:false,label:'a에서 b'}, {value:true,label:'b에서 a'}]} value={i} onChange={setI} />
       <p className="fig-note">화살표는 방향만 나타낸다. 기준 화살표가 {r.passive ? '+' : '−'} 쪽으로 들어간다.</p>
     </div>
   </>}</FigFrame>;

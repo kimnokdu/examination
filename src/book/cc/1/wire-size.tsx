@@ -14,9 +14,9 @@ export default function WireSize() {
     <svg className="viz-svg" viewBox="0 0 360 200" role="img" aria-label="도선의 옆면과 단면, 기준 온도와 선택한 온도의 저항">
       <g textAnchor="middle" fontSize="14" fill="var(--text)">
         <rect x="16" y={48-radius} width={width} height={2*radius} fill="var(--m-copper)" />
-        <circle cx="306" cy="48" r={radius} fill="var(--ph-b)" />
+        <circle cx="306" cy="48" r={radius} fill="var(--m-copper)" />
         <text x={16+width/2} y="95" fill="var(--m-copper)">{l} m</text>
-        <text x="306" y="95" fill="var(--ph-b)">{a} mm²</text>
+        <text x="306" y="95" fill="var(--m-copper)">{a} mm²</text>
       </g>
       {[base,r].map((value,k) => <g key={k} fontSize="14" fill={k ? 'var(--ph-a)' : 'var(--ph-c)'}>
         <text x="12" y={135+40*k}>{k ? t : 20} °C</text>
