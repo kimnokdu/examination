@@ -40,7 +40,9 @@ export default function WaterLine() {
           <div className="fig-body">
             <Seg label="사용전압" options={VOLTS} value={volt} onChange={setVolt} />
             <Seg label="접속점의 자리" options={SPOTS} value={spot} onChange={setSpot} />
-            <p className="fig-note">KEC 335.3 수상전선로, 1. 저압이고 도로 위가 아닌 육상이면 4 m까지 낮출 수 있다. 가로 거리는 그림의 것이다.</p>
+            <p className="fig-note" style={{ minHeight: '4.8em' }}>
+              KEC 335.3 수상전선로, 1. {wet ? '수면 위의 접속점은 저압 4 m, 고압 5 m 이상이다.' : '육상의 접속점은 5 m 이상이고, 저압이고 도로 위가 아니면 4 m까지다.'} 가로 거리는 그림의 것이다.
+            </p>
           </div>
         </>
       )}

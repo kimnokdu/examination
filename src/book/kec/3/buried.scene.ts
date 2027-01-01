@@ -9,14 +9,16 @@ export interface BuriedParams { heavy: boolean }
 export const S = 1.5;
 const X = [-2.1, 0, 2.1];
 const LEN = 2.0; // 그림에 보이는 전선로의 길이(z)
+/** 암거의 이름표는 암거가 앞이나 옆에 보일 때만 또렷하게 한다 */
+const AHEAD: [number, number, number] = [0.86, 0, 0.51];
 
 export default function buried(k: Kit): Scene3D<BuriedParams> {
   const { P } = k;
   const g = new THREE.Group();
   // 땅: 속이 비치는 덩어리
   g.add(box(6.4, 2.5, LEN, k.mat(P.iron, { opacity: 0.12, rough: 1, metal: 0, side: THREE.DoubleSide }), [0, -1.25, 0], 0));
-  const road = box(6.4, 0.06, LEN, k.mat(P.iron, { opacity: 0.75, rough: 1 }), [0, 0.03, 0], 0);
-  const grass = box(6.4, 0.04, LEN, k.mat(P.accent, { opacity: 0.16 }), [0, 0.02, 0], 0);
+  const road = box(6.4, 0.06, LEN, k.mat(P.iron, { opacity: 0.75, rough: 1 }), [0, -0.03, 0], 0);
+  const grass = box(6.4, 0.04, LEN, k.mat(P.accent, { opacity: 0.16 }), [0, -0.02, 0], 0);
   g.add(road, grass);
   // 중량물: 트럭
   const truck = new THREE.Group();
@@ -27,7 +29,7 @@ export default function buried(k: Kit): Scene3D<BuriedParams> {
     w.position.set(x, 0.2, z);
     truck.add(w);
   }
-  truck.position.set(-0.9, 0, -0.3);
+  truck.position.set(-0.9, -0.06, -0.3); // 바퀴가 지표(0)에 닿는다
   g.add(truck);
 
   const concrete = k.mat(P.alu, { rough: 0.85, metal: 0 });
@@ -101,17 +103,17 @@ export default function buried(k: Kit): Scene3D<BuriedParams> {
       for (const { line, foot, tag } of dims) {
         line.scale.y = d;
         foot.position.y = -d;
-        tag.position.y = -d / 2;
+        // 두 깊이 이름표는 옆에서 볼 때 겹치지 않게 높이를 다르게 둔다
+        tag.position.y = -d * (tag === dims[0].tag ? 0.25 : 0.8);
       }
     },
     labels: [
-      { text: text('직매'), at: dims[0].tag, off: [-4, 0] },
+      // 보호물의 이름은 깊이 이름표에 실어 깊이가 바뀌거나 돌려도 흩어지지 않게 한다
+      { text: text('직매 트로프'), at: dims[0].tag, off: [-4, 0] },
       { text: text('관로'), at: dims[1].tag, off: [-4, 0] },
-      { text: '트로프', at: [X[0] + 0.1, -2.0, front], off: [0, 10], facing: [0, 0, 1] },
-      { text: '관로', at: [X[1], -2.3, front], off: [0, 6], facing: [0, 0, 1] },
-      { text: '암거', at: [X[2], -2.25, front], off: [0, 8], facing: [0, 0, 1] },
+      { text: '암거', at: [X[2], -2.25, front], off: [0, 8], facing: AHEAD },
       { text: (_t, p) => (p.heavy ? '중량물' : '압력 우려 없음'), at: [-0.9, 0.75, -0.3], off: [0, -12] },
-      { text: '케이블', at: [X[2] + 0.45, -0.95, front], off: [30, -10], facing: [0, 0, 1] },
+      { text: '케이블', at: [X[2] + 0.45, -0.95, front], off: [30, -10], facing: AHEAD },
     ],
   };
 }
