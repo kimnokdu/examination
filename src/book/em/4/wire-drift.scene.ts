@@ -28,19 +28,18 @@ const drift: SceneFactory<DriftParams> = (kit) => {
   for (const x of [-HALF - 0.75, HALF + 0.08]) { const a = kit.arrow(P.accent, 0.08, 0.3); a.set3([x, 0, 0], [1, 0, 0], 0.65); root.add(a); }
   const js = AT.map(() => { const a = kit.arrow(P.accent, 0.05, 0.2); root.add(a); return a; });
   const vs = AT.map(() => { const a = kit.arrow(P.c, 0.05, 0.2); root.add(a); return a; });
-  const gates = [-2.15, 0].map(() => { const r = ring(1, flow, 0.02); r.rotation.y = Math.PI / 2; root.add(r); return r; });
+  const gates = [-2.15, 0].map(() => { const r = ring(1, flow, 0.02); r.rotation.z = Math.PI / 2; root.add(r); return r; });
 
   let table: number[] = [];
   let made = -1;
   const m = new THREE.Matrix4();
   return {
-    view: { az: 16, el: 16, dist: 13 },
+    view: { az: 16, el: 16, dist: 14 },
     object: root,
     labels: [
       { text: '전류 I', at: [-HALF - 0.45, 0, 0], color: '--flow', off: [0, -20] },
       { text: '전류밀도 J', at: [0, 1, 0], color: '--flow', off: [0, -16] },
       { text: '전자의 속도', at: [0, -1, 0], color: '--ph-c', off: [0, 18] },
-      { text: '구리 도선', at: [HALF, -WIDE, 0], off: [-4, 40] },
     ],
     update(t, p) {
       if (made !== p.k) {

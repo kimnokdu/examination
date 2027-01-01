@@ -7,7 +7,7 @@ import { Arrow } from '../../../visuals/common/Arrow';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { emf, tint } from './thermo.math';
+import { emf, shade } from './thermo.math';
 
 const LOOP = 'M60 100V56H300V144H60Z';
 const METER = [{ value: false, label: '두 금속만' }, { value: true, label: '셋째 금속 C 끼우기' }] as const;
@@ -25,8 +25,10 @@ function Circuit({ clock, t1, t2, third }: { clock: Clock; t1: number; t2: numbe
       {third && <path d="M148 144H212" stroke="var(--ph-c)" strokeWidth={9} fill="none" />}
       {dir !== 0 && <Flow d={LOOP} at={clock.t * 0.3 * dt} />}
       {dir !== 0 && <Arrow x1={180 - dir * 20} y1={42} x2={180 + dir * 20} y2={42} color="var(--flow)" width={2.6} />}
-      <circle cx={60} cy={100} r={12} fill={tint(t1 / 200)} />
-      <circle cx={300} cy={100} r={12} fill={tint(t2 / 200)} />
+      <circle cx={60} cy={100} r={12} fill="var(--surface)" />
+      <circle cx={60} cy={100} r={12} fill="var(--pw-ink)" fillOpacity={shade(t1 / 200)} stroke="var(--pw-ink)" strokeWidth={1.4} />
+      <circle cx={300} cy={100} r={12} fill="var(--surface)" />
+      <circle cx={300} cy={100} r={12} fill="var(--pw-ink)" fillOpacity={shade(t2 / 200)} stroke="var(--pw-ink)" strokeWidth={1.4} />
       <g fontSize="12" fill="var(--text)">
         <text x={8} y={18}>접점 1의 온도 T₁</text>
         <text x={352} y={18} textAnchor="end">접점 2의 온도 T₂</text>
@@ -58,7 +60,7 @@ export default function Seebeck() {
           <Slider label="T_1" min={0} max={200} step={10} value={t1} onChange={setT1} format={(v) => `${v} °C`} />
           <Slider label="T_2" min={0} max={200} step={10} value={t2} onChange={setT2} format={(v) => `${v} °C`} />
           <Seg label="고리의 금속" options={METER} value={third} onChange={setThird} />
-          <p className="fig-note">1 °C에 40 μV가 곧게 늘어난다고 둔 보기 값이다. 구리와 콘스탄탄이라면 A가 구리다.</p>
+          <p className="fig-note">1 °C에 40 μV가 곧게 늘어난다고 둔 보기 값이다. 구리와 콘스탄탄이라면 A가 구리다. 접점은 뜨거울수록 짙다.</p>
         </div>
       )}
     </FigFrame>

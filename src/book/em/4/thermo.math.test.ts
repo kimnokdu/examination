@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLD, emf, HOT, joule, peltier, thomson, tint } from './thermo.math';
+import { emf, joule, peltier, shade, thomson } from './thermo.math';
 
 describe('열전현상', () => {
   it('온도차가 없으면 기전력이 없고, 두 온도를 바꾸면 부호가 바뀐다', () => {
@@ -22,8 +22,9 @@ describe('열전현상', () => {
     expect(thomson(-1)).toBe('release');
     expect(joule(1)).toBe(joule(-1));
   });
-  it('색의 양 끝', () => {
-    expect(tint(0)).toBe(COLD);
-    expect(tint(1)).toBe(HOT);
+  it('뜨거울수록 짙다', () => {
+    expect(shade(0)).toBeGreaterThan(0);
+    expect(shade(1)).toBeGreaterThan(shade(0.5));
+    expect(shade(2)).toBe(shade(1));
   });
 });

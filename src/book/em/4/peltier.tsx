@@ -6,7 +6,7 @@ import type { Clock } from '../../../motion/clock';
 import { Arrow } from '../../../visuals/common/Arrow';
 import { Seg } from '../../../visuals/common/Seg';
 import { FigFrame } from '../../FigFrame';
-import { COLD, HOT, joule, peltier, thomson, tint, type Dir, type Heat } from './thermo.math';
+import { COLD, HOT, joule, peltier, shade, thomson, type Dir, type Heat } from './thermo.math';
 
 type Effect = 'peltier' | 'thomson' | 'joule';
 const EFFECTS = [{ value: 'peltier', label: '펠티에' }, { value: 'thomson', label: '톰슨' }, { value: 'joule', label: '줄열' }] as const;
@@ -60,7 +60,7 @@ function Bar({ dir, t, even }: { dir: Dir; t: number; even: boolean }) {
   const heat = even ? joule(dir) : thomson(dir);
   return (
     <>
-      {Array.from({ length: 12 }, (_, i) => <rect key={i} x={60 + i * 20} y={90} width={20.5} height={34} fill={even ? 'var(--m-copper)' : tint(i / 11)} fillOpacity={0.5} />)}
+      {Array.from({ length: 12 }, (_, i) => <rect key={i} x={60 + i * 20} y={90} width={20.5} height={34} fill="var(--m-copper)" fillOpacity={even ? 0.5 : shade(i / 11)} />)}
       <path d="M20 107H60M300 107H340" stroke="var(--muted)" strokeWidth={2} fill="none" />
       <Flow d="M20 107H340" at={t * 30 * dir} />
       <Arrow x1={180 - dir * 20} y1={142} x2={180 + dir * 20} y2={142} color="var(--flow)" width={2.6} />
@@ -98,7 +98,7 @@ export default function Peltier() {
           <Picture clock={clock} effect={effect} dir={dir} />
           <TimeBar clock={clock} format={(q) => `${(q * PERIOD).toFixed(1)}초`} />
           <Seg label="전류의 방향" options={DIRS} value={dir} onChange={setDir} />
-          <p className="fig-note">그 효과의 열만 그렸다. 실제 도선에서는 줄열이 늘 함께 난다.</p>
+          <p className="fig-note">화살표는 열이 드나드는 방향이고, 톰슨의 막대는 짙을수록 뜨겁다. 그 효과의 열만 그렸으며 실제로는 줄열이 함께 난다.</p>
         </div>
       )}
     </FigFrame>

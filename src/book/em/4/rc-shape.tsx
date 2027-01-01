@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Arrow } from '../../../visuals/common/Arrow';
 import { Seg } from '../../../visuals/common/Seg';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { capacitance, DIMS, resistance, RHO, type Shape } from './rc-shape.math';
+import { capacitance, DIMS, MATERIALS, resistance, type Shape } from './rc-shape.math';
 
 const SHAPES = [{ value: 'plate', label: '평행판' }, { value: 'coax', label: '동축 원통' }, { value: 'ground', label: '반구 접지극' }] as const;
 const RHOS = [{ value: 0.5, label: 'ρ 절반' }, { value: 1, label: 'ρ 처음' }, { value: 2, label: 'ρ 두 배' }] as const;
@@ -12,10 +11,12 @@ function Line({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: numb
   const [mx, my] = [x1 + (x2 - x1) * 0.62, y1 + (y2 - y1) * 0.62];
   const l = Math.hypot(x2 - x1, y2 - y1);
   const [ux, uy] = [(x2 - x1) / l, (y2 - y1) / l];
+  // 짧은 선에서도 방향이 읽히게 몸통 없이 촉만 그린다
+  const [bx, by] = [mx - ux * 4.5, my - uy * 4.5];
   return (
     <>
       <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke="var(--flow)" strokeWidth={1.4} fill="none" />
-      <Arrow x1={mx - ux * 6} y1={my - uy * 6} x2={mx + ux * 3} y2={my + uy * 3} color="var(--flow)" width={1.8} head={11} />
+      <path d={`M${mx + ux * 4.5} ${my + uy * 4.5}L${bx - uy * 4} ${by + ux * 4}L${bx + uy * 4} ${by - ux * 4}Z`} fill="var(--flow)" />
     </>
   );
 }
@@ -65,12 +66,13 @@ export default function RcShape() {
   const [m, setM] = useState(1);
   const d = DIMS[shape];
   const g = dims[shape];
-  const [c, r] = [capacitance(shape, g), resistance(shape, g, RHO * m)];
-  const [c0, r0] = [capacitance(shape, d.base), resistance(shape, d.base, RHO)];
+  const [c, r] = [capacitance(shape, g), resistance(shape, g, m)];
+  const [c0, r0] = [capacitance(shape, d.base), resistance(shape, d.base, 1)];
+  const { ohm, second, note } = MATERIALS[shape];
   const bars = [
     { name: 'C', value: `${(c * 1e9).toPrecision(4)} nF`, k: c / c0 },
-    { name: 'R', value: `${(r / 1e6).toPrecision(4)} MΩ`, k: r / r0 },
-    { name: 'RC', value: `${(r * c).toPrecision(3)} s`, k: (r * c) / (r0 * c0) },
+    { name: 'R', value: `${(r / ohm.size).toPrecision(4)} ${ohm.unit}`, k: r / r0 },
+    { name: 'RC', value: `${((r * c) / second.size).toPrecision(second.digits)} ${second.unit}`, k: (r * c) / (r0 * c0) },
   ];
   return (
     <FigFrame title="같은 모양의 저항과 정전용량">
@@ -93,7 +95,7 @@ export default function RcShape() {
           </svg>
           <Slider label={d.label} min={d.min} max={d.max} step={d.step} value={g} onChange={(v) => setDims({ ...dims, [shape]: v })} format={d.unit} />
           <Seg label="저항률" options={RHOS} value={m} onChange={setM} />
-          <p className="fig-note">선은 전계선이자 전류선이다. 물질은 비유전율 2.5, 처음 저항률 10¹⁰ Ω·m로 두었고 판은 0.5 m², 동축은 100 m다.</p>
+          <p className="fig-note">선은 전계선이자 전류선이다. {note}</p>
         </div>
       )}
     </FigFrame>
