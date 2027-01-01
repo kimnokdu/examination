@@ -40,7 +40,7 @@ export default function Heating() {
         <div className="fig-body">
           <svg className="viz-svg" viewBox="0 0 360 146" role="img" aria-label="기준입력에서 제어부, 조작부, 제어대상을 지나 제어량이 나오는 길. 폐루프에서는 검출부를 거쳐 비교부로 돌아온다">
             <Txt x={gain ? 26 : 59} y={48}>기준입력</Txt>
-            <Txt x={18} y={79} color="var(--muted)">20 °C</Txt>
+            <Txt x={18} y={gain ? 93 : 79} color="var(--muted)">20 °C</Txt>
             <Signal pts={[[4, Y], [gain ? 41 : 115, Y]]} />
             {gain ? <>
               <Txt x={50} y={31}>비교부</Txt>
