@@ -46,7 +46,7 @@ export default function BuildingGap() {
           <div className="fig-body">
             <Seg label="사용전압" options={VOLTS} value={v} onChange={setV} />
             <Seg label="전선" options={WIRES} value={w} onChange={setW} />
-            <p className="fig-note" style={{ minHeight: '6.4em' }}>{NOTE[v]} 점선으로 두른 구역에는 전선을 두지 않는다.</p>
+            <p className="fig-note" style={{ minHeight: '8em' }}>{NOTE[v]} 점선으로 두른 구역에는 전선을 두지 않는다.</p>
           </div>
         </>
       )}

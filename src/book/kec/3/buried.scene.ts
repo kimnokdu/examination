@@ -104,13 +104,13 @@ export default function buried(k: Kit): Scene3D<BuriedParams> {
         line.scale.y = d;
         foot.position.y = -d;
         // 두 깊이 이름표는 옆에서 볼 때 겹치지 않게 높이를 다르게 둔다
-        tag.position.y = -d * (tag === dims[0].tag ? 0.25 : 0.8);
+        tag.position.y = -d * (tag === dims[0].tag ? 0.8 : 0.25);
       }
     },
     labels: [
       // 보호물의 이름은 깊이 이름표에 실어 깊이가 바뀌거나 돌려도 흩어지지 않게 한다
-      { text: text('직매 트로프'), at: dims[0].tag, off: [-4, 0] },
-      { text: text('관로'), at: dims[1].tag, off: [-4, 0] },
+      { text: text('직매 트로프'), at: dims[0].tag, off: [-4, 0], facing: [-0.8, 0, 0.6] },
+      { text: text('관로'), at: dims[1].tag, off: [-4, 0], facing: [-0.8, 0, 0.6] },
       { text: '암거', at: [X[2], -2.25, front], off: [0, 8], facing: AHEAD },
       { text: (_t, p) => (p.heavy ? '중량물' : '압력 우려 없음'), at: [-0.9, 0.75, -0.3], off: [0, -12] },
       { text: '케이블', at: [X[2] + 0.45, -0.95, front], off: [30, -10], facing: AHEAD },
