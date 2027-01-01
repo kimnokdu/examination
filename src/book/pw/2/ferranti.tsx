@@ -40,7 +40,7 @@ export default function Ferranti() {
             {brk(Y_R)}{brk(Y_S)}
             <Arrow x1={20} y1={Y_D} x2={20} y2={Y_D - ic} color="var(--flow)" width={2.2} />
             {q > 0 && <Arrow x1={28} y1={Y_D} x2={28} y2={Y_D + il} color="var(--flow)" width={2.2} dashed />}
-            <text x={8} y={Y_D - ic - 6} fontSize="13" fill="var(--flow)">{svgSub('I_C')}</text>
+            <text x={8} y={Y_D - ic - 6} fontSize="13" fill="var(--flow)">{svgSub('I_c')}</text>
             {q > 0 && <text x={30} y={Y_D + il + 15} fontSize="13" fill="var(--flow)">{svgSub('I_L')}</text>}
             <text x={70} y={Y_R - 10} fontSize="13" fill="var(--text)">{svgSub(`E_r ${shown.er}%`)}</text>
             <text x={Math.max(vx(er), vx(1))} y={Y_D - 9} textAnchor="end" fontSize="13" fill="var(--ph-c)">{svgSub(`jXI ${shown.drop}%`)}</text>

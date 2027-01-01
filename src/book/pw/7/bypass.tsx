@@ -47,8 +47,11 @@ export default function Bypass() {
             <Wire pts={[[22, Y], [52, Y]]} {...live(true)} />
             {sw(52, Y, s.ds1, 'DS1', true)}
             <Wire pts={[[96, Y], [143, Y]]} {...live(st.live.A)} />
-            {sw(143, Y, s.cb, 'CB', st.live.A || st.live.B)}
-            <rect x={153} y={Y - 22} width={24} height={30} fill="none" stroke="var(--muted)" strokeWidth={1.2} />
+            {/* 차단기는 채운 네모가 닫힘, 빈 네모가 열림이다. 전류의 구슬은 뒤에 그려 네모 위로 지나간다 */}
+            <Wire pts={[[143, Y], [150, Y]]} {...live(st.live.A)} />
+            <Wire pts={[[180, Y], [187, Y]]} {...live(st.live.B)} />
+            <rect x={150} y={Y - 14} width={30} height={24} rx={4} fill={s.cb ? 'var(--text)' : 'var(--surface)'} stroke={st.live.A || st.live.B ? 'var(--text)' : 'var(--muted)'} strokeWidth={2} />
+            <Txt x={165} y={Y + 24} color={st.live.A || st.live.B ? 'var(--text)' : 'var(--muted)'}>{`CB ${s.cb ? '닫힘' : '열림'}`}</Txt>
             <Wire pts={[[187, Y], [234, Y]]} {...live(st.live.B)} />
             {sw(234, Y, s.ds2, 'DS2', st.live.B || st.live.L)}
             <Wire pts={[[278, Y], [318, Y]]} {...live(st.live.L)} />

@@ -57,9 +57,9 @@ function Earth({ x, top, depth = false, label, color, width, dim, dashed }: {
 export default function Grounding({ system = 'TN-S', showDepth = false, focus }: Props) {
   const [sys, setSys] = useSyncedState<string>(system);
   const cur: Sys = (SYSTEMS as readonly string[]).includes(sys) ? (sys as Sys) : 'TN-S';
-  const N = emph(focus, 'N', 'var(--cc)', 2);
+  const N = emph(focus, 'N', 'var(--wire-blue)', 2);
   const PE = emph(focus, 'PE', 'var(--ok)', 2);
-  const PEN = emph(focus, 'PEN', 'var(--cc)', 2);
+  const PEN = emph(focus, 'PEN', 'var(--ok)', 2);
   const SE = emph(focus, 'sourceEarth', 'var(--text)', 1.8);
   const LE = emph(focus, 'localEarth', 'var(--text)', 1.8);
   const EX = emph(focus, 'exposed', 'var(--text)', 2);
@@ -70,13 +70,13 @@ export default function Grounding({ system = 'TN-S', showDepth = false, focus }:
   const PEline = (x1: number, x2: number, y: number) => (
     <g>
       <line x1={x1} y1={y} x2={x2} y2={y} stroke={PE.color} strokeWidth={PE.width} />
-      <line x1={x1} y1={y} x2={x2} y2={y} stroke="var(--warn)" strokeWidth={PE.width} strokeDasharray="6 6" />
+      <line x1={x1} y1={y} x2={x2} y2={y} stroke="var(--wire-yellow)" strokeWidth={PE.width} strokeDasharray="6 6" />
     </g>
   );
   const PENline = (x1: number, x2: number) => (
     <g>
       <line x1={x1} y1={PENY} x2={x2} y2={PENY} stroke={PEN.color} strokeWidth={PEN.width + 2} />
-      <line x1={x1} y1={PENY} x2={x2} y2={PENY} stroke="var(--ok)" strokeWidth={1.4} strokeDasharray="5 5" />
+      <line x1={x1} y1={PENY} x2={x2} y2={PENY} stroke="var(--wire-yellow)" strokeWidth={PEN.width + 2} strokeDasharray="6 6" />
     </g>
   );
   const neutralTarget = cur === 'TN-S' || cur === 'TT' ? NY : PENY;
