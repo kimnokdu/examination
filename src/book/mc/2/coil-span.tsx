@@ -19,7 +19,7 @@ export default function CoilSpan() {
         <Seg label="시작 홈" value={count} onChange={setCount} options={[{ value: 1, label: '집중권' }, { value: 2, label: '분포권' }]} />
         <Seg label="코일 폭" value={slots} onChange={setSlots} options={[{ value: 6, label: '전절 6칸' }, { value: 5, label: '단절 5칸' }, { value: 4, label: '단절 4칸' }]} />
         <p className="fig-note">시작 홈 {count}개 · 폭 {slots * slotStep}° · 기본파 권선계수 {(spreadFactor(count) * spanFactor(slots)).toFixed(3)}</p>
-        <p className="fig-note">권수가 같은 두 경우다. 구리선 한 줄이 여러 턴을 나타낸다. 끝을 구별하려고 앞뒤로 벌리고 직렬 연결선은 뺐다.</p>
+        <p className="fig-note">권수가 같은 두 경우다. 구리선 한 줄이 여러 턴을 나타낸다. 끝을 구별하려고 앞뒤로 벌리고 직렬 연결선, 반대쪽 극의 묶음, 다른 두 상의 코일은 뺐다.</p>
       </div>
     </>}
   </FigFrame>;

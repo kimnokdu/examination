@@ -3,6 +3,7 @@ import { TimeBar } from '../../../motion/TimeBar';
 import { useClock, useTime } from '../../../motion/useClock';
 import { FigFrame } from '../../FigFrame';
 import { starting } from './drive-control.math';
+import { BENCH } from './motor.math';
 
 /** 속도가 오를수록 작은 저항으로도 같은 기동전류를 유지한다. */
 export default function StartingResistor() {
@@ -11,7 +12,7 @@ export default function StartingResistor() {
   const q = useTime(clock) / 10;
   const p = starting(q);
   const rows = [
-    ['역기전력', p.E, 200, 'V', 'text'],
+    ['역기전력', p.E, BENCH.V, 'V', 'text'],
     ['기동저항', p.extra, 5, 'Ω', 'accent'],
     ['같은 속도에서 저항을 빼면', p.direct, 440, 'A', 'flow'],
     ['저항으로 제한한 전류', p.current, 440, 'A', 'flow'],
@@ -30,7 +31,7 @@ export default function StartingResistor() {
         })}
       </svg>
       <TimeBar clock={clock} label="회전수" format={u => `${Math.round(starting(u).N)} rpm`} />
-      <p className="fig-note">가속 구간을 10초로 늘여 반복한다. 아래 두 막대는 같은 눈금이다. 저항을 뺀 직후의 짧은 전류 변화는 생략했다.</p>
+      <p className="fig-note">가속 구간을 10초로 늘여 반복한다. 맨 위 막대는 전원 전압 220 V에서 가득 찬다. 아래 두 막대는 같은 눈금이다. 저항을 뺀 직후의 짧은 전류 변화는 생략했다.</p>
     </div>}
   </FigFrame>;
 }
