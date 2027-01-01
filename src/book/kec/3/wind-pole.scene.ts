@@ -1,7 +1,7 @@
 import { THREE, V, type Kit } from '../../../stage/kit';
 import { box, struts, turned } from '../../../stage/parts';
 import type { Scene3D } from '../../../stage/types';
-import { guy, LINE, loads, type Dir, type Kind } from './support.math';
+import { guy, LINE, loads, shown, type Dir, type Kind } from './support.math';
 
 export interface WindParams {
   kind: Kind;
@@ -106,27 +106,29 @@ export default function windPole(k: Kit): Scene3D<WindParams> {
       guyF.set3(head, along, G.tension * F);
       for (const [i, w] of wires.entries()) { ices[i].visible = p.kind === 'B'; w.visible = true; }
 
-      wind[0].set3(u.clone().multiplyScalar(-2.9).add(V(0, 2.9, 0.4)), u, 0.8);
-      wind[1].set3(u.clone().multiplyScalar(-2.9).add(V(0, 3.4, -0.4)), u, 0.8);
+      wind[0].set3(u.clone().multiplyScalar(-2.9).add(V(0, 2.5, 0.4)), u, 0.8);
+      wind[1].set3(u.clone().multiplyScalar(-2.9).add(V(0, 3.0, -0.4)), u, 0.8);
 
-      marks.pole.position.copy(poleAt).addScaledVector(u, 0.09 + l.pole * F);
-      marks.wire.position.set(WIRE_X[2] + u.x * (0.04 + l.wire * F), TOP + 0.17, zs);
-      marks.ins.position.set(p.dir === 'across' ? WIRE_X[2] + 0.08 : 0, TOP + 0.09, p.dir === 'across' ? -0.7 : -0.12 - l.insulators * F);
-      marks.arm.position.set(-ARM, TOP - 0.02, -0.06 - l.arm * F);
-      marks.guy.position.copy(head).addScaledVector(along, 0.68);
+      // 이름표는 화살촉 너머에 둔다(돌려도 자기 화살표를 따라간다)
+      marks.pole.position.copy(poleAt).addScaledVector(u, 0.09 + l.pole * F + 0.45);
+      marks.wire.position.set(WIRE_X[2], TOP + 0.17, zs).addScaledVector(u, 0.04 + l.wire * F + 0.3).y += 0.22;
+      marks.ins.position.set(p.dir === 'across' ? WIRE_X[2] + 0.08 : 0, TOP - 0.3, p.dir === 'across' ? -0.7 : -0.12).addScaledVector(u, l.insulators * F + 0.3);
+      marks.arm.position.set(-ARM - 0.2, TOP + 0.35, -0.06 - l.arm * F);
+      marks.guy.position.copy(head).addScaledVector(along, 0.7);
       marks.anchor.position.copy(foot);
-      marks.wind.position.copy(u).multiplyScalar(-2.5).add(V(0, 2.9, 0.4));
+      marks.wind.position.copy(u).multiplyScalar(-2.5).add(V(0, 2.5, 0.4));
     },
     labels: [
-      { text: (_t, p) => `지지물 ${Math.round(loads(p.kind, p.dir).pole)} N`, at: marks.pole, off: [46, 8] },
-      { text: (_t, p) => `전선 1가닥 ${Math.round(loads(p.kind, p.dir).wire)} N`, at: marks.wire, off: [44, -10], show: (p) => p.dir === 'across' },
-      { text: (_t, p) => `애자 셋 ${Math.round(loads(p.kind, p.dir).insulators)} N`, at: marks.ins, off: [46, 22] },
-      { text: (_t, p) => `완금 ${Math.round(loads(p.kind, p.dir).arm)} N`, at: marks.arm, off: [-34, -16], show: (p) => p.dir === 'along' },
-      { text: (_t, p) => `지지선 ${(guy(loads(p.kind, p.dir).moment, p.dist).tension / 1000).toFixed(2)} kN`, at: marks.guy, off: [-48, 4] },
-      { text: '바람', at: marks.wind, off: [0, -16] },
+      { text: (_t, p) => `지지물 ${shown(loads(p.kind, p.dir)).pole} N`, at: marks.pole, off: [12, -20] },
+      { text: (_t, p) => `전선 3가닥 ${shown(loads(p.kind, p.dir)).wires} N`, at: marks.wire, off: [14, -6], show: (p) => p.dir === 'across' },
+      { text: (_t, p) => `애자 셋 ${shown(loads(p.kind, p.dir)).insulators} N`, at: marks.ins, off: [12, 6] },
+      { text: (_t, p) => `완금 ${shown(loads(p.kind, p.dir)).arm} N`, at: marks.arm, off: [-34, -6], show: (p) => p.dir === 'along' },
+      { text: (_t, p) => `지지선 ${(guy(loads(p.kind, p.dir).moment, p.dist).tension / 1000).toFixed(2)} kN`, at: marks.guy, off: [0, -4] },
+      { text: '바람', at: marks.wind, off: [0, 18] },
       { text: '전선', at: [WIRE_X[0], TOP + 0.17, -HALF], off: [-18, -12], show: (p) => p.dir === 'along' },
       { text: '묻힌 2 m', at: [0.35, -depth / 2, 0], off: [40, 4] },
-      { text: '지표면', at: [2.2, 0, 2.2], off: [0, 12] },
+      // 돌려도 땅 위 제자리에 남게 전주 둘레(회전축)에 건다
+      { text: '지표면', at: [0, 0, 0], off: [-34, 2] },
     ],
   };
 }

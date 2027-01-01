@@ -62,6 +62,12 @@ export function loads(kind: Kind, dir: Dir): Loads {
   return { pole, wire, wires, insulators, arm, total, moment, dia };
 }
 
+/** 화면에 적는 힘 [N]. 항마다 반올림하고 합은 반올림한 값끼리 더해, 화면의 수가 서로 맞게 한다 */
+export function shown(l: Loads) {
+  const [pole, wires, insulators, arm] = [l.pole, l.wires, l.insulators, l.arm].map(Math.round);
+  return { pole, wires, insulators, arm, total: pole + wires + insulators + arm };
+}
+
 export const GUY_SAFETY = 2.5;
 export const GUY_MIN = 4310; // 허용 인장하중의 최저 [N]
 

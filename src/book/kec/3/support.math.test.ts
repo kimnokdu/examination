@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedDepth, guy, kindsFor, loadClass, loads, pressure } from './support.math';
+import { embedDepth, guy, kindsFor, loadClass, loads, pressure, shown } from './support.math';
 import { poleDepth } from '../../../visuals/math/kec';
 
 describe('풍압하중', () => {
@@ -21,6 +21,12 @@ describe('풍압하중', () => {
     expect(l.arm).toBe(0);
     expect(l.total).toBeCloseTo(3128.01, 4);
     expect(l.moment).toBeCloseTo(23930.1, 3);
+  });
+  it('화면에 적는 값은 항끼리 더하면 합이 된다', () => {
+    for (const k of ['A', 'B', 'C'] as const) for (const d of ['across', 'along'] as const) {
+      const v = shown(loads(k, d));
+      expect(v.pole + v.wires + v.insulators + v.arm).toBe(v.total);
+    }
   });
   it('전선로 방향이면 가섭선은 빠지고 완금류가 든다', () => {
     const l = loads('A', 'along');

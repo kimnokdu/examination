@@ -4,7 +4,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
 import { embedDepth, type Load, type Pole } from './support.math';
 
-const LOADS = [{ value: 'light', label: '6.8 kN 이하' }, { value: 'mid', label: '6.8 초과 9.8' }, { value: 'heavy', label: '9.81 초과 14.72' }] as const;
+const LOADS = [{ value: 'light', label: '6.8 kN 이하' }, { value: 'mid', label: '6.8 초과 9.8 kN 이하' }, { value: 'heavy', label: '9.81 초과 14.72 kN 이하' }] as const;
 const POLES = [{ value: 'rc', label: '콘크리트주' }, { value: 'wood', label: '목주' }] as const;
 const GY = 222; // 지표의 화면 y
 const M = 11; // 1 m
@@ -42,7 +42,7 @@ export default function PoleDepth() {
                 <path d={`M${X - 26} ${top} V${bottom} M${X - 31} ${top} H${X - 21} M${X - 31} ${bottom} H${X - 21}`} stroke="var(--text)" />
               </g>
             )}
-            {found && <text x={X + 32} y={(GY + bottom) / 2 + 5} fontSize="14" fontWeight={700} fill="var(--accent)">{`묻힘 ${text(d)} m`}</text>}
+            {found && <text x={X + 32} y={Math.max((GY + bottom) / 2 + 5, GY + 17)} fontSize="14" fontWeight={700} fill="var(--accent)">{`묻힘 ${text(d)} m`}</text>}
             {found && <text x={X - 34} y={(top + bottom) / 2} fontSize="13" textAnchor="end" fill="var(--text)">{`전장 ${len} m`}</text>}
             {found && <text x={X + 22} y={top + 14} fontSize="12" fill="var(--muted)">{`지표 위 ${text(len - d)} m`}</text>}
           </svg>
