@@ -6,7 +6,7 @@ import { split } from './state.math';
 
 /** 점선은 두 실선의 높이를 더한 값이다. 초깃값이 0이면 입력의 몫과 합이 겹친다. */
 export default function StateSum() {
-  
+
   const [a,setA] = useState(2);
   const colors = ['var(--ph-a)','var(--accent)','var(--text)'];
   return <FigFrame title="초기 상태와 단위계단의 몫" >
@@ -20,7 +20,7 @@ export default function StateSum() {
         </g>)}
         <text x={30} y={222}>0</text><text x={315} y={222}>5 s</text>
       </svg>
-      
+
       <Slider label="초깃값" min={0} max={2} step={.25} value={a} onChange={setA}/>
       <p className="fig-note">점선은 두 실선의 높이를 더한 값이다. 초깃값이 0이면 입력의 몫과 합이 겹친다.</p>
     </div>}
