@@ -23,9 +23,9 @@ export default function dipole(k: Kit): Scene3D<DipoleParams> {
   const { P } = k;
   const root = new THREE.Group();
 
-  // 두 전하와 모멘트
+  // 두 전하와 모멘트. 화살표는 비스듬히 비켜 두어 0·90·180·270도 어디서도 전하에 겹치지 않게 한다
   for (const s of [1, -1] as const) { const c = charge(k, s, 0.11); c.position.y = s * 0.12; root.add(c); }
-  const moment = k.arrow(P.text, 0.028, 0.14).set3([-0.36, -0.32, 0], [0, 1, 0], 0.66);
+  const moment = k.arrow(P.text, 0.028, 0.14).set3([-0.27, -0.28, 0.27], [0, 1, 0], 0.56);
   root.add(moment);
 
   // 전기력선: 모멘트 둘레의 여섯 평면. 화살촉은 적도에서 −M 쪽을 향한다
@@ -92,9 +92,9 @@ export default function dipole(k: Kit): Scene3D<DipoleParams> {
     view: { az: 24, el: 16, dist: 11.5 },
     object: root,
     labels: [
-      { text: '+Q', at: [0, 0.12, 0], off: [36, -6], show: is('pair'), color: '--pole-n' },
-      { text: '−Q', at: [0, -0.12, 0], off: [36, 8], show: is('pair'), color: '--pole-s' },
-      { text: 'M', at: [-0.36, 0.34, 0], off: [-10, -10], show: (p) => p.show !== 'skins' && p.show !== 'lines' },
+      { text: '+Q', at: [0, 0.46, 0], show: is('pair'), color: '--pole-n' },
+      { text: '−Q', at: [0, -0.44, 0], show: is('pair'), color: '--pole-s' },
+      { text: 'M', at: [-0.27, 0.28, 0.27], off: [0, -12], show: (p) => p.show !== 'skins' && p.show !== 'lines' },
       { text: '+V 면', at: [0, 2, 0], off: [0, -14], show: is('skins'), color: '--pole-n' },
       { text: '−V 면', at: [0, -2, 0], off: [0, 14], show: is('skins'), color: '--pole-s' },
       { text: '0 V 평면', at: [1.9, 0, 1.6], off: [0, 14], show: is('skins'), facing: [1, 0.4, 0.8] },
@@ -122,7 +122,9 @@ export default function dipole(k: Kit): Scene3D<DipoleParams> {
       arcSteps.forEach((m, i) => { m.visible = i * 5 < p.theta; });
       tagA.position.copy(at(1, th / 2));
       tag.position.copy(where).addScaledVector(e.clone().normalize(), -0.3);
-      tagE.position.copy(where).addScaledVector(e, 1).addScaledVector(e.clone().normalize(), 0.24);
+      tagE.position.copy(where).add(e).addScaledVector(e.clone().normalize(), 0.24);
+      // 화살표 끝이 전하 가까이 오면(θ 가 180° 쪽) 이름을 화살표 옆에 둔다
+      if (tagE.position.length() < 0.8) tagE.position.copy(where).addScaledVector(e, 0.5).x += 0.32;
       tagR.position.copy(where).addScaledVector(out, r + Math.sign(r) * 0.3);
       tagT.position.copy(where).addScaledVector(down, t + 0.34);
     },

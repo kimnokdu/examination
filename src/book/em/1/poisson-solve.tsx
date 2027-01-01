@@ -65,7 +65,7 @@ export default function PoissonSolve() {
   const host = useRef<HTMLElement>(null);
   const clock = useClock(PERIOD, host);
   const t = useTime(clock);
-  const [rho, setRho] = useState(0.4);
+  const [rho, setRho] = useState(0);
   const [v0, setV0] = useState(60);
   // 앞의 4/5 동안 그리고, 남은 때에는 다 그린 모습으로 멈춘다
   const u = Math.min(1, ((t / PERIOD) % 1) / 0.8);

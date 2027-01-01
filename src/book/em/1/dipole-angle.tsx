@@ -4,11 +4,10 @@ import { Axes, makeScale } from '../../../visuals/common/plot';
 import { Slider } from '../../../visuals/common/Slider';
 import { svgSub } from '../../../visuals/common/sub';
 import { FigFrame } from '../../FigFrame';
-import { polarPart, radial, strength, volt } from './dipole-field.math';
+import { ARROW_ONE, DOT, drawRadius, localArrows, polarPart, radial, strength, volt } from './dipole-field.math';
 
-/** 점 P 를 그리는 반지름(px)은 거리에 비례한다. 화살표는 크기에 비례한다 */
-const [CX, CY, UNIT, LEN] = [92, 96, 44, 15];
-const s = makeScale({ x0: 40, x1: 340, y0: 24, y1: 108 }, [1, 2], [0, 1]);
+const [CX, CY] = [92, 100];
+const s = makeScale({ x0: 40, x1: 340, y0: 22, y1: 90 }, [1, 2], [0, 1]);
 const CURVES = [
   { n: 1, name: '1/r: 점전하의 V', color: 'var(--muted)', dash: '5 4' },
   { n: 2, name: '1/r²: 쌍극자의 V, 점전하의 E', color: 'var(--accent)' },
@@ -36,8 +35,9 @@ export default function DipoleAngle() {
   const [r, setR] = useState(1);
   const th = (deg * Math.PI) / 180;
   const [sin, cos] = [Math.sin(th), Math.cos(th)];
-  const [px, py] = [CX + UNIT * r * sin, CY - UNIT * r * cos];
-  const [er, et] = [radial(r, th) * LEN, polarPart(r, th) * LEN];
+  const R = drawRadius(r);
+  const [px, py] = [CX + R * sin, CY - R * cos];
+  const [er, et] = localArrows(th, ARROW_ONE);
   // 화면의 y 는 아래가 +. r̂ = (sin, −cos), θ̂ = (cos, sin)
   const radialArrow: [number, number] = [er * sin, -er * cos];
   const thetaArrow: [number, number] = [et * cos, et * sin];
@@ -45,45 +45,47 @@ export default function DipoleAngle() {
     <FigFrame title="각도와 거리로 보는 쌍극자">
       {() => (
         <div className="fig-body">
-          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label="쌍극자와 점 P, 그 점의 전계 화살표와 값">
-            <path d={`M${CX} 8V184`} stroke="var(--line)" />
-            <path d={`M${CX} ${CY - UNIT * r}A${UNIT * r} ${UNIT * r} 0 0 1 ${CX} ${CY + UNIT * r}`} fill="none" stroke="var(--line)" />
+          <svg className="viz-svg" viewBox="0 0 360 180" role="img" aria-label="쌍극자와 점 P, 그 점의 전계 화살표와 값">
+            <path d={`M${CX} 4V176`} stroke="var(--line)" />
+            <path d={`M${CX} ${CY - R}A${R} ${R} 0 0 1 ${CX} ${CY + R}`} fill="none" stroke="var(--line)" />
             <path d={`M${CX} ${CY}L${px} ${py}`} stroke="var(--muted)" strokeDasharray="3 3" />
-            <circle cx={CX} cy={CY - 7} r={6} fill="var(--pole-n)" />
-            <circle cx={CX} cy={CY + 7} r={6} fill="var(--pole-s)" />
-            <path d={`M${CX - 4} ${CY - 7}H${CX + 4}M${CX} ${CY - 11}V${CY - 3}M${CX - 4} ${CY + 7}H${CX + 4}`} stroke="#fff" strokeWidth={1.4} />
+            <circle cx={CX} cy={CY - 6} r={5} fill="var(--pole-n)" />
+            <circle cx={CX} cy={CY + 6} r={5} fill="var(--pole-s)" />
+            <path d={`M${CX - 3} ${CY - 6}H${CX + 3}M${CX} ${CY - 9}V${CY - 3}M${CX - 3} ${CY + 6}H${CX + 3}`} stroke="#fff" strokeWidth={1.3} />
+            <circle cx={px} cy={py} r={DOT} fill="var(--text)" />
             {arrow(px, py, radialArrow[0], radialArrow[1], 1.4)}
             {arrow(px, py, thetaArrow[0], thetaArrow[1], 1.4)}
             {arrow(px, py, radialArrow[0] + thetaArrow[0], radialArrow[1] + thetaArrow[1], 3.4)}
-            <circle cx={px} cy={py} r={3.5} fill="var(--text)" />
             <g fontSize="12" fill="var(--muted)">
               <text x={CX - 10} y={CY + 4} textAnchor="end" fill="var(--text)">M ↑</text>
-              <text x={208} y={24}>{'굵은 화살표: E'}</text>
-              <text x={208} y={42}>가는 화살표: 두 성분</text>
+              <text x={208} y={14}>{'굵은 화살표: E'}</text>
+              <text x={208} y={30}>가는 화살표: 두 성분</text>
+              <text x={208} y={46} fill="var(--text)">{`화살표는 ${(r ** 3).toFixed(1)}배로 키움`}</text>
               {[['V', volt(r, th)], ['E_r', radial(r, th)], ['E_θ', polarPart(r, th)], ['E', strength(r, th)]].map(([name, v], i) => (
                 <g key={name}>
-                  <text x={208} y={72 + i * 24} fill="var(--text)">{svgSub(String(name))}</text>
-                  <text x={300} y={72 + i * 24} textAnchor="end" fill="var(--text)" fontSize="15" fontWeight={700}>{fix(Number(v))}</text>
+                  <text x={208} y={68 + i * 22} fill="var(--text)">{svgSub(String(name))}</text>
+                  <text x={300} y={68 + i * 22} textAnchor="end" fill="var(--text)" fontSize="15" fontWeight={700}>{fix(Number(v))}</text>
                 </g>
               ))}
-              <text x={208} y={172}>{svgSub('r_0, θ=0°의 V가 1')}</text>
+              <text x={208} y={158}>{svgSub('V는 M/4πε_0r_0²이 1')}</text>
+              <text x={208} y={174}>{svgSub('E는 M/4πε_0r_0³이 1')}</text>
             </g>
           </svg>
-          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label="거리에 따라 줄어드는 세 곡선">
+          <svg className="viz-svg" viewBox="0 0 360 165" role="img" aria-label="거리에 따라 줄어드는 세 곡선">
             <Axes s={s} xTicks={[1, 1.25, 1.5, 1.75, 2]} yTicks={[0, 0.5, 1]} yLabel="r_0의 값을 1로 놓은 크기" xLabel="거리 r / r_0" />
             {CURVES.map((c) => <path key={c.n} d={s.path((x) => x ** -c.n)} fill="none" stroke={c.color} strokeWidth={2.4} strokeDasharray={'dash' in c ? c.dash : undefined} />)}
             {CURVES.map((c) => <circle key={c.n} cx={s.x(r)} cy={s.y(r ** -c.n)} r={4} fill={c.color} />)}
             {CURVES.map((c, i) => (
               <g key={c.n} fontSize="12" fill={c.color}>
-                <path d={`M40 ${148 + i * 16}H58`} stroke={c.color} strokeWidth={2.4} strokeDasharray={'dash' in c ? c.dash : undefined} />
-                <text x={64} y={152 + i * 16}>{c.name}</text>
-                <text x={340} y={152 + i * 16} textAnchor="end" fontWeight={700}>{(r ** -c.n).toFixed(2)}</text>
+                <path d={`M40 ${130 + i * 15}H58`} stroke={c.color} strokeWidth={2.4} strokeDasharray={'dash' in c ? c.dash : undefined} />
+                <text x={64} y={134 + i * 15}>{c.name}</text>
+                <text x={340} y={134 + i * 15} textAnchor="end" fontWeight={700}>{(r ** -c.n).toFixed(2)}</text>
               </g>
             ))}
           </svg>
           <Slider label="각 θ" min={0} max={180} step={5} value={deg} onChange={setDeg} format={(v) => `${v}°`} />
           <Slider label="거리 r" min={1} max={2} step={0.05} value={r} onChange={(v) => setR(Math.round(v * 100) / 100)} format={(v) => `${v.toFixed(2)} r₀`} />
-          <p className="fig-note">화살표의 길이는 크기에 비례한다. 거리가 2배면 8분의 1이 된다.</p>
+          <p className="fig-note">화살표는 그 거리에서의 1배를 기준으로 그렸다. 거리가 늘어 약해지는 것은 아래 곡선과 E 값으로 본다.</p>
         </div>
       )}
     </FigFrame>
