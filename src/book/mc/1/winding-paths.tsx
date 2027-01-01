@@ -6,7 +6,7 @@ import { paths } from './winding.math';
 /** 병렬회로가 늘면 한 길의 직렬 도체와 전류가 함께 줄어든다. */
 export default function WindingPaths() {
   const [p,setP]=useState(4);
-  return <FigFrame title="총도체수 480, 전기자 전류 120 A">{()=><div className="fig-body">
+  return <FigFrame title="단중 권선의 병렬회로">{()=><div className="fig-body">
     <Seg label="극수" options={[2,4,6].map(value=>({value,label:value+'극'}))} value={p} onChange={setP}/>
     <svg className="viz-svg" viewBox="0 0 360 236" role="img" aria-label="한 줄은 병렬회로 하나, 구리색 한 칸은 직렬 도체 40개">
       {[false,true].map((wave,i)=>{
@@ -23,6 +23,6 @@ export default function WindingPaths() {
         </g>;
       })}
     </svg>
-    <p className="fig-note">한 줄이 한 길이고 한 칸은 도체 40개다. 1극당 0.02 Wb, 900 rpm으로 놓고 아래에 유기기전력을 적었다. 도체를 묶는 원리만 보인다.</p>
+    <p className="fig-note">총도체수는 480, 전기자 전류는 120 A다. 한 줄이 한 길이고 한 칸은 도체 40개다. 맨 아래는 1극당 0.02 Wb, 900 rpm일 때의 유기기전력이다. 도체를 묶는 원리만 보인다.</p>
   </div>}</FigFrame>;
 }
