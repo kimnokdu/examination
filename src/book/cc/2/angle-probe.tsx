@@ -11,7 +11,7 @@ const colors = ['var(--ph-a)', 'var(--accent)'];
 /** 두 각의 합을 맞춘 뒤에야 길이의 곱이 이득이 된다. */
 export default function AngleProbe() {
   const [x,setX] = useState(-2);
-  const {angles,gain} = probe(x);
+  const {angles,lengths,gain} = probe(x);
   const [a,b] = angles.map(Math.round);
   return <FigFrame title="두 극점에서 같은 점까지">{() => <div className="fig-body">
     <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label="높이 j2인 점까지 두 선과 실수축이 이루는 각">
@@ -27,8 +27,8 @@ export default function AngleProbe() {
       })}
       <circle cx={p.x(x)} cy={p.y(2)} r={5} fill="var(--text)"/>
     </svg>
-    <p className="legend-row">{[a,b].map((n,i)=><span key={i} style={{color:colors[i]}}>{i?'원점':'−4'}에서 {n}°</span>)}</p>
+    <p className="legend-row">{[a,b].map((n,i)=><span key={i} style={{color:colors[i]}}>{i?'원점':'−4'}에서 {n}°, 길이 {lengths[i].toFixed(2)}</span>)}</p>
     <Slider label="실수부 σ" min={-4} max={0} step={0.5} value={x} onChange={setX} format={minus}/>
-    <p className="fig-note">각의 합은 {a+b}°다. {x===-2 ? `이 점에서 K는 ${Math.round(gain)}이다.` : '양의 이득으로는 이 점을 지날 수 없다.'}</p>
+    <p className="fig-note">각의 합은 {a+b}°다. {x===-2 ? `길이의 곱 ${gain.toFixed(0)}이 K다.` : `길이의 곱은 ${gain.toFixed(2)}지만 각이 맞지 않아 이득이 아니다.`}</p>
   </div>}</FigFrame>;
 }

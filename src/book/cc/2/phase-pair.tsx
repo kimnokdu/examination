@@ -20,6 +20,6 @@ export default function PhasePair() {
       </g>)}
     </svg>
     <Seg label="보상" options={[{label:'진상',value:true},{label:'지상',value:false}]} value={lead} onChange={setLead}/>
-    <p className="fig-note">점선은 왼쪽부터 {lead?'영점과 극점':'극점과 영점'}의 꺾임주파수다. 1 rad/s에서 위상은 약 {lead?'':'−'}{Math.abs(correction(1,lead).phase).toFixed(1)}°다.</p>
+    <p className="fig-note">점선은 왼쪽부터 {lead?'영점과 극점':'극점과 영점'}이다. 꼭대기의 위상은 약 {lead?'':'−'}{Math.abs(correction(1,lead).phase).toFixed(1)}°다. {lead?'직류 이득을 1로':'고주파 이득이 1이 되게 직류 이득을 4로'} 두었다.</p>
   </div>}</FigFrame>;
 }

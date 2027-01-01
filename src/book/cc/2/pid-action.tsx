@@ -8,7 +8,7 @@ import { command, errorAt, modes, type Mode } from './regulator.math';
 
 const end = 2*Math.PI;
 const input = makeScale({x0:35,x1:342,y0:24,y1:89},[0,end],[0,2]);
-const output = makeScale({x0:35,x1:342,y0:145,y1:250},[0,end],[-1,5]);
+const output = makeScale({x0:35,x1:342,y0:145,y1:250},[0,end],[-1,4]);
 
 /** 같은 오차라도 내려오는 동안에는 미분 출력은 음수이고 적분 출력은 계속 커진다. */
 export default function PidAction() {
@@ -32,6 +32,6 @@ export default function PidAction() {
     </svg>
     <Seg label="제어동작" options={modes.map(value=>({value,label:value}))} value={mode} onChange={setMode}/>
     <TimeBar clock={clock} format={q=>(q*end).toFixed(2)+' s'}/>
-    <p className="fig-note">비례이득은 1, 적분시간은 2초, 미분시간은 1초다. 한 번 재생할 때마다 적분을 0에서 시작한다.</p>
+    <p className="fig-note">세로 눈금 1은 전체 범위의 10 %다. 비례이득은 1, 적분시간은 2초, 미분시간은 1초다. 한 번 재생할 때마다 적분을 0에서 시작한다.</p>
   </div>}</FigFrame>;
 }
