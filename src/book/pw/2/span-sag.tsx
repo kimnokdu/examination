@@ -38,7 +38,7 @@ export default function Diagram() {
             />
             <path
               d={`M180 30 V${30 + d}`}
-              stroke="var(--force)"
+              stroke="var(--text)"
               strokeWidth="2"
             />
             <text
@@ -46,7 +46,7 @@ export default function Diagram() {
               fontSize={13}
               x="180"
               y={55 + d}
-              fill="var(--force)"
+              fill="var(--text)"
             >
               이도 D ≈ {D.toFixed(2)} m
             </text>

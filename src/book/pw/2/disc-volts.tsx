@@ -33,13 +33,13 @@ export default function Diagram() {
                 <path
                   key={y}
                   d={`M14 ${y} H34 M34 ${y - 8} V${y + 8} M41 ${y - 8} V${y + 8} M41 ${y} H62`}
-                  stroke="var(--force)"
+                  stroke="var(--muted)"
                   strokeWidth="2"
                 />
               ))}
             {volts.map((a, i) => {
               const y = 53 + i * 47,
-                c = ['var(--ph-b)', 'var(--ph-c)', 'var(--ph-a)'][i];
+                c = 'var(--accent)';
               return (
                 <g key={i} fill={c}>
                   <path

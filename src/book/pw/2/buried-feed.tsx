@@ -61,14 +61,14 @@ export default function Diagram() {
                         width="92"
                         height="30"
                         fill="none"
-                        stroke="var(--force)"
+                        stroke="var(--muted)"
                       />
                       <text
                         textAnchor="middle"
                         fontSize={13}
                         x={x}
                         y="113"
-                        fill="var(--force)"
+                        fill="var(--muted)"
                       >
                         보호장치
                       </text>
