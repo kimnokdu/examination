@@ -53,7 +53,7 @@ function Body({ site, setSite, clock }: { site: Site; setSite: (s: Site) => void
       <div className="fig-body">
         <TimeBar clock={clock} format={(f) => `${purity(f).toFixed(1)} %`} label="순도" />
         <Seg label="설비" options={OPTS} value={site} onChange={setSite} />
-        <p className="fig-note" style={{ minHeight: '5em' }}>{NOTE[site]} 순도가 떨어지는 빠르기는 그림의 값이다.</p>
+        <p className="fig-note" style={{ minHeight: '5em' }}>{NOTE[site]} 순도가 떨어지는 빠르기는 그림의 값이다. 눈금은 {PURITY.to}~{PURITY.from} %만 그렸다.</p>
       </div>
     </>
   );

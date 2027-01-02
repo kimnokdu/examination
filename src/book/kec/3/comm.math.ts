@@ -7,7 +7,7 @@ export const SPOTS: readonly Spot[] = ['road', 'rail', 'bridge', 'other'];
 
 const HEIGHT: Record<Line, Record<Spot, number>> = {
   own: { road: 5, rail: 6.5, bridge: 3, other: 3.5 },
-  low: { road: 6, rail: 6.5, bridge: 5, other: 5 },
+  low: { road: 6, rail: 6.5, bridge: 3.5, other: 5 },
   extra: { road: 6, rail: 6.5, bridge: 5, other: 5 },
 };
 /** 단서를 갖추면 낮출 수 있는 가장 낮은 값. 조건은 곳마다 다르다 */
@@ -18,7 +18,7 @@ const EASED: Record<Line, Partial<Record<Spot, number>>> = {
 };
 export const height = (line: Line, spot: Spot, eased = false) => (eased ? EASED[line][spot] : undefined) ?? HEIGHT[line][spot];
 
-/** 같은 곳의 전력선 높이(3-3의 표). 통신선의 값과 다른 칸을 가려낸다. 특고압은 35 kV 이하 */
+/** 같은 곳의 전력선 높이(3-3의 표). 통신선의 값과 다른 칸을 가려낸다. 특고압은 35 kV 이하이고 보도교 4 m는 특고압 절연전선·케이블일 때다 */
 export const powerHeight = (line: Line, spot: Spot) => {
   if (line === 'extra') return { road: 6, rail: 6.5, bridge: 4, other: 5 }[spot];
   return { road: 6, rail: 6.5, bridge: 3.5, other: 5 }[spot];

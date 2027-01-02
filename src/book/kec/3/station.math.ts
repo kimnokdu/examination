@@ -1,8 +1,8 @@
 /** 3-6: 발전기·변압기·조상설비의 보호장치(KEC 351.3~351.5), 수소의 순도(351.9, 351.10) */
 
 export type Device = 'gen' | 'tr' | 'bank' | 'comp';
-/** trip 자동차단, either 자동차단 또는 경보, warn 경보, one 두 가지 가운데 하나가 동작해 차단, none 이 조항이 정하지 않음 */
-export type Verdict = 'trip' | 'either' | 'warn' | 'one' | 'none';
+/** trip 자동차단, either 자동차단 또는 경보, warn 경보, one 두 가지 가운데 하나가 동작해 차단, or 조문이 "또는"으로 붙인 것, none 이 조항이 정하지 않음 */
+export type Verdict = 'trip' | 'either' | 'warn' | 'one' | 'or' | 'none';
 export interface Row { name: string; when: string; verdict: Verdict }
 
 /** 막대가 멈추는 용량 [kVA]. 경계의 바로 아래와 경계를 함께 둔다 */
@@ -23,8 +23,9 @@ export function protection(device: Device, kva: number): Row[] {
     { name: '발전기 내부 고장', when: '10,000 kVA 이상', verdict: from(10000) },
   ];
   if (device === 'tr') return [
-    { name: '특고압 변압기 내부 고장', when: '5,000 kVA 이상 10,000 kVA 미만', verdict: kva >= 5000 && kva < 10000 ? 'either' : 'none' },
-    { name: '특고압 변압기 내부 고장', when: '10,000 kVA 이상', verdict: from(10000) },
+    kva >= 10000 ? { name: '특고압 변압기 내부 고장', when: '10,000 kVA 이상', verdict: 'trip' }
+      : kva >= 5000 ? { name: '특고압 변압기 내부 고장', when: '5,000 kVA 이상 10,000 kVA 미만', verdict: 'either' }
+        : { name: '특고압 변압기 내부 고장', when: '5,000 kVA 미만', verdict: 'none' },
     { name: '냉각장치 고장, 온도 상승', when: '타냉식(용량 구분 없음)', verdict: 'warn' },
   ];
   if (device === 'bank') {
@@ -34,7 +35,7 @@ export function protection(device: Device, kva: number): Row[] {
     return [
       { name: '내부 고장', when: '500 kVA 초과', verdict: v },
       { name: '과전류', when: '500 kVA 초과', verdict: v },
-      { name: '과전압', when: '15,000 kVA 이상', verdict: big ? 'trip' : 'none' },
+      { name: '과전압', when: '15,000 kVA 이상', verdict: big ? 'or' : 'none' },
     ];
   }
   return [{ name: '조상기 내부 고장', when: '15,000 kVA 이상', verdict: from(15000) }];

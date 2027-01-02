@@ -13,23 +13,25 @@ const S = 0.36;
 /** 보도교 바닥의 높이 [m]. 규정 값이 아니라 그림이 고른 값이다 */
 const DECK = 2.5;
 const X = [-2.55, -0.85, 0.85, 2.55];
-const DEPTH = 2.2;
+const DEPTH = 1.7;
+/** 옆(90°, 270°)에서도 네 칸의 이름표가 갈리도록 칸을 앞뒤로 어긋나게 놓는다 */
+const Z = [-1.8, -0.6, 0.6, 1.8];
 
 export default function commHeight(k: Kit): Scene3D<CommHeightParams> {
   const { P } = k;
   const g = new THREE.Group();
-  g.add(box(7.0, 0.06, DEPTH, k.mat(P.muted, { opacity: 0.18 }), [0, -0.05, 0], 0));
-  g.add(box(1.3, 0.02, DEPTH, k.mat(P.iron, { rough: 1 }), [X[0], 0, 0], 0));
-  g.add(box(0.05, 0.022, DEPTH * 0.8, k.mat(P.paint), [X[0], 0.002, 0], 0));
+  g.add(box(7.0, 0.06, DEPTH + Z[3] - Z[0], k.mat(P.muted, { opacity: 0.18 }), [0, -0.05, 0], 0));
+  g.add(box(1.3, 0.02, DEPTH, k.mat(P.iron, { rough: 1 }), [X[0], 0, Z[0]], 0));
+  g.add(box(0.05, 0.022, DEPTH * 0.8, k.mat(P.paint), [X[0], 0.002, Z[0]], 0));
   const rail = 0.07;
-  for (let i = -4; i <= 4; i++) g.add(box(1.0, 0.03, 0.09, k.mat(P.iron), [X[1], 0.015, i * 0.25], 0));
-  for (const dx of [-0.3, 0.3]) g.add(box(0.06, 0.05, DEPTH, k.mat(P.steel, { metal: 0.8 }), [X[1] + dx, 0.05, 0], 0));
+  for (let i = -4; i <= 3; i++) g.add(box(1.0, 0.03, 0.09, k.mat(P.iron), [X[1], 0.015, Z[1] + i * 0.25], 0));
+  for (const dx of [-0.3, 0.3]) g.add(box(0.06, 0.05, DEPTH, k.mat(P.steel, { metal: 0.8 }), [X[1] + dx, 0.05, Z[1]], 0));
   const deck = DECK * S;
   const concrete = k.mat(P.iron, { rough: 0.85, metal: 0 });
-  g.add(box(1.1, 0.1, 1.5, concrete, [X[2], deck - 0.05, 0], 0));
-  for (const z of [-0.6, 0.6]) g.add(box(0.16, deck - 0.1, 0.16, concrete, [X[2], (deck - 0.1) / 2, z], 0));
+  g.add(box(1.1, 0.1, 1.5, concrete, [X[2], deck - 0.05, Z[2]], 0));
+  for (const z of [-0.6, 0.6]) g.add(box(0.16, deck - 0.1, 0.16, concrete, [X[2], (deck - 0.1) / 2, Z[2] + z], 0));
   const man = person(k, 1.7 * S);
-  man.position.set(X[3], 0, 0.5);
+  man.position.set(X[3], 0, Z[3] + 0.5);
   g.add(man);
 
   const commMat = k.mat(P.text, { metal: 0, rough: 0.7 });
@@ -42,16 +44,16 @@ export default function commHeight(k: Kit): Scene3D<CommHeightParams> {
     const ghost = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.4, 8).rotateZ(Math.PI / 2), ghostMat);
     const dim = struts([[V(0, 0, 0), V(0, 1, 0)]], 0.014, dimMat, 6);
     const feet = [0, 1].map(() => new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.02), dimMat));
-    wire.position.x = x;
-    ghost.position.x = x;
-    dim.position.set(x, base[i], 0.2);
-    for (const f of feet) f.position.set(x, base[i], 0.2);
+    wire.position.set(x, 0, Z[i]);
+    ghost.position.set(x, 0, Z[i]);
+    dim.position.set(x, base[i], Z[i] + 0.2);
+    for (const f of feet) f.position.set(x, base[i], Z[i] + 0.2);
     const value = new THREE.Object3D();
     const top = new THREE.Object3D();
     const under = new THREE.Object3D();
-    value.position.set(x, 0, 0.2);
-    top.position.set(x, 0, 0);
-    under.position.set(x, 0, 0);
+    value.position.set(x, 0, Z[i] + 0.2);
+    top.position.set(x, 0, Z[i]);
+    under.position.set(x, 0, Z[i]);
     g.add(wire, ghost, dim, value, top, under, ...feet);
     return { wire, ghost, dim, feet, value, top, under };
   });
@@ -80,9 +82,13 @@ export default function commHeight(k: Kit): Scene3D<CommHeightParams> {
     },
     labels: [
       ...bays.map((b, i) => ({ text: text(i), at: b.value })),
-      { text: '통신선', at: bays[0].top, off: [0, -16] as [number, number] },
-      // 전력선이 통신선보다 위인지 아래인지에 따라 이름표를 바깥쪽에 둔다
-      ...([-14, 14] as const).map((dy) => ({ text: '전력선 값', at: bays[2].under, off: [0, dy] as [number, number], show: (p: CommHeightParams) => differs(p, 'bridge') && (dy < 0) === (powerHeight(p.line, 'bridge') > height(p.line, 'bridge')) })),
+      // 철도 칸에는 전력선 줄이 나오지 않으므로 통신선의 이름을 그 줄에 붙인다
+      { text: '통신선', at: bays[1].top, off: [0, -16] as [number, number] },
+      // 전력선 줄마다 "전력선"과 값을 적는다. 통신선보다 위의 줄은 위에, 아래의 줄은 아래에 두어 줄을 덮지 않는다
+      ...SPOTS.flatMap((spot, i) => ([-15, 15] as const).map((dy) => ({
+        text: (_t: number, p: CommHeightParams) => `전력선 ${powerHeight(p.line, spot)} m`, at: bays[i].under, off: [0, dy] as [number, number], color: '--m-copper',
+        show: (p: CommHeightParams) => differs(p, spot) && (dy < 0) === (powerHeight(p.line, spot) > height(p.line, spot)),
+      }))),
     ],
   };
 }

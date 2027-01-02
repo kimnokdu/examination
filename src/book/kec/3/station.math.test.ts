@@ -14,16 +14,16 @@ describe('보호장치(KEC 351.3~351.5)', () => {
     expect(verdicts('gen', 10000)[4]).toBe('trip');
   });
   it('특고압 변압기: 5,000 이상 10,000 미만은 차단 또는 경보, 10,000 이상은 차단', () => {
-    expect(verdicts('tr', 4999)).toEqual(['none', 'none', 'warn']);
-    expect(verdicts('tr', 5000)).toEqual(['either', 'none', 'warn']);
-    expect(verdicts('tr', 9999)).toEqual(['either', 'none', 'warn']);
-    expect(verdicts('tr', 10000)).toEqual(['none', 'trip', 'warn']);
+    expect(verdicts('tr', 4999)).toEqual(['none', 'warn']);
+    expect(verdicts('tr', 5000)).toEqual(['either', 'warn']);
+    expect(verdicts('tr', 9999)).toEqual(['either', 'warn']);
+    expect(verdicts('tr', 10000)).toEqual(['trip', 'warn']);
   });
   it('커패시터·분로리액터: 500 은 "초과"라 빠지고 15,000 은 "이상"이라 든다', () => {
     expect(verdicts('bank', 500)).toEqual(['none', 'none', 'none']);
     expect(verdicts('bank', 501)).toEqual(['one', 'one', 'none']);
     expect(verdicts('bank', 14999)).toEqual(['one', 'one', 'none']);
-    expect(verdicts('bank', 15000)).toEqual(['trip', 'trip', 'trip']);
+    expect(verdicts('bank', 15000)).toEqual(['trip', 'trip', 'or']);
   });
   it('조상기: 15,000 kVA 이상', () => {
     expect(verdicts('comp', 14999)).toEqual(['none']);

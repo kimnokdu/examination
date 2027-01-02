@@ -5,12 +5,13 @@ import { meters, type Case, type Place } from './station.math';
 
 const PLACES = [{ value: 'gen', label: '발전소' }, { value: 'sub', label: '변전소' }, { value: 'comp', label: '조상기' }] as const;
 const CASES: Record<Place, readonly { value: Case; label: string }[]> = {
-  gen: [{ value: 'a', label: '터빈 1만 kW 이하' }, { value: 'b', label: '1만 kW 초과' }, { value: 'c', label: '40만 kW 이상' }],
+  gen: [{ value: 'a', label: '1만 이하' }, { value: 'b', label: '1만 초과' }, { value: 'c', label: '40만 이상' }],
   sub: [{ value: 'a', label: '보통 변전소' }, { value: 'b', label: '전기철도용' }],
   comp: [{ value: 'a', label: '보통' }, { value: 'b', label: '계통보다 아주 작음' }],
 };
+const ASK: Record<Place, string> = { gen: '증기터빈 정격출력 (kW)', sub: '변전소의 종류', comp: '조상기의 용량' };
 const NOTE: Record<Place, string> = {
-  gen: '증기터빈 발전기의 진동은 정격출력 10,000 kW를 초과할 때 재고, 400,000 kW 이상이면 자동으로 기록한다.',
+  gen: '증기터빈 발전기의 진동은 정격출력 10,000 kW를 초과할 때 재고, 400,000 kW 이상이면 자동으로 기록한다. 계통에 다른 전원이 없거나 동기발전기 용량이 현저히 적으면 동기검정장치는 두지 않아도 된다.',
   sub: '전기철도용 변전소는 주요 변압기의 전압을 계측하는 장치를 두지 않아도 된다.',
   comp: '용량이 전력계통의 용량에 비해 현저히 적으면 동기검정장치를 두지 않아도 된다.',
 };
@@ -27,7 +28,8 @@ export default function Meters() {
         <>
           <div className="fig-body">
             <Seg label="장소" options={PLACES} value={place} onChange={(v) => { setPlace(v); setWhich('a'); }} />
-            <Seg label="조건" options={CASES[place]} value={which} onChange={setWhich} />
+            <p className="legend-row">{ASK[place]}</p>
+            <Seg label={ASK[place]} options={CASES[place]} value={which} onChange={setWhich} />
           </div>
           <svg className="viz-svg" viewBox={`0 0 360 ${rows.length * ROW}`} role="img" aria-label={rows.map((r) => `${r.at} ${r.what}`).join(', ')}>
             {rows.map((r, i) => {
