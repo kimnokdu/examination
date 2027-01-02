@@ -138,7 +138,7 @@ export default function pantograph(k: Kit): Scene3D<PantoParams> {
 
       marks.contact.position.copy(onContact(-2.2));
       marks.messenger.position.copy(onMessenger(-2.3));
-      const dx = (Math.floor(uAt(0.9)) + 0.5 - u0) * SPAN;
+      const dx = (Math.floor(uAt(1.7)) + 0.5 - u0) * SPAN;
       marks.dropper.position.set(dx, (CONTACT_Y + top(uAt(dx))) / 2, z(uAt(dx)));
       const px = (Math.ceil(uAt(-1.2)) - u0) * SPAN;
       marks.pole.position.set(px, 3.05, POLE_Z);
@@ -148,7 +148,7 @@ export default function pantograph(k: Kit): Scene3D<PantoParams> {
       { text: '전차선', at: marks.contact, off: [-6, 14] },
       { text: '드로퍼', at: marks.dropper, off: [16, 4] },
       { text: '지지물', at: marks.pole, off: [0, -8] },
-      { text: '집전판', at: [0, CONTACT_Y - 0.06, 0.85], off: [28, 10], facing: [0.5, 0, 0.87] },
+      { text: '집전판', at: [0, CONTACT_Y - 0.06, 0.85], off: [28, 10], facing: [0.4, 0.6, 0.69] },
       { text: '좌우 200 mm', at: [2.2, CONTACT_Y, AMP], off: [0, 12], color: '--accent', show: (p) => p.staggered },
       { text: '궤도 중심선', at: [2.0, 0.02, 0], off: [0, 0], color: '--accent' },
     ],
