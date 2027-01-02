@@ -55,7 +55,7 @@ export default function FcTrip() {
           <Drawing clock={clock} trip={trip} />
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 100)}%`} label="흐름" />
           <Seg label="상태" options={STATES} value={state} onChange={setState} />
-          <p className="fig-note" style={{ minHeight: '5.1em' }}>{trip ? `${FAULTS[state]}. 세 가지를 모두 자동으로 한다.` : '정상 운전이다. 위 단추로 이상을 골라 보자.'}</p>
+          <p className="fig-note" style={{ minHeight: '6.8em' }}>{trip ? `${FAULTS[state]}. 세 가지를 모두 자동으로 한다.` : '정상 운전이다. 위 단추로 이상을 골라 보자.'}</p>
           <p className="fig-note">KEC 542.3.2. 밸브는 속이 차면 닫힌 것이다. 밸브와 차단기의 수와 자리는 개념을 보이기 위한 것이다.</p>
         </div>
       )}

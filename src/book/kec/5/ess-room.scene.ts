@@ -43,6 +43,9 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
   const pcs = new THREE.Group();
   pcs.add(box(0.7, 1.3, 0.7, k.mat(P.steel, { rough: 0.5 }), [0, 0.65, 0]), box(0.4, 0.22, 0.02, dark, [0, 1.0, 0.36], 0));
   g.add(pcs);
+  // 전력변환장치의 받침: 방바닥과 같은 높이
+  const stand = box(0.8, FLOOR, 0.8, solid);
+  g.add(stand);
   const cable = [struts(Array.from({ length: 3 }, () => [V(0, 0, 0), V(0, 1, 0)] as const), 0.03, k.mat(P.copper, { metal: 0.6 }), 8)];
   g.add(cable[0]);
 
@@ -56,9 +59,8 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
   arrow.set3([0, 0.62, 0], [0, 1, 0], 0.5);
   vent.add(drum, pipe, arrow);
   g.add(vent);
-  const cam = new THREE.Group();
-  cam.add(box(0.22, 0.13, 0.13, dark, [0, 0, 0]), box(0.08, 0.08, 0.08, k.mat(P.accent), [0.13, -0.02, 0], 0.02));
-  g.add(cam);
+  const camera = () => { const o = new THREE.Group(); o.add(box(0.22, 0.13, 0.13, dark, [0, 0, 0]), box(0.08, 0.08, 0.08, k.mat(P.accent), [0.13, -0.02, 0], 0.02)); g.add(o); return o; };
+  const cam = camera(), outCam = camera();
   const stop = new THREE.Group();
   stop.add(box(0.24, 0.3, 0.08, solid, [0, 0, 0]));
   const button = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 24).rotateX(Math.PI / 2), k.mat(P.north, { glow: 0.2 }));
@@ -88,7 +90,7 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
   const place3 = (o: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number) => { o.scale.set(w, h, d); o.position.set(x, y, z); };
 
   const tag = (x: number, y: number, z: number) => { const o = new THREE.Object3D(); o.position.set(x, y, z); g.add(o); return o; };
-  const rackTag = tag(0, 0, 0), ventTag = tag(0, 0, 0), camTag = tag(0, 0, 0), stopTag = tag(0, 0, 0), pcsTag = tag(0, 0, 0);
+  const rackTag = tag(0, 0, 0), ventTag = tag(0, 0, 0), camTag = tag(0, 0, 0), outTag = tag(0, 0, 0), stopTag = tag(0, 0, 0), pcsTag = tag(0, 0, 0);
   const fmt = (v: number) => `${v} m`;
   const vals = (p: EssRoomParams) => {
     const r = room(p.place);
@@ -121,6 +123,7 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
       racks.forEach((rack, i) => rack.position.set(rx[i], FLOOR, rz));
       const px = x1 + 1.0;
       pcs.position.set(px, FLOOR, rz);
+      stand.position.set(px, FLOOR / 2, rz);
       baseTag.position.set(0, 0, 0);
       // 전지에서 전력변환장치로 가는 배선: 랙 위, 벽을 지나 내려온다
       const yc = FLOOR + RACK.h * S + 0.12;
@@ -134,6 +137,9 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
       rackTag.position.set(rx[1], FLOOR + RACK.h * S, rz);
       ventTag.position.set(-0.7, top + 0.75, z0 + D * 0.4);
       camTag.position.copy(cam.position);
+      // 바깥의 CCTV: 오른쪽 벽의 바깥면
+      outCam.position.set(x1 + T + 0.12, top - 0.35, z1 - 0.4);
+      outTag.position.copy(outCam.position);
       stopTag.position.copy(stop.position);
       pcsTag.position.set(px, FLOOR + 0.5, rz + 0.36);
 
@@ -144,14 +150,15 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
       const segs: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [
         [V(x0, y, front + 0.14), V(rx[0] - (RACK.w / 2) * S, y, front + 0.14), V(0, 0, 1)],
         [V(rx[0], y, front), V(rx[0], y, z1), V(1, 0, 0)],
-        [V(rx[1], y, z0), V(rx[1], y, edge), V(1, 0, 0)],
+        // 뒤 간격은 랙에 가리지 않게 옆 통로에 긋는다
+        [V(rx[1] + (RACK.w / 2) * S + 0.45, y, z0), V(rx[1] + (RACK.w / 2) * S + 0.45, y, edge), V(1, 0, 0)],
         [V(rx[0] + (RACK.w / 2) * S, y, rz), V(rx[1] - (RACK.w / 2) * S, y, rz), V(0, 0, 1)],
         [V(rx[1] + (RACK.w / 2) * S, y, front + 0.14), V(x1, y, front + 0.14), V(0, 0, 1)],
       ];
       const show = vals(p);
       const gap = p.part === 'gap';
       // 위에서 간격을 볼 때는 천장의 장치와 배선이 가리지 않게 치운다
-      vent.visible = !gap;
+      vent.visible = p.part === 'all' || p.part === 'air';
       cable[0].visible = !gap;
       segs.forEach(([a, b, n], i) => {
         const on = gap && show[i] !== null;
@@ -175,11 +182,12 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
       { text: '전력변환장치', at: pcsTag, off: [0, 26], facing: [0.6, 0, 0.8], show: (p) => p.part !== 'gap' },
       { text: '급속 배출', at: ventTag, show: (p) => p.part === 'air' },
       { text: 'CCTV', at: camTag, off: [-6, -16], show: (p) => p.part === 'air' },
+      { text: 'CCTV', at: outTag, off: [14, -16], facing: [1, 0, 0.3], show: (p) => p.part === 'air' },
       { text: '비상정지', at: stopTag, off: [0, 24], facing: [-0.2, 0, 1], show: (p) => p.part === 'air' },
       ...[0, 1, 2, 3, 4].map((i) => ({
         text: (_t: number, p: EssRoomParams) => fmt(vals(p)[i] ?? 1),
         at: dimTags[i],
-        off: (i === 3 ? [0, -12] : i === 1 || i === 2 ? [20, 0] : [0, 14]) as [number, number],
+        off: (i === 3 ? [0, -12] : i === 1 || i === 2 ? [22, 0] : [0, 14]) as [number, number],
         color: '--accent',
         show: (p: EssRoomParams) => p.part === 'gap' && vals(p)[i] !== null,
       })),

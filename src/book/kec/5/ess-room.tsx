@@ -11,8 +11,8 @@ type P = { place: Place; part: 'all' | 'gap' | 'air' | 'base' };
 const STEPS: { title: string; text: string; p: P; view: { az: number; el: number; dist: number; target: [number, number, number] } }[] = [
   { title: '전지만 따로 둔 방', text: '이차전지는 **이차전지실**에, 전력변환장치는 벽 너머에 둔다.', p: { place: 'own', part: 'all' }, view: { az: -24, el: 32, dist: 14, target: [0.3, 0.9, 0] } },
   { title: '벽과의 간격', text: '전용건물에서는 이차전지를 벽면에서 **1 m 이상** 띄운다. 위에서 내려다보며 사방을 보자.', p: { place: 'own', part: 'gap' }, view: { az: -8, el: 66, dist: 13.5, target: [0.1, 0.4, 0] } },
-  { title: '가스를 빼고 지켜본다', text: '가연성가스나 압력이 기준 이상이면 **급속공기배출장치**가 필요하다. 안팎에는 CCTV, 손이 빨리 닿는 곳에는 수동 비상정지장치를 둔다.', p: { place: 'own', part: 'air' }, view: { az: 22, el: 26, dist: 14, target: [0.3, 1.1, 0] } },
-  { title: '바닥을 높인다', text: '지상에 시설하면 일반 지역은 지표면에서 **0.3 m 이상**, 염전·간척지 등은 **0.6 m 이상** 높인다.', p: { place: 'own', part: 'base' }, view: { az: -12, el: 8, dist: 13.5, target: [-0.3, 0.8, 0] } },
+  { title: '가스를 빼고 지켜본다', text: '제조사 기준 이상의 가스·압력에 의한 폭발을 막는 **급속공기배출장치**를 둔다. CCTV는 안팎에, 수동 비상정지는 빨리 닿는 곳에 둔다.', p: { place: 'own', part: 'air' }, view: { az: 22, el: 26, dist: 14, target: [0.3, 1.1, 0] } },
+  { title: '바닥을 높인다', text: '지상에서는 전지, 전력변환장치, 배전반을 지표면에서 **0.3 m 이상**(염전·간척지 등 **0.6 m 이상**) 높인다.', p: { place: 'own', part: 'base' }, view: { az: -12, el: 8, dist: 14.5, target: [-0.3, 1.0, 0] } },
 ];
 
 /** 전지는 다른 설비와 갈라 놓은 방에 두고 벽과 랙 사이를 띄우며, 가스를 빼는 길과 감시 장치를 갖춘다 */

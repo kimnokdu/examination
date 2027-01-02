@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useGuided, Guide } from '../../Guide';
 import { Flow } from '../../../motion/Flow';
 import { TimeBar } from '../../../motion/TimeBar';
@@ -8,12 +8,12 @@ import { Seg } from '../../../visuals/common/Seg';
 import { FigFrame } from '../../FigFrame';
 import { island, LOAD_KW, type Stage } from './link.math';
 
-const STEPS: { title: string; text: string; p: { stage: Stage; der: number } }[] = [
-  { title: '계통과 함께 운전', text: '계통과 분산형전원이 함께 부하를 먹인다. 두 전류의 길이 부하에서 만난다.', p: { stage: 'normal', der: 30 } },
-  { title: '계통이 끊긴다', text: '차단기가 열려도 분산형전원은 계속 전기를 보낸다. 계통 전원 없이 이 구간만 살아 있는 **단독운전**이다.', p: { stage: 'island', der: 30 } },
-  { title: '알아채고 떨어진다', text: '보호장치가 단독운전을 알아채 분산형전원을 계통에서 떼어 낸다(KEC 503.2.4의 1). 선로의 전압이 사라진다.', p: { stage: 'split', der: 30 } },
-  { title: '계통이 다시 이어진다', text: '계통이 재연결되기 전에 분리되어 있어야 한다. 전압과 주파수가 정상 범위에 들어올 때까지 떨어진 채 기다린다(503.2.4의 2).', p: { stage: 'reclose', der: 30 } },
-  { title: '다시 연계', text: '정상 범위로 돌아온 것을 확인한 뒤 다시 잇는다.', p: { stage: 'back', der: 30 } },
+const STEPS: { title: string; text: string; p: { stage: Stage } }[] = [
+  { title: '계통과 함께 운전', text: '계통과 분산형전원이 함께 부하를 먹인다. 두 전류의 길이 부하에서 만난다.', p: { stage: 'normal' } },
+  { title: '계통이 끊긴다', text: '차단기가 열려도 분산형전원은 계속 전기를 보낸다. 계통 전원 없이 이 구간만 살아 있는 **단독운전**이다.', p: { stage: 'island' } },
+  { title: '알아채고 떨어진다', text: '보호장치가 단독운전을 알아채 분산형전원을 계통에서 떼어 낸다(KEC 503.2.4의 1). 선로의 전압이 사라진다.', p: { stage: 'split' } },
+  { title: '계통이 다시 이어진다', text: '계통이 재연결되기 전에 분리되어 있어야 한다. 전압과 주파수가 정상 범위에 들어올 때까지 떨어진 채 기다린다(503.2.4의 2).', p: { stage: 'reclose' } },
+  { title: '다시 연계', text: '정상 범위로 돌아온 것을 확인한 뒤 다시 잇는다.', p: { stage: 'back' } },
 ];
 const OUTPUTS = [{ value: 30, label: '분산 30 kW' }, { value: 40, label: '분산 40 kW' }];
 
@@ -71,16 +71,20 @@ function Drawing({ clock, stage, der }: { clock: Clock; stage: Stage; der: numbe
 export default function Island() {
   const host = useRef<HTMLElement>(null);
   const clock = useClock(6, host);
-  const { p, change, guide } = useGuided(STEPS);
+  // 출력은 장면을 넘겨도 그대로 두어 40 kW 의 단독운전까지 이어 본다
+  const [der, setDer] = useState(30);
+  const steps = useMemo(() => (der < LOAD_KW ? STEPS : STEPS.map((s) => (s.p.stage === 'normal' ? { ...s, text: '분산형전원의 출력이 부하와 같아 계통에서 들어오는 전력은 0이다. 두 설비는 이어져 있다.' } : s))), [der]);
+  const { p, guide } = useGuided(steps);
+  const idle = p.stage === 'split' || p.stage === 'reclose';
   return (
     <FigFrame title="단독운전을 알아채고 떨어지기" host={host}>
       {() => (
         <div className="fig-body">
-          <Drawing clock={clock} stage={p.stage} der={p.der} />
+          <Drawing clock={clock} stage={p.stage} der={der} />
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 100)}%`} label="흐름" />
           <Guide {...guide} />
-          <Seg label="분산형전원의 출력" options={OUTPUTS} value={p.der} onChange={(der) => change({ der })} />
-          <p className="fig-note">점은 전력이 가는 방향이다. 점의 간격과 빠르기는 크기와 상관없다. 부하는 저항으로 단순하게 보았고, 알아채는 데 걸리는 시간은 그리지 않았다.</p>
+          <div style={{ opacity: idle ? 0.45 : 1 }}><Seg label="분산형전원의 출력" options={OUTPUTS} value={der} onChange={setDer} /></div>
+          <p className="fig-note">점은 전력이 가는 방향이다. 점의 간격과 빠르기는 크기와 상관없다. 부하는 저항으로 단순하게 보았고, 알아채는 데 걸리는 시간은 그리지 않았다. 분리되어 있는 3, 4장면에서는 출력을 골라도 그림이 같다.</p>
         </div>
       )}
     </FigFrame>

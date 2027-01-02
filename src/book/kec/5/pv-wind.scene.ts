@@ -47,7 +47,10 @@ export default function pvWind(k: Kit): Scene3D<PvWindParams> {
   // 풍력터빈
   const TX = 2.1;
   const HUB = 3.0;
-  g.add(box(1.1, 0.16, 1.1, k.mat(P.alu, { rough: 0.9, metal: 0 }), [TX, 0.08, 0], 0.02));
+  const solidBase = k.mat(P.alu, { rough: 0.9, metal: 0 });
+  const clearBase = k.mat(P.alu, { rough: 0.9, metal: 0, opacity: 0.35 });
+  const foot = box(1.1, 0.16, 1.1, solidBase, [TX, 0.08, 0], 0.02);
+  g.add(foot);
   const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.17, HUB - 0.2, 24), k.mat(P.alu, { rough: 0.5, opacity: 0.85 }));
   tower.position.set(TX, 0.16 + (HUB - 0.2) / 2, 0);
   g.add(tower);
@@ -78,15 +81,31 @@ export default function pvWind(k: Kit): Scene3D<PvWindParams> {
   const bladeTag = new THREE.Object3D();
   bladeTag.position.set(0, 0.95, 0);
   rotor.children[1].add(bladeTag);
+  // 날개를 따라 끝에서 허브까지 내려오는 도선
+  const lead = k.mat(P.copper, { metal: 0.5, rough: 0.4, glow: 0.25 });
+  const bladeLeads = rotor.children.slice(1).map((blade) => {
+    const wire = struts([[V(0, 1.4, 0.05), V(0, 0.12, 0.05)], [V(0, 0.12, 0.05), V(0, 0, 0)]], 0.018, lead);
+    blade.add(wire);
+    return wire;
+  });
   g.add(rotor);
+  // 수뢰부 이름표는 가장 오른쪽에 온 날개 끝을 따른다(타워의 인하도선과 섞이지 않게)
+  const tipTag = new THREE.Object3D();
+  g.add(tipTag);
   // 피뢰침과 풍향·풍속계, 인하도선, 접지
   const rodTop = V(TX, HUB + 0.75, -0.4);
   g.add(struts([[V(TX, HUB + 0.17, -0.4), rodTop]], 0.018, steel));
   g.add(struts([[V(TX, HUB + 0.17, -0.18), V(TX, HUB + 0.42, -0.18)]], 0.012, dark), box(0.14, 0.05, 0.05, dark, [TX, HUB + 0.44, -0.18], 0.01));
-  const green = k.mat('#1f9d55', { rough: 0.5 });
-  const down = new THREE.Group();
-  down.add(struts([[V(TX, HUB + 0.2, -0.4), V(TX - 0.02, HUB - 0.2, -0.16)], [V(TX - 0.13, HUB - 0.2, -0.0), V(TX - 0.21, 0.16, 0)], [V(TX - 0.21, 0.16, 0), V(TX - 0.65, 0.04, 0.3)]], 0.028, green));
-  down.add(struts([[V(TX - 0.75, 0.03, -0.65), V(TX + 0.75, 0.03, -0.65)], [V(TX - 0.75, 0.03, 0.65), V(TX + 0.75, 0.03, 0.65)], [V(TX - 0.75, 0.03, -0.65), V(TX - 0.75, 0.03, 0.65)], [V(TX + 0.75, 0.03, -0.65), V(TX + 0.75, 0.03, 0.65)]], 0.022, green));
+  // 끝점을 같은 좌표로 이어 날개 끝과 피뢰침에서 접지까지 끊기지 않게 한다
+  const frameAt = V(TX, HUB - 0.12, 0);
+  const towerTop = V(TX - 0.12, HUB - 0.2, 0);
+  const towerBase = V(TX - 0.19, 0.16, 0);
+  const R = 0.45;
+  const earth = V(TX - R, 0.08, 0);
+  const down = struts([
+    [V(TX, HUB + 0.17, -0.4), frameAt], [V(TX, HUB, 0.44), frameAt], [frameAt, towerTop], [towerTop, towerBase], [towerBase, earth],
+    [V(TX - R, 0.08, -R), V(TX + R, 0.08, -R)], [V(TX - R, 0.08, R), V(TX + R, 0.08, R)], [V(TX - R, 0.08, -R), V(TX - R, 0.08, R)], [V(TX + R, 0.08, -R), V(TX + R, 0.08, R)],
+  ], 0.024, lead);
   g.add(down);
 
   const tag = (x: number, y: number, z: number) => [x, y, z] as [number, number, number];
@@ -95,9 +114,16 @@ export default function pvWind(k: Kit): Scene3D<PvWindParams> {
     view: { az: 14, el: 14, dist: 13.5, target: [0.1, 1.2, 0] },
     object: g,
     update(t, p) {
-      rotor.rotation.z = -(t / 8) * Math.PI * 2;
-      down.visible = p.part === 'bolt';
-      for (const m of tips) m.visible = p.part === 'bolt';
+      const turn = -(t / 8) * Math.PI * 2;
+      rotor.rotation.z = turn;
+      const bolt = p.part === 'bolt';
+      down.visible = bolt;
+      for (const m of [...tips, ...bladeLeads]) m.visible = bolt;
+      foot.material = bolt ? clearBase : solidBase;
+      // 세 날개 끝 가운데 가장 오른쪽
+      const ends = [0, 1, 2].map((i) => turn + (i * 2 * Math.PI) / 3).map((a) => [-Math.sin(a) * 1.4, Math.cos(a) * 1.4]);
+      const [ex, ey] = ends.reduce((m, e) => (e[0] > m[0] ? e : m));
+      tipTag.position.set(TX + ex, HUB + ey, 0.44);
     },
     labels: [
       { text: '태양광 어레이', at: tag(AX, 1.25, -0.4), off: [0, -14], show: on('all') },
@@ -105,17 +131,17 @@ export default function pvWind(k: Kit): Scene3D<PvWindParams> {
       { text: '모듈', at: tag(AX - 0.76, 1.1, -0.45), off: [-8, -14], show: on('array') },
       { text: '지지물', at: tag(AX - 0.95, 0.3, 0.2), off: [-28, 8], show: on('array') },
       { text: '접속함', at: jb, off: [-4, 26], show: on('path') },
-      { text: '어레이 출력 개폐기', at: sw, off: [0, -34], color: '--accent', show: on('path') },
+      { text: '어레이 출력 개폐기', at: sw, off: [34, -38], color: '--accent', show: on('path') },
       { text: '인버터', at: inv, off: [10, 40], show: on('path') },
       { text: '날개', at: bladeTag, off: [20, 0], show: on('turbine') },
       { text: '나셀', at: tag(TX, HUB, -0.45), off: [-30, -6], show: on('turbine') },
       { text: '타워', at: tag(TX, 1.25, 0), off: [28, 0], show: on('turbine') },
       { text: '기초', at: tag(TX + 0.5, 0.1, 0.5), off: [20, 14], show: on('turbine') },
       { text: '개폐장치', at: base, off: [-44, 0], color: '--accent', show: on('turbine') },
-      { text: '피뢰침', at: [rodTop.x, rodTop.y, rodTop.z], off: [32, -6], show: on('bolt') },
-      { text: '수뢰부', at: tips[1], off: [0, 18], color: '--accent', show: on('bolt') },
-      { text: '인하도선', at: tag(TX - 0.18, 1.3, 0), off: [-38, 0], show: on('bolt') },
-      { text: '접지', at: tag(TX + 0.75, 0.03, 0.65), off: [14, 12], show: on('bolt') },
+      { text: '피뢰침', at: [rodTop.x, rodTop.y, rodTop.z], off: [6, -18], show: on('bolt') },
+      { text: '수뢰부', at: tipTag, off: [0, 20], color: '--accent', show: on('bolt') },
+      { text: '인하도선', at: tag(TX - 0.17, 1.1, 0), off: [-38, 0], show: on('bolt') },
+      { text: '접지', at: tag(TX + R, 0.08, R), off: [14, 12], show: on('bolt') },
     ],
   };
 }

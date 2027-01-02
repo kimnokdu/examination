@@ -20,7 +20,7 @@ export interface Turbine {
 export const STOPS: { what: string; when: string; need: (t: Turbine) => boolean }[] = [
   { what: '회전속도의 비정상 상승', when: '조건 없음', need: () => true },
   { what: '컷 아웃 풍속', when: '조건 없음', need: () => true },
-  { what: '베어링 온도의 과도한 상승', when: '500 kW 이상(밀집 100)', need: (t) => t.kw >= (t.town ? 100 : 500) },
+  { what: '베어링 온도의 과도한 상승', when: '500 kW 이상(밀집 지역 100 kW 이상)', need: (t) => t.kw >= (t.town ? 100 : 500) },
   { what: '운전 중 나셀 진동의 증가', when: '밀집 지역의 10 kW 이상', need: (t) => t.town && t.kw >= 10 },
   { what: '유압·공기압·전원전압의 저하', when: '발전소 100 kVA 이상', need: (t) => t.plant >= 100 },
 ];
@@ -37,7 +37,7 @@ export function valveLimits(max: number, count: 1 | 2, autoShut = false): number
 /** 연료전지를 자동 차단해야 하는 경우(542.3.2의 1) */
 export const FAULTS = {
   over: '연료전지에 과전류가 생겼다',
-  volt: '발전전압에 이상이 있거나 출구의 산소·연료가스 농도가 현저히 올랐다',
+  volt: '발전전압에 이상이 있거나, 연료가스 출구의 산소 또는 공기 출구의 연료가스 농도가 현저히 올랐다',
   heat: '연료전지의 온도가 현저하게 올랐다',
   burner: '개질기 버너에 이상이 생겼다(개질기를 쓰는 것)',
   fan: '화재·폭발 방지용 환기장치에 이상이 생겼다',

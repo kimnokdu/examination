@@ -11,7 +11,7 @@ const PLACE = [{ value: true, label: '인가 밀집 지역' }, { value: false, l
 export default function WindStop() {
   const [kw, setKw] = useState(100);
   const [town, setTown] = useState(false);
-  const [plant, setPlant] = useState(90);
+  const [plant, setPlant] = useState(150);
   return (
     <FigFrame title="자동정지장치가 필요한 경우">
       {() => (
