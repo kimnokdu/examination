@@ -11,7 +11,7 @@ const STAG = [{ value: true, label: '편위 있음' }, { value: false, label: '�
 const LOOKS = [{ value: 'side', label: '비스듬히' }, { value: 'top', label: '위에서' }] as const;
 const VIEWS = {
   side: { az: 56, el: 22, dist: 10.5, target: [0, 1.4, -0.1] as [number, number, number] },
-  top: { az: 0, el: 78, dist: 11, target: [0, 1.6, 0] as [number, number, number] },
+  top: { az: 0, el: 89, dist: 11, target: [0, 1.6, 0] as [number, number, number] },
 };
 
 /** 전차선을 좌우로 지그재그 걸면 열차가 가는 동안 닿는 점이 집전판 위를 오가며 고르게 닳는다 */

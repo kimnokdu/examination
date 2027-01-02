@@ -137,7 +137,7 @@ export default function pantograph(k: Kit): Scene3D<PantoParams> {
       worn.scale.z = p.staggered ? AMP * 2 : 0.08;
 
       marks.contact.position.copy(onContact(-2.2));
-      marks.messenger.position.copy(onMessenger(-1.5));
+      marks.messenger.position.copy(onMessenger(-2.3));
       const dx = (Math.floor(uAt(0.9)) + 0.5 - u0) * SPAN;
       marks.dropper.position.set(dx, (CONTACT_Y + top(uAt(dx))) / 2, z(uAt(dx)));
       const px = (Math.ceil(uAt(-1.2)) - u0) * SPAN;
@@ -146,11 +146,11 @@ export default function pantograph(k: Kit): Scene3D<PantoParams> {
     labels: [
       { text: '조가선', at: marks.messenger, off: [-6, -14] },
       { text: '전차선', at: marks.contact, off: [-6, 14] },
-      { text: '드로퍼', at: marks.dropper, off: [46, -10] },
+      { text: '드로퍼', at: marks.dropper, off: [16, 4] },
       { text: '지지물', at: marks.pole, off: [0, -8] },
       { text: '집전판', at: [0, CONTACT_Y - 0.06, 0.85], off: [28, 10], facing: [0.5, 0, 0.87] },
-      { text: '좌우 200 mm', at: [2.2, CONTACT_Y, AMP], off: [26, 16], color: '--accent', show: (p) => p.staggered },
-      { text: '궤도 중심선', at: [2.0, 0.02, 0], off: [10, 24], color: '--accent' },
+      { text: '좌우 200 mm', at: [2.2, CONTACT_Y, AMP], off: [0, 12], color: '--accent', show: (p) => p.staggered },
+      { text: '궤도 중심선', at: [2.0, 0.02, 0], off: [0, 0], color: '--accent' },
     ],
   };
 }

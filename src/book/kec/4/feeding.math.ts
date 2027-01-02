@@ -119,6 +119,33 @@ export function paths(mode: Mode, x: number): Edge[] {
   return mode === 'direct' ? direct(x) : mode === 'bt' ? bt(x) : autotransformer(x);
 }
 
+/** 선마다의 전류가 같은 선로의 한 토막. 양 끝의 이름과 선마다의 전류(선로 끝 쪽이 +)를 담는다 */
+export interface Span { a: number; b: number; from: string; to: string; i: Record<Wire, number> }
+
+/** 선로를 전류가 바뀌는 곳에서만 끊은 토막들(그림 아래의 표) */
+export function spans(mode: Mode, x: number): Span[] {
+  const lines = paths(mode, x).filter((e) => e.kind === 'line');
+  const stops = [...new Set(lines.flatMap((e) => [e.a.x, e.b.x]))].sort((p, q) => p - q);
+  const name = (p: number) => {
+    if (p === x) return '열차';
+    if (p === 0) return '변전소';
+    if (mode === 'at' && AT_AT.includes(p)) return `AT${AT_AT.indexOf(p) + 1}`;
+    if (mode === 'bt' && BOOSTER.includes(p)) return '흡상선';
+    return '끝';
+  };
+  const out: Span[] = [];
+  for (let k = 1; k < stops.length; k++) {
+    const [a, b] = [stops[k - 1], stops[k]];
+    const mid = (a + b) / 2;
+    const i: Record<Wire, number> = { feed: 0, cat: 0, rail: 0, earth: 0 };
+    for (const e of lines) if (e.a.x < mid && mid < e.b.x) i[e.a.wire] = e.i + 0;
+    const last = out[out.length - 1];
+    if (last && (Object.keys(i) as Wire[]).every((w) => last.i[w] === i[w])) { last.b = b; last.to = name(b); }
+    else out.push({ a, b, from: name(a), to: name(b), i });
+  }
+  return out;
+}
+
 /** 마디마다 들어온 전류에서 나간 전류를 뺀 값(모두 0이어야 한다) */
 export function balance(edges: readonly Edge[]): Map<string, number> {
   const out = new Map<string, number>();
