@@ -20,7 +20,7 @@ export default function MagCurve() {
   const [H, setH] = useState(20);
   const B = initial(SOFT, H);
   const mu = muR(SOFT, H);
-  const where = H < 0.6 * TOP.H ? '처음에는 곡선이 완만해 투자율이 작다.' : H < 1.5 * TOP.H ? '원점에서 그은 선이 곡선에 닿는 언저리라 투자율이 가장 크다.' : '포화에 가까워 H를 키워도 B가 거의 늘지 않고 투자율이 준다.';
+  const where = H < 0.6 * TOP.H ? '처음에는 곡선이 완만해 투자율이 작다.' : H < 1.5 * TOP.H ? '원점에서 그은 선이 곡선에 스치듯 접하는 언저리라 투자율이 가장 크다.' : '포화에 가까워 H를 키워도 B가 거의 늘지 않고 투자율이 준다.';
   return (
     <FigFrame title="자화곡선과 투자율">
       {() => (
@@ -40,7 +40,7 @@ export default function MagCurve() {
           </svg>
           <Slider label="H [AT/m]" min={2} max={SOFT.Hm} step={1} value={H} onChange={setH} />
           <p className="fig-note">
-            B = {B.toFixed(2)} T, 비투자율 B/(μ₀H)는 약 <strong>{count(mu)}</strong>이다. 초투자율은 약 {count(INIT)}, 최대는 약 {count(TOP.mu)}(H ≈ {Math.round(TOP.H)} AT/m)이다.
+            B = {B.toFixed(2)} T, 비투자율 B/(μ₀H)는 약 <strong>{count(mu)}</strong>이다. 초투자율은 약 {count(INIT)}, 최대는 약 {count(TOP.mu)}(H ≈ {Math.round(TOP.H)} AT/m)이다. 보기로 만든 모형 곡선이다. 실제 값은 재료마다 다르다.
           </p>
           <p className="fig-note">{where}</p>
         </div>

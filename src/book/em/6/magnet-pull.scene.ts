@@ -64,6 +64,8 @@ const magnetPull: SceneFactory<MagnetPullParams> = (kit) => {
 
   const force = kit.arrow(P.force, 0.06, 0.24);
   const [tagF, tagN, tagS, tagG] = Array.from({ length: 4 }, () => new THREE.Object3D());
+  // 가장 왼쪽 화살촉(첫 번째 감은 자리)
+  const tagI: [number, number, number] = [path[40].x, path[40].y, path[40].z];
   root.add(force, tagF, tagN, tagS, tagG);
 
   return {
@@ -72,7 +74,8 @@ const magnetPull: SceneFactory<MagnetPullParams> = (kit) => {
     labels: [
       { text: 'N', at: tagN, color: '--pole-n', off: [22, 0], facing: [0.3, 0, 1] },
       { text: 'S', at: tagS, color: '--pole-s', off: [-22, 0], facing: [-0.3, 0, 1] },
-      { text: '공극', at: tagG, off: [40, 4] },
+      { text: '공극', at: tagG, off: [40, 4], facing: [0.3, 0, 1] },
+      { text: '전류 I', at: tagI, color: '--flow', off: [-34, 0], facing: [0, 0, 1] },
       { text: '힘 F', at: tagF, color: '--force', off: [26, 0] },
       { text: '자속', at: [0, TOP + 0.5, 0], color: '--ph-b' },
     ],

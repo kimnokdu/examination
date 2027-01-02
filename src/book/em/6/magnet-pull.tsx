@@ -33,7 +33,7 @@ export default function MagnetPull() {
               <text x={346} y={18} fontSize="12" textAnchor="end" fill="var(--force)">{svgSub(`B = ${B.toFixed(3)} T, F = ${F.toFixed(1)} N`)}</text>
             </svg>
             <p className="fig-note">
-              1 m²의 힘 B²/2μ₀는 {(stress(B) / 1000).toFixed(1)} kN/m²이고, 자극 두 곳의 넓이는 0.0008 m²다. 권수 {EM.N}, 철심 길이 {EM.lc} m, 비투자율 {EM.muS}로 두고 누설과 가장자리 퍼짐은 무시했다. 힘 화살표는 {Math.round(FMAX)} N일 때 가장 길고 길이가 힘에 비례한다. 공극은 실제보다 크게 그렸다.
+              1 m²의 힘 B²/2μ₀는 {(stress(B) / 1000).toFixed(1)} kN/m²이고, 자극 두 곳의 넓이는 0.0008 m²다. 권수 {EM.N}, 철심 길이 {EM.lc} m, 비투자율 {EM.muS}로 두고 누설과 가장자리 퍼짐은 무시했다. 힘 화살표는 {Math.round(FMAX)} N일 때 가장 길고 길이가 힘에 비례하므로 힘이 작으면 점처럼 보인다. 공극은 실제보다 크게 그렸다.
             </p>
           </div>
         </>

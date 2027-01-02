@@ -12,7 +12,9 @@ type Kind = 'soft' | 'hard' | 'both';
 const KINDS = [{ value: 'soft', label: '무른 재료' }, { value: 'hard', label: '단단한 재료' }, { value: 'both', label: '같은 눈금에 겹치기' }] as const;
 const BOX = { x0: 20, x1: 340, y0: 22, y1: 222 };
 const scaleOf = (Hm: number) => makeScale(BOX, [-Hm, Hm], [-1.8, 1.8]);
-const LEG = { first: '처음 자화', fall: 'H를 줄인다', rise: 'H를 거꾸로 돌려 키운다' };
+/** H 가 음수인 채 내려가는 동안은 반대 방향으로 키우는 것이다 */
+const legName = (leg: 'first' | 'fall' | 'rise', H: number) =>
+  leg === 'first' ? '처음 자화' : leg === 'rise' ? 'H를 다시 키운다' : H < 0 ? 'H를 반대 방향으로 키운다' : 'H를 줄인다';
 
 function curves(m: Iron, Hm: number) {
   const s = scaleOf(Hm);
@@ -88,16 +90,20 @@ export default function HystLoop() {
               </g>
             )}
           </svg>
-          <TimeBar clock={clock} label="자계의 한 바퀴" format={(p) => (p < FIRST ? '처음' : `${Math.round((100 * (p - FIRST)) / (1 - FIRST))}%`)} />
+          {/* 겹쳐 볼 때는 움직일 것이 없어 감추고, 자리는 남긴다 */}
+          <div style={kind === 'both' ? { visibility: 'hidden' } : undefined}>
+            <TimeBar clock={clock} label="자계의 한 바퀴" format={(p) => (p < FIRST ? '처음' : `${Math.round((100 * (p - FIRST)) / (1 - FIRST))}%`)} />
+          </div>
           <p className="fig-note" style={{ minHeight: '3.2em' }}>
             {kind === 'both'
               ? '가로 눈금을 단단한 재료에 맞추면 무른 재료의 고리는 세로선처럼 가늘다. 보자력이 1,000배 다르다.'
-              : <>{LEG[now.leg]}. H = {minus(num(now.H))} AT/m, B = {minus(now.B.toFixed(2).replace('-0.00', '0.00'))} T</>}
+              : <>{legName(now.leg, Math.round(now.H))}. H = {minus(num(now.H))} AT/m, B = {minus(now.B.toFixed(2).replace('-0.00', '0.00'))} T</>}
           </p>
           <p className="fig-note">
             {kind === 'both'
               ? `고리의 넓이는 무른 재료 ${area(SOFT)} J/m³, 단단한 재료 ${area(HARD)} J/m³다.`
               : <>B<sub>r</sub> = {Br.toFixed(2)} T, H<sub>c</sub> = {num(m.Hc)} AT/m, 한 바퀴의 넓이 {area(m)} J/m³.</>}
+            {' '}보기로 만든 모형 곡선이다. 실제 값은 재료마다 다르다.
           </p>
         </div>
       )}
