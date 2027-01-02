@@ -141,3 +141,4 @@
 - 2027-01-01 Task 67(제어공학 2-8, 2-9) 끝. ChatGPT가 썼다. 검토 Critical 0, Important 6, Minor 11과 다시 확인의 Minor 3을 고쳤다. 비례이득은 2-1처럼 K, 보상기의 직류 이득은 K_b로 쓴다. 2-9가 권장 길이보다 길다.
 - 2027-01-02 Task 71(전력공학 2-1~2-3) 끝. ChatGPT가 썼다. 검토 Critical 1, Important 8, Minor 12와 다시 확인의 Important 1, Minor 2를 고쳤다. 현수애자의 시험 전압과 장수, CNCV와 CNCV-W의 차이는 검색 요약으로만 확인했다.
 - 2027-01-02 Task 48(전기자기학 5-1, 5-5) 끝. 검토 Critical 1(거꾸로 돌던 회전 화살촉), Important 4, Minor 11과 다시 확인의 Minor 3을 고쳤다.
+- 2027-01-02 기술기준 첫 바퀴 열 절의 과목 끝 고침을 합쳤다. Important 5, Minor 24와 다시 확인의 Important 1(다심형 전선의 풀이), Minor 8. 헷갈리는 높이와 거리의 표는 3-3의 정리 하나뿐이다. 제52조 절연저항 표와 KS C IEC 62305는 원문으로 견주지 못했다. 다음은 Task 77~82.
