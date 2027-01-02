@@ -5,7 +5,7 @@ import { Seg } from '../../../visuals/common/Seg';
 import { FigFrame } from '../../FigFrame';
 import { areas, limit, load, rad, start, swing } from './swing.math';
 
-const x = (a: number) => 30 + 300 * a / Math.PI;
+const x = (a: number) => 42 + 288 * a / Math.PI;
 const y = (p: number) => 238 - p * 132;
 const arc = (a: number, b: number) => Array.from({ length: 121 }, (_, i) => {
   const v = a + (b - a) * i / 120;
@@ -31,15 +31,15 @@ export default function EqualArea() {
         <circle cx={58+dx} cy={47+dy} r="6" fill="var(--accent)"/>
         <g fontSize="14">
           <text x="119" y="26" fill="var(--accent)">회전자 δ {Math.round(angle/rad)}°</text>
-          <text x="119" y="49" fill="var(--text)">{lost ? '탈조 · 표시 멈춤' : t < tc ? '고장 중' : speed < 0 ? '복구 뒤 · 뒤처지는 중' : '복구 뒤 · 앞서는 중'}</text>
+          <text x="119" y="49" fill="var(--text)">{lost ? '탈조 · 표시 멈춤' : t < tc ? '고장 중' : speed < 0 ? '복구 뒤 · 각 감소' : '복구 뒤 · 각 증가'}</text>
           <text x="119" y="74" fill="var(--ph-a)">가속 {a.toFixed(2)}</text>
           <text x="217" y="74" fill="var(--ph-c)">감속 가능 {b.toFixed(2)}</text>
         </g>
-        <path d="M30 104 V238 H330" stroke="var(--muted)" fill="none"/>
+        <path d="M42 104 V238 H330" stroke="var(--muted)" fill="none"/>
         <rect x={x(start)} y={y(load)} width={x(clear)-x(start)} height={y(0)-y(load)} fill="var(--ph-a)" opacity=".48"/>
         <path d={arc(clear,limit)+'L'+x(clear)+' '+y(load)+'Z'} fill="var(--ph-c)" opacity=".48"/>
         <path d={arc(0, Math.PI)} stroke="var(--accent)" strokeWidth="2.5" fill="none"/>
-        <path d="M30 172 H330" stroke="var(--text)" strokeDasharray="5 3"/>
+        <path d="M42 172 H330" stroke="var(--text)" strokeDasharray="5 3"/>
         <line x1={x(clear)} x2={x(clear)} y1={y(Math.sin(clear))} y2="238" stroke="var(--muted)"/>
         <circle cx={x(angle)} cy={y(t<tc ? 0 : Math.sin(angle))} r="5" fill="var(--text)"/>
         <g fontSize="13" fill="var(--text)" textAnchor="middle">
