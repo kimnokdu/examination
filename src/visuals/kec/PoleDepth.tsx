@@ -28,10 +28,10 @@ export default function PoleDepth({ len: lenProp = 12, load: loadProp = 'light',
   const len = Math.min(20, Math.max(min, rawLen));
   const d = poleDepth(len, load)!;
   const eq = Math.abs(d * 100 - Math.round(d * 100)) < 1e-6 ? '=' : '≈';
-  const rule = load === 'heavy' ? `전장 ${len} m 철근콘크리트주 → ${len <= 15 ? `${len}/6` : '2.5'} + 0.3 ${eq} ${depthText(d)} m 이상`
+  const rule = load === 'heavy' ? `전장 ${len} m 철근 콘크리트주 → ${len <= 15 ? `${len}/6` : '2.5'} + 0.3 ${eq} ${depthText(d)} m 이상`
     : len <= 15 ? `전장 ${len} m → ${len}/6 ${eq} ${depthText(d)} m 이상`
     : len <= 16 ? '15 m 초과 16 m 이하 → 2.5 m 이상'
-    : '16 m 초과 20 m 이하 철근콘크리트주 → 2.8 m 이상';
+    : '16 m 초과 20 m 이하 철근 콘크리트주 → 2.8 m 이상';
   const caption = `${rule} (설계하중 ${load === 'heavy' ? '6.8 kN 초과 9.8 kN 이하' : '6.8 kN 이하'}, 연약 지반 제외)`;
   const L = emph(focus, 'len', 'currentColor', 1.4);
   const D = emph(focus, 'depth', 'var(--warn)', 1.6);

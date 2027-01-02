@@ -6,7 +6,7 @@ import { embedDepth, type Load, type Pole } from './support.math';
 
 const LOADS = [{ value: 'light', label: '6.8 kN 이하' }, { value: 'mid', label: '6.8 초과 9.8 kN 이하' }, { value: 'heavy', label: '9.81 초과 14.72 kN 이하' }] as const;
 const POLES = [{ value: 'rc', label: '콘크리트주' }, { value: 'wood', label: '목주' }] as const;
-const GY = 222; // 지표의 화면 y
+const GY = 222; // 지표면의 화면 y
 const M = 11; // 1 m
 const X = 150; // 전주의 가운데
 const text = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) < 1e-9 ? d.toFixed(1) : d.toFixed(2));
@@ -32,8 +32,8 @@ export default function PoleDepth() {
         <>
           <svg className="viz-svg" viewBox="0 0 360 262" role="img" aria-label={`전장 ${len} m 전주를 ${found ? `${text(d)} m 묻은 모습` : '세운 모습'}`}>
             <rect x={20} y={GY} width={320} height={40} fill="var(--muted)" fillOpacity={0.18} />
-            <line x1={20} y1={GY} x2={340} y2={GY} stroke="var(--text)" strokeWidth={1.4} />
-            <text x={336} y={GY - 6} fontSize="12" textAnchor="end" fill="var(--muted)">지표</text>
+            <line x1={20} y1={GY} x2={340} y2={GY} stroke="var(--muted)" strokeWidth={1.4} />
+            <text x={336} y={GY - 6} fontSize="12" textAnchor="end" fill="var(--muted)">지표면</text>
             {found && <rect x={X - 5} y={top} width={10} height={len * M} fill="var(--m-alu)" stroke="var(--text)" strokeWidth={1} />}
             {!found && <rect x={X - 5} y={GY - len * M * 0.85} width={10} height={len * M * 0.85} fill="none" stroke="var(--muted)" strokeDasharray="5 4" />}
             {found && (
@@ -44,7 +44,7 @@ export default function PoleDepth() {
             )}
             {found && <text x={X + 32} y={Math.max((GY + bottom) / 2 + 5, GY + 17)} fontSize="14" fontWeight={700} fill="var(--accent)">{`묻힘 ${text(d)} m`}</text>}
             {found && <text x={X - 34} y={(top + bottom) / 2} fontSize="13" textAnchor="end" fill="var(--text)">{`전장 ${len} m`}</text>}
-            {found && <text x={X + 22} y={top + 14} fontSize="12" fill="var(--muted)">{`지표 위 ${text(len - d)} m`}</text>}
+            {found && <text x={X + 22} y={top + 14} fontSize="12" fill="var(--muted)">{`지표면 위 ${text(len - d)} m`}</text>}
           </svg>
           <div className="fig-body">
             <p className="fig-note">{rule}</p>

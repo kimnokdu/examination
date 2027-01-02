@@ -50,7 +50,7 @@ export default function ApproachFigure() {
           <svg className="viz-svg" viewBox="0 0 360 290" role="img" aria-label={`전선로를 길이 방향에서 본 그림. 수평거리 ${d} m, 지지물 높이 ${H} m. ${VERDICT[state]}`}>
             {band(0, 3, state === 'second', '제2차')}
             {band(3, H, state === 'first', '제1차')}
-            <line x1={4} y1={GROUND} x2={356} y2={GROUND} stroke="currentColor" strokeWidth={1.5} />
+            <line x1={4} y1={GROUND} x2={356} y2={GROUND} stroke="var(--muted)" strokeWidth={1.5} />
             <rect x={X(d)} y={Y(y1)} width={22} height={(y1 - y0) * S} fill="var(--muted)" fillOpacity={0.45} stroke="currentColor" strokeWidth={1.2} />
             {names.map((n, k) => <text key={n} x={nameX + wide / 2} y={nameY + 14 * k} textAnchor="middle" fontSize="12">{n}</text>)}
             <path d={arc} fill="none" stroke="var(--muted)" strokeWidth={1.4} strokeDasharray="6 4" />

@@ -3,21 +3,22 @@ import { Seg } from '../../../visuals/common/Seg';
 import { FigFrame } from '../../FigFrame';
 import { building, cornerRise, type Cls, type Wire } from './heights.math';
 
-const VOLTS = [{ value: 'low', label: '저압' }, { value: 'high', label: '고압' }, { value: 'kv22', label: '22.9 kV' }] as const;
+const VOLTS = [{ value: 'high', label: '고압' }, { value: 'kv22', label: '22.9 kV' }] as const;
 const WIRES = [{ value: 'ins', label: '절연전선' }, { value: 'cable', label: '케이블' }] as const;
 const M = 40; // 1 m
 const WALL = 150; // 벽의 x
 const ROOF = 140; // 지붕의 y
 const GROUND = 250;
-const NOTE: Record<Cls, string> = {
-  low: '저압(KEC 332.11 저·고압과 건조물). 고압·특고압 절연전선을 쓰면 케이블과 같은 값이다. 접촉 우려가 없게 하면 절연전선의 옆은 0.8 m다.',
+/** 저압은 저압 전선로 절의 그림이 보인다 */
+type Shown = Exclude<Cls, 'low'>;
+const NOTE: Record<Shown, string> = {
   high: '고압(KEC 332.11 저·고압과 건조물). 접촉 우려가 없게 하면 옆·아래는 0.8 m다.',
   kv22: '35 kV 이하 특고압(KEC 333.23). 절연전선은 특고압 절연전선이고, 접촉 우려가 없게 하면 옆은 1 m다. 나전선은 모두 3 m다.',
 };
 
 /** 전선을 둘 수 없는 곳이 건물 둘레에 생긴다. 위쪽이 옆보다 넓고, 모서리는 둥글게 깎이며, 케이블은 좁다 */
 export default function BuildingGap() {
-  const [v, setV] = useState<Cls>('high');
+  const [v, setV] = useState<Shown>('high');
   const [w, setW] = useState<Wire>('ins');
   const { up, side } = building(v, w);
   const top = ROOF - up * M;
@@ -31,7 +32,7 @@ export default function BuildingGap() {
             <path d={`M0 ${top}H${WALL}A${up * M} ${up * M} 0 0 1 ${right} ${ROOF - M * cornerRise(up, side)}V${GROUND}H${WALL}V${ROOF}H0Z`} fill="var(--bad)" fillOpacity={0.16} stroke="var(--bad)" strokeDasharray="5 3" />
             <rect x={0} y={ROOF} width={WALL} height={GROUND - ROOF} fill="var(--surface-2)" />
             <path d={`M0 ${ROOF}H${WALL}V${GROUND}`} fill="none" stroke="var(--text)" strokeWidth={2} />
-            <line x1={0} y1={GROUND} x2={350} y2={GROUND} stroke="var(--text)" strokeWidth={1.4} />
+            <line x1={0} y1={GROUND} x2={350} y2={GROUND} stroke="var(--muted)" strokeWidth={1.4} />
             <text x={90} y={ROOF + 20} fontSize="12" textAnchor="middle" fill="var(--text)">지붕(상부 조영재)</text>
             <text x={90} y={GROUND - 30} fontSize="12" textAnchor="middle" fill="var(--muted)">건조물</text>
             <circle cx={90} cy={top} r={5} fill="var(--m-copper)" stroke="var(--text)" />
