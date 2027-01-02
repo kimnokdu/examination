@@ -6,7 +6,7 @@ export const BH = { Bs: 1.8, H0: 200 };
 export const coreH = (B: number) => (BH.H0 * (B / BH.Bs)) / (1 - B / BH.Bs);
 /** 투자율이 일정한 철의 곧은 선. 1.6 T에서 위의 곡선과 만난다(비투자율 약 800) */
 export const linearH = (B: number) => 1000 * B;
-/** 에너지 밀도 ∫0..B H dB [J/m³] */
+/** 에너지밀도 ∫0..B H dB [J/m³] */
 export function coreEnergy(B: number) {
   const x = B / BH.Bs;
   return BH.H0 * BH.Bs * (-Math.log(1 - x) - x);

@@ -6,7 +6,7 @@ import { capacitance, DIMS, MATERIALS, resistance, type Shape } from './rc-shape
 
 const SHAPES = [{ value: 'plate', label: '평행판' }, { value: 'coax', label: '동축 원통' }, { value: 'ground', label: '반구 접지극' }] as const;
 const RHOS = [{ value: 0.5, label: 'ρ 절반' }, { value: 1, label: 'ρ 처음' }, { value: 2, label: 'ρ 두 배' }] as const;
-/** 전계선이자 전류선. 화살촉은 선의 가운데에 */
+/** 전기력선이자 전류선. 화살촉은 선의 가운데에 */
 function Line({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
   const [mx, my] = [x1 + (x2 - x1) * 0.62, y1 + (y2 - y1) * 0.62];
   const l = Math.hypot(x2 - x1, y2 - y1);
@@ -79,7 +79,7 @@ export default function RcShape() {
       {() => (
         <div className="fig-body">
           <Seg label="모양" options={SHAPES} value={shape} onChange={setShape} />
-          <svg className="viz-svg" viewBox="0 0 360 228" role="img" aria-label="두 전극 사이의 전계선이자 전류선">
+          <svg className="viz-svg" viewBox="0 0 360 228" role="img" aria-label="두 전극 사이의 전기력선이자 전류선">
             <Picture shape={shape} g={g} />
           </svg>
           <svg className="viz-svg" viewBox="0 0 360 100" role="img" aria-label="처음 값에 견준 정전용량, 저항, 둘의 곱">
@@ -95,7 +95,7 @@ export default function RcShape() {
           </svg>
           <Slider label={d.label} min={d.min} max={d.max} step={d.step} value={g} onChange={(v) => setDims({ ...dims, [shape]: v })} format={d.unit} />
           <Seg label="저항률" options={RHOS} value={m} onChange={setM} />
-          <p className="fig-note">선은 전계선이자 전류선이다. {note}</p>
+          <p className="fig-note">선은 전기력선이자 전류선이다. {note}</p>
         </div>
       )}
     </FigFrame>
