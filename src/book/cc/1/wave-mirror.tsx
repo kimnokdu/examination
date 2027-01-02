@@ -35,7 +35,7 @@ export default function Mirror() {
           </svg>
           <Seg
             label="원래 파형"
-            options={['사인', '코사인', '반파'].map((value) => ({ value, label: value }))}
+            options={['사인', '코사인', '사인+2차', '반파 정류'].map((value) => ({ value, label: value }))}
             value={wave}
             onChange={select}
           />
@@ -52,7 +52,7 @@ export default function Mirror() {
               : mode === '홀함수'
                 ? '좌우와 위아래를 뒤집은 파형'
                 : '반 주기 옮겨 위아래를 뒤집은 파형'}
-            이다. 반파는 사인파의 음의 부분을 잘라 낸 것이다.
+            이다. 두 선이 포개지면 그 대칭이 있다.
           </p>
         </div>
       )}
