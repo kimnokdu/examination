@@ -18,7 +18,7 @@ const electrode: SceneFactory<ElectrodeParams> = (kit) => {
   const steel = mat(P.steel, { metal: 0.5, rough: 0.45 });
   const copper = mat(P.copper, { metal: 0.6, rough: 0.35 });
   const green = mat('#2f9e44', { rough: 0.5 });
-  const yellow = mat('#f2c200', { rough: 0.5 });
+  const yellow = mat('#ffd43b', { rough: 0.5 });
 
   const soil = box(4, 2.9, 2.2, mat(P.muted, { opacity: 0.13, rough: 0.9 }), [0.45, -1.45, 0], 0);
   const ground = box(4, 0.02, 2.2, mat(P.muted, { opacity: 0.38, rough: 0.9 }), [0.45, -0.01, 0], 0);
