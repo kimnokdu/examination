@@ -39,3 +39,12 @@ export const heat = (t: number, off: number, s: number, current: number) => (Mat
 /** 화면에 적는 값. 반올림하면 "0.70초에 닿는데 0.7초는 넘는다"처럼 판정과 어긋나므로, 시간은 버리고 배수는 1에서 먼 쪽으로 잘라 적는다 */
 export const shownTime = (t: number) => Math.floor(t * 100 + 1e-9) / 100;
 export const shownRatio = (r: number) => (r > 1 ? Math.ceil(r * 100 - 1e-9) : Math.floor(r * 100 + 1e-9)) / 100;
+
+/** 그림의 세로축 끝(한계의 몇 배) */
+export const GRAPH_TOP = 2;
+
+/** 시각 t 까지 그리는 선. rise 는 오름이 끝나는 시각(축 끝에 닿으면 거기서 자른다), out 은 축 밖인가 */
+export function trace(t: number, off: number, s: number, current: number) {
+  const rise = Math.min(t, off, GRAPH_TOP * limitTime(s, current));
+  return { rise, level: heat(rise, off, s, current), out: heat(t, off, s, current) > GRAPH_TOP + 1e-9 };
+}

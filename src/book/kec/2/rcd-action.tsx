@@ -6,7 +6,7 @@ import { Seg } from '../../../visuals/common/Seg';
 import { Ground, Sym } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
 import { Line } from './parts/Line';
-import { zct, type Path, type Zct } from './shock.math';
+import { LEAK_AT, zct, type Path, type Zct } from './shock.math';
 
 const PATHS = [{ value: 'ground', label: '대지로 샘(지락)' }, { value: 'both', label: '두 선에 함께 닿음' }] as const;
 
@@ -148,11 +148,16 @@ export default function RcdAction() {
   const host = useRef<HTMLElement>(null);
   const clock = useClock(10, host);
   const [path, setPath] = useState<Path>('ground');
+  /** 누설 전에는 두 길의 그림이 같으므로, 길을 고르면 누설이 시작되는 때로 옮겨 보인다 */
+  const choose = (v: Path) => {
+    setPath(v);
+    if (clock.phase < LEAK_AT) clock.seek(LEAK_AT);
+  };
   return (
     <FigFrame title="누전차단기의 움직임" host={host}>
       {() => (
         <div className="fig-body">
-          <Seg label="새는 길" options={PATHS} value={path} onChange={setPath} />
+          <Seg label="새는 길" options={PATHS} value={path} onChange={choose} />
           <Drawing clock={clock} path={path} />
           <TimeBar clock={clock} format={(q) => (q < 0.4 ? '정상' : q < 0.8 ? '누설' : '그 뒤')} label="시간" />
           <p className="fig-note">교류라 전류의 방향이 계속 바뀐다. 단면은 전원 쪽에서 부하 쪽으로 본 것으로 ×는 들어감, •는 나옴이다. 시간은 아주 느리게 늘였고, 부하 10 A와 새는 전류 30 mA는 보기 값이다.</p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Seg } from '../../../visuals/common/Seg';
-import { svgSub } from '../../../visuals/common/sub';
+import { htmlSub, svgSub } from '../../../visuals/common/sub';
 import { FigFrame } from '../../FigFrame';
 
 type Where = 'at' | 'near' | 'far';
@@ -12,8 +12,8 @@ const TOP: Record<Where, number> = { at: OY + 6, near: OY + 66, far: OY + 130 };
 
 const SAY: Record<Where, readonly [string, string]> = {
   at: ['원칙. 허용전류가 줄어드는 곳에 단다.', '원칙. 분기점에 단다.'],
-  near: ['O와 P2 사이에 다른 분기·콘센트가 없고, 단락·화재·인체 위험을 최소화해 시설한 경우', 'O와 P2 사이에 다른 분기·콘센트가 없고, 단락·화재·인체 위험이 최소화될 경우'],
-  far: ['사이에 다른 분기·콘센트가 없고, 분기회로의 단락보호가 이루어지고 있는 경우', 'O에서 P2까지의 도체가 전원측 P1에 의해 단락보호가 되는 경우'],
+  near: ['O와 P_2 사이에 다른 분기·콘센트가 없고, 단락·화재·인체 위험을 최소화해 시설한 경우', 'O와 P_2 사이에 다른 분기·콘센트가 없고, 단락·화재·인체 위험이 최소화될 경우'],
+  far: ['사이에 다른 분기·콘센트가 없고, 분기회로의 단락보호가 이루어지고 있는 경우', 'O에서 P_2까지의 도체가 전원측 P_1에 의해 단락보호가 되는 경우'],
 };
 
 /** 분기회로의 보호장치를 어디까지 옮겨 달 수 있고 그때 무엇이 필요한지 보인다 */
@@ -46,8 +46,8 @@ export default function BranchPosition() {
             )}
           </svg>
           <p className="fig-note" style={{ minHeight: '9em' }}>
-            <b>과부하</b> 보호장치: {SAY[where][0]}<br />
-            <b>단락</b> 보호장치: {SAY[where][1]}
+            <b>과부하</b> 보호장치: {htmlSub(SAY[where][0])}<br />
+            <b>단락</b> 보호장치: {htmlSub(SAY[where][1])}
           </p>
         </div>
       )}
