@@ -35,7 +35,7 @@ export default function WireFlowFigure() {
             <Seg label="전원의 극성" options={[{ value: 1, label: '위가 +' }, { value: -1, label: '아래가 +' }] as const} value={p.sign} onChange={(sign) => change({ sign })} />
             <Seg label="전선의 저항" options={[{ value: false, label: '저항 없음' }, { value: true, label: '저항 있음' }] as const} value={p.lossy} onChange={(lossy) => change({ lossy })} />
             <p className="legend-row"><span style={{ color: 'var(--ph-a)' }}>■ 전계 E</span> <span style={{ color: 'var(--ph-b)' }}>■ 자계 H</span> <span style={{ color: 'var(--ph-c)' }}>■ 에너지의 흐름 P</span> <span style={{ color: 'var(--flow)' }}>■ 전류 I</span></p>
-            <p className="fig-note">점의 세 화살표는 방향만 나타낸다. 저항의 전계를 크게 잡아 많은 길이 전선에서 끝나지만, 실제로는 거의 모두 부하에 닿는다.</p>
+            <p className="fig-note">점의 세 화살표는 방향만 나타낸다. 전선을 따라가는 전계를 크게 잡아 많은 길이 전선에서 끝나지만, 실제로는 거의 모두 부하에 닿는다.</p>
           </div>
         </>
       )}

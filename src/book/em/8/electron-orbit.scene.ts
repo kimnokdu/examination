@@ -68,11 +68,12 @@ const scene: SceneFactory<OrbitParams> = (kit) => {
         one.vel.set3(at, dv, dv.length() * LV);
         one.force.set3(at, df, df.length() * LF);
         if (!on) one.vel.visible = one.force.visible = false;
-        // 이름표는 원의 바깥쪽. 둘이 출발점 가까이에 모였을 때는 갈 쪽(전자는 위, +전하는 아래)에 둔다
+        // 이름표는 원의 바깥쪽. 둘이 출발점 가까이에 모였을 때는 화살표가 없는 왼쪽에 둔다
         const u = Math.hypot(s.force[0], s.force[1]);
         const near = x.who === 'both' && 2 * u * (1 - Math.cos(tau)) < 0.9;
-        const out = near ? V(0, -one.q, 0) : V(-s.force[0], -s.force[1], 0).normalize();
+        const out = V(-s.force[0], -s.force[1], 0).normalize();
         one.tag.position.set(at.x + out.x * TAG_X * (x.deg < 90 ? 1.5 : 1), at.y + out.y * TAG_Y, at.z);
+        if (near) one.tag.position.set(at.x - 1, at.y - one.q * 0.4, at.z);
         // 그림의 위아래 끝에서는 지나온 쪽 옆으로 비킨다
         if (Math.abs(one.tag.position.y) > TOP) one.tag.position.set(at.x - Math.sign(s.vel[0]) * 1.2, Math.sign(one.tag.position.y) * TOP, at.z);
       }
