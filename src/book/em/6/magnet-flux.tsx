@@ -16,7 +16,7 @@ const KINDS = [{ value: 'B', label: '자속선(B)' }, { value: 'H', label: '자�
 const R = 0.75;
 const STEPS: { title: string; text: string; p: FluxParams; view: View }[] = [
   { title: '고리를 이루는 자속선', view: FRONT, p: { kind: 'B', yc: -1.9 }, text: '자속선은 N극에서 나와 밖을 돌아 S극으로 들어가고, **자석 속을 지나** 다시 N극으로 간다. 끊긴 곳이 없다.' },
-  { title: 'N극을 감싸 보면', view: TURNED, p: { kind: 'B', yc: 1.2 }, text: 'N극 끝만 감싸도 붉은 점(나감)과 파란 점(들어옴)의 수가 같다. 속에서 들어온 만큼 밖으로 나간다.' },
+  { title: 'N극을 감싸 보면', view: TURNED, p: { kind: 'B', yc: 1.2 }, text: 'N극 끝만 감싸도 위와 옆으로 나간 점(공)과 아래에서 들어온 점(네모)의 수가 같다. 속에서 들어온 만큼 밖으로 나간다.' },
   { title: '자력선은 다르다', view: FRONT, p: { kind: 'H', yc: 1.2 }, text: '자력선 H는 N극 면에서 **밖으로도 속으로도** 나온다. 같은 자리를 감싸면 나가기만 한다.' },
   { title: '속의 H는 거꾸로', view: FRONT, p: { kind: 'H', yc: 0 }, text: '자석 속의 H는 N에서 S로, 자화와 반대로 향한다. 극이 없는 가운데를 감싸면 드나드는 수가 같다.' },
 ];
@@ -39,8 +39,8 @@ export default function MagnetFlux() {
             <Seg label="선" options={KINDS} value={p.kind} onChange={(kind) => change({ kind })} />
             <Slider label="면의 높이" min={-1.9} max={1.9} step={0.1} value={p.yc} onChange={(yc) => change({ yc })} format={(v) => minus(Number(v.toFixed(1)))} />
             <p className="legend-row">
-              <span><i style={{ background: 'var(--ph-a)' }} />나감 <output>{out}</output></span>
-              <span><i style={{ background: 'var(--accent)' }} />들어옴 <output>{back}</output></span>
+              <span><i style={{ background: 'var(--ph-a)', width: 11, height: 11, borderRadius: '50%' }} />나감(공) <output>{out}</output></span>
+              <span><i style={{ background: 'var(--accent)', width: 11, height: 11, borderRadius: 0 }} />들어옴(네모) <output>{back}</output></span>
               <span>나감 − 들어옴 <output>{minus(out - back)}</output></span>
             </p>
             <Guide {...guide} />

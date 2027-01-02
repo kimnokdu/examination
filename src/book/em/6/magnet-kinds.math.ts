@@ -10,24 +10,31 @@ export const ROWS = 4;
 const HALF = [15, 130, 250, 80, 200, 320, 55, 165, 285, 100, 230, 350];
 const ANGLES = [...HALF, ...HALF.map((a) => a + 180).reverse()];
 
+/** 작은 세 가지가 자계 100%에서 기우는(생기는) 정도. 실제 비율이 아니고 차례만 뜻이 있다 */
+const DIA = 0.07;
+const ANTI = 0.08;
+const PARA = 0.24;
+
+/** (x, y) 를 길이 1 로 */
+const unit = (x: number, y: number): [number, number] => {
+  const len = Math.hypot(x, y);
+  return [x / len, y / len];
+};
+
 export function moments(kind: Kind, h: number): [number, number][] {
   return Array.from({ length: COLS * ROWS }, (_, n) => {
     const [i, j] = [n % COLS, Math.floor(n / COLS)];
-    if (kind === 'dia') return [-0.35 * h, 0];
+    if (kind === 'dia') return [-DIA * h, 0];
     if (kind === 'para') {
       const a = (ANGLES[n] * Math.PI) / 180;
-      const [x, y] = [Math.cos(a) + 0.35 * h, Math.sin(a)];
-      const len = Math.hypot(x, y);
-      return [x / len, y / len];
+      return unit(Math.cos(a) + PARA * h, Math.sin(a));
     }
-    if (kind === 'ferro') {
-      // 위 두 줄은 처음부터 자계 쪽이다. 아래 두 줄은 왼쪽 칸부터 넘어온다
-      const flipped = j < 2 || i < Math.round(Math.min(1, h / 0.6) * COLS);
-      return [flipped ? 1 : -1, 0];
-    }
-    const up = (i + j) % 2 === 0;
-    const size = up || kind === 'anti' ? 1 : 0.45;
-    return [up ? size : -size, 0];
+    // 반강자성은 자계와 직각인 방향으로 늘어선 것을 그린다. 자계 쪽으로 조금 기운다
+    if (kind === 'anti') return unit(ANTI * h, (i + j) % 2 === 0 ? 1 : -1);
+    // 강자성과 페리는 위 두 줄이 처음부터 자계 쪽인 자구다. 아래 자구는 왼쪽 칸부터 넘어온다
+    const turned = j < 2 || i < Math.round(Math.min(1, h / 0.6) * COLS) ? 1 : -1;
+    if (kind === 'ferro') return [turned, 0];
+    return [(i + j) % 2 === 0 ? turned : -0.45 * turned, 0];
   });
 }
 

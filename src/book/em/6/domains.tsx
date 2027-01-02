@@ -12,7 +12,7 @@ const scene = () => import('./domains.scene');
 const FRONT: View = { az: 14, el: 12, dist: 10.4 };
 const SIDE: View = { az: 34, el: 22, dist: 10.8 };
 const STEPS: { title: string; text: string; p: DomainParams; view: View }[] = [
-  { title: '자구가 서로 지운다', view: FRONT, p: { h: 0 }, text: '바늘 하나가 원자 자석이다. 붉은 끝이 N극 쪽이다. 한 **자구** 안에서는 가지런하지만 네 자구의 방향이 달라 합은 **0**이다.' },
+  { title: '자구가 서로 지운다', view: FRONT, p: { h: 0 }, text: '바늘 하나가 원자 자석이고, N극 쪽 끝이 그 자석이 향하는 쪽이다. 한 **자구** 안에서는 가지런하지만 네 자구의 방향이 달라 합은 **0**이다.' },
   { title: '자벽이 옮겨 간다', view: SIDE, p: { h: 0.25 }, text: '자계를 걸면 자계에 가까운 방향의 자구(칠한 자리)가 이웃을 끌어들인다. 경계인 **자벽**이 밀려나며 J가 빨리 자란다.' },
   { title: '한 자구가 된다', view: FRONT, p: { h: WALL }, text: '덩이 전체가 한 방향이 되었다. 다만 결정이 자화되기 쉬운 방향은 자계와 30°쯤 어긋나 있다.' },
   { title: '돌아서 포화', view: FRONT, p: { h: 1 }, text: '더 센 자계가 바늘을 돌려 자계와 나란히 한다. 모두 나란해지면 J는 더 자라지 못한다. 이것이 **자기포화**다.' },

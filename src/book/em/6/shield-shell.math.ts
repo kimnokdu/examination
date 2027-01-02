@@ -44,7 +44,8 @@ export function flux(regions: Region[], x: number, z: number): number {
   return g.mu * (g.A * r - g.B / r) * (z / r);
 }
 
-export const SEEDS = [0.15, 0.45, 0.75, 1.05, 1.4, 1.8, 2.2];
+/** 멀리서 평등하게 보이도록 같은 간격으로 둔다 */
+export const SEEDS = [0.15, 0.45, 0.75, 1.05, 1.35, 1.65, 1.95, 2.25];
 export const END = 3;
 
 /** 왼쪽 x = −END 에서 떠난 자속선. 가운데 x = 0 까지 따라가고 거울에 비춘다 */

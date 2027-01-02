@@ -39,7 +39,7 @@ const magShield: SceneFactory<MagShieldParams> = (kit) => {
     view: { az: 0, el: 54, dist: 11.6 },
     object: root,
     labels: [
-      { text: '바깥 자계 H₀', at: [0, y, 2.7], color: '--ph-b', off: [0, 18] },
+      { text: '바깥 자계 H₀', at: [0, y, 2.7], color: '--ph-b', off: [0, 36] },
       { text: (_, p) => `속은 H₀의 ${percent(solve(p.shape, p.mus).ratio)}`, at: [0, y, 0], off: [0, -20] },
     ],
     update(_, p) {

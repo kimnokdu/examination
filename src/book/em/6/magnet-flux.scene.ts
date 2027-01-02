@@ -43,12 +43,14 @@ const magnetFlux: SceneFactory<FluxParams> = (kit) => {
     surface.add(ring);
   }
   const mark = new THREE.Object3D();
-  mark.position.set(R, 0, 0.18);
+  mark.position.set(R + 0.45, 0, 0);
   surface.add(mark);
   root.add(surface);
   const ball = new THREE.SphereGeometry(0.065, 14, 10);
+  // 들어옴은 색이 옅어져도 가릴 수 있게 모양을 네모로 한다
+  const cube = new THREE.BoxGeometry(0.12, 0.12, 0.12);
   const dots = ([true, false] as const).map((out) => {
-    const m = new THREE.InstancedMesh(ball, mat(out ? P.a : P.accent, { rough: 0.35, glow: 0.35 }), 48);
+    const m = new THREE.InstancedMesh(out ? ball : cube, mat(out ? P.a : P.accent, { rough: 0.35, glow: out ? 0.35 : 0.1 }), 48);
     m.frustumCulled = false;
     root.add(m);
     return { out, m };
@@ -57,9 +59,9 @@ const magnetFlux: SceneFactory<FluxParams> = (kit) => {
     view: { az: 14, el: 10, dist: 12 },
     object: root,
     labels: [
-      { text: 'N', at: [-A, B - 0.25, 0], color: '--pole-n', off: [-12, 0] },
-      { text: 'S', at: [-A, -B + 0.25, 0], color: '--pole-s', off: [-12, 0] },
-      { text: '닫힌 면', at: mark, off: [36, 0] },
+      { text: 'N', at: [-A, B - 0.25, 0], color: '--pole-n', off: [-32, 0] },
+      { text: 'S', at: [-A, -B + 0.25, 0], color: '--pole-s', off: [-32, 0] },
+      { text: '닫힌 면', at: mark },
     ],
     update(_, p) {
       for (const s of sets) s.g.visible = s.kind === p.kind;
