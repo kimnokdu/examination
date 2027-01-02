@@ -26,8 +26,8 @@ export default function FenceGap() {
             <Seg label="사용전압" options={VOLTS} value={kv} onChange={setKv} />
             <Slider label="울타리 높이" min={2} max={3} step={0.1} value={h} onChange={(v) => setH(Math.round(v * 10) / 10)} format={(v) => `${v.toFixed(1)} m`} />
             <Slider label="충전부 거리" min={1} max={8} step={0.1} value={x} onChange={(v) => setX(Math.round(v * 10) / 10)} format={(v) => `${v.toFixed(1)} m`} />
-            <p className="fig-note" style={{ minHeight: '4.8em' }}>
-              {`${h.toFixed(1)} + ${x.toFixed(1)} = ${(h + x).toFixed(1)} m, 필요한 합계 ${fenceSum(kv)} m 이상. ${ok ? '적합하다' : `거리가 ${minDistance(kv, h)} m 이상이어야 한다`}.`} 바닥의 칠한 띠는 충전부를 둘 수 없는 곳이다.
+            <p className="fig-note" style={{ minHeight: '8em' }}>
+              {`${h.toFixed(1)} + ${x.toFixed(1)} = ${(h + x).toFixed(1)} m, 필요한 합계 ${fenceSum(kv)} m 이상. ${ok ? '적합하다' : `거리가 ${minDistance(kv, h)} m 이상이어야 한다`}.`} 바닥의 칠한 띠는 충전부를 둘 수 없는 곳이다. 충전부분의 높이는 그림이 고른 값이다.
             </p>
           </div>
         </>

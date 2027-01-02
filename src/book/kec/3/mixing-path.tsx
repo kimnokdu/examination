@@ -7,7 +7,7 @@ import { Slider } from '../../../visuals/common/Slider';
 import { svgSub } from '../../../visuals/common/sub';
 import { Sym } from '../../../visuals/common/symbols';
 import { FigFrame } from '../../FigFrame';
-import { maxResistance, NUMERATOR, rise, safe, type Trip } from './mixing.math';
+import { NUMERATOR, rise, safe, shownMax, type Trip } from './mixing.math';
 
 const TRIPS = [{ value: 'none', label: '일반(150)' }, { value: 'slow', label: '1초 초과 2초 이내(300)' }, { value: 'fast', label: '1초 이내(600)' }] as const;
 /** 전류가 한 바퀴 도는 길: 중성점 → 접지저항 → 대지 → 정전용량 → 건전한 선 → 고압 권선 → 접촉점 → 저압 선 → 저압 권선 */
@@ -25,7 +25,7 @@ export default function MixingPath() {
   const u = rise(ig, r);
   const limit = NUMERATOR[trip];
   const ok = safe(ig, r, trip);
-  const max = Math.round(maxResistance(ig, trip) * 10) / 10;
+  const max = shownMax(ig, trip);
   return (
     <FigFrame title="혼촉 때의 전류 길" host={host}>
       {() => (
@@ -66,8 +66,8 @@ export default function MixingPath() {
             <Slider label="접지저항 R" min={5} max={100} step={5} value={r} onChange={setR} format={(v) => `${v} Ω`} />
             <Slider label="지락전류 I_g" min={2} max={10} step={1} value={ig} onChange={setIg} format={(v) => `${v} A`} />
             <Seg label="자동 차단" options={TRIPS} value={trip} onChange={setTrip} />
-            <p className="fig-note" style={{ minHeight: '4.8em' }}>
-              {`${ig} × ${r} = ${u} V, ${ok ? '한도 이하다' : '한도를 넘는다'}. R 은 ${max} Ω 이하라야 한다.`} 지락전류는 고압 선로가 정하므로 R 을 바꿔도 같다고 본다.
+            <p className="fig-note" style={{ minHeight: '6.4em' }}>
+              {`${ig} × ${r} = ${u} V, ${ok ? '한도 이하다' : '한도를 넘는다'}. R 은 ${max} Ω 이하라야 한다.`} 고압이 비접지인 보기다. 지락전류는 고압 선로가 정하므로 R 을 바꿔도 같다고 본다.
             </p>
           </div>
         </>

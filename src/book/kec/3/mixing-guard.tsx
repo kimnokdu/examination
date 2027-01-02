@@ -6,7 +6,7 @@ import { FigFrame } from '../../FigFrame';
 type Case = 'neutral' | 'plate' | 'gap';
 const CASES = [{ value: 'neutral', label: '중성점 접지' }, { value: 'plate', label: '혼촉방지판' }, { value: 'gap', label: '방전장치' }] as const;
 const NOTE: Record<Case, string> = {
-  neutral: '고압·특고압과 저압을 잇는 변압기는 저압측 중성점을 접지한다(KEC 322.1의 1). 혼촉해도 저압의 전위가 낮게 머문다.',
+  neutral: '고압·특고압과 저압을 잇는 변압기는 저압측 중성점을 접지한다(KEC 322.1의 1). 혼촉해도 저압의 전위가 낮게 머문다. 한 상만 그렸고 아래 끝이 중성점이다.',
   plate: '저압을 비접지로 쓰는 변압기는 두 권선 사이의 금속판을 접지한다(KEC 322.2). 판이 먼저 닿아 지락전류를 대지로 보낸다.',
   gap: '특고압에 결합되는 고압전로는 사용전압의 3배 이하에서 방전하는 장치를 변압기 단자 가까운 1극에 단다(KEC 322.3의 1).',
 };
@@ -24,7 +24,7 @@ export default function MixingGuard() {
       {() => (
         <>
           <svg className="viz-svg" viewBox="0 0 360 200" role="img" aria-label={`변압기에서 ${CASES.find((c) => c.value === kind)!.label}의 자리. ${NOTE[kind]}`}>
-            <path d="M40 40 H130 M40 140 H130 M230 40 H320 M230 140 H320" stroke="var(--text)" strokeWidth={1.6} fill="none" />
+            <path d={`M40 40 H130 M40 140 H130 M230 40 H320 M230 140 H${kind === 'gap' ? 258 : 320}`} stroke="var(--text)" strokeWidth={1.6} fill="none" />
             <Sym kind="L" x={130} y={40} rot={90} len={100} />
             <Sym kind="L" x={230} y={40} rot={90} len={100} />
             <path d="M172 45 V135 M188 45 V135" stroke="var(--muted)" strokeWidth={2} />
@@ -57,7 +57,7 @@ export default function MixingGuard() {
           </svg>
           <div className="fig-body">
             <Seg label="대비 장치" options={CASES} value={kind} onChange={setKind} />
-            <p className="fig-note" style={{ minHeight: '4.8em' }}>{NOTE[kind]}</p>
+            <p className="fig-note" style={{ minHeight: '6.4em' }}>{NOTE[kind]}</p>
           </div>
         </>
       )}

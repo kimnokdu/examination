@@ -72,14 +72,14 @@ export default function fenceGap(k: Kit): Scene3D<FenceParams> {
       edge.position.x = at(need);
       up.scale.y = p.h * S;
       // 거리 치수선은 울타리 윗단 높이에 눕힌다
-      across.position.set(at(0), p.h * S, 0.45);
+      across.position.set(at(0), p.h * S, 1.25);
       across.scale.x = p.x * S;
-      feet[0].position.set(at(0), p.h * S, 0.45);
-      feet[1].position.set(at(p.x), p.h * S, 0.45);
-      hAt.position.set(at(0), (p.h * S) / 2, 1.25);
-      xAt.position.set(at(p.x / 2), p.h * S, 0.45);
+      feet[0].position.set(at(0), p.h * S, 1.25);
+      feet[1].position.set(at(p.x), p.h * S, 1.25);
+      hAt.position.set(at(0), (p.h * S) / 2, 1.5);
+      xAt.position.set(at(p.x / 2), p.h * S, 1.25);
       liveAt.position.set(at(p.x), LIVE * S, 0);
-      edgeAt.position.set(at(need), 0, 1.1);
+      edgeAt.position.set(at(need), 0, 0);
     },
     labels: [
       { text: (_t, p) => `울타리 ${p.h.toFixed(1)} m`, at: hAt },

@@ -62,7 +62,7 @@ export default function ArresterPlaces() {
           </svg>
           <div className="fig-body">
             <Guide {...guide} />
-            <p className="fig-note" style={{ minHeight: '3.2em' }}>{p.at === 5 ? '직접 접속하는 전선이 짧거나 기기가 보호범위 안이면 생략할 수 있다.' : '기기를 지키도록 선이 들어오고 나가는 길목에 둔다.'}</p>
+            <p className="fig-note" style={{ minHeight: '3.2em' }}>{p.at === 5 ? '직접 접속하는 전선이 짧거나 기기가 보호범위 안이면 생략할 수 있다.' : '기기를 지키도록 선이 들어오고 나가는 길목에 둔다. 접지 기호의 자리는 간단히 그렸다.'}</p>
           </div>
         </>
       )}

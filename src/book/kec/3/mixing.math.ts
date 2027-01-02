@@ -7,6 +7,8 @@ export const NUMERATOR: Record<Trip, number> = { none: 150, slow: 300, fast: 600
 
 /** 중성점 접지저항의 한도 [Ω] */
 export const maxResistance = (ig: number, trip: Trip) => NUMERATOR[trip] / ig;
+/** 화면에 "이하"의 한도로 적는 값 [Ω]. 소수 첫째 자리에서 버려야 그 저항으로 셈한 전압이 한도를 넘지 않는다 */
+export const shownMax = (ig: number, trip: Trip) => Math.floor(maxResistance(ig, trip) * 10 + 1e-9) / 10;
 /** 혼촉 때 지락전류가 중성점 접지저항을 지나며 생기는 전압 [V] */
 export const rise = (ig: number, r: number) => ig * r;
 export const safe = (ig: number, r: number, trip: Trip) => rise(ig, r) <= NUMERATOR[trip] + 1e-9;
