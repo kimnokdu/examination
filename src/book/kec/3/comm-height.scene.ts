@@ -53,7 +53,8 @@ export default function commHeight(k: Kit): Scene3D<CommHeightParams> {
     const under = new THREE.Object3D();
     value.position.set(x, 0, Z[i] + 0.2);
     top.position.set(x, 0, Z[i]);
-    under.position.set(x, 0, Z[i]);
+    // 전력선의 이름표는 옆 칸의 통신선에 붙어 보이지 않게 도로는 왼쪽, 보도교는 오른쪽으로 비킨다
+    under.position.set(x + [-0.5, 0, 0.45, 0][i], 0, Z[i]);
     g.add(wire, ghost, dim, value, top, under, ...feet);
     return { wire, ghost, dim, feet, value, top, under };
   });
@@ -85,7 +86,7 @@ export default function commHeight(k: Kit): Scene3D<CommHeightParams> {
       // 철도 칸에는 전력선 줄이 나오지 않으므로 통신선의 이름을 그 줄에 붙인다
       { text: '통신선', at: bays[1].top, off: [0, -16] as [number, number] },
       // 전력선 줄마다 "전력선"과 값을 적는다. 통신선보다 위의 줄은 위에, 아래의 줄은 아래에 두어 줄을 덮지 않는다
-      ...SPOTS.flatMap((spot, i) => ([-15, 15] as const).map((dy) => ({
+      ...SPOTS.flatMap((spot, i) => ([-20, 15] as const).map((dy) => ({
         text: (_t: number, p: CommHeightParams) => `전력선 ${powerHeight(p.line, spot)} m`, at: bays[i].under, off: [0, dy] as [number, number], color: '--m-copper',
         show: (p: CommHeightParams) => differs(p, spot) && (dy < 0) === (powerHeight(p.line, spot) > height(p.line, spot)),
       }))),
