@@ -11,7 +11,7 @@ const HMAX = 2000;
 const S = makeScale({ x0: 36, x1: 346, y0: 28, y1: 190 }, [0, HMAX], [0, 1.8]);
 const num = (v: number) => Math.round(v).toLocaleString('ko-KR');
 
-/** 에너지 밀도는 B 축과 곡선 사이의 넓이이고, 곧은 선일 때만 BH 의 절반이다 */
+/** 에너지밀도는 B 축과 곡선 사이의 넓이이고, 곧은 선일 때만 BH 의 절반이다 */
 export default function EnergyArea() {
   const [kind, setKind] = useState<Kind>('line');
   const [B, setB] = useState(1.2);
@@ -20,11 +20,11 @@ export default function EnergyArea() {
   const w = kind === 'line' ? (B * H) / 2 : coreEnergy(B);
   const pts = Array.from({ length: 81 }, (_, i) => { const b = (B * i) / 80; return `${S.x(h(b)).toFixed(1)} ${S.y(b).toFixed(1)}`; });
   return (
-    <FigFrame title="에너지 밀도는 넓이">
+    <FigFrame title="에너지밀도는 넓이">
       {() => (
         <div className="fig-body">
           <Seg label="철의 성질" options={KINDS} value={kind} onChange={setKind} />
-          <svg className="viz-svg" viewBox="0 0 360 226" role="img" aria-label="자계 H와 자속밀도 B의 그래프. B축과 곡선 사이의 색칠한 넓이가 에너지 밀도다">
+          <svg className="viz-svg" viewBox="0 0 360 226" role="img" aria-label="자계 H와 자속밀도 B의 그래프. B축과 곡선 사이의 색칠한 넓이가 에너지밀도다">
             <Axes s={S} xTicks={[0, 500, 1000, 1500, 2000]} yTicks={[0, 0.5, 1, 1.5]} xLabel="H [AT/m]" yLabel="B [T]" />
             <path d={`M${S.x(0)} ${S.y(0)}L${pts.join('L')}L${S.x(0)} ${S.y(B)}Z`} fill="var(--accent)" fillOpacity={0.24} />
             <path d={`M${Array.from({ length: 161 }, (_, i) => (1.75 * i) / 160).filter((b) => h(b) <= HMAX).map((b) => `${S.x(h(b)).toFixed(1)} ${S.y(b).toFixed(1)}`).join('L')}`} stroke="var(--ph-b)" strokeWidth={2.6} fill="none" />

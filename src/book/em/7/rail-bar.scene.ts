@@ -67,7 +67,7 @@ const railBar: SceneFactory<RailBarParams> = (kit) => {
     view: { az: -28, el: 32, dist: 10.4, target: [0, 0, 0] },
     object: root,
     labels: [
-      { text: '자계 B', at: [1.2, 1.35, -0.45], color: '--ph-b', off: [0, -14] },
+      { text: '자속밀도 B', at: [1.2, 1.35, -0.45], color: '--ph-b', off: [0, -14] },
       { text: '속도 v', at: tagV, color: '--ph-c' },
       { text: '힘 F', at: tagF, color: '--force', show: (p) => p.push && p.closed },
       // 돌려도 제자리에 남도록 픽셀로 비키지 않고 물체의 바깥쪽에 자리를 잡는다
