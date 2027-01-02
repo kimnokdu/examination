@@ -26,7 +26,7 @@ export default function suspension(k: Kit): Scene3D<SuspensionParams> {
   // 위쪽 연결: 완금 끝에서 내려온 막대의 공이 첫 캡에 걸린다
   const first = center(0) + CAP_TOP;
   const armY = first + 0.62;
-  const pinTop = turned([[0, -0.17], [0.07, -0.165], [0.11, -0.13], [0.11, -0.105], [0.06, -0.07], [0.06, 0.5], [0, 0.5]], dark, 24);
+  const pinTop = turned([[0, -0.17], [0.07, -0.165], [0.11, -0.13], [0.11, -0.105], [0.06, -0.07], [0.06, 0.55], [0, 0.55]], dark, 24);
   named('연결 금구', pinTop, string).position.y = first;
   named('연결 금구', box(0.3, 0.14, 0.2, steel, [0, first + 0.3, 0]), string);
   named('완금', box(0.2, 0.2, 2.1, steel, [0, armY, -0.85]), string);
