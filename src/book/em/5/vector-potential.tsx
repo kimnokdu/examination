@@ -10,7 +10,7 @@ const VIEW: View = { az: 22, el: 24, dist: 11.2 };
 /** 네모를 뒤로 지나는 B 가 점으로 보이지 않게 더 돌려 본다 */
 const SIDE: View = { az: 44, el: 20, dist: 11.2 };
 const STEPS: { title: string; text: string; p: PotentialParams }[] = [
-  { title: 'A는 전류를 따라간다', p: { shape: 'wire', show: 'a' }, text: '직선 전류의 **A**는 어디서나 전류와 같은 쪽이다. 도선에서 멀수록 짧아진다.' },
+  { title: 'A는 전류를 따라간다', p: { shape: 'wire', show: 'a' }, text: '그린 자리에서 직선 전류의 **A**는 모두 전류와 같은 쪽이다. 도선에서 멀수록 짧아진다.' },
   { title: 'A가 달라지는 곳에 B가 감긴다', p: { shape: 'wire', show: 'ab' }, text: '옆으로 갈수록 A가 줄어드는 것이 **회전**이다. 그 회전인 B는 도선을 감아 돈다.' },
   { title: '네모 길을 한 바퀴', p: { shape: 'wire', show: 'loop' }, text: '안쪽 변의 긴 A를 따라 오르고 바깥 변의 짧은 A를 거슬러 내린다. 남는 차가 네모를 지나는 **자속**이다.' },
   { title: '솔레노이드의 A', p: { shape: 'coil', show: 'ab' }, text: '속에만 B가 있다. A는 코일의 전류처럼 축을 감아 도는데, **B가 0인 바깥에도 있다**.' },
