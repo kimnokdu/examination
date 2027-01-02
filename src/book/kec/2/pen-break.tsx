@@ -21,7 +21,7 @@ export default function PenBreak() {
       {() => (
         <>
           <svg className="viz-svg" viewBox="0 0 360 208" role="img" aria-label="TN-C 계통의 부하와 외함, PEN 도체">
-            <path d={`M6 ${YG}H354`} stroke="var(--line)" strokeWidth={1.5} strokeDasharray="6 4" />
+            <path d={`M6 ${YG}H354`} stroke="var(--muted)" strokeWidth={1.4} />
             <path d={`M34 ${YN}V${YG}`} stroke="var(--text)" strokeWidth={1.8} fill="none" />
             <path d={earth(34)} stroke="var(--text)" strokeWidth={1.8} fill="none" />
             <Sym kind="L" x={34} y={YL} rot={90} len={YN - YL} />

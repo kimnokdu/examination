@@ -74,7 +74,7 @@ export default function wireHeights(k: Kit): Scene3D<HeightParams> {
         b.dim.scale.y = h;
         b.feet[1].position.y = base[i] + h;
         // 옆에서 보면 네 칸이 겹치므로 이름표의 높이를 칸마다 다르게 둔다(보도교는 전선 위)
-        b.value.position.y = i === 2 ? base[i] + h + 0.65 * S : base[i] + h * [0.62, 0.32, 0, 0.1][i];
+        b.value.position.y = i === 2 ? base[i] + h + 0.65 * S : base[i] + h * [0.62, 0.32, 0, 0.78][i];
         b.top.position.y = base[i] + h;
       });
       mound.visible = p.other === 'hill';

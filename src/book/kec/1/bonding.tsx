@@ -34,13 +34,13 @@ export default function Bonding() {
             <path d="M60 132 V206" fill="none" stroke="var(--text)" strokeWidth={1.8} />
             <Ground x={60} y={206} />
             <text x={60} y={240} fontSize="11" textAnchor="middle" fill="var(--muted)">{`접지저항 ${ohm} Ω`}</text>
-            <path d="M46 150 V194" fill="none" stroke="var(--flow)" strokeWidth={2.4} />
-            <path d="M46 200 L41 190 L51 190 Z" fill="var(--flow)" />
-            <text x={36} y={166} fontSize="11" textAnchor="end" fill="var(--flow)">{`${amps} A`}</text>
+            <path d="M46 150 V194" fill="none" stroke="var(--bad)" strokeWidth={2.4} />
+            <path d="M46 200 L41 190 L51 190 Z" fill="var(--bad)" />
+            <text x={36} y={166} fontSize="11" textAnchor="end" fill="var(--bad)">{`${amps} A`}</text>
             {bonded && (
               <>
-                <path d="M84 132 V212 H306 V178" fill="none" stroke="#2f9e44" strokeWidth={3.4} />
-                <path d="M84 132 V212 H306 V178" fill="none" stroke="#f2c200" strokeWidth={3.4} strokeDasharray="7 7" />
+                <path d="M84 132 V212 H306 V178" fill="none" stroke="var(--wire-green)" strokeWidth={3.4} />
+                <path d="M84 132 V212 H306 V178" fill="none" stroke="var(--wire-yellow)" strokeWidth={3.4} strokeDasharray="7 7" />
                 <text x={246} y={144} fontSize="12" textAnchor="middle" fill="var(--bad)">손과 발 사이</text>
                 <text x={246} y={161} fontSize="12" fontWeight={700} textAnchor="middle" fill="var(--bad)">{`최대 ${v} V`}</text>
                 <text x={196} y={232} fontSize="12" textAnchor="middle">본딩 도체(녹색-노란색)</text>
