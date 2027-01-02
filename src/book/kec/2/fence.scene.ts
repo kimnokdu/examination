@@ -65,7 +65,7 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
     { text: '전원 250 V 이하', at: [-3.1, 0.6, 0.16], show: on(1), off: [30, 34] },
     { text: '전용 개폐기', at: [-3.1, 1.2, 0.1], show: on(1), off: [34, -22] },
     { text: `경동선 지름 ${FENCE.dia} mm 이상`, at: [0.5, WIRES[1], front], show: on(2), off: [0, -22] },
-    { text: `기둥과 ${FENCE.post} mm 이상`, at: [0, WIRES[0] - 0.12, POST + GAP / 2], show: on(2), off: [0, 26] },
+    { text: `기둥과 ${FENCE.post} mm 이상`, at: [0, WIRES[0] - 0.12, POST + GAP / 2], show: on(2), off: [62, 26] },
     { text: `수목과 ${FENCE.near} m 이상`, at: [1.1, WIRES[1], front + FENCE.near / 2], show: on(3), off: [0, -30] },
     { text: '위험표시판', at: sign, show: on(4), off: [0, -34] },
     { text: '노란 바탕, 검은 글자', at: sign, show: on(4), off: [0, 36] },
