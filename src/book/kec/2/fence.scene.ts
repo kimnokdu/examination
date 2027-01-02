@@ -18,7 +18,7 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   const copper = kit.mat(kit.P.copper, { metal: 0.7, rough: 0.35 });
   const porcelain = kit.mat(kit.P.paint, { rough: 0.35, metal: 0 });
   const grey = kit.mat(kit.P.steel, { rough: 0.6, metal: 0.4 });
-  const leaf = kit.mat(kit.P.muted, { rough: 0.9, metal: 0, opacity: 0.4 });
+  const leaf = kit.mat('#7f9a62', { rough: 0.9, metal: 0, opacity: 0.75 });
   const yellow = kit.mat('#ffd43b', { rough: 0.7, metal: 0 });
   const ground = kit.mat(kit.P.muted, { rough: 1, metal: 0 });
   // 지표면
@@ -40,9 +40,14 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   for (let i = 0; i < 6; i++) root.add(struts([[from.clone().lerp(to, i / 6), from.clone().lerp(to, (i + 1) / 6)]], 0.018, kit.mat(i % 2 ? '#ffd43b' : '#2f9e44')));
   // 수목: 전선에서 0.3 m
   const R = 0.35;
-  const crown = kit.mesh(new THREE.SphereGeometry(R, 24, 18), leaf);
-  crown.position.set(1.1, WIRES[1], front + FENCE.near + R);
-  root.add(crown, struts([[V(1.1, 0, crown.position.z), V(1.1, WIRES[1] - R * 0.6, crown.position.z)]], 0.06, wood));
+  const cz = front + FENCE.near + R;
+  // 잎 뭉치 넷. 전선 쪽으로 가장 나온 것이 첫째이고 나머지는 그 뒤에 머문다
+  for (const [x, y, z, r] of [[1.1, WIRES[1], cz, R], [0.83, 0.88, cz + 0.05, 0.27], [1.38, 0.93, cz + 0.08, 0.27], [1.12, 1.36, cz + 0.06, 0.26]]) {
+    const ball = kit.mesh(new THREE.SphereGeometry(r, 24, 18), leaf);
+    ball.position.set(x, y, z);
+    root.add(ball);
+  }
+  root.add(struts([[V(1.1, 0, cz), V(1.1, WIRES[1] - R * 0.6, cz)]], 0.06, wood));
   // 위험표시판 200 mm × 100 mm 를 키워 그린다
   const sign = box(0.6, 0.3, 0.03, yellow, [-0.8, WIRES[1] - 0.17, front], 0);
   root.add(sign);
@@ -61,6 +66,7 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   const labels: Label<FenceParams>[] = [
     { text: '지표면', at: [2.4, 0, 1.1], show: on(0), off: [0, 14] },
     { text: '나전선(충전)', at: [0.6, WIRES[1], front], show: on(0), off: [0, -20] },
+    { text: '수목', at: [1.1, 1.62, cz + 0.06], show: on(0), off: [0, -14] },
     { text: '전원장치', at: [-3.1, 0.6, 0.16], show: on(0), off: [0, 30] },
     { text: '전원 250 V 이하', at: [-3.1, 0.6, 0.16], show: on(1), off: [30, 34] },
     { text: '전용 개폐기', at: [-3.1, 1.2, 0.1], show: on(1), off: [34, -22] },
@@ -70,8 +76,8 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
     { text: '위험표시판', at: sign, show: on(4), off: [0, -34] },
     { text: '노란 바탕, 검은 글자', at: sign, show: on(4), off: [0, 36] },
     { text: `접지극 사이 ${FENCE.earth} m 이상`, at: [-2.1, -0.75, -0.35], show: on(5), off: [0, 18] },
-    { text: '전원장치의 접지', at: [-3.1, -0.4, -0.35], show: on(5), off: [-10, -6] },
-    { text: '다른 접지계통', at: [-1.1, 0.05, -0.35], show: on(5), off: [16, -20] },
+    { text: '전원장치의 접지', at: [-3.9, -0.3, -0.35], show: on(5), off: [0, 0] },
+    { text: '다른 접지계통', at: [-0.3, -0.3, -0.35], show: on(5), off: [0, 0] },
   ];
 
   return {
