@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { cross } from '../5/current.math';
-import { breakdown, ME, orbit, PD_MIN, period, QE, R0, radius, speed, speedExact, TURNS, V_MIN } from './charged.math';
+import { airFit, breakdown, ME, orbit, PD_FIT, PD_MIN, period, QE, R0, radius, speed, speedExact, TURNS, V_MIN } from './charged.math';
 
 it('가속 전압과 속도: eV = ½mv², 100 V 에 약 5.93×10⁶ m/s', () => {
   expect(0.5 * ME * speed(100) ** 2).toBeCloseTo(QE * 100, 25);
@@ -45,4 +45,15 @@ it('파셴 곡선: 최솟값 330 V, 같은 pd 는 같은 전압, 왼쪽 끝은 �
   expect(breakdown(PD_MIN * 1.1)!).toBeGreaterThan(V_MIN);
   expect(breakdown(2 * 4)).toBeCloseTo(breakdown(8 * 1)!, 12);
   expect(breakdown(0.2)).toBeNull();
+});
+it('파셴 곡선의 오른쪽은 공기의 값에 가깝고 이음점에서 꺾이지 않으며 골짜기 오른쪽에서 늘 오른다', () => {
+  for (const [pd, volt] of [[6.4, 640], [12.8, 990], [51.2, 2600], [102.4, 4400]]) expect(breakdown(pd)! / volt).toBeCloseTo(1, 1);
+  // 1기압(101.325 kPa), 1 cm 틈에서 약 30 kV
+  expect(airFit(1013.25) / 1000).toBeCloseTo(30.3, 1);
+  const slope = (pd: number) => Math.log(breakdown(pd * 1.0001)! / breakdown(pd / 1.0001)!) / Math.log(1.0001 ** 2);
+  for (const at of [PD_MIN, PD_FIT]) {
+    expect(breakdown(at * (1 - 1e-9))! / breakdown(at * (1 + 1e-9))!).toBeCloseTo(1, 6);
+    expect(slope(at * 0.999)).toBeCloseTo(slope(at * 1.001), 2);
+  }
+  for (let pd = PD_MIN * 1.01; pd < 150; pd *= 1.05) expect(breakdown(pd * 1.05)!).toBeGreaterThan(breakdown(pd)!);
 });

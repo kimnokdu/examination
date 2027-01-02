@@ -32,11 +32,29 @@ export function orbit(tau: number, q: 1 | -1, v: number, deg: number): { at: Vec
 /** 공기의 파셴 곡선에서 가장 낮은 전압(V)과 그때의 pd(kPa·mm). 책마다 다른 대략의 값 */
 export const V_MIN = 330;
 export const PD_MIN = 0.76;
+/** 타운젠드의 생각에서 얻는 모양. x = pd/(가장 낮은 곳의 pd) 일 때 V/V_min = x/(1 + ln x) */
+const townsend = (x: number) => (V_MIN * x) / (1 + Math.log(x));
+/** 평등 전계 공기의 실험 어림식 V = 24.22X + 6.08√X [kV]. X 는 1기압(101.325 kPa)에서의 간격 cm */
+export const airFit = (pd: number) => {
+  const X = pd / 1013.25;
+  return 1000 * (24.22 * X + 6.08 * Math.sqrt(X));
+};
+/** 이 pd(kPa·mm)부터 오른쪽은 실험 어림식을 그대로 쓴다 */
+export const PD_FIT = 6.4;
 /**
- * 타운젠드의 생각에서 얻는 곡선의 모양. x = pd/(가장 낮은 곳의 pd) 일 때 V/V_min = x/(1 + ln x).
- * x 가 1/e 에 가까우면 값이 치솟아 어림이 되지 않는다(null)
+ * 방전개시전압(V). 골짜기의 왼쪽은 타운젠드의 모양, PD_FIT 의 오른쪽은 실험 어림식, 그 사이는 두 로그 눈금에서
+ * 값과 기울기가 이어지는 3차식이다. 왼쪽 끝은 값이 치솟아 어림이 되지 않는다(null)
  */
 export function breakdown(pd: number): number | null {
   const x = pd / PD_MIN;
-  return x < 0.38 ? null : (V_MIN * x) / (1 + Math.log(x));
+  if (x < 0.38) return null;
+  if (pd <= PD_MIN) return townsend(x);
+  if (pd >= PD_FIT) return airFit(pd);
+  const span = Math.log(PD_FIT / PD_MIN);
+  const s = Math.log(pd / PD_MIN) / span;
+  const X = PD_FIT / 1013.25;
+  // 이음점에서의 기울기 d ln V / d ln pd. 골짜기의 기울기는 0 이다
+  const slope = (24.22 * X + 3.04 * Math.sqrt(X)) / (24.22 * X + 6.08 * Math.sqrt(X));
+  const [y0, y1] = [Math.log(V_MIN), Math.log(airFit(PD_FIT))];
+  return Math.exp(y0 + (y1 - y0) * s * s * (3 - 2 * s) + slope * span * s * s * (s - 1));
 }

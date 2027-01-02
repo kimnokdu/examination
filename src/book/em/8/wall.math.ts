@@ -35,9 +35,9 @@ export const MEDIA: Record<Medium, { name: string; eps: number; s: number }> = {
   pec: { name: '완전 도체', eps: 1, s: Infinity },
 };
 export interface Wall {
-  /** 전계의 반사계수 E_r/E_i 와 투과계수 E_t/E_i */
+  /** 전계의 반사계수 E_r/E_i 와 투과계수 E_tr/E_i */
   G: Complex; T: Complex;
-  /** 둘째 매질의 η1/η2 (복소수). H_t/H_i = T·k */
+  /** 둘째 매질의 η1/η2 (복소수). H_tr/H_i = T·k */
   k: Complex;
   /** 첫째 매질의 위상정수를 1 로 잡은 둘째 매질의 감쇠정수와 위상정수 */
   a: number; b: number;

@@ -58,7 +58,7 @@ export default function DepthWaveFigure() {
           <p className="legend-row"><span style={{ color: 'var(--ph-a)' }}>■ 실선: 전계 E</span> <span style={{ color: 'var(--ph-b)' }}>■ 점선: 자계 H</span></p>
           <TimeBar clock={clock} format={(q) => `${Math.round(q * 360)}°`} label="위상" />
           <Slider label="깊이 x/δ" min={0} max={DEEP} step={0.25} value={x} onChange={setX} format={(v) => `${v.toFixed(2)}`} />
-          <p className="fig-note">E와 H는 단위가 다르므로 저마다 겉면의 최댓값을 1로 그렸다. 세로줄은 위에서는 고른 깊이, 아래에서는 지금의 때다.</p>
+          <p className="fig-note">E와 H는 단위가 다르므로 저마다 겉면의 최댓값을 1로 그렸다. 세로줄은 위에서는 고른 깊이, 아래에서는 지금의 때다. 깊은 곳은 너무 작아 두 선의 어긋남이 잘 보이지 않는다.</p>
         </div>
       )}
     </FigFrame>
