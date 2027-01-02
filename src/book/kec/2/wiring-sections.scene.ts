@@ -5,8 +5,8 @@ import { SPAN, type Method } from './wiring.math';
 
 export interface SectionParams { method: Method }
 
-const METHODS: Method[] = ['pvc', 'metal', 'duct', 'cable', 'insulator', 'tray', 'track'];
-const NAME: Record<Method, string> = { pvc: '합성수지관', metal: '금속관', duct: '금속덕트', cable: '케이블', insulator: '애자', tray: '케이블트레이', track: '라이팅덕트' };
+const METHODS: Method[] = ['pvc', 'metal', 'mold', 'duct', 'cable', 'insulator', 'tray'];
+const NAME: Record<Method, string> = { pvc: '합성수지관', metal: '금속관', duct: '금속덕트', cable: '케이블', insulator: '애자', tray: '케이블트레이', track: '라이팅덕트', mold: '합성수지몰드' };
 /** 1 m 의 길이(그림 단위)와 배선의 양 끝 */
 const [S, L] = [1.25, 1.9];
 /** 지지점을 놓는 간격[m]. 수치가 없는 공사는 보기로 놓는다 */
@@ -53,18 +53,18 @@ export default function scene(kit: Kit): Scene3D<SectionParams> {
         saddle.position.set(x, 0, 0);
         g.add(saddle, box(0.12, 0.14, 0.32, iron, [x, 0, -0.43]));
       }
-    } else if (m === 'duct' || m === 'track') {
-      const [h, w] = m === 'duct' ? [0.6, 0.8] : [0.32, 0.4];
+    } else if (m === 'mold') {
+      // 조영재에 붙인 홈 틀: 바닥, 두 옆, 비치게 그린 뚜껑
+      g.add(box(2 * L * S, 0.62, 0.05, paint, [0, 0, -0.56], 0), box(2 * L * S, 0.62, 0.05, paint, [0, 0, -0.24], 0));
+      for (const y of [-0.31, 0.31]) g.add(box(2 * L * S, 0.05, 0.32, paint, [0, y, -0.4], 0));
+      for (const y of [-0.16, 0, 0.16]) wire(g, y, -0.45, 0.07);
+      for (const x of at) g.add(box(0.09, 0.09, 0.04, iron, [x, 0.22, -0.2]));
+    } else if (m === 'duct') {
+      const [h, w] = [0.6, 0.8];
       const z = -0.56 + w / 2;
       g.add(box(2 * L * S, 0.05, w, steel, [0, -h / 2, z], 0), box(2 * L * S, 0.05, w, shell, [0, h / 2, z], 0), box(2 * L * S, h, 0.05, steel, [0, 0, z - w / 2], 0));
-      if (m === 'duct') { g.add(box(2 * L * S, h, 0.05, shell, [0, 0, z + w / 2], 0)); three(g); wire(g, -0.18, -0.34); wire(g, -0.18, 0.06); }
-      else {
-        g.add(box(2 * L * S, 0.07, 0.04, copper, [0, 0.06, z - 0.15], 0), box(2 * L * S, 0.07, 0.04, copper, [0, -0.06, z - 0.15], 0));
-        // 라이팅덕트에는 등기구를 끼운다
-        const lamp = kit.mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.35, 24), iron);
-        lamp.position.set(0, -0.42, z);
-        g.add(lamp);
-      }
+      g.add(box(2 * L * S, h, 0.05, shell, [0, 0, z + w / 2], 0));
+      three(g); wire(g, -0.18, -0.34); wire(g, -0.18, 0.06);
       for (const x of at) g.add(box(0.16, h + 0.14, 0.07, iron, [x, 0, z - w / 2 - 0.05]), box(0.16, 0.06, w + 0.08, iron, [x, -h / 2 - 0.06, z]));
     } else if (m === 'cable') {
       // 외장 속에 절연전선 세 가닥
@@ -106,8 +106,8 @@ export default function scene(kit: Kit): Scene3D<SectionParams> {
   const labels: Label<SectionParams>[] = [
     { text: (_, p) => (SPAN[p.method] === null ? '지지점 거리: KEC 수치 없음' : `지지점 사이 ${SPAN[p.method]} m 이하`), at: [0, -0.9, 0], off: [0, 16] },
     { text: (_, p) => NAME[p.method], at: [-1.0, 0.35, 0], off: [0, -24] },
-    { text: '지지점', at: support, off: [0, -22] },
-    { text: (_, p) => (p.method === 'tray' || p.method === 'cable' ? '케이블' : p.method === 'track' ? '도체' : '전선'), at: end, off: [4, 18] },
+    { text: '지지점', at: support, off: [0, -22], show: (p) => p.method !== 'mold' },
+    { text: (_, p) => (p.method === 'tray' || p.method === 'cable' ? '케이블' : '전선'), at: end, off: [4, 18] },
     { text: '조영재', at: [-1.9, 1.0, -0.56], facing: [0, 0, 1] },
   ];
 

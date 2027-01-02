@@ -30,7 +30,7 @@ export default function DuctFill() {
             <rect x={30} y={30} width={WIDE * K} height={TALL * K} fill="none" stroke="var(--text)" strokeWidth={3} />
             {Array.from({ length: count }, (_, i) => (
               <circle key={i} cx={30 + d * (i % cols) + d / 2 + 1} cy={30 + TALL * K - d * Math.floor(i / cols) - d / 2 - 2} r={d / 2 - 0.8}
-                fill={i < most ? 'var(--m-copper, #c97b4a)' : 'var(--bad)'} stroke="var(--muted)" strokeWidth={1} />
+                fill={i < most ? 'var(--copper)' : 'var(--bad)'} stroke="var(--muted)" strokeWidth={1} />
             ))}
             <text x={180} y={20} textAnchor="middle" fontSize="12" fill="var(--text)">안쪽 100 mm × 50 mm = 5000 mm²</text>
             <text x={180} y={204} textAnchor="middle" fontSize="14" fontWeight={700} fill={over ? 'var(--bad)' : 'var(--text)'}>{`${count * area} mm² = ${(ratio * 100).toFixed(1)} % (${over ? '한도를 넘었다' : '한도 안'})`}</text>

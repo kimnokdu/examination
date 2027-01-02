@@ -1,6 +1,6 @@
 /** 배선설비(KEC 232)의 값. 공사의 지지점 간격, 덕트의 전선 단면적, 수용가 설비의 전압강하 */
 
-export type Method = 'pvc' | 'metal' | 'duct' | 'cable' | 'insulator' | 'tray' | 'track';
+export type Method = 'pvc' | 'metal' | 'duct' | 'cable' | 'insulator' | 'tray' | 'track' | 'mold';
 
 /** 지지점 사이 거리의 상한[m]. null 은 KEC 가 수치를 정하지 않은 것 */
 export const SPAN: Record<Method, number | null> = {
@@ -11,6 +11,7 @@ export const SPAN: Record<Method, number | null> = {
   insulator: 2, // 232.56.1
   tray: null,
   track: 2, // 232.71.1
+  mold: null,
 };
 /** 수직으로 붙일 때의 완화 값[m]: 덕트(취급자 이외 출입 불가), 케이블(사람이 접촉할 우려 없음) */
 export const SPAN_VERTICAL = { duct: 6, cable: 6 };
