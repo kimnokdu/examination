@@ -117,7 +117,7 @@ function Underground({ focus }: Props) {
     <Figure viewBox={VIEW} title="지중전선로 매설 깊이" caption="KEC 334.1 · 중량물 압력을 받을 우려가 있는 곳 1.0 m 이상, 기타 0.6 m 이상">
       <rect x={0} y={g} width={360} height={170} fill="var(--surface-2)" stroke="none" opacity={0.7} />
       <line x1={0} y1={g} x2={360} y2={g} stroke="var(--text)" strokeWidth={1.8} />
-      <text x={101} y={26} fontSize="12" textAnchor="middle" fill={D.color}>직접매설식</text>
+      <text x={101} y={26} fontSize="12" textAnchor="middle" fill={D.color}>직접 매설식</text>
       <text x={264} y={26} fontSize="12" textAnchor="middle" fill={U.color}>관로식</text>
       {items.map((it) => {
         const E = it.group === 'direct' ? D : U;

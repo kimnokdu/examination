@@ -97,10 +97,10 @@ describe('전기설비기술기준 검산', () => {
     expect(poleDepth(14, 9.8)).toBeCloseTo(14 / 6 + 0.3, 2);
     expect(poleDepth(18, 9.8)).toBe(2.8);
     const q = expectExact('kec-q17', '2.0 m 이상');
-    expect(q.stem).toContain('설계하중 6.8 kN 이하인 철근콘크리트주');
+    expect(q.stem).toContain('설계하중 6.8 kN 이하인 철근 콘크리트주');
     // 2.8 m 보기는 다른 조건(16 m 초과 20 m 이하)의 값이고, 함정 설명이 그 조건을 말한다
     expect(q.choices).toContain(`${poleDepth(18, 6.8)} m 이상`);
-    expect(q.steps.at(-1)!.text).toContain('2.8 m 는 전장 16 m 초과 20 m 이하 철근콘크리트주(설계하중 6.8 kN 이하)의 값');
+    expect(q.steps.at(-1)!.text).toContain('2.8 m 는 전장 16 m 초과 20 m 이하 철근 콘크리트주(설계하중 6.8 kN 이하)의 값');
   });
   it('도해: 문제가 정한 값은 visual.props 에 있다', () => {
     expect(getQuestion('kec-q04')!.visual).toEqual({ type: 'grounding', props: { system: 'TN-C' } });
@@ -158,7 +158,7 @@ describe('리뷰 반영: 조건·단서', () => {
   });
   it('현행 조문으로 바꾼 표와 문장', () => {
     const rows = (id: string, title: string) => table(id, title).rows.map((r) => r.join(' | '));
-    expect(rows('kec-earthing-system', '접지계통 비교').at(-1)).toBe('IT | 비접지 또는 임피던스 접지 | 단독 또는 일괄로 PE 에 접속해 접지 | 중성선은 둘 수도, 두지 않을 수도 있다');
+    expect(rows('kec-earthing-system', '계통접지 비교').at(-1)).toBe('IT | 비접지 또는 임피던스 접지 | 단독 또는 일괄로 PE 에 접속해 접지 | 중성선은 둘 수도, 두지 않을 수도 있다');
     expect(rows('kec-insulation', '저압 전로의 절연저항')).toEqual(['SELV·PELV | DC 250 V | 0.5 MΩ 이상', 'FELV를 포함한 500 V 이하 | DC 500 V | 1.0 MΩ 이상', '500 V 초과 | DC 1,000 V | 1.0 MΩ 이상']);
     expect(rows('kec-insulation', '전로의 절연내력').map((r) => /× ([\d.]+)/.exec(r)![1])).toEqual(['1.5', '0.92', '1.25', '1.25', '1.1', '0.72', '0.64']);
     expect(rows('kec-support', '안전율')).toContain('지지선 | 안전율 2.5 이상(목주·A종주에 의무로 두는 것은 1.5), 허용 인장하중 최저 4.31 kN');
@@ -175,6 +175,6 @@ describe('리뷰 반영: 조건·단서', () => {
     expect(step('kec-q06', 1).text).toContain('4 mm²');
     expect(step('kec-q07', 1).text).toContain('보호본딩도체');
     expect(step('kec-q08', 1).text).toContain('0.3 m 이상 깊이');
-    expect(step('kec-q15', 1).text).toContain('직접매설식과 관로식은 모두');
+    expect(step('kec-q15', 1).text).toContain('직접 매설식과 관로식은 모두');
   });
 });

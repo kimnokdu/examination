@@ -50,7 +50,7 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
 
   // 전선과 지지물은 곳마다 높이가 달라 곳과 조건별로 만들어 두고 골라 보인다
   const poleMat = kit.mat(kit.P.iron, { rough: 0.7 });
-  const lineMat = [kit.mat(kit.P.accent, { rough: 0.5, glow: 0.3 }), kit.mat(kit.P.b, { rough: 0.5, glow: 0.3 })] as const;
+  const wireMat = kit.mat(kit.P.copper, { metal: 0.7, rough: 0.35 });
   const made = new Map<string, THREE.Group>();
   const set = (p: HeightParams) => {
     const key = `${p.place}-${p.relax}`;
@@ -67,11 +67,11 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
     const roof = kit.mesh(new THREE.ConeGeometry(2.1 * S, 0.4 * S, 4).rotateY(Math.PI / 4), dark);
     roof.position.copy(at(WALL + 1.25, wallTop + 0.2, 1.6));
     g.add(slab(2.5, wallTop, 2.6, paint, WALL + 1.25, wallTop / 2, 1.6), roof, slab(0.05, 2, 0.9, dark, WALL - 0.02, 1, 1.8));
-    g.add(struts([[at(-END, yd, ZD), at(WALL, yd, ZD)]], 0.09 * S, lineMat[0]));
-    g.add(struts([[at(-END, yl, ZL), at(END, yl, ZL)]], 0.09 * S, lineMat[1]));
+    g.add(struts([[at(-END, yd, ZD), at(WALL, yd, ZD)]], 0.09 * S, wireMat));
+    g.add(struts([[at(-END, yl, ZL), at(END, yl, ZL)]], 0.09 * S, wireMat));
     // 치수: 재는 면(지표, 레일면, 보도교의 노면) 위에 세운다
     const x = p.place === 'rail' ? 0.72 : p.place === 'bridge' ? 1.4 : 2.8;
-    g.add(dim(kit, at(-x, base, ZD), at(-x, yd, ZD), kit.P.accent), dim(kit, at(x, base, ZL), at(x, yl, ZL), kit.P.b));
+    g.add(dim(kit, at(-x, base, ZD), at(-x, yd, ZD), kit.P.accent), dim(kit, at(x, base, ZL), at(x, yl, ZL), kit.P.accent));
     made.set(key, g);
     root.add(g);
     return g;
@@ -82,9 +82,9 @@ export default function scene(kit: Kit): Scene3D<HeightParams> {
   root.add(tagD, tagL);
 
   const labels: Label<HeightParams>[] = [
-    { text: (_, p) => `인입선 ${height(DROP, p.place, p.relax)} m`, at: tagD, color: '--accent', off: [0, 14] },
-    { text: (_, p) => `가공전선 ${height(LINE, p.place, p.relax)} m`, at: tagL, color: '--ph-b', off: [0, -13] },
-    { text: '지표', at: [-6.2 * S, 0, 5 * S], show: (p) => p.place !== 'bridge' },
+    { text: (_, p) => `인입선 ${height(DROP, p.place, p.relax)} m`, at: tagD, off: [0, 14] },
+    { text: (_, p) => `가공전선 ${height(LINE, p.place, p.relax)} m`, at: tagL, off: [0, -13] },
+    { text: '지표면', at: [-6.2 * S, 0, 5 * S], show: (p) => p.place !== 'bridge' },
     { text: '도로', at: [0, 0, 4.8 * S], show: (p) => p.place === 'road' },
     { text: '레일면', at: [0.72 * S, BASE.rail * S, 4 * S], off: [28, 4], show: (p) => p.place === 'rail' },
     { text: '보도교 노면', at: [1.9 * S, BASE.bridge * S, 4 * S], off: [10, 16], show: (p) => p.place === 'bridge' },

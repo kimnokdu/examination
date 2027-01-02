@@ -20,13 +20,13 @@ export default function BuildingGap() {
             {/* 지붕 위, 모서리(원호), 벽 옆을 모두 칠한다 */}
             <path d={`M0 ${ROOF - v}H${WALL}A${v} ${v} 0 0 1 ${WALL + h} ${ROOF - K * cornerRise(need.above, need.side)}V216H${WALL}V${ROOF}H0Z`} fill="var(--bad)" opacity={0.16} />
             <path d={`M0 ${ROOF}H${WALL}V216`} fill="none" stroke="var(--text)" strokeWidth={2} />
-            <path d="M0 216H350" stroke="var(--line)" strokeWidth={1.5} fill="none" />
+            <path d="M0 216H350" stroke="var(--muted)" strokeWidth={1.5} fill="none" />
             <text x={110} y={ROOF + 18} fontSize="12" textAnchor="middle" fill="var(--text)">지붕(상부 조영재)</text>
             <text x={110} y={190} fontSize="12" textAnchor="middle" fill="var(--muted)">건조물</text>
-            <path d={`M44 ${ROOF}V${ROOF - v}M38 ${ROOF - v}H50`} stroke="var(--text)" strokeWidth={1.4} fill="none" />
-            <text x={52} y={ROOF - v / 2} fontSize="13" fill="var(--text)">{`위 ${need.above} m`}</text>
-            <path d={`M${WALL} 204H${WALL + h}M${WALL + h} 198V210`} stroke="var(--text)" strokeWidth={1.4} fill="none" />
-            <text x={WALL + h + 8} y={208} fontSize="13" fill="var(--text)">{`옆 ${need.side} m`}</text>
+            <path d={`M44 ${ROOF}V${ROOF - v}M38 ${ROOF - v}H50`} stroke="var(--accent)" strokeWidth={1.6} fill="none" />
+            <text x={52} y={ROOF - v / 2} fontSize="14" fontWeight={700} fill="var(--accent)">{`위 ${need.above} m`}</text>
+            <path d={`M${WALL} 204H${WALL + h}M${WALL + h} 198V210`} stroke="var(--accent)" strokeWidth={1.6} fill="none" />
+            <text x={WALL + h + 8} y={208} fontSize="14" fontWeight={700} fill="var(--accent)">{`옆 ${need.side} m`}</text>
             <text x={WALL + h + 8} y={ROOF - 20} fontSize="12" fill="var(--text)">모서리</text>
           </svg>
           <div className="fig-body">
