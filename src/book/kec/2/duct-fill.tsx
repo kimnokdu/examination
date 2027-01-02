@@ -8,12 +8,15 @@ const USES = [{ value: 'power', label: '전력선(20 %)' }, { value: 'control', 
 const AREAS = [{ value: 12, label: '12 mm²' }, { value: 20, label: '20 mm²' }, { value: 35, label: '35 mm²' }] as const;
 /** 덕트 안쪽 100 mm × 50 mm, 1 mm 를 3 픽셀로 */
 const [WIDE, TALL, K] = [100, 50, 3];
+/** 가닥 굵기마다의 막대 끝. 전력선의 한도를 넘길 수 있고 그림 안에 들어온다 */
+const MAX: Record<number, number> = { 12: 120, 20: 80, 35: 60 };
 
 /** 덕트에 전선을 늘려 가며 넣을 수 있는 가닥수가 단면적의 비율로 정해지는 것을 본다 */
 export default function DuctFill() {
   const [use, setUse] = useState<Use>('power');
   const [area, setArea] = useState(20);
-  const [count, setCount] = useState(30);
+  const [chosen, setCount] = useState(30);
+  const count = Math.min(chosen, MAX[area]);
   const ratio = fillRatio(count, area, WIDE * TALL);
   const most = maxWires(area, WIDE * TALL, use);
   const over = count > most;
@@ -35,7 +38,7 @@ export default function DuctFill() {
           <div className="fig-body">
             <Seg label="회로" options={USES} value={use} onChange={setUse} />
             <Seg label="전선 한 가닥의 단면적(피복 포함)" options={AREAS} value={area} onChange={setArea} />
-            <Slider label="가닥수" min={1} max={60} step={1} value={count} onChange={setCount} format={(v) => `${v}가닥`} />
+            <Slider label="가닥수" min={1} max={MAX[area]} step={1} value={count} onChange={setCount} format={(v) => `${v}가닥`} />
             <p className="fig-note" style={{ minHeight: '3.4em' }}>{`한도 ${5000 * FILL[use]} mm²를 ${area} mm²로 나누면 ${most}가닥까지다. 전선의 굵기는 보기 값이다.`}</p>
           </div>
         </>

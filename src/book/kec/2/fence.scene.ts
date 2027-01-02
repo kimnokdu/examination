@@ -45,7 +45,7 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   const sign = box(0.6, 0.3, 0.03, yellow, [-0.8, WIRES[1] - 0.17, front], 0);
   root.add(sign);
   const walker = person(kit, 1.7);
-  walker.position.set(3.1, 0, 0.9);
+  walker.position.set(2.7, 0, 0.9);
   root.add(walker);
 
   const dims = {
