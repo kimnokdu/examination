@@ -45,8 +45,13 @@ export default function MagnetTorque() {
             <text x={258} y={14} fontSize="12" textAnchor="end" fill="var(--ph-b)">가는 화살표: 자계 H</text>
             <path d={`M${CX} ${CY}L${nx} ${ny}`} stroke="var(--pole-n)" strokeWidth={9} />
             <path d={`M${CX} ${CY}L${sx} ${sy}`} stroke="var(--pole-s)" strokeWidth={9} />
-            {/* 작용선 사이의 거리 */}
-            <path d={`M${nx} ${ny}H290M${sx} ${sy}H290`} stroke="var(--muted)" strokeDasharray="3 3" />
+            {/* 자계의 방향(점선)에서 M 까지의 각 θ */}
+            <path d={`M${CX} ${CY}H${CX + 46}`} stroke="var(--muted)" strokeDasharray="3 3" />
+            {deg > 0 && <path d={`M${CX + 26} ${CY}A26 26 0 0 0 ${CX + 26 * Math.cos(rad)} ${CY - 26 * Math.sin(rad)}`} fill="none" stroke="var(--text)" strokeWidth={1.4} />}
+            {/* 각이 좁으면 두 작용선 사이에 글자가 들어갈 틈이 없어 호만 둔다 */}
+            {deg >= 40 && <text x={CX + 39 * Math.cos(rad / 2)} y={CY - 39 * Math.sin(rad / 2) + 4} fontSize="13" textAnchor="middle" fill="var(--text)">θ</text>}
+            {/* 작용선 사이의 거리. 위의 점선은 θ 의 호와 글자를 지나지 않게 오른쪽에서 시작한다 */}
+            <path d={`M${Math.max(nx, CX + 54)} ${ny}H290M${sx} ${sy}H290`} stroke="var(--muted)" strokeDasharray="3 3" />
             <path d={`M290 ${ny}V${sy}M285 ${ny}H295M285 ${sy}H295`} stroke="var(--text)" strokeWidth={1.4} />
             <text x={298} y={CY - 2} fontSize="12" fill="var(--text)">l sinθ</text>
             <text x={298} y={CY + 14} fontSize="12" fill="var(--text)" fontWeight={700}>{`${v.arm} cm`}</text>

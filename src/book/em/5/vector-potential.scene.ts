@@ -50,7 +50,7 @@ const vectorPotential: SceneFactory<PotentialParams> = (kit) => {
   const corners = [V(R1, -HALF, 0), V(R1, HALF, 0), V(R2, HALF, 0), V(R2, -HALF, 0)];
   corners.forEach((a, i) => {
     const b = corners[(i + 1) % 4];
-    box.add(kit.tube([a, a.clone().lerp(b, 0.5), b], 0.022, path), heads([a, b], path, [0.82], 0.18));
+    box.add(kit.tube([a, a.clone().lerp(b, 0.5), b], 0.022, path), heads([a, b], path, [i === 0 ? 0.92 : 0.82], 0.18));
   });
   const sheet = veil(kit, new THREE.PlaneGeometry(R2 - R1, 2 * HALF), P.b, 0.16);
   sheet.position.set((R1 + R2) / 2, 0, 0);
@@ -107,7 +107,7 @@ const vectorPotential: SceneFactory<PotentialParams> = (kit) => {
       { text: '전류 I', at: tagI, color: '--flow', off: [-34, 0], show: (p) => p.shape === 'wire' },
       { text: 'A', at: tagA, color: '--ph-c', off: [14, -6], show: (p) => p.shape === 'wire' },
       // 코일의 이름표는 뒤로 돌아가면 흐려져, 속의 B 의 이름으로 읽히지 않는다
-      { text: '전류 I', at: tagI, color: '--flow', off: [-34, 0], facing: [-0.94, 0, 0.34], show: (p) => p.shape === 'coil' },
+      { text: '전류 I', at: tagI, color: '--flow', off: [-34, 0], facing: [-0.5, 0, 0.87], show: (p) => p.shape === 'coil' },
       { text: 'A', at: tagA, color: '--ph-c', off: [14, -6], facing: [0.42, 0, 0.91], show: (p) => p.shape === 'coil' },
       { text: 'B', at: tagB, color: '--ph-b', off: [0, 18], show: (p) => p.shape === 'wire' && p.show !== 'a' },
       { text: 'B', at: tagB, color: '--ph-b', off: [0, -12], show: (p) => p.shape === 'coil' && p.show !== 'a' },
@@ -128,7 +128,7 @@ const vectorPotential: SceneFactory<PotentialParams> = (kit) => {
         tagA.position.set(R1, (SCALE.wireA * wireA(R1)) / 2, 0);
         tagB.position.copy(p.show === 'loop' ? V(1.2, -0.4, -0.2) : around(WIRE_R[2], 300).at);
       } else {
-        tagI.position.copy(around(1, 200, 1.44).at);
+        tagI.position.copy(around(1, 240, 0.72).at);
         tagA.position.copy(around(outer, 295).at);
         tagB.position.set(0, 0.25 + SCALE.coilB, 0);
       }

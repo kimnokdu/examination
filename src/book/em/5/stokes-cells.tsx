@@ -46,7 +46,7 @@ export default function StokesCells() {
             </g>
           </svg>
           <Slider label="붙인 칸" min={1} max={16} step={1} value={k} onChange={setK} format={(n) => `${n}칸`} />
-          <p className="fig-note">둥근 바탕은 전류가 앞으로 흐르는 도선의 단면이다. 칸에 적은 수는 그 칸을 시계 반대로 돌며 H·dl을 더한 값이다. 도선의 전체 전류는 6.28이다.</p>
+          <p className="fig-note">둥근 바탕은 전류가 앞으로 흐르는 도선의 단면이다. 칸에 적은 수는 그 칸을 시계 반대로 돌며 H·dl을 더한 값이다. 도선의 전체 전류는 6.28이다. 앞 그림처럼 반지름과 겉면의 자계를 1로 놓았다. 화살표는 도는 방향만 나타낸다.</p>
         </div>
       )}
     </FigFrame>

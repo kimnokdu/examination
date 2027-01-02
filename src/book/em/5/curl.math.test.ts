@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELLS, H, Hxy, J, along, cellTurn, cellsReadout, coilA, merged, sector, sectorReadout, wireA, wireB } from './curl.math';
+import { CELLS, H, Hxy, J, along, cellTurn, cellsReadout, coilA, merged, sector, sectorReadout, turnHead, wireA, wireB } from './curl.math';
 
 describe('작은 고리의 회전', () => {
   it('도선 속에서는 J, 밖에서는 0, 걸치면 걸친 몫', () => {
@@ -21,6 +21,23 @@ describe('작은 고리의 회전', () => {
       expect(Number(v.sum) / Number(v.area)).toBeCloseTo(Number(v.curl), 1);
     }
     expect([sectorReadout(0.6).curl, sectorReadout(1.5).curl, sectorReadout(1.5).sum]).toEqual(['2.00', '0.00', '0.000']);
+  });
+});
+
+describe('고리를 도는 촉', () => {
+  it('두 호의 촉이 가리키는 쪽이 회전의 부호(시계 반대가 +)와 맞는다', () => {
+    // 도선의 위쪽에서 두 호를 잰다. 수학 좌표(y 는 위가 +)로 바꿔 촉이 가리키는 방향을 구한다
+    for (const [side, r] of [['outer', 0.8], ['inner', 0.4]] as const) {
+      const [tip, a, b] = turnHead(0, 0, side);
+      const way = [tip[0] - (a[0] + b[0]) / 2, -(tip[1] - (a[1] + b[1]) / 2)];
+      // 고리의 가운데(반지름 0.6)에서 본 이 호의 자리. 반지름 벡터 × 진행 방향이 + 이면 고리를 시계 반대로 돈다
+      const z = 0 * way[1] - (r - 0.6) * way[0];
+      expect(z).toBeGreaterThan(0);
+    }
+    // 같은 쪽으로 돈 값이 + 일 때(도선 속) 회전도 + 이고 H 는 바깥 호에서 촉과 같은 쪽이다
+    expect(sector(0.6).sum).toBeGreaterThan(0);
+    const [tip, a] = turnHead(0, 0, 'outer');
+    expect(Math.sign(tip[0] - a[0])).toBe(Math.sign(Hxy(0, 0.8)[0]));
   });
 });
 

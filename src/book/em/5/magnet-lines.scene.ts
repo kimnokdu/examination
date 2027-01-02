@@ -65,7 +65,8 @@ const magnetLines: SceneFactory<MagnetParams> = (kit) => {
   for (const l of whole) {
     const out = runs(l, (p) => !inside(p, ONE));
     tubes(outer, out);
-    for (const r of out) if (r.length > 30) outer.add(heads(r, line, [0.5], 0.15));
+    // 옆면 가까이를 짧게 도는 선에도 작은 촉을 달아 방향이 빠지지 않게 한다
+    for (const r of out) if (r.length > 12) outer.add(heads(r, line, [0.5], r.length > 30 ? 0.15 : 0.11));
     draw(innerB, runs(l, (p) => inside(p, ONE)), [0.42], 0.15);
   }
   // H 의 선: N 면 바로 안쪽에서 S 면까지. 옆면으로 나갔다가 다시 들어오기도 한다. 아래 절반은 거울에 비친 모습이다
@@ -85,11 +86,15 @@ const magnetLines: SceneFactory<MagnetParams> = (kit) => {
   // 자른 자석 둘
   const two = new THREE.Group();
   const halves = fromMiddle(CUT);
-  for (const l of halves) {
+  halves.forEach((l, i) => {
     const out = runs(l, (p) => !inside(p, CUT));
     tubes(two, out);
-    for (const r of out) if (r.length > 30) two.add(heads(r, line, [0.5], 0.15));
-  }
+    for (const r of out) {
+      if (r.length > 30) two.add(heads(r, line, [0.5], 0.15));
+      // 틈의 선은 짧아 앞쪽의 세 가닥에만 촉을 단다. 아래의 새 N 에서 위의 새 S 로 향한다
+      else if ([1, 3, 5].includes(i) && r.some((p) => Math.abs(p.y) < 0.1)) two.add(heads(r, line, [0.5], 0.13));
+    }
+  });
   two.add(body(CUT, 1));
   root.add(one, two);
 

@@ -31,6 +31,15 @@ export function sectorReadout(r: number) {
   return { outer: (o / 1000).toFixed(3), inner: (i / 1000).toFixed(3), sum: minus((sum === 0 ? 0 : sum).toFixed(3)), area: area.toFixed(3), curl: minus((sum === 0 ? 0 : sum / area).toFixed(2)) };
 }
 
+/**
+ * 고리를 도는 쪽을 알리는 세모의 세 점(화면 좌표, y 는 아래가 +). (x, y) 는 고리 중심 위쪽 호의 한 점이다.
+ * 시계 반대로 한 바퀴 돌면 위의 바깥 호는 왼쪽으로, 아래의 안 호는 오른쪽으로 지난다. 첫 점이 촉 끝이다
+ */
+export function turnHead(x: number, y: number, side: 'outer' | 'inner'): [number, number][] {
+  const d = side === 'outer' ? -1 : 1;
+  return [[x + d * 5, y], [x - d * 4, y - 4.5], [x - d * 4, y + 4.5]];
+}
+
 /** 한 변이 1인 칸 4×4. 아래 왼쪽 모서리가 (x, y). 가운데 네 칸부터 붙여 간다 */
 export const CELLS: readonly (readonly [number, number])[] = [
   [-1, -1], [0, -1], [0, 0], [-1, 0],

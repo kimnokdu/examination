@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Slider } from '../../../visuals/common/Slider';
 import { FigFrame } from '../../FigFrame';
-import { H, SECTOR, sector, sectorReadout } from './curl.math';
+import { H, SECTOR, sector, sectorReadout, turnHead } from './curl.math';
 
 const [CX, CY, A] = [180, 170, 70];
 /** 겉면의 자계 1 을 나타내는 화살표 길이 */
@@ -30,10 +30,10 @@ export default function CurlLoop() {
   const v = sectorReadout(r);
   const [a0, a1] = [Math.PI / 2 - SECTOR.phi / 2, Math.PI / 2 + SECTOR.phi / 2];
   const outline = `M${xy(at(s.r2, a0))}A${A * s.r2} ${A * s.r2} 0 0 0 ${xy(at(s.r2, a1))}L${xy(at(s.r1, a1))}A${A * s.r1} ${A * s.r1} 0 0 1 ${xy(at(s.r1, a0))}Z`;
-  /** 고리를 도는 쪽을 알리는 촉. 바깥 호는 왼쪽으로, 안 호는 오른쪽으로 지난다 */
-  const head = (rr: number, dir: 1 | -1) => {
-    const [x, y] = at(rr, Math.PI / 2 - dir * SECTOR.phi * 0.32);
-    return <path d={`M${x - dir * 5} ${y}L${x + dir * 4} ${y - 4.5}L${x + dir * 4} ${y + 4.5}Z`} fill="var(--text)" />;
+  /** 고리를 도는 쪽을 알리는 촉. 도는 길이 화살표에 덮이지 않게 가운데에서 비켜 단다 */
+  const head = (rr: number, side: 'outer' | 'inner') => {
+    const [x, y] = at(rr, Math.PI / 2 + (side === 'outer' ? 1 : -1) * SECTOR.phi * 0.32);
+    return <path d={`M${turnHead(x, y, side).map(xy).join('L')}Z`} fill="var(--text)" />;
   };
   return (
     <FigFrame title="작은 고리로 회전 재기">
@@ -50,8 +50,8 @@ export default function CurlLoop() {
             }))}
             <text x={CX} y={CY + 50} fontSize="12" textAnchor="middle" fill="var(--flow)">⊙ 앞으로 J</text>
             <path d={outline} fill="var(--text)" fillOpacity={0.08} stroke="var(--text)" strokeWidth={2} />
-            {head(s.r2, -1)}
-            {head(s.r1, 1)}
+            {head(s.r2, 'outer')}
+            {head(s.r1, 'inner')}
             {arrow(CX + (K * H(s.r2)) / 2, CY - A * s.r2 - 8, -K * H(s.r2), 0, 'var(--ph-b)', 3.4)}
             {arrow(CX + (K * H(s.r1)) / 2, CY - A * s.r1 + 9, -K * H(s.r1), 0, 'var(--ph-b)', 3.4)}
             <g fontSize="12" fill="var(--text)">

@@ -29,7 +29,7 @@ export default function VectorPotential() {
             <Guide {...guide} />
             <Seg label="도선의 모양" options={[{ value: 'wire', label: '직선 도선' }, { value: 'coil', label: '솔레노이드' }] as const} value={p.shape} onChange={(shape) => change({ shape })} />
             <Seg label="보이는 것" options={[{ value: 'a', label: 'A만' }, { value: 'ab', label: 'A와 B' }, { value: 'loop', label: '닫힌 길' }] as const} value={p.show} onChange={(show) => change({ show })} />
-            <p className="fig-note">{p.shape === 'wire' ? '화살표의 길이가 크기다. A는 가장 바깥 원보다 더 먼 한 곳을 0으로 놓고 그렸다.' : '긴 코일의 가운데 토막이다. 화살표의 길이가 크기이고, A와 B는 배율이 다르다.'}</p>
+            <p className="fig-note">{p.shape === 'wire' ? '화살표의 길이가 크기다. A와 B는 배율이 다르다. A는 가장 바깥 원보다 더 먼 한 곳을 0으로 놓고 그렸다.' : '긴 코일의 가운데 토막이다. 화살표의 길이가 크기이고, A와 B는 배율이 다르다.'}</p>
           </div>
         </>
       )}
