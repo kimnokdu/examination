@@ -49,7 +49,7 @@ const scene: SceneFactory<OrbitParams> = (kit) => {
     view: { az: 32, el: 22, dist: 11.5 },
     object: root,
     labels: [
-      { text: '자계 B', at: [-B, B, 1.45], color: '--ph-b', off: [0, -14] },
+      { text: '자속밀도 B', at: [-B, B, 1.45], color: '--ph-b', off: [0, -14] },
       { text: '전자', at: e.tag, show: (x) => x.who !== 'p' },
       { text: '+전하', at: p.tag, show: (x) => x.who !== 'e' },
     ],

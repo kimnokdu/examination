@@ -35,7 +35,7 @@ export default function ElectronOrbitFigure() {
             <Seg label="입자" options={[{ value: 'e', label: '전자' }, { value: 'p', label: '+전하' }, { value: 'both', label: '둘 다' }] as const} value={p.who} onChange={(who) => change({ who })} />
             <Slider label="속도" min={0.5} max={2} step={0.5} value={p.v} onChange={(v) => change({ v })} format={(v) => `${v}배`} />
             <Slider label="자계와의 각" min={70} max={90} step={5} value={p.deg} onChange={(deg) => change({ deg })} format={(v) => `${v}°`} />
-            <p className="legend-row"><span style={{ color: 'var(--ph-c)' }}>■ 화살표: 속도 v</span> <span style={{ color: 'var(--force)' }}>■ 화살표: 힘 F</span> <span style={{ color: 'var(--ph-b)' }}>■ 곧은 화살표: 자계 B</span></p>
+            <p className="legend-row"><span style={{ color: 'var(--ph-c)' }}>■ 화살표: 속도 v</span> <span style={{ color: 'var(--force)' }}>■ 화살표: 힘 F</span> <span style={{ color: 'var(--ph-b)' }}>■ 곧은 화살표: 자속밀도 B</span></p>
             <p className="fig-note">화살표의 길이는 크기에 비례한다. +전하는 견주기 위해 전자와 질량이 같다고 보았다. 실제의 양이온은 수천 배 무거워 훨씬 큰 원을 돈다.</p>
           </div>
         </>
