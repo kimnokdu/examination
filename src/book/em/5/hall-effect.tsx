@@ -45,7 +45,7 @@ function Plate({ clock, p }: { clock: Clock; p: HallParams }) {
       <path d={`M${tx - 4} ${ty}H${tx + 4}${p.sign > 0 ? `M${tx} ${ty - 4}V${ty + 4}` : ''}`} stroke="#fff" strokeWidth={2} fill="none" />
       <g fontSize="12">
         <text x={6} y={MID - 14} fill="var(--flow)">전류 I</text>
-        <text x={X0} y={22} fill="var(--ph-b)">×: 자계 B가 화면 뒤로 들어간다</text>
+        <text x={X0} y={22} fill="var(--ph-b)">×: 자속밀도 B가 화면 뒤로 들어간다</text>
         <text x={X0} y={186} fill="var(--text)">{p.steady ? `홀 전압: 위쪽이 ${p.sign > 0 ? '+' : '−'}, 아래쪽이 ${p.sign > 0 ? '−' : '+'}` : '아직 전하가 쌓이기 전'}</text>
       </g>
     </svg>

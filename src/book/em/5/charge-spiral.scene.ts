@@ -22,7 +22,7 @@ const spiralScene: SceneFactory<SpiralParams> = (kit) => {
     view: { az: 28, el: 20, dist: 9 },
     object: root,
     labels: [
-      { text: '자계 B', at: [-2.2, -1.2, 0.6], color: '--ph-b', off: [0, 16] },
+      { text: '자속밀도 B', at: [-2.2, -1.2, 0.6], color: '--ph-b', off: [0, 16] },
     ],
     update(time, p) {
       const t = nowOf(time, p.angle);
