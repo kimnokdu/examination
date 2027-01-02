@@ -5,7 +5,7 @@
 export type Layout = 'line' | 'pair' | 'corner';
 export type P2 = [x: number, y: number];
 
-/** 선전하 하나의 안쪽 도체 반지름. 바깥 도체는 ln(b/a) = LOG */
+/** 선전하 하나의 안 도체 반지름. 바깥 도체는 ln(b/a) = LOG */
 export const R0 = 0.2;
 export const LOG = (3 * Math.PI) / 4;
 /** 두 선전하의 자리 ±C 와, 도선 겉면이 되는 u */

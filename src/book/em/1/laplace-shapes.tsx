@@ -12,7 +12,7 @@ const LOOK: Record<Shape, { name: string; color: string; dash?: string }> = {
   ball: { name: '동심구', color: 'var(--ph-c)' },
 };
 
-/** 둥근 전극일수록 안쪽 도체 옆에 전위의 비탈이 몰린다 */
+/** 둥근 전극일수록 안 도체 옆에 전위의 비탈이 몰린다 */
 export default function LaplaceShapes() {
   const [what, setWhat] = useState<'volt' | 'field'>('volt');
   const [k, setK] = useState(4);
@@ -24,8 +24,8 @@ export default function LaplaceShapes() {
         <div className="fig-body">
           <Seg label="볼 것" options={WHAT} value={what} onChange={setWhat} />
           <svg className="viz-svg" viewBox="0 0 360 282" role="img" aria-label="평행판, 동축원통, 동심구의 전위와 전계를 겹친 그래프">
-            <Axes s={s} xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={what === 'volt' ? [0, 0.25, 0.5, 0.75, 1] : [0, 1, 2, 4, 6, 8]} yLabel={what === 'volt' ? '전위 (안쪽 도체가 1)' : '전계 (평행판이 1)'}
-              xLabel="0: 안쪽 도체, 1: 바깥 도체" />
+            <Axes s={s} xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={what === 'volt' ? [0, 0.25, 0.5, 0.75, 1] : [0, 1, 2, 4, 6, 8]} yLabel={what === 'volt' ? '전위 (안 도체가 1)' : '전계 (평행판이 1)'}
+              xLabel="0: 안 도체, 1: 바깥 도체" />
             {SHAPES.map((x) => <path key={x} d={s.path((u) => f(x, u, k))} fill="none" stroke={LOOK[x].color} strokeWidth={2.4} strokeDasharray={LOOK[x].dash} />)}
             <g fontSize="12">
               <text x={40} y={236} fill="var(--muted)">{what === 'volt' ? '한가운데(0.5)의 전위' : '안쪽 겉면(0)의 전계'}</text>
