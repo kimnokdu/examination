@@ -52,7 +52,7 @@ export default function crossing(k:Kit):Scene3D<{gap:number;mode:Mode}>{
   const spans=new THREE.Group(), loops=new THREE.Group();
   world.add(spans,loops);
   // 높이를 재는 치수선은 선마다 바깥쪽 끝에 세운다
-  spans.add(dim(k,V(-1,0,-3*S),V(-1,PHASE_H*S,-3*S),k.P.muted));
+  spans.add(dim(k,V(2.15,0,-3*S),V(2.15,PHASE_H*S,-3*S),k.P.muted));
   const low=dim(k,V(1,0,0),V(1,TEL_H*S,0),k.P.muted);
   spans.add(low);
   const lines=[0,1].map(i=>{
@@ -80,7 +80,7 @@ export default function crossing(k:Kit):Scene3D<{gap:number;mode:Mode}>{
       ...names.map((at,i)=>({at,text:['a상','b상','c상','통신선 1','통신선 2'][i],
         color:['--ph-a','--ph-b','--ph-c','--accent','--text'][i]})),
       {at:[0,-1.62,2.3] as [number,number,number],text:'땅',color:'--muted'},
-      {at:[-1,-1.5+PHASE_H*S*.45,-3*S+SHIFT] as [number,number,number],text:PHASE_H+' m',color:'--muted',show:far},
+      {at:[2.15,-1.5+PHASE_H*S*.45,-3*S+SHIFT] as [number,number,number],text:PHASE_H+' m',color:'--muted',show:far},
       {at:lowTag,text:TEL_H+' m',color:'--muted',show:far},
       ...marks.map((at,i)=>({at,text:meters(i as 0|1),color:i?'--text':'--accent',show:far})),
       {at:wideTag,text:'땅까지의 고리',color:'--accent',show:(p:{mode:Mode})=>p.mode==='loop'},
