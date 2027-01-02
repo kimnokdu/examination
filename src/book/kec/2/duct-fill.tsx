@@ -9,7 +9,7 @@ const AREAS = [{ value: 12, label: '12 mm²' }, { value: 20, label: '20 mm²' },
 /** 덕트 안쪽 100 mm × 50 mm, 1 mm 를 3 픽셀로 */
 const [WIDE, TALL, K] = [100, 50, 3];
 /** 가닥 굵기마다의 막대 끝. 전력선의 한도를 넘길 수 있고 그림 안에 들어온다 */
-const MAX: Record<number, number> = { 12: 120, 20: 80, 35: 60 };
+const MAX: Record<number, number> = { 12: 240, 20: 150, 35: 90 };
 
 /** 덕트에 전선을 늘려 가며 넣을 수 있는 가닥수가 단면적의 비율로 정해지는 것을 본다 */
 export default function DuctFill() {

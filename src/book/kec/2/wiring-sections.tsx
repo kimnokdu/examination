@@ -5,8 +5,8 @@ import { Guide, useGuided } from '../../Guide';
 import type { Method } from './wiring.math';
 
 const scene = () => import('./wiring-sections.scene');
-const VIEW: View = { az: 28, el: 18, dist: 10.5, target: [0, 0, 0] };
-const END: View = { az: 62, el: 16, dist: 10.5, target: [0.9, 0, 0] };
+const VIEW: View = { az: 28, el: 18, dist: 12, target: [0.35, 0, 0] };
+const END: View = { az: 62, el: 16, dist: 12, target: [0.9, 0, 0] };
 
 const STEPS: { title: string; p: { method: Method }; view: View; text: string }[] = [
   { title: '합성수지관', p: { method: 'pvc' }, view: VIEW, text: '새들 사이는 **1.5 m 이하**다. 관 안에는 접속점을 두지 않는다. 관의 두께는 원칙으로 **2 mm 이상**이다.' },
@@ -28,7 +28,7 @@ export default function WiringSections() {
           <Stage scene={scene} params={p} view={step.view} big={big} aspect={0.8} label={`${step.title} 공사의 속과 지지점`} />
           <div className="fig-body">
             <Guide {...guide} />
-            <p className="fig-note">지지점 사이의 길이는 같은 비율이다. 관과 덕트의 굵기는 키웠고, 속이 보이게 비치게 그렸다.</p>
+            <p className="fig-note">수치가 있는 공사는 지지점 사이의 길이가 같은 비율이고, 수치가 없는 공사의 지지점은 보기로 놓았다. 관과 덕트의 굵기는 키웠고, 속이 보이게 비치게 그렸다.</p>
           </div>
         </>
       )}

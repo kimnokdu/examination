@@ -6,8 +6,8 @@ import { FigFrame } from '../../FigFrame';
 import { SWITCH, switchClass } from './appliance.math';
 
 const CHOICES = [
-  { value: 0, label: '무순단' }, { value: 0.15, label: '0.15' }, { value: 0.5, label: '0.5' },
-  { value: 5, label: '5' }, { value: 15, label: '15' },
+  { value: 0, label: '무순단' }, { value: 0.15, label: '0.15초' }, { value: 0.5, label: '0.5초' },
+  { value: 5, label: '5초' }, { value: 15, label: '15초' },
 ];
 /** 시간 눈금: 짧은 시간도 보이게 같은 폭에 다른 길이를 담았다 */
 const TICKS = [-1, 0, 0.15, 0.5, 5, 15, 20];
@@ -47,7 +47,7 @@ export default function SwitchOver() {
             <text x={66} y={176} fontSize="13" fontWeight={700} fill={lit ? 'var(--text)' : 'var(--bad)'}>{!gone ? '정전 전' : lit ? '켜짐' : '꺼짐'}</text>
           </svg>
           <TimeBar clock={clock} format={(q) => { const v = pick(STILL, TICKS, q * (TICKS.length - 1)); return v < 0 ? '정전 전' : `${v.toFixed(v < 1 ? 2 : 1)}초`; }} />
-          <Seg label="절환에 걸리는 시간(초 이내)" options={CHOICES} value={delay} onChange={setDelay} />
+          <Seg label="절환에 걸리는 시간(이내)" options={CHOICES} value={delay} onChange={setDelay} />
           <p className="fig-note" style={{ minHeight: '3.4em' }}>{`${name}: ${delay ? `자동 전원공급이 ${delay}초 이내에 되살아난다` : '과도 시간에도 전원이 이어진다'}. 눈금 간격은 시간에 비례하지 않는다.`}</p>
         </div>
       )}

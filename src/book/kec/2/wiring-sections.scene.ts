@@ -19,9 +19,10 @@ export default function scene(kit: Kit): Scene3D<SectionParams> {
   const iron = kit.mat(kit.P.iron, { rough: 0.6 });
   const paint = kit.mat(kit.P.paint, { rough: 0.7, metal: 0, opacity: 0.45 });
   const shell = kit.mat(kit.P.steel, { rough: 0.4, metal: 0.3, opacity: 0.4, side: THREE.DoubleSide });
-  const skin = kit.mat('#646c76', { rough: 0.7, metal: 0 });
+  const skin = kit.mat(kit.P.iron, { rough: 0.7, metal: 0 });
   const copper = kit.mat(kit.P.copper, { metal: 0.7, rough: 0.35 });
-  const white = kit.mat('#ffffff', { rough: 0.5, metal: 0 });
+  // 애자는 흰 벽과 회색 전선 사이에서 보이게 칠 색으로 그린다
+  const porcelain = kit.mat(kit.P.paint, { rough: 0.35, metal: 0 });
   // 조영재(벽)
   // 한 면만 그려, 뒤로 돌리면 벽이 비켜난다
   const wall = kit.mesh(new THREE.PlaneGeometry(2 * L * S + 0.9, 2.3), wallMat);
@@ -80,7 +81,7 @@ export default function scene(kit: Kit): Scene3D<SectionParams> {
       for (const y of [-0.45, 0, 0.45]) {
         wire(g, y, -0.08, 0.06);
         for (const x of at) {
-          const knob = kit.mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.36, 20).rotateX(Math.PI / 2), white);
+          const knob = kit.mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.36, 20).rotateX(Math.PI / 2), porcelain);
           knob.position.set(x, y, -0.37);
           g.add(knob);
         }
@@ -107,12 +108,12 @@ export default function scene(kit: Kit): Scene3D<SectionParams> {
     { text: (_, p) => (SPAN[p.method] === null ? '지지점 거리: KEC 수치 없음' : `지지점 사이 ${SPAN[p.method]} m 이하`), at: [0, -0.9, 0], off: [0, 16] },
     { text: (_, p) => NAME[p.method], at: [-1.0, 0.35, 0], off: [0, -24] },
     { text: '지지점', at: support, off: [0, -22], show: (p) => p.method !== 'mold' },
-    { text: (_, p) => (p.method === 'tray' || p.method === 'cable' ? '케이블' : '전선'), at: end, off: [4, 18] },
+    { text: (_, p) => (p.method === 'tray' ? '케이블' : p.method === 'cable' ? '심선' : '전선'), at: end, off: [4, 18] },
     { text: '조영재', at: [-1.9, 1.0, -0.56], facing: [0, 0, 1] },
   ];
 
   return {
-    view: { az: 28, el: 18, dist: 10.5, target: [0, 0, 0] },
+    view: { az: 28, el: 18, dist: 12, target: [0, 0, 0] },
     object: root,
     labels,
     update(_, p) {

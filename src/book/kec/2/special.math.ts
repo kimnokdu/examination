@@ -21,6 +21,8 @@ export const ALLOWED: Record<Hazard, Record<Wiring, boolean>> = {
   goods: { pvc: true, metal: true, cable: true },
   powder: { pvc: false, metal: true, cable: true },
 };
+/** 케이블공사에서 캡타이어케이블을 빼는 곳(242.2.1의 가와 그 준용) */
+export const NO_CABTYRE: Record<Hazard, boolean> = { dustX: true, dust: false, gas: true, goods: false, powder: true };
 
 /** 의료 IT 계통(242.10.3) */
 export const MEDICAL = { alarm: 50, volt: 250, kVA: 10, mA: 30, sec: 0.03, patient: 1.5, area: 50 };

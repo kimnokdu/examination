@@ -16,26 +16,28 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   const root = new THREE.Group();
   const wood = kit.mat(kit.P.iron, { rough: 0.9, metal: 0 });
   const copper = kit.mat(kit.P.copper, { metal: 0.7, rough: 0.35 });
-  const white = kit.mat('#ffffff', { rough: 0.5, metal: 0 });
+  const porcelain = kit.mat(kit.P.paint, { rough: 0.35, metal: 0 });
   const grey = kit.mat(kit.P.steel, { rough: 0.6, metal: 0.4 });
-  const leaf = kit.mat('#2f9e44', { rough: 0.9, metal: 0, opacity: 0.55 });
+  const leaf = kit.mat(kit.P.muted, { rough: 0.9, metal: 0, opacity: 0.4 });
   const yellow = kit.mat('#ffd43b', { rough: 0.7, metal: 0 });
   const ground = kit.mat(kit.P.muted, { rough: 1, metal: 0 });
   // 지표면
   root.add(struts([-0.9, 1.1].map((z) => [V(-3.6, 0, z), V(3.2, 0, z)] as const), 0.012, ground));
   for (const x of POSTS) {
     root.add(box(2 * POST, 1.25, 2 * POST, wood, [x, 0.625, 0], 0.02));
-    for (const y of WIRES) root.add(struts([[V(x, y, POST), V(x, y, POST + GAP)]], 0.035, white, 12));
+    for (const y of WIRES) root.add(struts([[V(x, y, POST), V(x, y, POST + GAP)]], 0.035, porcelain, 12));
   }
   const front = POST + GAP;
   root.add(struts(WIRES.map((y) => [V(POSTS[0], y, front), V(2.6, y, front)] as const), 0.016, copper));
   // 전원장치와 전용 개폐기
   root.add(box(0.42, 0.5, 0.3, grey, [-3.1, 0.6, 0]), box(0.08, 0.35, 0.08, wood, [-3.1, 0.18, 0]), box(0.2, 0.24, 0.16, grey, [-3.1, 1.15, 0]));
-  root.add(struts([[V(-3.1, 1.03, 0), V(-3.1, 0.85, 0)], [V(-2.89, WIRES[1], 0), V(POSTS[0], WIRES[1], front)], [V(-3.1, 1.27, 0), V(-3.6, 1.45, 0)]], 0.012, copper));
+  root.add(struts([[V(-3.1, 1.03, 0), V(-3.1, 0.85, 0)], [V(-2.89, 0.8, 0), V(POSTS[0], WIRES[1], front)], [V(-3.1, 1.27, 0), V(-3.6, 1.45, 0)]], 0.012, copper));
   // 접지: 전원장치의 접지극과 다른 접지계통의 접지극
   const electrodes = [-3.1, -1.1];
   for (const x of electrodes) root.add(struts([[V(x, 0.05, -0.35), V(x, -0.6, -0.35)]], 0.035, copper));
-  root.add(struts([[V(-3.1, 0.35, -0.1), V(-3.1, 0.05, -0.35)]], 0.015, kit.mat('#2f9e44')));
+  // 보호도체는 녹색-노란색 마디로 그린다
+  const [from, to] = [V(-3.1, 0.35, -0.1), V(-3.1, 0.05, -0.35)];
+  for (let i = 0; i < 6; i++) root.add(struts([[from.clone().lerp(to, i / 6), from.clone().lerp(to, (i + 1) / 6)]], 0.018, kit.mat(i % 2 ? '#ffd43b' : '#2f9e44')));
   // 수목: 전선에서 0.3 m
   const R = 0.35;
   const crown = kit.mesh(new THREE.SphereGeometry(R, 24, 18), leaf);
@@ -58,7 +60,7 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
   const on = (n: number) => (p: FenceParams) => p.focus === n;
   const labels: Label<FenceParams>[] = [
     { text: '지표면', at: [2.4, 0, 1.1], show: on(0), off: [0, 14] },
-    { text: '나전선(충전)', at: [1.9, WIRES[1], front], show: on(0), off: [0, -20] },
+    { text: '나전선(충전)', at: [0.6, WIRES[1], front], show: on(0), off: [0, -20] },
     { text: '전원장치', at: [-3.1, 0.6, 0.16], show: on(0), off: [0, 30] },
     { text: '전원 250 V 이하', at: [-3.1, 0.6, 0.16], show: on(1), off: [30, 34] },
     { text: '전용 개폐기', at: [-3.1, 1.2, 0.1], show: on(1), off: [34, -22] },
@@ -69,11 +71,11 @@ export default function scene(kit: Kit): Scene3D<FenceParams> {
     { text: '노란 바탕, 검은 글자', at: sign, show: on(4), off: [0, 36] },
     { text: `접지극 사이 ${FENCE.earth} m 이상`, at: [-2.1, -0.75, -0.35], show: on(5), off: [0, 18] },
     { text: '전원장치의 접지', at: [-3.1, -0.4, -0.35], show: on(5), off: [-10, -6] },
-    { text: '다른 접지계통', at: [-1.1, -0.4, -0.35], show: on(5), off: [24, -6] },
+    { text: '다른 접지계통', at: [-1.1, 0.05, -0.35], show: on(5), off: [16, -20] },
   ];
 
   return {
-    view: { az: 22, el: 20, dist: 11.5, target: [-0.2, 0.5, 0] },
+    view: { az: 22, el: 20, dist: 13, target: [-0.2, 0.5, 0] },
     object: root,
     labels,
     update(_, p) {

@@ -11,7 +11,7 @@ export default function InsulationAlarm() {
     <FigFrame title="의료 IT 계통의 절연감시장치">
       {() => (
         <>
-          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label={`절연저항 ${kilo} kΩ: ${bad ? '황색 표시와 음향 경보' : '녹색 표시'}`}>
+          <svg className="viz-svg" viewBox="0 0 360 190" role="img" aria-label={`절연저항 ${kilo} kΩ: ${bad ? '노란색 표시와 음향 경보' : '녹색 표시'}`}>
             <text x={12} y={18} fontSize="12" fill="var(--text)">절연변압기(2차 비접지)</text>
             <circle cx={36} cy={54} r={16} fill="none" stroke="var(--text)" strokeWidth={2} />
             <circle cx={54} cy={54} r={16} fill="none" stroke="var(--text)" strokeWidth={2} />
