@@ -37,7 +37,7 @@ export default function MagnetKinds() {
   const [kind, setKind] = useState<Kind>('para');
   const [h, setH] = useState(0);
   const sum = net(kind, h);
-  const bar = Math.sign(sum) * Math.max(sum === 0 ? 0 : 9, Math.abs(sum) * 150);
+  const bar = sum === 0 ? 0 : Math.sign(sum) * (8 + 142 * Math.abs(sum));
   return (
     <FigFrame title="원자 자석의 배열">
       {() => (
@@ -62,7 +62,7 @@ export default function MagnetKinds() {
           </svg>
           <Slider label="외부 자계" min={0} max={1} step={0.1} value={h} onChange={setH} format={(v) => `${Math.round(v * 100)}%`} />
           <p className="fig-note">{ABOUT[kind][0]} {ABOUT[kind][1]}</p>
-          <p className="legend-row"><span>반자성·상자성·반강자성의 변화는 아주 크게 늘려 그렸고, 셋 사이의 크기는 견주지 않는다. 아주 짧은 화살표는 방향이 보이게 길게 그렸다.</span></p>
+          <p className="legend-row"><span>반자성·상자성·반강자성의 변화는 아주 크게 늘려 그렸고, 셋 사이의 크기는 견주지 않는다. 짧은 화살표는 방향이 보이게 조금 길게 그렸다.</span></p>
         </div>
       )}
     </FigFrame>

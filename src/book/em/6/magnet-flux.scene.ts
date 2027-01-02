@@ -43,7 +43,7 @@ const magnetFlux: SceneFactory<FluxParams> = (kit) => {
     surface.add(ring);
   }
   const mark = new THREE.Object3D();
-  mark.position.set(R + 0.45, 0, 0);
+  mark.position.set(R + 0.7, 0, 0);
   surface.add(mark);
   root.add(surface);
   const ball = new THREE.SphereGeometry(0.065, 14, 10);
