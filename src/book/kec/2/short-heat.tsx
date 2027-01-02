@@ -48,7 +48,7 @@ export default function ShortHeat() {
           <p className="fig-note" style={{ minHeight: '9em' }}>
             <b style={{ color: 'var(--bad)' }}>굵은 선</b>은 쌓인 I²t, <b style={{ color: 'var(--accent)' }}>점선</b>은 한계 (kS)², 세로선은 끊는 때다.<br />
             한계에 이르는 시간 <b>{shownTime(limit).toFixed(2)} s</b>{limit > 5 ? '(5초를 넘어 이 식의 범위 밖)' : ''}<br />
-            {off.toFixed(1)} s에 끊으면 한계의 {shownRatio(end).toFixed(2)}배: <b style={{ color: safe ? 'var(--ok)' : 'var(--bad)' }}>{safe ? '지킨다' : '넘는다'}</b>
+            {off.toFixed(1)} s에 끊으면 한계의 {shownRatio(end) < 0.01 ? '0.01배 미만' : `${shownRatio(end).toFixed(2)}배`}: <b style={{ color: safe ? 'var(--ok)' : 'var(--bad)' }}>{safe ? '지킨다' : '넘는다'}</b>
           </p>
           <Slider label="단락전류" min={500} max={3000} step={100} value={current} onChange={setCurrent} format={(v) => `${v} A`} />
           <Slider label="끊는 시간" min={0.1} max={5} step={0.1} value={off} onChange={(v) => setOff(Math.round(v * 10) / 10)} format={(v) => `${v.toFixed(1)} s`} />
