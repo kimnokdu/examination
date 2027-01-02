@@ -53,7 +53,9 @@ export default function fenceGap(k: Kit): Scene3D<FenceParams> {
   up.position.set(at(0), 0, 1.25);
   const across = struts([[V(0, 0, 0), V(1, 0, 0)]], 0.018, dimMat, 6);
   const feet = [0, 1].map(() => new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.2, 0.025), dimMat));
-  g.add(up, across, ...feet);
+  // 거리 치수선의 끝에서 충전부분까지 잇는 보조선
+  const guide = struts([[V(0, 0, 0), V(0, 0, -1.25)]], 0.008, dimMat, 6);
+  g.add(up, across, guide, ...feet);
 
   const mark = (name: string) => { const o = new THREE.Object3D(); o.name = name; g.add(o); return o; };
   const [hAt, xAt, liveAt, edgeAt] = [mark('h'), mark('x'), mark('live'), mark('edge')];
@@ -76,6 +78,7 @@ export default function fenceGap(k: Kit): Scene3D<FenceParams> {
       across.scale.x = p.x * S;
       feet[0].position.set(at(0), p.h * S, 1.25);
       feet[1].position.set(at(p.x), p.h * S, 1.25);
+      guide.position.set(at(p.x), p.h * S, 1.25);
       hAt.position.set(at(0), (p.h * S) / 2, 1.5);
       xAt.position.set(at(p.x / 2), p.h * S, 1.25);
       liveAt.position.set(at(p.x), LIVE * S, 0);
