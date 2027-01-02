@@ -47,9 +47,9 @@ const sphere: SceneFactory<SphereParams> = (kit) => {
 
   const all = spots();
   const red = mat(P.north, { rough: 0.5 });
-  const green = mat('#2f9e44', { rough: 0.5 });
+  const gray = mat(P.muted, { rough: 0.5 });
   const hit = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 10, 8), red, all.length);
-  const safe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), green, all.length);
+  const safe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), gray, all.length);
   root.add(hit, safe);
   const hitAt = new THREE.Object3D();
   const safeAt = new THREE.Object3D();
@@ -107,8 +107,8 @@ const sphere: SceneFactory<SphereParams> = (kit) => {
       { text: '돌침', at: [X(-14), 2.6, 0.8], off: [-28, 0], show: (p) => p.rod > 0 },
       { text: '회전구체', at: hub, off: [0, -16] },
       { text: '닿는 점', at: contact, off: [34, -10] },
-      { text: '빨간 점: 닿는 곳', at: hitAt, off: [-66, -18], show: () => hitAt.userData.has },
-      { text: '초록 점: 안 닿는 곳', at: safeAt, off: [-72, 16], show: () => safeAt.userData.has },
+      { text: '빨간 큰 점: 닿는 곳', at: hitAt, off: [-66, -18], show: () => hitAt.userData.has },
+      { text: '작은 점: 안 닿는 곳', at: safeAt, off: [-72, 16], show: () => safeAt.userData.has },
       { text: '굵은 선: 공이 내려오는 끝', at: [X(30), 0.35, 0], off: [0, 20] },
     ],
     update(t, p) {
