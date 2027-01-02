@@ -74,7 +74,7 @@ function Drawing({ clock, system, state, ra }: { clock: Clock; system: System; s
   const nName = system === 'TN-C' ? 'PEN' : 'N';
   return (
     <svg className="viz-svg" viewBox="0 0 360 258" role="img" aria-label={`${system} 계통의 ${state === 'normal' ? '정상 전류' : '지락전류'}가 도는 길`}>
-      <path d={`M6 ${YG}H354`} stroke="var(--line)" strokeWidth={1.5} strokeDasharray="6 4" />
+      <path d={`M6 ${YG}H354`} stroke="var(--muted)" strokeWidth={1.4} />
       <text x={354} y={YG - 6} fontSize="12" textAnchor="end" fill="var(--muted)">대지</text>
       {/* 전원과 전원측 접지 */}
       <path d={`M${XS} ${YN}V${YG}`} stroke="var(--text)" strokeWidth={1.8} fill="none" />
