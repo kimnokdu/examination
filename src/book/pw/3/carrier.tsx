@@ -22,12 +22,14 @@ export default function Carrier(){
         <text x={230} y={189} textAnchor="middle">결합장치와 송수신기</text>
       </g>
       <path d="M230 66 H346" stroke={radio?signal:power} strokeWidth={4}/>
+      <path d="M300 58 L284 66 L300 74 Z" fill={radio?signal:power}/>
+      <path d={radio?'M222 136 L230 152 L238 136 Z':'M64 58 L48 66 L64 74 Z'} fill={radio?signal:power}/>
       <circle cx={230} cy={66} r={5} fill="var(--text)"/>
       <text x={288} y={45} fontSize={14} fill="var(--text)">송전선</text>
     </svg>
     <div className="fig-body">
       <Seg label="주파수" value={radio} onChange={set} options={[{label:'상용주파수',value:false},{label:'반송파',value:true}]}/>
-      <p className="fig-note">{radio?'트랩에서 막혀 통신장치 쪽으로 간다.':'트랩을 지나 모선으로 간다.'} 주된 경로만 강조했다. 접지와 보호장치는 생략했다.</p>
+      <p className="fig-note">{radio?'트랩에서 막혀 통신장치 쪽으로 간다.':'트랩을 지나 모선으로 간다.'} 화살촉은 송전선에서 들어올 때의 방향이다. 주된 경로만 강조했다. 접지와 보호장치는 생략했다.</p>
     </div>
   </>}</FigFrame>;
 }

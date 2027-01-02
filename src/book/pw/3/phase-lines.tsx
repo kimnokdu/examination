@@ -23,7 +23,7 @@ export default function PhaseLines(){
     <Lines clock={clock}/>
     <div className="fig-body">
       <TimeBar clock={clock} format={q=>Math.round(q*360)+'°'}/>
-      <p className="fig-note">가운데 선이 영이다. 오른쪽은 양, 왼쪽은 음이다. 최대 절댓값을 같게 두고 한 주기를 늘였다.</p>
+      <p className="fig-note">가운데 선이 0이다. 오른쪽은 양, 왼쪽은 음이다. 최대 절댓값을 같게 두고 한 주기를 늘였다.</p>
     </div>
   </>}</FigFrame>;
 }
