@@ -31,14 +31,14 @@ export default function AxisField() {
             <path d={`M${CX} ${CY - U}L${px} ${CY}L${CX} ${CY + U}`} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="4 3" />
             {mark(CY - U, true)}{mark(CY + U, false)}
             <Arrow x1={px} y1={CY} x2={px + K * (up[0] + down[0])} y2={CY} color="var(--ph-b)" width={4.5} head={13} />
-            <Arrow x1={px} y1={CY} x2={px + K * up[0]} y2={CY - K * up[1]} color="var(--ph-a)" width={2.2} />
-            <Arrow x1={px} y1={CY} x2={px + K * down[0]} y2={CY - K * down[1]} color="var(--ph-c)" width={2.2} />
+            <Arrow x1={px} y1={CY} x2={px + K * up[0]} y2={CY - K * up[1]} color="var(--ph-b)" width={1.8} />
+            <Arrow x1={px} y1={CY} x2={px + K * down[0]} y2={CY - K * down[1]} color="var(--ph-b)" width={1.8} dashed />
             <circle cx={px} cy={CY} r={3.5} fill="var(--text)" />
             <g fontSize="12">
               <text x={CX - 20} y={CY - U + 4} textAnchor="end" fill="var(--flow)">앞으로</text>
               <text x={CX - 20} y={CY + U + 4} textAnchor="end" fill="var(--flow)">뒤로</text>
-              <text x={346} y={18} textAnchor="end" fill="var(--ph-a)">위 조각의 자계</text>
-              <text x={346} y={36} textAnchor="end" fill="var(--ph-c)">아래 조각의 자계</text>
+              <text x={346} y={18} textAnchor="end" fill="var(--ph-b)">위 조각의 자계(가는 선)</text>
+              <text x={346} y={36} textAnchor="end" fill="var(--ph-b)">아래 조각의 자계(점선)</text>
               <text x={346} y={54} textAnchor="end" fontWeight={700} fill="var(--ph-b)">굵은 화살표: 둘의 합</text>
               <text x={CX + 24} y={174} fill="var(--muted)">고리를 옆에서 본 모습. 가운데 줄이 축이다.</text>
             </g>
