@@ -183,7 +183,7 @@ export default function essRoom(k: Kit): Scene3D<EssRoomParams> {
         color: '--accent',
         show: (p: EssRoomParams) => p.part === 'gap' && vals(p)[i] !== null,
       })),
-      { text: '0.3 m', at: baseTag, off: [-26, 0], color: '--accent', show: (p) => p.part === 'base' },
+      { text: '0.3 m', at: baseTag, off: [-14, -24], color: '--accent', facing: [-0.5, 0, 0.9], show: (p) => p.part === 'base' },
       { text: '지표면', at: [2.6, 0, 1.9], off: [0, 14], show: (p) => p.part === 'base' },
     ],
   };
